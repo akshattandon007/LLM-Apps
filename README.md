@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — November 28, 2026
-> **🧾 MintDocs** — SEC Filing & Annual Report Q&A with RAG. Fetch 10-K/10-Q filings, chunk by section, embed, and ask natural-language questions with cited sources from SEC EDGAR. Zero-auth API, no ML deps for demo.
-> 📁 [`rag/mintdocs/`](./rag/mintdocs/) · 🔗 `3b97ab0`
+> ## ⭐ App of the Day — November 29, 2026
+> **🐞 errorbreak** — Screenshot your error, get plain-English fix steps. No more staring at cryptic stack traces — describe the error visually or by text and get actionable remediation.
+> 📁 [`ai-agents/errorbreak/`](./ai-agents/errorbreak/) · 🔗 `
 
 ---
 
@@ -83,6 +83,7 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 |- [📖 etymolog](./ai-agents/etymolog) — word etymology journey explorer. Type any English word, get its full history: origin language, meaning drift over centuries, cousin words, rhymes, and an LLM-narrated story. Zero API keys required.
 |- [🎭 VibeCheck](./ai-agents/vibecheck) — communication tone analyzer. Paste any text (email, Slack, social post) and get emotional tone, subtext, clarity score, and rewrite suggestions before you send. CLI + interactive REPL with A/B comparison mode. Powered by OpenRouter free tier, zero config.
 |- [🎭 StoryWeaver](./ai-agents/storyweaver) — interactive branching fiction generator. Describe a genre, setting, characters, and premise — the LLM writes the opening chapter with 3 branching choices. Your story unfolds dynamically with save/resume. CLI-first, any OpenAI-compatible API.
+|- [🐞 errorbreak](./ai-agents/errorbreak) — screenshot your error, get plain-English fix steps. Analyze error screenshots or pasted error messages with LLM vision, get severity ratings, root cause analysis, and numbered fix steps. CLI-first, OpenRouter free tier, simulated demo mode.
 
 ---
 ## 🤖 🤖 Advanced AI Agents
