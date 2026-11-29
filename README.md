@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — November 29, 2026
 > **🐞 errorbreak** — Screenshot your error, get plain-English fix steps. No more staring at cryptic stack traces — describe the error visually or by text and get actionable remediation.
-> 📁 [`ai-agents/errorbreak/`](./ai-agents/errorbreak/) · 🔗 `
+> 📁 [`ai-agents/errorbreak/`](./ai-agents/errorbreak/) · 🔗 `3b4eefb`
 
 ---
 
