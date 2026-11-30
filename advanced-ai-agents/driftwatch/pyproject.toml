@@ -1,0 +1,16 @@
+[project]
+name = "driftwatch"
+version = "0.1.0"
+description = "Real-time semantic drift monitor for multi-agent conversations"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[project.scripts]
+driftwatch = "driftwatch.cli:main"
+
+[project.optional-dependencies]
+full = ["sentence-transformers>=2.2.0"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

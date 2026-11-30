@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — November 29, 2026
-> **🐞 errorbreak** — Screenshot your error, get plain-English fix steps. No more staring at cryptic stack traces — describe the error visually or by text and get actionable remediation.
-> 📁 [`ai-agents/errorbreak/`](./ai-agents/errorbreak/) · 🔗 `94a7991`
+> ## ⭐ App of the Day — November 30, 2026
+> **🔬 Driftwatch** — Real-time semantic drift monitor for multi-agent AI conversations. Detects when agents silently diverge, converge into groupthink, or pursue conflicting goals.
+> 📁 [`advanced-ai-agents/driftwatch/`](./advanced-ai-agents/driftwatch/) · 🔗 `__SHA__`
 
 ---
 
@@ -110,7 +110,7 @@ Agent orchestration.
 - [🗒️ TeamScribe](./advanced-ai-agents/teamscribe) — multi-agent meeting companion. Turn raw meeting notes into structured summaries, decisions, action items, and follow-up emails. 4 specialized agents (Transcriber, MinuteTaker, Scribe, Archivist) collaborate through a sequential pipeline with cross-meeting archive. Works with any OpenAI-compatible API. No external services.
 - [📦 MoveMate](./advanced-ai-agents/move-mate) — multi-agent relocation assistant. 5 agents (Utility Scheduler, Address Changer, Cost Estimator, Neighborhood Scout, Timeline Architect) collaborate to produce a complete moving playbook with cost estimates, utility setup, address change checklist, neighborhood research, and a week-by-week timeline. Zero API keys, Python stdlib only.
 - [⏰ RoutineSmith](./advanced-ai-agents/routine-smith) — multi-agent daily routine optimizer. 5 specialist agents (Time Auditor, Goal Aligner, Habit Architect, Energy Matcher, Wind-Down Planner) negotiate and veto each other's placements to build a personalized minute-by-minute daily routine with habit stacks, energy-optimized scheduling, and implementation intentions. Zero API keys, pure Python stdlib.
-- [🧮 abacus](./advanced-ai-agents/abacus) — multi-agent financial scenario planner. 5 agents (Income, Expense, Scenario Engine, Goal Tracker, Supervisor) collaborate to model personal finances and run what-if scenarios — salary bumps, expense cuts, debt paydown — producing a 5-year roadmap with personalized recommendations. CLI-first, zero API keys required.
+|- [🧮 abacus](./advanced-ai-agents/abacus) — multi-agent financial scenario planner. 5 agents (Income, Expense, Scenario Engine, Goal Tracker, Supervisor) collaborate to model personal finances and run what-if scenarios — salary bumps, expense cuts, debt paydown — producing a 5-year roadmap with personalized recommendations. CLI-first, zero API keys required.\n|- [🔬 Driftwatch](./advanced-ai-agents/driftwatch) — multi-agent semantic drift monitor. DriftScanner, AlignmentChecker, and DriftReporter collaborate to detect when agents diverge, groupthink, or pursue misaligned goals. Real-time cosine-similarity trajectory tracking with SQLite persistence. Works offline, sentence-transformers or fallback.
 
 ---
 
