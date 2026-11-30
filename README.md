@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — November 30, 2026
 > **🔬 Driftwatch** — Real-time semantic drift monitor for multi-agent AI conversations. Detects when agents silently diverge, converge into groupthink, or pursue conflicting goals.
-> 📁 [`advanced-ai-agents/driftwatch/`](./advanced-ai-agents/driftwatch/) · 🔗 `__SHA__`
+> 📁 [`advanced-ai-agents/driftwatch/`](./advanced-ai-agents/driftwatch/) · 🔗 `faf0cca`
 
 ---
 
