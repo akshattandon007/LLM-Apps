@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — November 30, 2026
-> **🔬 Driftwatch** — Real-time semantic drift monitor for multi-agent AI conversations. Detects when agents silently diverge, converge into groupthink, or pursue conflicting goals.
-> 📁 [`advanced-ai-agents/driftwatch/`](./advanced-ai-agents/driftwatch/) · 🔗 `faf0cca`
+> ## ⭐ App of the Day — December 1, 2026
+> **🏞️ TrailSmart** — National Parks MCP agent — search 475+ parks, check alerts & closures, find campgrounds with amenities, discover ranger events. Plan your next national park trip without leaving chat.
+> 📁 [`mcp-agents/trailsmart/`](./mcp-agents/trailsmart/) · 🔗 `
 
 ---
 
@@ -143,8 +143,9 @@ toolset to Claude and runs an agent loop with citations and auditable writes.
 - [💱 RateMate](./mcp-agents/ratemate) — MCP server for currency exchange & crypto prices. Convert between 32 fiat currencies, check crypto prices, view top coins by market cap, and get detailed coin info. Powered by Frankfurter (zero-auth) and CoinGecko (free tier). No API keys required.
 - [🌬️ BreatheSmart](./mcp-agents/breathesmart) — MCP server for air quality & pollen intelligence. Real-time US AQI, European AQI, PM2.5, PM10, Ozone, NO₂, SO₂, CO, UV index, and grass/birch/alder/olive/ragweed/mugwort pollen levels for any location on Earth. All-in-one health summary with outdoor activity verdict. Powered by Open-Meteo Air Quality API (zero-auth, free, no API key).
 - [📺 TVMaze](./mcp-agents/tvmaze) — MCP server for TV show & episode lookup. Search shows, get episode lists with season filters, browse cast, check TV schedules by country and date, and search actors/celebrities. Powered by TVMaze API (free, zero-auth, no API key).
-- [📖 WikiPilot](./mcp-agents/wikipilot) — Wikipedia knowledge MCP server. Search articles, get summaries and full content, discover random pages, explore on-this-day history events, find related articles, and list categories — all via the free Wikipedia REST API (zero-auth, no API key).
-- [🚨 recall-alert](./mcp-agents/recall-alert) — MCP server for product safety recalls. Search food, drugs, medical devices, and cosmetics recalls via openFDA, or check vehicle safety recalls by VIN via NHTSA. Both APIs free, zero API keys required.
+|- [📖 WikiPilot](./mcp-agents/wikipilot) — Wikipedia knowledge MCP server. Search articles, get summaries and full content, discover random pages, explore on-this-day history events, find related articles, and list categories — all via the free Wikipedia REST API (zero-auth, no API key).
+|- [🚨 recall-alert](./mcp-agents/recall-alert) — MCP server for product safety recalls. Search food, drugs, medical devices, and cosmetics recalls via openFDA, or check vehicle safety recalls by VIN via NHTSA. Both APIs free, zero API keys required.
+|- [🏞️ TrailSmart](./mcp-agents/trailsmart) — National Parks MCP server for trip planning. Search 475+ parks by name/state/activity, get full park details (fees, hours, weather, directions), check real-time alerts and closures, find campgrounds with amenities and reservation links, and discover ranger-led events and programs. Powered by the free NPS API with DEMO_KEY — zero setup, no API key needed.
 
 ---
 
