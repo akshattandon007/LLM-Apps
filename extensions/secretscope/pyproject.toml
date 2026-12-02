@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "secretscope"
+version = "0.1.0"
+description = "Lightweight secret scanner — detect API keys, tokens, private keys, and high-entropy secrets in your files before they hit your repo."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["security", "secrets", "scanning", "cli"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+]
+
+[project.scripts]
+secretscope = "secretscope.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["secretscope*"]
