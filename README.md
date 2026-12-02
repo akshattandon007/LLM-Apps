@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 1, 2026
-> **🏞️ TrailSmart** — National Parks MCP agent — search 475+ parks, check alerts & closures, find campgrounds with amenities, discover ranger events. Plan your next national park trip without leaving chat.
-> 📁 [`mcp-agents/trailsmart/`](./mcp-agents/trailsmart/) · 🔗 `
+> ## ⭐ App of the Day — December 2, 2026
+> **🕵️ SecretScope** — Lightweight secret scanner that detects API keys, tokens, private keys, and high-entropy secrets in your files before they reach your repo. Pure Python, zero dependencies, 20+ patterns.
+> 📁 [`extensions/secretscope/`](./extensions/secretscope/) · 🔗 `420481a`
 
 ---
 
@@ -168,6 +168,7 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 - [🧴 SpillBuddy](./extensions/spillbuddy) — stain removal guide CLI. Tell it what you spilled and on what fabric — get step-by-step cleaning instructions with safety warnings. 12+ stain types, 7 fabric categories, works offline. No API key required. 21 tests all passing.
 - [⚖️ TabCalc](./extensions/tabcalc) — split group expenses and settle debts with minimum transfers. Input via file, inline flags, or interactive stdin. Pure Python stdlib, zero external deps, JSON output mode. 15 tests all passing.
 - [🧾 BillSplice](./extensions/billsplice) — split restaurant/group bills from your terminal. Enter items, assign to people, set tax & tip, get per-person totals. Zero external dependencies, pure Python CLI with interactive and quick modes.
+- [🕵️ SecretScope](./extensions/secretscope) — lightweight secret scanner for API keys, tokens, private keys, and high-entropy secrets. Scan files, staged diffs, or entire directories with 20+ patterns and Shannon entropy detection. Pure Python stdlib, zero dependencies, CI-ready JSON output.
 
 ---
 
