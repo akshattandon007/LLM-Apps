@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recipebox"
+version = "1.0.0"
+description = "RAG over your personal recipe collection"
+authors = [{name = "AI HUB Daily"}]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "sentence-transformers>=2.2.0",
+    "chromadb>=0.4.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.0.0"]
+
+[project.entry-points.console_scripts]
+recipebox = "recipebox.cli:main"
