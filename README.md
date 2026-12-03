@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 2, 2026
-> **🕵️ SecretScope** — Lightweight secret scanner that detects API keys, tokens, private keys, and high-entropy secrets in your files before they reach your repo. Pure Python, zero dependencies, 20+ patterns.
-> 📁 [`extensions/secretscope/`](./extensions/secretscope/) · 🔗 `420481a`
+> ## ⭐ App of the Day — December 3, 2026
+> **🍳 RecipeBox** — RAG over your personal recipe collection. Add recipes from markdown/YAML/text, search by ingredient/cuisine/mood with 3 search modes (semantic, keyword, hybrid). Local sentence-transformers + ChromaDB, zero API keys for search. CLI-first with interactive Q&A.
+> 📁 [`rag/recipebox/`](./rag/recipebox/) · 🔗 `4d88362`
 
 ---
 
@@ -197,6 +197,7 @@ search, or hybrid — to answer questions grounded in a document corpus.
 |- [♻️ JunkJudge](./rag/junkjudge) — upload your municipality's recycling & waste-disposal guidelines (PDF or pasted text), then ask plain-English questions with RAG-powered, citation-grounded answers. Zero API keys required for search; free HuggingFace Inference API for answers.
 |- [💊 PillWise](./rag/pillwise) — RAG over FDA drug labels for plain-language medication answers. Ask about side effects, dosage, warnings, and drug interactions — grounded in official FDA label data. CLI-first, local sentence-transformers + FAISS, optional HuggingFace Inference API for plain-language summaries. Free OpenFDA API (zero-auth, no key needed).
 |- [🧾 MintDocs](./rag/mintdocs) — SEC Filing & Annual Report Q&A with RAG. Fetch 10-K/10-Q filings from SEC EDGAR, chunk by Item sections, embed with sentence-transformers, and ask natural-language questions with cited source sections. Zero-auth API, demo mode with no ML deps. `mintdocs index AAPL && mintdocs ask "What are the risk factors?" --ticker AAPL`
+|- [🍳 RecipeBox](./rag/recipebox) — RAG over your personal recipe collection. Add recipes by file or interactive input, then ask "what can I make with chicken and rice?" — 3 search modes (semantic/keyword/hybrid), local sentence-transformers + ChromaDB, zero API keys needed.
 
 ---
 
