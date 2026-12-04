@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 3, 2026
-> **🍳 RecipeBox** — RAG over your personal recipe collection. Add recipes from markdown/YAML/text, search by ingredient/cuisine/mood with 3 search modes (semantic, keyword, hybrid). Local sentence-transformers + ChromaDB, zero API keys for search. CLI-first with interactive Q&A.
-> 📁 [`rag/recipebox/`](./rag/recipebox/) · 🔗 `4d88362`
+> ## ⭐ App of the Day — December 4, 2026
+> **👔 What2Wear** — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero API keys, powered by Open-Meteo.
+> 📁 [`ai-agents/what2wear/`](./ai-agents/what2wear/) · 🔗 `TBD`
 
 ---
 
@@ -84,6 +84,7 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 |- [🎭 VibeCheck](./ai-agents/vibecheck) — communication tone analyzer. Paste any text (email, Slack, social post) and get emotional tone, subtext, clarity score, and rewrite suggestions before you send. CLI + interactive REPL with A/B comparison mode. Powered by OpenRouter free tier, zero config.
 |- [🎭 StoryWeaver](./ai-agents/storyweaver) — interactive branching fiction generator. Describe a genre, setting, characters, and premise — the LLM writes the opening chapter with 3 branching choices. Your story unfolds dynamically with save/resume. CLI-first, any OpenAI-compatible API.
 |- [🐞 errorbreak](./ai-agents/errorbreak) — screenshot your error, get plain-English fix steps. Analyze error screenshots or pasted error messages with LLM vision, get severity ratings, root cause analysis, and numbered fix steps. CLI-first, OpenRouter free tier, simulated demo mode.
+|- [👔 What2Wear](./ai-agents/what2wear) — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero LLM calls, powered by Open-Meteo (free, zero-auth).
 
 ---
 ## 🤖 🤖 Advanced AI Agents
