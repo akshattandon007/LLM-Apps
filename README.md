@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 4, 2026
 > **👔 What2Wear** — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero API keys, powered by Open-Meteo.
-> 📁 [`ai-agents/what2wear/`](./ai-agents/what2wear/) · 🔗 `TBD`
+> 📁 [`ai-agents/what2wear/`](./ai-agents/what2wear/) · 🔗 `14e0f90`
 
 ---
 
