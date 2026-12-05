@@ -1,0 +1,39 @@
+{
+  "example_entries": [
+    {
+      "medication": "Heartgard (ivermectin)",
+      "purpose": "Heartworm prevention",
+      "frequency": "monthly",
+      "notes": "Give on the same day each month. Store at room temp.",
+      "urgency": "high"
+    },
+    {
+      "medication": "Bravecto (fluralaner)",
+      "purpose": "Flea & tick prevention",
+      "frequency": "every 3 months",
+      "notes": "Chewable tablet. Give with food.",
+      "urgency": "high"
+    },
+    {
+      "medication": "Metacam (meloxicam)",
+      "purpose": "Pain relief / anti-inflammatory",
+      "frequency": "daily",
+      "notes": "Give with food. Watch for GI upset. Max 3 days without vet consult.",
+      "urgency": "medium"
+    },
+    {
+      "medication": "Cerenia (maropitant)",
+      "purpose": "Anti-nausea / motion sickness",
+      "frequency": "as needed",
+      "notes": "Give 2 hours before travel. 24 hours between doses.",
+      "urgency": "low"
+    },
+    {
+      "medication": "Thyro-Tabs (levothyroxine)",
+      "purpose": "Hypothyroidism",
+      "frequency": "twice daily",
+      "notes": "12 hours apart on empty stomach. Do not skip doses.",
+      "urgency": "high"
+    }
+  ]
+}

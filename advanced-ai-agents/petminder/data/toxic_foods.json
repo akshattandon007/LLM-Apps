@@ -1,0 +1,45 @@
+{
+  "dog": {
+    "highly_toxic": [
+      {"name": "Chocolate (dark/baking)", "symptoms": "Vomiting, diarrhea, rapid breathing, seizures, death", "action": "Emergency vet immediately"},
+      {"name": "Xylitol (artificial sweetener)", "symptoms": "Vomiting, weakness, seizures, liver failure within 30 min", "action": "Emergency vet immediately"},
+      {"name": "Grapes & Raisins", "symptoms": "Vomiting, lethargy, kidney failure", "action": "Emergency vet immediately"},
+      {"name": "Macadamia Nuts", "symptoms": "Weakness, vomiting, tremors, hyperthermia", "action": "Contact vet within 4 hours"},
+      {"name": "Onions & Garlic", "symptoms": "Anemia, weakness, red urine (cumulative damage)", "action": "Contact vet if large amount consumed"},
+      {"name": "Alcohol", "symptoms": "Vomiting, disorientation, coma, respiratory failure", "action": "Emergency vet immediately"},
+      {"name": "Caffeine", "symptoms": "Restlessness, rapid breathing, heart palpitations, seizures", "action": "Emergency vet immediately"}
+    ],
+    "moderate_risk": [
+      {"name": "Avocado", "symptoms": "Vomiting, diarrhea (persin toxin)", "action": "Monitor; contact vet if symptoms appear"},
+      {"name": "Cooked Bones", "symptoms": "Splintering can cause perforation/choking", "action": "Monitor for distress; vet if coughing/gagging"},
+      {"name": "Raw Eggs", "symptoms": "Salmonella risk, biotin deficiency over time", "action": "Avoid; small amount unlikely to cause issues"},
+      {"name": "Milk & Dairy", "symptoms": "Digestive upset, diarrhea (lactose intolerance)", "action": "Avoid; small amounts OK for some dogs"}
+    ],
+    "safe": [
+      "Carrots (raw)", "Green beans (plain)", "Apple slices (no seeds)", "Blueberries",
+      "Plain cooked chicken", "Plain rice", "Pumpkin (plain, canned)", "Peanut butter (xylitol-free)",
+      "Watermelon (no seeds/rind)", "Banana (small amounts)", "Cucumber", "Sweet potato (cooked)"
+    ]
+  },
+  "cat": {
+    "highly_toxic": [
+      {"name": "Lilies (all varieties)", "symptoms": "Vomiting, lethargy, kidney failure within 24 hours", "action": "Emergency vet immediately — even pollen is dangerous"},
+      {"name": "Onions & Garlic", "symptoms": "Anemia, weakness, red urine", "action": "Contact vet if consumed"},
+      {"name": "Chocolate", "symptoms": "Vomiting, diarrhea, tremors, seizures", "action": "Emergency vet immediately"},
+      {"name": "Xylitol", "symptoms": "Rapid insulin release, hypoglycemia, seizures", "action": "Emergency vet immediately"},
+      {"name": "Alcohol", "symptoms": "Vomiting, disorientation, respiratory failure", "action": "Emergency vet immediately"},
+      {"name": "Raw Dough (yeast)", "symptoms": "Bloating, alcohol poisoning from fermentation", "action": "Emergency vet immediately"}
+    ],
+    "moderate_risk": [
+      {"name": "Grapes & Raisins", "symptoms": "Unknown toxin — kidney damage possible", "action": "Avoid entirely; vet if consumed"},
+      {"name": "Caffeine", "symptoms": "Hyperactivity, rapid breathing, palpitations", "action": "Vet if large amount"},
+      {"name": "Dairy", "symptoms": "Digestive upset (most cats are lactose intolerant)", "action": "Avoid; small amounts unlikely serious"},
+      {"name": "Raw Fish (regular)", "symptoms": "Thiamine deficiency over time", "action": "Cooked fish in moderation is fine"}
+    ],
+    "safe": [
+      "Cooked chicken (plain)", "Cooked fish (boneless)", "Plain rice",
+      "Cooked eggs", "Canned pumpkin", "Catnip", "Commercial cat treats",
+      "Cooked carrots (small pieces)"
+    ]
+  }
+}
