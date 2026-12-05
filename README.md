@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 4, 2026
-> **👔 What2Wear** — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero API keys, powered by Open-Meteo.
-> 📁 [`ai-agents/what2wear/`](./ai-agents/what2wear/) · 🔗 `14e0f90`
+> ## ⭐ App of the Day — December 5, 2026
+> **🐾 PetMinder** — multi-agent pet care coordinator. Check if foods are toxic to your pet, build medication schedules, find emergency vets near you, and generate a comprehensive pet-sitting guide. 4 specialized agents collaborate with zero-auth APIs.
+> 📁 [`advanced-ai-agents/petminder/`](./advanced-ai-agents/petminder/) · 🔗 `3ad5319`
 
 ---
 
@@ -112,6 +112,7 @@ Agent orchestration.
 - [📦 MoveMate](./advanced-ai-agents/move-mate) — multi-agent relocation assistant. 5 agents (Utility Scheduler, Address Changer, Cost Estimator, Neighborhood Scout, Timeline Architect) collaborate to produce a complete moving playbook with cost estimates, utility setup, address change checklist, neighborhood research, and a week-by-week timeline. Zero API keys, Python stdlib only.
 - [⏰ RoutineSmith](./advanced-ai-agents/routine-smith) — multi-agent daily routine optimizer. 5 specialist agents (Time Auditor, Goal Aligner, Habit Architect, Energy Matcher, Wind-Down Planner) negotiate and veto each other's placements to build a personalized minute-by-minute daily routine with habit stacks, energy-optimized scheduling, and implementation intentions. Zero API keys, pure Python stdlib.
 |- [🧮 abacus](./advanced-ai-agents/abacus) — multi-agent financial scenario planner. 5 agents (Income, Expense, Scenario Engine, Goal Tracker, Supervisor) collaborate to model personal finances and run what-if scenarios — salary bumps, expense cuts, debt paydown — producing a 5-year roadmap with personalized recommendations. CLI-first, zero API keys required.\n|- [🔬 Driftwatch](./advanced-ai-agents/driftwatch) — multi-agent semantic drift monitor. DriftScanner, AlignmentChecker, and DriftReporter collaborate to detect when agents diverge, groupthink, or pursue misaligned goals. Real-time cosine-similarity trajectory tracking with SQLite persistence. Works offline, sentence-transformers or fallback.
+|- [🐾 PetMinder](./advanced-ai-agents/petminder) — multi-agent pet care coordinator. 4 specialist agents (DietCheck, MedTracker, EmergencyPrep, SitterBrief) collaborate to check food toxicity, build medication schedules, locate emergency vets, and generate comprehensive pet-sitting guides. Free, zero-auth APIs (Nominatim, Overpass, Wikipedia). CLI + interactive mode.
 
 ---
 
