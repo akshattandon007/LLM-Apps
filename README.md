@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 5, 2026
-> **🐾 PetMinder** — multi-agent pet care coordinator. Check if foods are toxic to your pet, build medication schedules, find emergency vets near you, and generate a comprehensive pet-sitting guide. 4 specialized agents collaborate with zero-auth APIs.
-> 📁 [`advanced-ai-agents/petminder/`](./advanced-ai-agents/petminder/) · 🔗 `3ad5319`
+> ## ⭐ App of the Day — December 6, 2026
+> **🚲 BikeShare** — MCP server for real-time bike & scooter share station availability across 300+ cities. Find stations, check bikes/e-bikes/docks available, search nearby — no API key needed. Powered by the open GBFS standard.
+> 📁 [`mcp-agents/bikeshare/`](./mcp-agents/bikeshare/) · 🔗 `e92a601`
 
 ---
 
@@ -148,6 +148,7 @@ toolset to Claude and runs an agent loop with citations and auditable writes.
 |- [📖 WikiPilot](./mcp-agents/wikipilot) — Wikipedia knowledge MCP server. Search articles, get summaries and full content, discover random pages, explore on-this-day history events, find related articles, and list categories — all via the free Wikipedia REST API (zero-auth, no API key).
 |- [🚨 recall-alert](./mcp-agents/recall-alert) — MCP server for product safety recalls. Search food, drugs, medical devices, and cosmetics recalls via openFDA, or check vehicle safety recalls by VIN via NHTSA. Both APIs free, zero API keys required.
 |- [🏞️ TrailSmart](./mcp-agents/trailsmart) — National Parks MCP server for trip planning. Search 475+ parks by name/state/activity, get full park details (fees, hours, weather, directions), check real-time alerts and closures, find campgrounds with amenities and reservation links, and discover ranger-led events and programs. Powered by the free NPS API with DEMO_KEY — zero setup, no API key needed.
+|- [🚲 BikeShare](./mcp-agents/bikeshare) — MCP server for real-time bike & scooter share station availability. Find stations by city or GPS, check bikes/e-bikes/docks available in real time. Supports 300+ cities (NYC Citi Bike, Chicago Divvy, London Santander Cycles, Paris Velib, Tokyo Docomo, and more). Powered by the open GBFS standard — zero auth, no API keys.
 
 ---
 
