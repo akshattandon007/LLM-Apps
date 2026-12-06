@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 6, 2026
 > **🚲 BikeShare** — MCP server for real-time bike & scooter share station availability across 300+ cities. Find stations, check bikes/e-bikes/docks available, search nearby — no API key needed. Powered by the open GBFS standard.
-> 📁 [`mcp-agents/bikeshare/`](./mcp-agents/bikeshare/) · 🔗 `e92a601`
+> 📁 [`mcp-agents/bikeshare/`](./mcp-agents/bikeshare/) · 🔗 `dbba741`
 
 ---
 
