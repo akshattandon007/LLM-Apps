@@ -48,7 +48,7 @@ class MidpointResult:
 
 def _make_geocoder() -> Nominatim:
     """Create a Nominatim geocoder with a polite user-agent."""
-    return Nominatim(user_agent="meethalf-extension/1.0 (contact@example.com)")
+    return Nominatim(user_agent="meethalf-extension/1.0")
 
 
 def geocode(address: str, geocoder: Nominatim) -> tuple[float, float]:
@@ -168,15 +168,32 @@ def search_places(
     query = _build_overpass_query(lat, lon, radius_m, categories)
     url = "https://overpass-api.de/api/interpreter"
 
-    try:
-        resp = requests.post(url, data={"data": query}, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
-    except requests.RequestException as e:
-        print(f"  ⚠  Overpass API request failed: {e}", file=sys.stderr)
-        return []
+    import time as _time
 
-    elements = data.get("elements", [])
+    data = None
+    for attempt in range(3):
+        try:
+            resp = requests.post(
+                url,
+                data={"data": query},
+                headers={
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "User-Agent": "meethalf-extension/1.0",
+                },
+                timeout=45,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            break
+        except requests.RequestException as e:
+            if attempt < 2:
+                print(f"  ⚠  Overpass retry {attempt+1}/3...", file=sys.stderr)
+                _time.sleep(2)
+                continue
+            print(f"  ⚠  Overpass API request failed: {e}", file=sys.stderr)
+            return []
+
+    elements = (data or {}).get("elements", [])
     places: list[Place] = []
     seen_names: set[str] = set()
 
