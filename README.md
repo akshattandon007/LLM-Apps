@@ -172,6 +172,7 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 - [⚖️ TabCalc](./extensions/tabcalc) — split group expenses and settle debts with minimum transfers. Input via file, inline flags, or interactive stdin. Pure Python stdlib, zero external deps, JSON output mode. 15 tests all passing.
 - [🧾 BillSplice](./extensions/billsplice) — split restaurant/group bills from your terminal. Enter items, assign to people, set tax & tip, get per-person totals. Zero external dependencies, pure Python CLI with interactive and quick modes.
 - [🕵️ SecretScope](./extensions/secretscope) — lightweight secret scanner for API keys, tokens, private keys, and high-entropy secrets. Scan files, staged diffs, or entire directories with 20+ patterns and Shannon entropy detection. Pure Python stdlib, zero dependencies, CI-ready JSON output.
+- [📍 MeetHalf](./extensions/meethalf) — find where to meet someone halfway. Enter two addresses, get the geographic midpoint plus nearby cafes, restaurants, parks, and bars to meet at. Powered by OpenStreetMap Nominatim & Overpass API (free, zero-auth). CLI with JSON output mode.
 
 ---
 
