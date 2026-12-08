@@ -202,8 +202,9 @@ search, or hybrid — to answer questions grounded in a document corpus.
 |- [💊 PillWise](./rag/pillwise) — RAG over FDA drug labels for plain-language medication answers. Ask about side effects, dosage, warnings, and drug interactions — grounded in official FDA label data. CLI-first, local sentence-transformers + FAISS, optional HuggingFace Inference API for plain-language summaries. Free OpenFDA API (zero-auth, no key needed).
 |- [🧾 MintDocs](./rag/mintdocs) — SEC Filing & Annual Report Q&A with RAG. Fetch 10-K/10-Q filings from SEC EDGAR, chunk by Item sections, embed with sentence-transformers, and ask natural-language questions with cited source sections. Zero-auth API, demo mode with no ML deps. `mintdocs index AAPL && mintdocs ask "What are the risk factors?" --ticker AAPL`
 |- [🍳 RecipeBox](./rag/recipebox) — RAG over your personal recipe collection. Add recipes by file or interactive input, then ask "what can I make with chicken and rice?" — 3 search modes (semantic/keyword/hybrid), local sentence-transformers + ChromaDB, zero API keys needed.
+|- [🔬 LabelLens](./rag/labellens) — RAG-powered food-ingredient label decoder. Ask "Is caseinate safe for a milk allergy?" or paste any ingredient list — get grounded answers about the FDA Big 9 allergens, hidden sources, and label safety. Built-in allergen knowledge base + Open Food Facts API + optional LLM via OpenRouter. Zero API keys needed for search.
 
----
+|---
 
 ## 🚀 Getting Started
 
