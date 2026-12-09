@@ -85,6 +85,7 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 |- [🎭 StoryWeaver](./ai-agents/storyweaver) — interactive branching fiction generator. Describe a genre, setting, characters, and premise — the LLM writes the opening chapter with 3 branching choices. Your story unfolds dynamically with save/resume. CLI-first, any OpenAI-compatible API.
 |- [🐞 errorbreak](./ai-agents/errorbreak) — screenshot your error, get plain-English fix steps. Analyze error screenshots or pasted error messages with LLM vision, get severity ratings, root cause analysis, and numbered fix steps. CLI-first, OpenRouter free tier, simulated demo mode.
 |- [👔 What2Wear](./ai-agents/what2wear) — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero LLM calls, powered by Open-Meteo (free, zero-auth).
+|- [🎯 TriviaCraft](./ai-agents/triviacraft) — party trivia quiz generator. Pick a topic and difficulty, get a ready-to-read quiz with answers and fun facts. Powered by Open Trivia DB (free, no auth), with optional LLM-enhanced fun facts. Print and play — no screens needed. Zero dependencies.
 
 ---
 ## 🤖 🤖 Advanced AI Agents
