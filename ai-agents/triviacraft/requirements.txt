@@ -1,0 +1,3 @@
+# TriviaCraft — No external dependencies required.
+# Uses only Python 3 stdlib (urllib, json, html, argparse).
+# LLM enhancement optional via OPENROUTER_API_KEY or OPENAI_API_KEY.
