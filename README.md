@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 6, 2026
-> **🚲 BikeShare** — MCP server for real-time bike & scooter share station availability across 300+ cities. Find stations, check bikes/e-bikes/docks available, search nearby — no API key needed. Powered by the open GBFS standard.
-> 📁 [`mcp-agents/bikeshare/`](./mcp-agents/bikeshare/) · 🔗 `dbba741`
+> ## ⭐ App of the Day — December 9, 2026
+> **🎯 TriviaCraft** — Party trivia quiz generator. Pick a topic and difficulty, get a ready-to-read quiz with answers and fun facts. Powered by Open Trivia DB (free, no auth), with optional LLM-enhanced fun facts. Print and play — zero dependencies.
+> 📁 [`ai-agents/triviacraft/`](./ai-agents/triviacraft/) · 🔗 `fdb11cc`
 
 ---
 
