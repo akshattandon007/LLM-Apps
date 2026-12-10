@@ -1,0 +1,124 @@
+{
+  "amazon": {
+    "return_window_days": 30,
+    "extended_holiday_window_days": 60,
+    "free_returns": true,
+    "label_provided": "qr_code",
+    "notes": "Most items. Some exclusions on electronics (15 days for laptops). Holiday window starts Nov 1.",
+    "refund_processing_days": "3-5 business days after carrier scan",
+    "restocking_fee": false
+  },
+  "walmart": {
+    "return_window_days": 90,
+    "free_returns": true,
+    "label_provided": "qr_code",
+    "notes": "Electronics 30 days. No restocking fee. In-store or mail.",
+    "refund_processing_days": "5-7 business days",
+    "restocking_fee": false
+  },
+  "target": {
+    "return_window_days": 90,
+    "free_returns": true,
+    "label_provided": "qr_code",
+    "notes": "Electronics 30 days. Target Circle members get 120 days. In-store easier.",
+    "refund_processing_days": "3-5 business days to card",
+    "restocking_fee": false
+  },
+  "bestbuy": {
+    "return_window_days": 15,
+    "free_returns": true,
+    "label_provided": "printable_label",
+    "notes": "15 days standard. 30 days for Best Buy Plus/Total members. Restocking fee 15% on opened items.",
+    "refund_processing_days": "5-7 business days",
+    "restocking_fee": true,
+    "restocking_fee_percent": 15
+  },
+  "costco": {
+    "return_window_days": 90,
+    "free_returns": true,
+    "label_provided": "in_store",
+    "notes": "Electronics 90 days. Mostly unlimited satisfaction guarantee. In-store or online.",
+    "refund_processing_days": "3-5 business days",
+    "restocking_fee": false
+  },
+  "nike": {
+    "return_window_days": 60,
+    "free_returns": true,
+    "label_provided": "qr_code",
+    "notes": "Nike Member extended window. Free returns. Custom items not returnable.",
+    "refund_processing_days": "5-10 business days",
+    "restocking_fee": false
+  },
+  "zara": {
+    "return_window_days": 30,
+    "free_returns": false,
+    "label_provided": "printable_label",
+    "notes": "€3.95 deducted from refund for return shipping. In-store free.",
+    "refund_processing_days": "3-7 business days",
+    "restocking_fee": false
+  },
+  "apple": {
+    "return_window_days": 30,
+    "free_returns": true,
+    "label_provided": "prepaid_label",
+    "notes": "14 days for returns initiated online. Holiday extended to Jan 15. Unopened preferred.",
+    "refund_processing_days": "3-5 business days after received",
+    "restocking_fee": false
+  },
+  "gap": {
+    "return_window_days": 45,
+    "free_returns": true,
+    "label_provided": "qr_code",
+    "notes": "Gap Good Rewards members get 60 days. Online returns free. In-store also accepted.",
+    "refund_processing_days": "5-7 business days",
+    "restocking_fee": false
+  },
+  "homedepot": {
+    "return_window_days": 90,
+    "free_returns": true,
+    "label_provided": "in_store",
+    "notes": "Most items. Major appliances 48 hours. In-store return preferred.",
+    "refund_processing_days": "3-5 business days",
+    "restocking_fee": false
+  },
+  "etsy": {
+    "return_window_days": 30,
+    "free_returns": false,
+    "label_provided": "seller_arranged",
+    "notes": "Return policy varies by seller. Etsy Purchase Protection covers eligible orders.",
+    "refund_processing_days": "Varies by seller, usually 2-7 days",
+    "restocking_fee": false
+  },
+  "shein": {
+    "return_window_days": 45,
+    "free_returns": false,
+    "label_provided": "printable_label",
+    "notes": "First return free, subsequent returns $2.99-$5.99. Refund to Shein Wallet or original method.",
+    "refund_processing_days": "7-14 business days",
+    "restocking_fee": false
+  },
+  "ikea": {
+    "return_window_days": 365,
+    "free_returns": true,
+    "label_provided": "in_store",
+    "notes": "365 days for IKEA Family members. 180 days otherwise. In-store only for large items.",
+    "refund_processing_days": "3-5 business days",
+    "restocking_fee": false
+  },
+  "ulta": {
+    "return_window_days": 60,
+    "free_returns": true,
+    "label_provided": "printable_label",
+    "notes": "Opened makeup acceptable. Beauty Stewards get 90 days.",
+    "refund_processing_days": "5-7 business days",
+    "restocking_fee": false
+  },
+  "sephora": {
+    "return_window_days": 60,
+    "free_returns": true,
+    "label_provided": "printable_label",
+    "notes": "60 days for Beauty Insider members. 30 for non-members. Opened accepted.",
+    "refund_processing_days": "5-10 business days",
+    "restocking_fee": false
+  }
+}
