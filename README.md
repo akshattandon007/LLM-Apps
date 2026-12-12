@@ -17,7 +17,7 @@
 
 |> ## ⭐ App of the Day — December 12, 2026
 > **🍎 ShelfLife** — food storage & shelf-life lookup. Search any common food and get how to store it, how long it lasts in pantry/fridge/freezer, and expert storage tips. Powered by USDA FoodKeeper data, zero dependencies, works fully offline.
-> 📁 [`extensions/shelflife/`](./extensions/shelflife/) · 🔗 `
+> 📁 [`extensions/shelflife/`](./extensions/shelflife/) · 🔗 `cf8ce27`
 
 ---
 
