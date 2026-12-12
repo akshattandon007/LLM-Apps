@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 9, 2026
-> **🎯 TriviaCraft** — Party trivia quiz generator. Pick a topic and difficulty, get a ready-to-read quiz with answers and fun facts. Powered by Open Trivia DB (free, no auth), with optional LLM-enhanced fun facts. Print and play — zero dependencies.
-> 📁 [`ai-agents/triviacraft/`](./ai-agents/triviacraft/) · 🔗 `fdb11cc`
+|> ## ⭐ App of the Day — December 12, 2026
+> **🍎 ShelfLife** — food storage & shelf-life lookup. Search any common food and get how to store it, how long it lasts in pantry/fridge/freezer, and expert storage tips. Powered by USDA FoodKeeper data, zero dependencies, works fully offline.
+> 📁 [`extensions/shelflife/`](./extensions/shelflife/) · 🔗 `
 
 ---
 
@@ -175,7 +175,8 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 - [⚖️ TabCalc](./extensions/tabcalc) — split group expenses and settle debts with minimum transfers. Input via file, inline flags, or interactive stdin. Pure Python stdlib, zero external deps, JSON output mode. 15 tests all passing.
 - [🧾 BillSplice](./extensions/billsplice) — split restaurant/group bills from your terminal. Enter items, assign to people, set tax & tip, get per-person totals. Zero external dependencies, pure Python CLI with interactive and quick modes.
 - [🕵️ SecretScope](./extensions/secretscope) — lightweight secret scanner for API keys, tokens, private keys, and high-entropy secrets. Scan files, staged diffs, or entire directories with 20+ patterns and Shannon entropy detection. Pure Python stdlib, zero dependencies, CI-ready JSON output.
-- [📍 MeetHalf](./extensions/meethalf) — find where to meet someone halfway. Enter two addresses, get the geographic midpoint plus nearby cafes, restaurants, parks, and bars to meet at. Powered by OpenStreetMap Nominatim & Overpass API (free, zero-auth). CLI with JSON output mode.
+|- [📍 MeetHalf](./extensions/meethalf) — find where to meet someone halfway. Enter two addresses, get the geographic midpoint plus nearby cafes, restaurants, parks, and bars to meet at. Powered by OpenStreetMap Nominatim & Overpass API (free, zero-auth). CLI with JSON output mode.
+|- [🍎 ShelfLife](./extensions/shelflife) — food storage & shelf-life lookup. Search any common food (eggs, milk, chicken, avocado...) and get how to store it, how long it lasts in the pantry/fridge/freezer, and expert storage tips. Curated from USDA FoodKeeper public data. Works fully offline, zero dependencies, 25 passing tests.
 
 ---
 
