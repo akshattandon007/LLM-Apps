@@ -1,0 +1,2 @@
+# BillSage — Multi-agent bill optimizer
+# No external dependencies required! Pure Python 3.10+ stdlib only.
