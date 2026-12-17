@@ -179,9 +179,10 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 - [🧾 BillSplice](./extensions/billsplice) — split restaurant/group bills from your terminal. Enter items, assign to people, set tax & tip, get per-person totals. Zero external dependencies, pure Python CLI with interactive and quick modes.
 - [🕵️ SecretScope](./extensions/secretscope) — lightweight secret scanner for API keys, tokens, private keys, and high-entropy secrets. Scan files, staged diffs, or entire directories with 20+ patterns and Shannon entropy detection. Pure Python stdlib, zero dependencies, CI-ready JSON output.
 |- [📍 MeetHalf](./extensions/meethalf) — find where to meet someone halfway. Enter two addresses, get the geographic midpoint plus nearby cafes, restaurants, parks, and bars to meet at. Powered by OpenStreetMap Nominatim & Overpass API (free, zero-auth). CLI with JSON output mode.
-|- [🍎 ShelfLife](./extensions/shelflife) — food storage & shelf-life lookup. Search any common food (eggs, milk, chicken, avocado...) and get how to store it, how long it lasts in the pantry/fridge/freezer, and expert storage tips. Curated from USDA FoodKeeper public data. Works fully offline, zero dependencies, 25 passing tests.
+||- [🍎 ShelfLife](./extensions/shelflife) — food storage & shelf-life lookup. Search any common food (eggs, milk, chicken, avocado...) and get how to store it, how long it lasts in the pantry/fridge/freezer, and expert storage tips. Curated from USDA FoodKeeper public data. Works fully offline, zero dependencies, 25 passing tests.
+||- [🏪 BarcodeLookup](./extensions/barcodelookup) — grocery product info from any barcode. Look up food & consumer products by EAN/UPC barcode via Open Food Facts (free, zero-auth). Single product details or side-by-side comparison mode with nutrition, ingredients, Nutri-Score, NOVA group, and Eco-Score. JSON output for scripting. 15 tests, zero runtime dependencies.
 
----
+|---
 
 ## 📀 RAG (Retrieval Augmented Generation)
 
