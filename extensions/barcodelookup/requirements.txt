@@ -1,0 +1,4 @@
+# BarcodeLookup — no external runtime dependencies
+# Uses only Python stdlib (urllib, json, argparse, os, sys, time)
+# For development/testing:
+pytest>=7.0
