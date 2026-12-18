@@ -15,9 +15,9 @@
 
 </div>
 
-|> ## ⭐ App of the Day — December 13, 2026
-> **📺 PlotLink** — describe any scene you half-remember and find the exact TV episode. RAG over 250K+ show episode summaries from TVmaze, natural-language scene descriptions, semantic search. Free, no API keys needed.
-> 📁 [`rag/plotlink/`](./rag/plotlink/) · 🔗 `e4e649f`
+|> ## ⭐ App of the Day — December 18, 2026
+> **🌿 GreenBudds** — describe your houseplant's symptoms and get an instant diagnosis with causes, treatment, and prevention tips. RAG-powered over 15 curated plant care guides from USDA and extension offices. Fully offline, zero API keys.
+> 📁 [`rag/greenbuds/`](./rag/greenbuds/) · 🔗 `18ade6c`
 
 ---
 
@@ -212,6 +212,7 @@ search, or hybrid — to answer questions grounded in a document corpus.
 |- [🍳 RecipeBox](./rag/recipebox) — RAG over your personal recipe collection. Add recipes by file or interactive input, then ask "what can I make with chicken and rice?" — 3 search modes (semantic/keyword/hybrid), local sentence-transformers + ChromaDB, zero API keys needed.
 |- [🔬 LabelLens](./rag/labellens) — RAG-powered food-ingredient label decoder. Ask "Is caseinate safe for a milk allergy?" or paste any ingredient list — get grounded answers about the FDA Big 9 allergens, hidden sources, and label safety. Built-in allergen knowledge base + Open Food Facts API + optional LLM via OpenRouter. Zero API keys needed for search.
 |- [📺 PlotLink](./rag/plotlink) — describe any scene you half-remember and find the exact TV episode. Index shows from TVmaze (free, no auth, 250K+ shows), then search with natural-language scene descriptions. Uses sentence-transformers + ChromaDB, 100% local. `plotlink index "The Office" && plotlink find "a wedding where the cake gets dropped"`.
+|- [🌿 GreenBudds](./rag/greenbuds) — describe your houseplant's symptoms and get an instant diagnosis with causes, treatment, and prevention tips. RAG-powered over 15 curated plant care guides from USDA and extension offices. Fully offline, sentence-transformers + FAISS, zero API keys. `greenbuds "my monstera has yellow leaves"`
 
 |---
 
