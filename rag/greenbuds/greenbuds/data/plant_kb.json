@@ -1,0 +1,534 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "sources": [
+      "USDA Plant Guide",
+      "extension.org fact sheets",
+      "university ag school databases",
+      "Wikipedia species pages"
+    ],
+    "description": "Curated knowledge base of common houseplant issues with symptoms, causes, and treatments"
+  },
+  "plants": [
+    {
+      "id": "monstera-deliciosa",
+      "name": "Monstera deliciosa",
+      "common_name": "Swiss Cheese Plant",
+      "family": "Araceae",
+      "care_level": "easy",
+      "light_needs": "Bright indirect light",
+      "watering": "Allow top 2 inches of soil to dry between waterings",
+      "humidity": "Moderate to high",
+      "temperature_range": "65-85°F (18-29°C)",
+      "common_issues": [
+        {
+          "symptom": "Yellowing leaves",
+          "causes": ["Overwatering", "Underwatering", "Nutrient deficiency", "Natural aging"],
+          "diagnosis_questions": ["Check soil moisture: is it soggy or bone dry?", "Are the yellow leaves old (bottom) or new (top)?", "Are there any brown spots?"],
+          "treatment": "Adjust watering schedule. Let soil dry out if overwatered. Use well-draining potting mix. Fertilize monthly during growing season with balanced houseplant fertilizer.",
+          "prevention": "Water only when top 2 inches are dry. Ensure pot has drainage holes."
+        },
+        {
+          "symptom": "Brown leaf edges or tips",
+          "causes": ["Low humidity", "Tap water chemicals (fluoride/chlorine)", "Fertilizer burn"],
+          "diagnosis_questions": ["Is the air in the room dry?", "Do you water with tap water?", "Have you fertilized recently?"],
+          "treatment": "Increase humidity with a pebble tray or humidifier. Use distilled or filtered water. Flush soil with distilled water to remove excess salts.",
+          "prevention": "Group plants together to increase humidity. Let tap water sit out 24h before use."
+        },
+        {
+          "symptom": "Drooping or wilting stems",
+          "causes": ["Underwatering", "Root rot from overwatering", "Temperature shock"],
+          "diagnosis_questions": ["Is the soil pulling away from pot edges?", "Does the pot feel very light?", "Has the plant been near a draft?"],
+          "treatment": "Check roots: if mushy and brown, trim and repot in fresh soil. If bone dry, water thoroughly and monitor. Keep away from AC vents and drafts.",
+          "prevention": "Maintain consistent watering schedule. Check soil moisture weekly."
+        },
+        {
+          "symptom": "Leaves not splitting (fenestrations)",
+          "causes": ["Insufficient light", "Young plant", "Nutrient deficiency"],
+          "diagnosis_questions": ["How much light does the plant get?", "Is the plant relatively new/small?", "When was it last fertilized?"],
+          "treatment": "Move to brighter indirect light. Add a moss pole for climbing. Fertilize with balanced fertilizer during growing season.",
+          "prevention": "Provide bright indirect light for at least 6 hours daily."
+        }
+      ],
+      "pests": ["Spider mites", "Mealybugs", "Scale"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "pothos",
+      "name": "Epipremnum aureum",
+      "common_name": "Pothos, Devil's Ivy",
+      "family": "Araceae",
+      "care_level": "very easy",
+      "light_needs": "Low to bright indirect light",
+      "watering": "Allow top inch of soil to dry between waterings",
+      "humidity": "Low to moderate",
+      "temperature_range": "60-85°F (15-29°C)",
+      "common_issues": [
+        {
+          "symptom": "Yellow leaves",
+          "causes": ["Overwatering", "Underwatering", "Too much direct sun"],
+          "diagnosis_questions": ["Are multiple leaves yellowing at once?", "Is the soil wet?", "Is the plant in direct sunlight?"],
+          "treatment": "Trim yellow leaves. Adjust watering. Move to indirect light if in direct sun.",
+          "prevention": "Water only when top inch is dry. Keep in indirect light."
+        },
+        {
+          "symptom": "Leggy growth with few leaves",
+          "causes": ["Insufficient light", "Needs pruning"],
+          "diagnosis_questions": ["Is the plant far from a window?", "Are the vines very long with gaps between leaves?"],
+          "treatment": "Move to brighter location. Prune back long vines to encourage bushier growth. Propagate cuttings in water.",
+          "prevention": "Rotate plant monthly. Prune every 3-4 months."
+        },
+        {
+          "symptom": "Brown crispy leaf tips",
+          "causes": ["Low humidity", "Excess fertilizer", "Fluoride in water"],
+          "diagnosis_questions": ["Is the air dry?", "Have you been fertilizing heavily?", "Do you use tap water?"],
+          "treatment": "Cut off brown tips with clean scissors. Use distilled water. Reduce fertilizer to half strength.",
+          "prevention": "Mist leaves occasionally. Use filtered water."
+        }
+      ],
+      "pests": ["Mealybugs", "Spider mites"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "snake-plant",
+      "name": "Dracaena trifasciata",
+      "common_name": "Snake Plant, Mother-in-Law's Tongue",
+      "family": "Asparagaceae",
+      "care_level": "very easy",
+      "light_needs": "Low to bright indirect light",
+      "watering": "Water sparingly — only when soil is completely dry",
+      "humidity": "Low",
+      "temperature_range": "60-85°F (15-29°C)",
+      "common_issues": [
+        {
+          "symptom": "Mushy, yellowing leaves",
+          "causes": ["Overwatering", "Root rot"],
+          "diagnosis_questions": ["Is the soil wet?", "Are leaves soft and mushy at the base?", "Does the pot have drainage?"],
+          "treatment": "Stop watering immediately. Remove affected leaves. Repot in fresh, well-draining cactus mix. Only water when soil is completely dry — snake plants prefer neglect.",
+          "prevention": "Water every 2-3 weeks in summer, monthly in winter. Use terracotta pots."
+        },
+        {
+          "symptom": "Leaves falling over or flopping",
+          "causes": ["Overwatering", "Too much fertilizer", "Root bound"],
+          "diagnosis_questions": ["How often do you water?", "Has it been fertilized recently?", "Are roots coming out of drainage holes?"],
+          "treatment": "Reduce watering frequency. Stake leaves if needed. Repot if root bound.",
+          "prevention": "Fertilize only once in spring and once in summer. Repot every 2-3 years."
+        },
+        {
+          "symptom": "Brown leaf tips or edges",
+          "causes": ["Fluoride in tap water", "Excess fertilizer", "Cold drafts"],
+          "diagnosis_questions": ["Do you use tap water?", "Have you fertilized recently?", "Is the plant near a drafty window?"],
+          "treatment": "Use distilled water. Flush soil. Move away from cold windows in winter.",
+          "prevention": "Use filtered or rainwater. Keep above 50°F."
+        }
+      ],
+      "pests": ["Mealybugs"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "fiddle-leaf-fig",
+      "name": "Ficus lyrata",
+      "common_name": "Fiddle Leaf Fig",
+      "family": "Moraceae",
+      "care_level": "moderate",
+      "light_needs": "Bright indirect light",
+      "watering": "Water when top 2-3 inches of soil are dry",
+      "humidity": "Moderate to high",
+      "temperature_range": "65-75°F (18-24°C)",
+      "common_issues": [
+        {
+          "symptom": "Brown spots on leaves",
+          "causes": ["Root rot from overwatering", "Underwatering", "Bacterial infection", "Sunburn"],
+          "diagnosis_questions": ["Are brown spots crispy or mushy?", "Is the leaf also yellow around the spot?", "Has the plant been moved recently?"],
+          "treatment": "If crispy = sunburn: move from direct sun. If mushy with yellow halo = root rot: check roots, trim rot, repot. If dry edges = underwater: water thoroughly.",
+          "prevention": "Water consistently. Keep in same spot — Fiddles hate being moved."
+        },
+        {
+          "symptom": "Dropping leaves",
+          "causes": ["Draft or temperature change", "Overwatering", "Underwatering", "Low light"],
+          "diagnosis_questions": ["Has the plant been moved?", "Is it near a drafty window or AC vent?", "How wet is the soil?"],
+          "treatment": "Keep in a stable location away from drafts. Check watering. Ensure bright indirect light. Remove dropped leaves to prevent pests.",
+          "prevention": "Pick a spot and leave it there. Fiddle leaf figs are sensitive to change."
+        },
+        {
+          "symptom": "Leaves turning yellow and dropping from bottom",
+          "causes": ["Overwatering", "Natural aging"],
+          "diagnosis_questions": ["Is the soil staying wet for more than a week?", "Are only the lowest leaves affected?"],
+          "treatment": "Allow soil to dry out between waterings. Ensure pot has good drainage. Remove affected leaves.",
+          "prevention": "Water less frequently in winter. Use well-draining soil."
+        }
+      ],
+      "pests": ["Spider mites", "Scale", "Mealybugs"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "succulent-generic",
+      "name": "Succulents (general)",
+      "common_name": "Succulents",
+      "family": "Various",
+      "care_level": "easy",
+      "light_needs": "Bright direct to indirect light",
+      "watering": "Water thoroughly but infrequently — only when soil is completely dry",
+      "humidity": "Low",
+      "temperature_range": "60-80°F (15-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Mushy, translucent leaves",
+          "causes": ["Overwatering", "Root rot"],
+          "diagnosis_questions": ["Are leaves soft and water-soaked?", "Is the soil still wet from the last watering?", "Does the pot have drainage?"],
+          "treatment": "Stop watering immediately. Remove affected leaves. If stem is mushy, behead the rosette and propagate. Repot in very gritty soil mix (50% perlite/pumice).",
+          "prevention": "Water only when leaves look slightly wrinkled. Use terracotta pots with drainage."
+        },
+        {
+          "symptom": "Stretching (etiolation)",
+          "causes": ["Insufficient light"],
+          "diagnosis_questions": ["Is the plant far from a window?", "Are leaves spaced far apart on the stem?", "Is the plant leaning toward the light source?"],
+          "treatment": "Move to brightest available spot or use a grow light. Behead and replant if severely stretched — the rosette can root and the stem will grow new pups.",
+          "prevention": "Provide at least 6 hours of bright light daily. Rotate pot weekly."
+        },
+        {
+          "symptom": "Shriveled, wrinkled leaves",
+          "causes": ["Underwatering", "Root damage from previous overwatering"],
+          "diagnosis_questions": ["Are leaves soft but not mushy?", "Is the soil bone dry?", "When was it last watered?"],
+          "treatment": "Water thoroughly until water runs out drainage holes. If root damage is suspected, unpot and check roots — trim dead roots and repot.",
+          "prevention": "Water when leaves show slight wrinkling. Adjust frequency based on season."
+        }
+      ],
+      "pests": ["Mealybugs", "Aphids", "Fungus gnats"],
+      "toxicity": "Generally non-toxic"
+    },
+    {
+      "id": "peace-lily",
+      "name": "Spathiphyllum",
+      "common_name": "Peace Lily",
+      "family": "Araceae",
+      "care_level": "easy",
+      "light_needs": "Low to moderate indirect light",
+      "watering": "Keep soil consistently moist — wilts dramatically when thirsty",
+      "humidity": "Moderate to high",
+      "temperature_range": "65-80°F (18-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Drooping, wilted leaves",
+          "causes": ["Underwatering", "Overwatering"],
+          "diagnosis_questions": ["Does the plant perk up after watering?", "Is the soil soggy?", "How long since last watering?"],
+          "treatment": "If soil is dry: water thoroughly — Peace Lilies are dramatic but bounce back quickly. If soil is wet: check for root rot and reduce watering.",
+          "prevention": "Water when top inch of soil feels dry. Don't let it sit in standing water."
+        },
+        {
+          "symptom": "Brown leaf tips",
+          "causes": ["Tap water chemicals", "Low humidity", "Fertilizer burn"],
+          "diagnosis_questions": ["Do you use tap water?", "Is the room dry?", "Have you fertilized recently?"],
+          "treatment": "Use distilled or filtered water. Increase humidity with a pebble tray. Trim brown tips. Flush soil if fertilizer buildup suspected.",
+          "prevention": "Use filtered water. Mist leaves in dry conditions."
+        },
+        {
+          "symptom": "Not flowering",
+          "causes": ["Insufficient light", "Nutrient deficiency", "Pot bound"],
+          "diagnosis_questions": ["How much light does it get?", "When was it last fertilized?", "Are roots circling the pot?"],
+          "treatment": "Move to brighter indirect light. Fertilize with balanced houseplant fertilizer monthly in spring/summer. Repot if root bound.",
+          "prevention": "Provide bright indirect light. Fertilize during growing season."
+        }
+      ],
+      "pests": ["Spider mites", "Mealybugs"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "zz-plant",
+      "name": "Zamioculcas zamiifolia",
+      "common_name": "ZZ Plant, Zanzibar Gem",
+      "family": "Araceae",
+      "care_level": "very easy",
+      "light_needs": "Low to bright indirect light",
+      "watering": "Water sparingly — allow soil to dry completely between waterings",
+      "humidity": "Low",
+      "temperature_range": "60-85°F (15-29°C)",
+      "common_issues": [
+        {
+          "symptom": "Yellowing leaves",
+          "causes": ["Overwatering", "Root rot"],
+          "diagnosis_questions": ["Is the soil wet?", "Are the stems also soft?", "How often do you water?"],
+          "treatment": "Stop watering immediately. Remove yellow leaves. If stems are mushy, unpot and cut away rotted sections. Repot in very well-draining soil.",
+          "prevention": "Water only when soil is bone dry — ZZ plants can go a month without water."
+        },
+        {
+          "symptom": "Drooping stems",
+          "causes": ["Overwatering", "Underwatering", "Temperature too cold"],
+          "diagnosis_questions": ["Is the soil wet or dry?", "Has the plant been exposed to cold?", "Are stems mushy or firm?"],
+          "treatment": "If stems are firm and soil is dry: water. If stems are mushy: root rot — trim and repot. Move away from cold drafts.",
+          "prevention": "Keep above 60°F. Water every 3-4 weeks."
+        }
+      ],
+      "pests": ["Mealybugs", "Spider mites"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "spider-plant",
+      "name": "Chlorophytum comosum",
+      "common_name": "Spider Plant",
+      "family": "Asparagaceae",
+      "care_level": "easy",
+      "light_needs": "Bright indirect light",
+      "watering": "Keep soil lightly moist; allow top inch to dry between waterings",
+      "humidity": "Moderate",
+      "temperature_range": "60-80°F (15-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Brown leaf tips",
+          "causes": ["Fluoride in tap water", "Low humidity", "Fertilizer salts"],
+          "diagnosis_questions": ["Do you use tap water?", "Is the air dry?", "Have you been fertilizing?"],
+          "treatment": "Use distilled water. Trim brown tips at an angle. Flush soil monthly to remove salt buildup.",
+          "prevention": "Use rainwater or distilled water. Allow water to sit 24h before use."
+        },
+        {
+          "symptom": "Pale or faded leaves",
+          "causes": ["Too much direct sun", "Nutrient deficiency"],
+          "diagnosis_questions": ["Is the plant in direct sunlight?", "When was it last fertilized?", "Are the leaves also getting crispy?"],
+          "treatment": "Move to bright indirect light. Fertilize monthly in spring/summer.",
+          "prevention": "Avoid direct afternoon sun. Feed lightly during growing season."
+        },
+        {
+          "symptom": "No spiderettes (babies)",
+          "causes": ["Pot bound (actually good!)", "Low light", "Too much nitrogen fertilizer"],
+          "diagnosis_questions": ["Is the plant in a small pot?", "Does it get enough light?", "Are you using high-nitrogen fertilizer?"],
+          "treatment": "Spider plants produce more babies when slightly root-bound and in bright light. Use a balanced fertilizer, not high-nitrogen.",
+          "prevention": "Keep slightly root-bound for more babies. Provide bright indirect light."
+        }
+      ],
+      "pests": ["Aphids", "Spider mites", "Mealybugs"],
+      "toxicity": "Non-toxic to pets"
+    },
+    {
+      "id": "aloe-vera",
+      "name": "Aloe barbadensis miller",
+      "common_name": "Aloe Vera",
+      "family": "Asphodelaceae",
+      "care_level": "easy",
+      "light_needs": "Bright direct to indirect light",
+      "watering": "Water deeply but infrequently — allow soil to dry completely",
+      "humidity": "Low",
+      "temperature_range": "55-80°F (13-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Mushy, brown leaves",
+          "causes": ["Overwatering", "Root rot"],
+          "diagnosis_questions": ["Are leaves soft and mushy?", "Is the soil wet?", "Does the pot have drainage?"],
+          "treatment": "Stop watering for 2-3 weeks. Remove damaged leaves. If rot has spread to the stem, cut above rot and let callous before replanting in dry cactus mix.",
+          "prevention": "Water only when soil is completely dry (every 2-3 weeks). Use cactus/succulent soil."
+        },
+        {
+          "symptom": "Thin, curling leaves",
+          "causes": ["Underwatering", "Too much shade"],
+          "diagnosis_questions": ["Is the soil bone dry?", "Is the plant in a dark spot?"],
+          "treatment": "Water thoroughly. Move to brighter light. Aloe leaves should be plump and firm.",
+          "prevention": "Water every 2-3 weeks in summer, monthly in winter."
+        }
+      ],
+      "pests": ["Mealybugs", "Scale"],
+      "toxicity": "Toxic to pets if ingested in large quantities"
+    },
+    {
+      "id": "calathea",
+      "name": "Calathea spp.",
+      "common_name": "Calathea, Prayer Plant, Rattlesnake Plant",
+      "family": "Marantaceae",
+      "care_level": "difficult",
+      "light_needs": "Low to moderate indirect light — no direct sun",
+      "watering": "Keep soil consistently moist but not soggy — use distilled water",
+      "humidity": "High (60%+)",
+      "temperature_range": "65-80°F (18-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Crispy brown leaf edges",
+          "causes": ["Low humidity", "Tap water", "Direct sun"],
+          "diagnosis_questions": ["Is the humidity below 50%?", "Do you use tap water?", "Is the plant in direct light?"],
+          "treatment": "Increase humidity with humidifier or pebble tray. Use ONLY distilled or rainwater. Move away from direct light. Trim brown edges.",
+          "prevention": "Calatheas need 60%+ humidity. Always use distilled/rainwater. No direct sun."
+        },
+        {
+          "symptom": "Leaves curling inward",
+          "causes": ["Underwatering", "Low humidity", "Temperature stress"],
+          "diagnosis_questions": ["Is the soil dry?", "Is the humidity low?", "Is the plant near a draft or AC vent?"],
+          "treatment": "Water thoroughly with distilled water. Increase humidity. Move away from drafts. Leaves should uncurl within hours of proper watering.",
+          "prevention": "Check soil moisture every 2-3 days. Maintain consistent humidity."
+        },
+        {
+          "symptom": "Yellow leaves",
+          "causes": ["Overwatering", "Cold draft", "Nutrient deficiency"],
+          "diagnosis_questions": ["Is the soil soggy?", "Is the plant near a cold window?", "When was it last fertilized?"],
+          "treatment": "Let soil dry slightly between waterings. Move away from drafts. Fertilize half-strength monthly in growing season.",
+          "prevention": "Use well-draining potting mix. Keep above 65°F."
+        }
+      ],
+      "pests": ["Spider mites", "Fungus gnats"],
+      "toxicity": "Non-toxic to pets"
+    },
+    {
+      "id": "rubber-plant",
+      "name": "Ficus elastica",
+      "common_name": "Rubber Plant, Rubber Tree",
+      "family": "Moraceae",
+      "care_level": "easy",
+      "light_needs": "Bright indirect light",
+      "watering": "Allow top 2 inches of soil to dry between waterings",
+      "humidity": "Moderate",
+      "temperature_range": "60-80°F (15-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Dropping lower leaves",
+          "causes": ["Overwatering", "Underwatering", "Draft", "Low light"],
+          "diagnosis_questions": ["Is the soil wet or dry?", "Has the plant been moved?", "Is it near a draft?"],
+          "treatment": "Check soil moisture and adjust. Keep away from drafts. Ensure bright indirect light. Don't move it once settled.",
+          "prevention": "Rubber plants hate being moved. Pick a spot with consistent light and temperature."
+        },
+        {
+          "symptom": "Brown, crispy leaf edges",
+          "causes": ["Low humidity", "Underwatering", "Draft"],
+          "diagnosis_questions": ["Is the air dry?", "Is the soil dry?", "Is the plant near an AC vent?"],
+          "treatment": "Increase humidity. Water more frequently. Move away from drafts.",
+          "prevention": "Mist leaves weekly. Group with other plants for humidity."
+        }
+      ],
+      "pests": ["Spider mites", "Scale", "Mealybugs"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "english-ivy",
+      "name": "Hedera helix",
+      "common_name": "English Ivy",
+      "family": "Araliaceae",
+      "care_level": "moderate",
+      "light_needs": "Bright indirect to moderate light",
+      "watering": "Keep soil evenly moist; allow top inch to dry between waterings",
+      "humidity": "Moderate to high",
+      "temperature_range": "50-70°F (10-21°C)",
+      "common_issues": [
+        {
+          "symptom": "Brown, dry leaf edges",
+          "causes": ["Low humidity", "Dry air", "Too much heat"],
+          "diagnosis_questions": ["Is the room dry?", "Is the plant near a heater?", "Are leaves also dropping?"],
+          "treatment": "Increase humidity. Mist regularly. Keep away from heat sources and drafts.",
+          "prevention": "English Ivy prefers cooler temperatures and higher humidity."
+        },
+        {
+          "symptom": "Leggy growth with bare stems",
+          "causes": ["Insufficient light"],
+          "diagnosis_questions": ["Is the plant far from a window?", "Are leaves small and far apart?"],
+          "treatment": "Move to brighter location. Prune back to encourage bushiness.",
+          "prevention": "Provide bright indirect light for at least 4 hours daily."
+        }
+      ],
+      "pests": ["Spider mites", "Aphids", "Scale"],
+      "toxicity": "Toxic to pets and humans if ingested"
+    },
+    {
+      "id": "jade-plant",
+      "name": "Crassula ovata",
+      "common_name": "Jade Plant, Money Tree",
+      "family": "Crassulaceae",
+      "care_level": "easy",
+      "light_needs": "Bright direct to indirect light (at least 4 hours direct)",
+      "watering": "Allow soil to dry completely between waterings",
+      "humidity": "Low",
+      "temperature_range": "55-75°F (13-24°C)",
+      "common_issues": [
+        {
+          "symptom": "Mushy, dropping leaves",
+          "causes": ["Overwatering"],
+          "diagnosis_questions": ["Are leaves soft and mushy?", "Is the soil wet?", "Are leaves falling off at a touch?"],
+          "treatment": "Stop watering immediately. Let soil dry out for 2-3 weeks. Remove mushy leaves. If stem is affected, cut above rot and propagate healthy cuttings.",
+          "prevention": "Water only when leaves look slightly puckered. Use very well-draining succulent mix."
+        },
+        {
+          "symptom": "Wrinkled, shriveled leaves",
+          "causes": ["Underwatering"],
+          "diagnosis_questions": ["Are leaves soft but not mushy?", "Is the soil bone dry?", "Are leaves looking deflated?"],
+          "treatment": "Water thoroughly. Leaves should plump up within 24-48 hours.",
+          "prevention": "Water every 2-3 weeks in summer, monthly in winter."
+        },
+        {
+          "symptom": "Leggy with small leaves",
+          "causes": ["Insufficient light"],
+          "diagnosis_questions": ["Is the plant in a dark spot?", "Are leaves smaller than when you got it?"],
+          "treatment": "Move to brightest window available. Jade plants need direct sun to thrive.",
+          "prevention": "Provide at least 4 hours of direct sunlight daily."
+        }
+      ],
+      "pests": ["Mealybugs", "Spider mites"],
+      "toxicity": "Toxic to pets if ingested"
+    },
+    {
+      "id": "bonsai-generic",
+      "name": "Bonsai (Ficus, Juniper, Chinese Elm)",
+      "common_name": "Bonsai Tree",
+      "family": "Various",
+      "care_level": "difficult",
+      "light_needs": "Bright indirect light (species dependent)",
+      "watering": "Check daily — water when soil surface feels dry; never let it dry out completely",
+      "humidity": "Moderate to high",
+      "temperature_range": "60-75°F (15-24°C)",
+      "common_issues": [
+        {
+          "symptom": "Leaves turning yellow and dropping",
+          "causes": ["Overwatering", "Underwatering", "Draft", "Seasonal change"],
+          "diagnosis_questions": ["Is the soil wet or dry?", "Has it been moved recently?", "Is it near a heater or AC?"],
+          "treatment": "Bonsai need consistent moisture — not too wet, not too dry. Water when top of soil feels dry. Keep away from drafts.",
+          "prevention": "Check soil moisture daily. Bonsai in small pots dry out quickly."
+        },
+        {
+          "symptom": "Brown, crispy leaves",
+          "causes": ["Underwatering", "Low humidity", "Too much direct sun"],
+          "diagnosis_questions": ["Is the soil dry?", "Is the room humidity low?", "Is it in full afternoon sun?"],
+          "treatment": "Water thoroughly. Increase humidity with a humidity tray. Move to filtered light.",
+          "prevention": "Mist daily. Protect from harsh afternoon sun."
+        }
+      ],
+      "pests": ["Spider mites", "Aphids", "Scale", "Fungus gnats"],
+      "toxicity": "Species dependent — some are toxic"
+    },
+    {
+      "id": "orchid-phalaenopsis",
+      "name": "Phalaenopsis",
+      "common_name": "Moth Orchid",
+      "family": "Orchidaceae",
+      "care_level": "moderate",
+      "light_needs": "Bright indirect light — no direct sun",
+      "watering": "Water when roots turn silvery-gray (every 7-10 days)",
+      "humidity": "Moderate to high (50-70%)",
+      "temperature_range": "65-80°F (18-27°C)",
+      "common_issues": [
+        {
+          "symptom": "Yellow leaves",
+          "causes": ["Overwatering", "Too much direct sun", "Natural aging"],
+          "diagnosis_questions": ["Are the roots green or brown/mushy?", "Is the potting medium soggy?", "Is it in direct sunlight?"],
+          "treatment": "If overwatered: let medium dry out completely. Repot in fresh orchid bark if roots are rotting. Move out of direct sun.",
+          "prevention": "Water only when roots are silvery. Use clear pots to monitor root health."
+        },
+        {
+          "symptom": "Wrinkled, leathery leaves",
+          "causes": ["Underwatering", "Root loss"],
+          "diagnosis_questions": ["Are the roots shriveled?", "When was it last watered?", "Does the pot feel very light?"],
+          "treatment": "Water more frequently. If roots are damaged, trim dead roots and repot in fresh bark. Soak the pot for 10 minutes when watering.",
+          "prevention": "Don't let orchids go more than 2 weeks without water."
+        },
+        {
+          "symptom": "Flowers dropping early",
+          "causes": ["Temperature shock", "Draft", "Underwatering", "Ethylene gas from fruit"],
+          "diagnosis_questions": ["Was it recently purchased or moved?", "Is it near a draft or fruit bowl?", "Is the crown (center) mushy?"],
+          "treatment": "Keep in stable temperature (65-75°F). Move away from fruit (ethylene). Maintain consistent watering.",
+          "prevention": "Keep away from drafts, fruit, and temperature fluctuations."
+        }
+      ],
+      "pests": ["Spider mites", "Scale", "Mealybugs"],
+      "toxicity": "Non-toxic to pets"
+    }
+  ],
+  "general_tips": {
+    "watering": "Most houseplants die from overwatering, not underwatering. Always check soil moisture with your finger before watering. Water thoroughly until water drains from the bottom, then empty the saucer.",
+    "light": "Low light = no direct sun, but bright enough to read. Bright indirect = near a window but not in direct rays. Direct sun = in the window's sunbeam.",
+    "humidity": "Most tropical houseplants prefer 40-60% humidity. Increase humidity by: grouping plants together, using a pebble tray, misting, or using a humidifier.",
+    "soil": "Use well-draining potting mix appropriate for each plant type. Cactus/succulent mix for succulents, orchid bark for orchids, all-purpose with perlite for most tropicals.",
+    "fertilizer": "Fertilize only during growing season (spring and summer). Use half-strength balanced liquid fertilizer. Never fertilize a stressed or dry plant.",
+    "repotting": "Repot when roots circle the pot or grow out of drainage holes. Choose a pot 1-2 inches larger. Repot in spring for best results."
+  }
+}
