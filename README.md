@@ -15,9 +15,9 @@
 
 </div>
 
-|> ## ⭐ App of the Day — December 18, 2026
-> **🌿 GreenBudds** — describe your houseplant's symptoms and get an instant diagnosis with causes, treatment, and prevention tips. RAG-powered over 15 curated plant care guides from USDA and extension offices. Fully offline, zero API keys.
-> 📁 [`rag/greenbuds/`](./rag/greenbuds/) · 🔗 `18ade6c`
+> ## ⭐ App of the Day — December 19, 2026
+> **🍳 recipetwist** — give it a classic dish and a target cuisine, it remixes the recipe into a fusion masterpiece. Search 250+ dishes from TheMealDB, pick from 20 world cuisines, get AI-powered remixed ingredients and instructions.
+> 📁 [`ai-agents/recipetwist/`](./ai-agents/recipetwist/) · 🔗 `c172854`
 
 ---
 
@@ -87,8 +87,9 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 |- [👔 What2Wear](./ai-agents/what2wear) — daily outfit suggestions based on live weather. Enter your city, get specific garment recommendations for top, bottom, footwear, outerwear, and accessories — adjusted for rain, snow, wind, UV, and humidity. Pure rule engine, zero LLM calls, powered by Open-Meteo (free, zero-auth).
 ||- [🎯 TriviaCraft](./ai-agents/triviacraft) — party trivia quiz generator. Pick a topic and difficulty, get a ready-to-read quiz with answers and fun facts. Powered by Open Trivia DB (free, no auth), with optional LLM-enhanced fun facts. Print and play — no screens needed. Zero dependencies.
 ||- [🧹 StainsTop](./ai-agents/stainstop) — AI-powered stain removal assistant. Take a photo of a fresh stain and get fabric-specific, step-by-step removal instructions before it sets. Uses GPT-4o/Claude vision to identify stain type and fabric, then looks up treatment from a curated knowledge base of 126+ stain+fabric combinations across 7 fabric groups and 10+ stain types. CLI + optional web UI.
+||- [🍳 recipetwist](./ai-agents/recipetwist) — AI recipe remixer. Give it a classic dish and a target cuisine from 20 world cuisines, it remixes the recipe with new ingredients, instructions, and a fusion name. Powered by TheMealDB (free, zero-auth) and OpenAI-compatible LLMs. Flask web UI, fallback mode works without an API key.
 
----
+|---
 ## 🤖 🤖 Advanced AI Agents
 
 Agent orchestration.

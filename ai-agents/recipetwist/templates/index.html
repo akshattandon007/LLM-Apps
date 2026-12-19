@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>recipetwist — AI Recipe Remixer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #fdf6e3 0%, #f5e6ca 100%);
+            min-height: 100vh;
+            color: #2d2d2d;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #e67e22, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        header p { color: #666; margin-top: 0.5rem; font-size: 1.1rem; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e67e22;
+        }
+        button {
+            background: linear-gradient(135deg, #e67e22, #c0392b);
+            color: white;
+            border: none;
+            padding: 0.85rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            width: 100%;
+        }
+        button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(230,126,34,0.3); }
+        button:active { transform: translateY(0); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .search-results {
+            margin-top: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid #eee;
+            margin-bottom: 0.5rem;
+        }
+        .search-result-item:hover { background: #fdf6e3; }
+        .search-result-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .search-result-item .info { flex: 1; }
+        .search-result-item .name { font-weight: 600; }
+        .search-result-item .meta { font-size: 0.85rem; color: #888; }
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .result-card.visible { display: block; }
+        .result-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .result-card .badge {
+            display: inline-block;
+            background: #f5e6ca;
+            color: #8b5e3c;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .result-card h3 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        .result-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .result-card ul li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .result-card .instructions {
+            line-height: 1.7;
+            color: #444;
+            white-space: pre-line;
+        }
+        .result-card .changes {
+            background: #fdf6e3;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #e67e22;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+        .random-btn {
+            background: transparent;
+            color: #e67e22;
+            border: 2px dashed #e67e22;
+            margin-top: 0.75rem;
+            padding: 0.7rem;
+        }
+        .random-btn:hover {
+            background: #fdf6e3;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #888;
+        }
+        .error-msg {
+            background: #ffeaea;
+            color: #c0392b;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        .llm-notice {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #8d6e00;
+            margin-bottom: 1rem;
+        }
+        footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍳 recipetwist</h1>
+            <p>Give us a classic dish and a target cuisine — we'll remix it into a fusion masterpiece</p>
+        </header>
+
+        {% if not llm_available %}
+        <div class="llm-notice">
+            ⚠️ No LLM API key configured (OPENAI_API_KEY). Running in fallback mode — ingredient swaps only.
+            Set OPENAI_API_KEY in your environment for AI-powered remixes.
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dish-input">Classic Dish</label>
+                    <input type="text" id="dish-input" placeholder="e.g. Tacos, Pizza, Curry..." autocomplete="off">
+                    <div id="search-results" class="search-results"></div>
+                </div>
+                <div class="form-group">
+                    <label for="cuisine-select">Twist It Into</label>
+                    <select id="cuisine-select">
+                        {% for c in cuisines %}
+                        <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button id="remix-btn">🌀 Remix This Dish</button>
+            <button id="random-btn" class="random-btn">🎲 Surprise Me — Random Dish + Cuisine</button>
+        </div>
+
+        <div id="result" class="result-card">
+            <div id="result-content"></div>
+        </div>
+
+        <footer>
+            Powered by TheMealDB &amp; AI · Built for the joy of fusion cooking
+        </footer>
+    </div>
+
+    <script>
+        const dishInput = document.getElementById('dish-input');
+        const searchResults = document.getElementById('search-results');
+        const cuisineSelect = document.getElementById('cuisine-select');
+        const remixBtn = document.getElementById('remix-btn');
+        const randomBtn = document.getElementById('random-btn');
+        const resultDiv = document.getElementById('result');
+        const resultContent = document.getElementById('result-content');
+
+        let selectedDish = '';
+
+        // --- Search autocomplete ---
+        let searchTimeout = null;
+        dishInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const q = this.value.trim();
+            if (q.length < 2) {
+                searchResults.innerHTML = '';
+                return;
+            }
+            searchTimeout = setTimeout(() => searchDishes(q), 300);
+        });
+
+        async function searchDishes(query) {
+            try {
+                const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await resp.json();
+                if (!data.results || data.results.length === 0) {
+                    searchResults.innerHTML = '<div style="padding:0.5rem;color:#888;">No dishes found</div>';
+                    return;
+                }
+                searchResults.innerHTML = data.results.map(d => `
+                    <div class="search-result-item" data-name="${d.name}">
+                        ${d.thumbnail ? `<img src="${d.thumbnail}" alt="${d.name}" onerror="this.style.display='none'">` : '<div style="width:60px;height:60px;background:#f0f0f0;border-radius:8px;"></div>'}
+                        <div class="info">
+                            <div class="name">${d.name}</div>
+                            <div class="meta">${d.area} · ${d.category}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.search-result-item').forEach(el => {
+                    el.addEventListener('click', function() {
+                        selectedDish = this.dataset.name;
+                        dishInput.value = selectedDish;
+                        searchResults.innerHTML = '';
+                    });
+                });
+            } catch (e) {
+                searchResults.innerHTML = '<div style="color:#c0392b;">Search failed</div>';
+            }
+        }
+
+        // --- Remix ---
+        remixBtn.addEventListener('click', async function() {
+            const dish = dishInput.value.trim() || selectedDish;
+            const cuisine = cuisineSelect.value;
+            if (!dish) {
+                dishInput.focus();
+                return;
+            }
+            await doRemix(dish, cuisine);
+        });
+
+        randomBtn.addEventListener('click', async function() {
+            const cuisines = Array.from(cuisineSelect.options).map(o => o.value);
+            const randomCuisine = cuisines[Math.floor(Math.random() * cuisines.length)];
+            cuisineSelect.value = randomCuisine;
+            await doRemixRandom(randomCuisine);
+        });
+
+        async function doRemix(dish, cuisine) {
+            setLoading(true);
+            resultDiv.classList.remove('visible');
+            try {
+                const resp = await fetch('/api/remix', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({dish, cuisine})
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showError(data.error || 'Remix failed');
+                    return;
+                }
+                showResult(data);
+            } catch (e) {
+                showError('Network error — is the server running?');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function doRemixRandom(cuisine) {
+            setLoading(true);
+            resultDiv.classList.remove('visible');
+            try {
+                const resp = await fetch('/api/remix-random', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({cuisine})
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    showError(data.error || 'Random remix failed');
+                    return;
+                }
+                showResult(data);
+            } catch (e) {
+                showError('Network error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function showResult(data) {
+            resultContent.innerHTML = `
+                <h2>${data.new_name}</h2>
+                <div class="badge">${data.target_cuisine} twist on ${data.original_name} (${data.original_area})</div>
+                <span class="badge" style="background:#e8f5e9;color:#2e7d32;">Difficulty: ${data.difficulty}</span>
+
+                <h3>🛒 Ingredients</h3>
+                <ul>
+                    ${data.new_ingredients.map(i => `<li><span>${i.name}</span><span>${i.measure}</span></li>`).join('')}
+                </ul>
+
+                <h3>📝 Instructions</h3>
+                <div class="instructions">${data.new_instructions}</div>
+
+                <div class="changes">💡 ${data.changes_summary}</div>
+            `;
+            resultDiv.classList.add('visible');
+            resultDiv.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+
+        function showError(msg) {
+            resultContent.innerHTML = `<div class="error-msg">❌ ${msg}</div>`;
+            resultDiv.classList.add('visible');
+        }
+
+        function setLoading(loading) {
+            remixBtn.disabled = loading;
+            randomBtn.disabled = loading;
+            remixBtn.textContent = loading ? '🌀 Remixing...' : '🌀 Remix This Dish';
+        }
+
+        // Enter key triggers remix
+        dishInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') remixBtn.click();
+        });
+    </script>
+</body>
+</html>
