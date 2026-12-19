@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 19, 2026
 > **🍳 recipetwist** — give it a classic dish and a target cuisine, it remixes the recipe into a fusion masterpiece. Search 250+ dishes from TheMealDB, pick from 20 world cuisines, get AI-powered remixed ingredients and instructions.
-> 📁 [`ai-agents/recipetwist/`](./ai-agents/recipetwist/) · 🔗 `c172854`
+> 📁 [`ai-agents/recipetwist/`](./ai-agents/recipetwist/) · 🔗 `5549ceb`
 
 ---
 
