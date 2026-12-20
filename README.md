@@ -118,6 +118,7 @@ Agent orchestration.
 |- [🐾 PetMinder](./advanced-ai-agents/petminder) — multi-agent pet care coordinator. 4 specialist agents (DietCheck, MedTracker, EmergencyPrep, SitterBrief) collaborate to check food toxicity, build medication schedules, locate emergency vets, and generate comprehensive pet-sitting guides. Free, zero-auth APIs (Nominatim, Overpass, Wikipedia). CLI + interactive mode.
 ||- [📦 Return Pilot](./advanced-ai-agents/return-pilot) — multi-agent return tracking & label generation. Email Parser → Policy Lookup → Calendar Agent → Label Generator → Refund Tracker collaborate to track purchase deadlines, generate QR-code return labels, set reminders, and chase refunds. Ships with 15 retailer policies. No external API keys required for basic features.
 ||- [📋 BillSage](./advanced-ai-agents/BillSage) — multi-agent bill optimizer. Bill Scanner → Market Comparer → Savings Calculator → Negotiator collaborate to parse your bills, find better rates, calculate annual savings, and draft retention scripts with competitor leverage. CLI-first, zero external dependencies, Python stdlib only.
+|- [🔒 SpoilerFree](./advanced-ai-agents/spoilerfree) — multi-agent spoiler detection & redaction system. TrackerAgent manages your watch progress, ScannerAgent checks text against TVMaze episode/cast data, and SpoilerGuardAgent redacts major spoilers or adds warnings. Protects you from unwatched episode reveals, character death spoilers, and plot summaries. Free, zero-auth APIs (TVMaze).
 
 |---
 
