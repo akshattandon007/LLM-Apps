@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 22, 2026
 > **🔌 PortMatch** — Find the right travel plug adapter and voltage converter for any destination. Tell it where you're going and what devices you're bringing — get the exact plug adapter list and voltage compatibility check. 228 countries, works offline, zero deps.
-> 📁 [`extensions/portmatch/`](./extensions/portmatch/) · 🔗 `new`
+> 📁 [`extensions/portmatch/`](./extensions/portmatch/) · 🔗 `8d094aa`
 
 ---
 
