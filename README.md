@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 21, 2026
-> **🌊 TideTime** — NOAA coastal tide predictions MCP server. Ask "what time is low tide in Charleston tomorrow?" and get high/low tide tables, tidal range, and current water levels for 60+ US coastal stations. Free, zero-auth, no API key needed.
-> 📁 [`mcp-agents/tidetime/`](./mcp-agents/tidetime/) · 🔗 `40d0bed`
+> ## ⭐ App of the Day — December 22, 2026
+> **🔌 PortMatch** — Find the right travel plug adapter and voltage converter for any destination. Tell it where you're going and what devices you're bringing — get the exact plug adapter list and voltage compatibility check. 228 countries, works offline, zero deps.
+> 📁 [`extensions/portmatch/`](./extensions/portmatch/) · 🔗 `new`
 
 ---
 
@@ -184,6 +184,7 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 |- [📍 MeetHalf](./extensions/meethalf) — find where to meet someone halfway. Enter two addresses, get the geographic midpoint plus nearby cafes, restaurants, parks, and bars to meet at. Powered by OpenStreetMap Nominatim & Overpass API (free, zero-auth). CLI with JSON output mode.
 ||- [🍎 ShelfLife](./extensions/shelflife) — food storage & shelf-life lookup. Search any common food (eggs, milk, chicken, avocado...) and get how to store it, how long it lasts in the pantry/fridge/freezer, and expert storage tips. Curated from USDA FoodKeeper public data. Works fully offline, zero dependencies, 25 passing tests.
 ||- [🏪 BarcodeLookup](./extensions/barcodelookup) — grocery product info from any barcode. Look up food & consumer products by EAN/UPC barcode via Open Food Facts (free, zero-auth). Single product details or side-by-side comparison mode with nutrition, ingredients, Nutri-Score, NOVA group, and Eco-Score. JSON output for scripting. 15 tests, zero runtime dependencies.
+|- [🔌 PortMatch](./extensions/portmatch) — find the right travel plug adapter and voltage converter for any destination. Enter destination + devices, get plug types needed and voltage compatibility. 228 countries, works offline, pure Python stdlib. 22 tests all passing.
 
 |---
 
