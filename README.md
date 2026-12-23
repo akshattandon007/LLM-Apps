@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 22, 2026
-> **🔌 PortMatch** — Find the right travel plug adapter and voltage converter for any destination. Tell it where you're going and what devices you're bringing — get the exact plug adapter list and voltage compatibility check. 228 countries, works offline, zero deps.
-> 📁 [`extensions/portmatch/`](./extensions/portmatch/) · 🔗 `8d094aa`
+> ## ⭐ App of the Day — December 23, 2026
+> **🎓 courseRAG** — Semantic search over MIT OpenCourseWare. Ask "which courses cover Fourier transforms with practical examples?" and get ranked courses with descriptions and URLs. RAG-powered over 500+ MIT OCW courses. Free, zero-auth, no API keys needed.
+> 📁 [`rag/courseRAG/`](./rag/courseRAG/) · 🔗 `{{COMMIT_SHA}}`
 
 ---
 
@@ -217,6 +217,7 @@ search, or hybrid — to answer questions grounded in a document corpus.
 |- [🔬 LabelLens](./rag/labellens) — RAG-powered food-ingredient label decoder. Ask "Is caseinate safe for a milk allergy?" or paste any ingredient list — get grounded answers about the FDA Big 9 allergens, hidden sources, and label safety. Built-in allergen knowledge base + Open Food Facts API + optional LLM via OpenRouter. Zero API keys needed for search.
 |- [📺 PlotLink](./rag/plotlink) — describe any scene you half-remember and find the exact TV episode. Index shows from TVmaze (free, no auth, 250K+ shows), then search with natural-language scene descriptions. Uses sentence-transformers + ChromaDB, 100% local. `plotlink index "The Office" && plotlink find "a wedding where the cake gets dropped"`.
 |- [🌿 GreenBudds](./rag/greenbuds) — describe your houseplant's symptoms and get an instant diagnosis with causes, treatment, and prevention tips. RAG-powered over 15 curated plant care guides from USDA and extension offices. Fully offline, sentence-transformers + FAISS, zero API keys. `greenbuds "my monstera has yellow leaves"`
+|- [🎓 courseRAG](./rag/courseRAG) — semantic search over MIT OpenCourseWare. Ask "which courses cover Fourier transforms with practical examples?" and get ranked courses with descriptions, departments, and URLs. RAG-powered: fetches from the free MIT OCW API, chunks and embeds with sentence-transformers, searches via FAISS. CLI-first, zero API keys needed.
 
 |---
 
