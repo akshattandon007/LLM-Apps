@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 23, 2026
 > **🎓 courseRAG** — Semantic search over MIT OpenCourseWare. Ask "which courses cover Fourier transforms with practical examples?" and get ranked courses with descriptions and URLs. RAG-powered over 500+ MIT OCW courses. Free, zero-auth, no API keys needed.
-> 📁 [`rag/courseRAG/`](./rag/courseRAG/) · 🔗 `{{COMMIT_SHA}}`
+> 📁 [`rag/courseRAG/`](./rag/courseRAG/) · 🔗 `e4785fe`
 
 ---
 
