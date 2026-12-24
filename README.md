@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 23, 2026
-> **🎓 courseRAG** — Semantic search over MIT OpenCourseWare. Ask "which courses cover Fourier transforms with practical examples?" and get ranked courses with descriptions and URLs. RAG-powered over 500+ MIT OCW courses. Free, zero-auth, no API keys needed.
-> 📁 [`rag/courseRAG/`](./rag/courseRAG/) · 🔗 `e4785fe`
+> ## ⭐ App of the Day — December 24, 2026
+> **🍞 ToastMaster** — AI speech coach for high-stakes moments. Paste your wedding toast, eulogy, or best-man speech, get a structured critique with tone/length/authenticity scores, flagged lines, and intelligent rewrites. Flask web UI, fallback mode works without an API key.
+> 📁 [`ai-agents/toastmaster/`](./ai-agents/toastmaster/) · 🔗 `5f796aa`
 
 ---
 
@@ -88,6 +88,7 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 ||- [🎯 TriviaCraft](./ai-agents/triviacraft) — party trivia quiz generator. Pick a topic and difficulty, get a ready-to-read quiz with answers and fun facts. Powered by Open Trivia DB (free, no auth), with optional LLM-enhanced fun facts. Print and play — no screens needed. Zero dependencies.
 ||- [🧹 StainsTop](./ai-agents/stainstop) — AI-powered stain removal assistant. Take a photo of a fresh stain and get fabric-specific, step-by-step removal instructions before it sets. Uses GPT-4o/Claude vision to identify stain type and fabric, then looks up treatment from a curated knowledge base of 126+ stain+fabric combinations across 7 fabric groups and 10+ stain types. CLI + optional web UI.
 ||- [🍳 recipetwist](./ai-agents/recipetwist) — AI recipe remixer. Give it a classic dish and a target cuisine from 20 world cuisines, it remixes the recipe with new ingredients, instructions, and a fusion name. Powered by TheMealDB (free, zero-auth) and OpenAI-compatible LLMs. Flask web UI, fallback mode works without an API key.
+|- [🍞 ToastMaster](./ai-agents/toastmaster) — AI speech coach for high-stakes moments. Paste your wedding toast, eulogy, or best-man speech, get a structured critique with tone/length/authenticity scores, flagged lines, and intelligent rewrites. Flask web UI, fallback mode works without an API key.
 
 |---
 ## 🤖 🤖 Advanced AI Agents
