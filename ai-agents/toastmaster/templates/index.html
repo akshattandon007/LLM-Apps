@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToastMaster — AI Speech Critique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface-2: #24243a;
+      --border: #2e2e48;
+      --text: #e8e8f0;
+      --text-muted: #8888a0;
+      --accent: #f0c040;
+      --accent-glow: #f0c04033;
+      --green: #40d080;
+      --red: #e06060;
+      --orange: #e0a040;
+      --radius: 12px;
+    }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 24px 20px; }
+    header { text-align: center; padding: 40px 0 32px; }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f0c040, #e8a030);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { color: var(--text-muted); margin-top: 8px; font-size: 0.95rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      transition: border-color 0.2s;
+    }
+    select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    textarea { resize: vertical; min-height: 180px; }
+    select { cursor: pointer; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f0c040, #e8a030);
+      color: #0f0f13;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--accent-glow); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn .spinner { display: none; width: 18px; height: 18px; border: 2px solid #0f0f1380; border-top-color: #0f0f13; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .btn.loading .spinner { display: inline-block; }
+    .btn.loading .btn-text { opacity: 0.7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    #results { display: none; }
+    #results.visible { display: block; }
+    .score-ring {
+      width: 100px; height: 100px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 2.2rem; font-weight: 700;
+      border: 6px solid var(--border);
+    }
+    .score-ring.good { border-color: var(--green); color: var(--green); }
+    .score-ring.ok { border-color: var(--orange); color: var(--orange); }
+    .score-ring.bad { border-color: var(--red); color: var(--red); }
+    .score-section { text-align: center; margin-bottom: 24px; }
+    .verdict {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 16px;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .metric {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .metric .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .metric .value { font-size: 1.1rem; font-weight: 600; margin-top: 4px; }
+    .metric .detail { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .flag-item, .rewrite-item {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--border);
+    }
+    .flag-item.critical { border-left-color: var(--red); }
+    .flag-item.moderate { border-left-color: var(--orange); }
+    .flag-item.minor { border-left-color: var(--accent); }
+    .flag-item .line { font-weight: 600; margin-bottom: 4px; }
+    .flag-item .issue { font-size: 0.9rem; color: var(--text-muted); }
+    .flag-item .suggestion { font-size: 0.85rem; color: var(--green); margin-top: 4px; }
+    .rewrite-item .original { text-decoration: line-through; color: var(--red); margin-bottom: 4px; }
+    .rewrite-item .rewritten { color: var(--green); font-weight: 600; margin-bottom: 4px; }
+    .rewrite-item .reason { font-size: 0.85rem; color: var(--text-muted); }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .badge.critical { background: var(--red); color: #fff; }
+    .badge.moderate { background: var(--orange); color: #0f0f13; }
+    .badge.minor { background: var(--accent); color: #0f0f13; }
+    .error-banner {
+      background: var(--red); color: #fff; padding: 12px 16px;
+      border-radius: 8px; margin-bottom: 16px; display: none;
+    }
+    .error-banner.visible { display: block; }
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .strengths {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    }
+    .strength-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+    }
+    h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍞 ToastMaster</h1>
+      <p>AI speech coach for wedding toasts, eulogies, best-man speeches &amp; more</p>
+    </header>
+
+    <div class="card">
+      <label for="occasion">Occasion</label>
+      <select id="occasion">
+        <option value="">— Select occasion (optional) —</option>
+        <option value="Wedding toast">Wedding toast</option>
+        <option value="Best man speech">Best man speech</option>
+        <option value="Maid of honor speech">Maid of honor speech</option>
+        <option value="Eulogy / Memorial">Eulogy / Memorial</option>
+        <option value="Retirement send-off">Retirement send-off</option>
+        <option value="Award acceptance">Award acceptance</option>
+        <option value="Graduation speech">Graduation speech</option>
+        <option value="Birthday toast">Birthday toast</option>
+        <option value="Company all-hands">Company all-hands</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <label for="speech">Your Speech Draft</label>
+      <textarea id="speech" placeholder="Paste your speech draft here... (min 20 characters)"></textarea>
+    </div>
+
+    <div id="error" class="error-banner"></div>
+
+    <button class="btn" id="critique-btn" onclick="critique()">
+      <span class="spinner"></span>
+      <span class="btn-text">✨ Critique My Speech</span>
+    </button>
+
+    <div id="results">
+      <div class="score-section" id="score-section"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <h2>📊 Analysis</h2>
+      <div class="metric-grid" id="metrics"></div>
+
+      <h2>💪 Strengths</h2>
+      <div class="strengths" id="strengths"></div>
+
+      <h2>🚩 Flagged Lines</h2>
+      <div id="flags"></div>
+
+      <h2>✏️ Suggested Rewrites</h2>
+      <div id="rewrites"></div>
+    </div>
+
+    <footer>
+      Built in a day. Powered by AI. Not responsible for bombed toasts.
+    </footer>
+  </div>
+
+  <script>
+    async function critique() {
+      const speech = document.getElementById('speech').value.trim();
+      const occasion = document.getElementById('occasion').value;
+      const btn = document.getElementById('critique-btn');
+      const error = document.getElementById('error');
+      const results = document.getElementById('results');
+
+      error.className = 'error-banner';
+      results.className = '';
+      results.style.display = 'none';
+
+      if (!speech || speech.length < 20) {
+        error.textContent = 'Please write at least 20 characters.';
+        error.className = 'error-banner visible';
+        return;
+      }
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/critique', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ speech, occasion }),
+        });
+        const data = await resp.json();
+
+        if (data.error) {
+          error.textContent = data.error;
+          error.className = 'error-banner visible';
+          btn.classList.remove('loading');
+          btn.disabled = false;
+          return;
+        }
+
+        renderResults(data);
+        results.style.display = 'block';
+        results.className = 'visible';
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        error.textContent = 'Network error — check your connection and try again.';
+        error.className = 'error-banner visible';
+      }
+
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+
+    function renderResults(data) {
+      // Score ring
+      const score = data.overall_score || 0;
+      const scoreSection = document.getElementById('score-section');
+      const cls = score >= 7 ? 'good' : score >= 4 ? 'ok' : 'bad';
+      scoreSection.innerHTML = `
+        <div class="score-ring ${cls}">${score}/10</div>
+      `;
+
+      // Verdict
+      document.getElementById('verdict').textContent = data.overall_verdict || '';
+
+      // Metrics
+      const metrics = document.getElementById('metrics');
+      const tone = data.tone || {};
+      const length = data.length || {};
+      const auth = data.authenticity || {};
+
+      metrics.innerHTML = `
+        <div class="metric">
+          <div class="label">Tone</div>
+          <div class="value">${tone.label || 'N/A'}</div>
+          <div class="detail">${tone.detail || ''}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Length</div>
+          <div class="value">${length.estimated_minutes || '?'} min · ${length.words || '?'} words</div>
+          <div class="detail">${length.assessment || ''}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Authenticity</div>
+          <div class="value">${auth.score || '?'}/10</div>
+          <div class="detail">${auth.detail || ''}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Audience Fit</div>
+          <div class="value">${(data.audience_fit && data.audience_fit.score) || '?'}/10</div>
+          <div class="detail">${(data.audience_fit && data.audience_fit.detail) || ''}</div>
+        </div>
+      `;
+
+      // Strengths
+      const strengths = document.getElementById('strengths');
+      strengths.innerHTML = (data.strengths || []).map(s =>
+        `<span class="strength-tag">✨ ${s}</span>`
+      ).join('');
+
+      // Flags
+      const flags = document.getElementById('flags');
+      const flagData = data.flagged_lines || [];
+      if (flagData.length === 0) {
+        flags.innerHTML = '<p style="color: var(--text-muted);">No issues flagged — looks clean!</p>';
+      } else {
+        flags.innerHTML = flagData.map(f => {
+          const sev = f.severity || 'minor';
+          return `
+            <div class="flag-item ${sev}">
+              <div class="line">"${escapeHtml(f.line)}" <span class="badge ${sev}">${sev}</span></div>
+              <div class="issue">${escapeHtml(f.issue)}</div>
+              <div class="suggestion">💡 ${escapeHtml(f.suggestion || '')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Rewrites
+      const rewrites = document.getElementById('rewrites');
+      const rewriteData = data.rewrites || [];
+      if (rewriteData.length === 0) {
+        rewrites.innerHTML = '<p style="color: var(--text-muted);">No rewrites suggested.</p>';
+      } else {
+        rewrites.innerHTML = rewriteData.map(r => `
+          <div class="rewrite-item">
+            <div class="original">❌ ${escapeHtml(r.original)}</div>
+            <div class="rewritten">✅ ${escapeHtml(r.rewritten)}</div>
+            <div class="reason">${escapeHtml(r.reason || '')}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
