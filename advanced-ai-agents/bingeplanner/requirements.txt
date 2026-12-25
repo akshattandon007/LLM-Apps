@@ -1,0 +1,3 @@
+# BingePlanner — Multi-Agent Watch Party Coordinator
+# No external dependencies beyond Python 3.10+ stdlib
+# Uses TVMaze API (zero-auth, free) via urllib
