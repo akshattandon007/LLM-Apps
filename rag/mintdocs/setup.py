@@ -18,18 +18,18 @@ setup(
     include_package_data=True,
     python_requires=">=3.10",
     install_requires=[
-        "httpx>=0.27.0",
+        "httpx>=0.28.1,
     ],
     extras_require={
         "full": [
-            "sentence-transformers>=2.2.0",
-            "faiss-cpu>=1.7.0",
-            "numpy>=1.24.0",
+            "sentence-transformers>=3.4.1,
+            "faiss-cpu>=1.10.0,
+            "numpy>=2.5.5,
         ],
         "dev": [
-            "pytest>=7.0.0",
+            "pytest>=9.2.0,
             "pytest-httpx>=0.30.0",
-            "httpx>=0.27.0",
+            "httpx>=0.28.1,
         ],
     },
     entry_points={

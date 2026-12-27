@@ -1,2 +1,2 @@
-sentence-transformers>=3.0.0
-numpy>=1.26.0
+sentence-transformers>=3.4.1
+numpy>=2.5.5

@@ -14,11 +14,11 @@ setup(
     url="https://github.com/akshattandon007/LLM-Apps",
     packages=find_packages(),
     install_requires=[
-        "httpx>=0.27.0",
+        "httpx>=0.28.1,
     ],
     extras_require={
         "dev": [
-            "pytest>=7.0.0",
+            "pytest>=9.2.0,
             "pytest-httpx>=0.30.0",
         ],
     },

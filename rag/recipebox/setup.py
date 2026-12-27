@@ -13,12 +13,12 @@ setup(
     },
     python_requires=">=3.10",
     install_requires=[
-        "sentence-transformers>=2.2.0",
-        "chromadb>=0.4.0",
-        "rich>=13.0.0",
-        "pyyaml>=6.0",
+        "sentence-transformers>=3.4.1,
+        "chromadb>=1.15.0,
+        "rich>=15.0.0,
+        "pyyaml>=6.0.5,
     ],
     extras_require={
-        "openai": ["openai>=1.0.0"],
+        "openai": ["openai>=1.58.1],
     },
 )

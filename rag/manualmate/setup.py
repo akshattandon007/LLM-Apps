@@ -7,11 +7,11 @@ setup(
     packages=find_packages(),
     python_requires=">=3.10",
     install_requires=[
-        "click>=8.1.0",
-        "openai>=1.0.0",
-        "numpy>=1.24.0",
-        "pypdf>=4.0.0",
-        "python-dotenv>=1.0.0",
-        "rich>=13.0.0",
+        "click>=8.1.8,
+        "openai>=1.58.1,
+        "numpy>=2.5.5,
+        "pypdf>=5.1.0,
+        "python-dotenv>=1.1.0,
+        "rich>=15.0.0,
     ],
 )

@@ -1,6 +1,6 @@
 mcp[cli]>=1.0.0,<2.0.0
-fastapi>=0.115.0
-uvicorn>=0.30.0
-pydantic>=2.7.0
-python-dotenv>=1.0.1
-pytest>=8.0.0
+fastapi>=0.168.0
+uvicorn>=0.56.0
+pydantic>=2.14.4
+python-dotenv>=1.1.0
+pytest>=9.2.0

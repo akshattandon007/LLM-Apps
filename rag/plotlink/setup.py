@@ -7,9 +7,9 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     install_requires=[
-        "click>=8.0",
-        "sentence-transformers>=2.2.0",
-        "chromadb>=0.4.0",
+        "click>=8.1.8,
+        "sentence-transformers>=3.4.1,
+        "chromadb>=1.15.0,
     ],
     entry_points={
         "console_scripts": [

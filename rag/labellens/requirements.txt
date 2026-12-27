@@ -1,8 +1,8 @@
 # LabelLens — Dependencies
 # Install: pip install -r requirements.txt
 
-sentence-transformers>=3.0.0
-chromadb>=1.5.0
-requests>=2.32.0
-openai>=1.42.0
-numpy>=1.26.0
+sentence-transformers>=3.4.1
+chromadb>=1.15.0
+requests>=2.34.2
+openai>=1.58.1
+numpy>=2.5.5

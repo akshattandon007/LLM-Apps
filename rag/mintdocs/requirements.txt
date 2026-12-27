@@ -1,5 +1,5 @@
 # Core
-httpx>=0.28.0
+httpx>=0.28.1
 
 # Full mode (RAG with real embeddings)
 # Install with: pip install mintdocs[full]  OR  pip install -r requirements-full.txt
@@ -8,5 +8,5 @@ httpx>=0.28.0
 # numpy>=1.24.0
 
 # Dev / Testing
-pytest>=8.0.0
-pytest-httpx>=0.30.0
+pytest>=9.2.0
+pytest-httpx>=0.36.2

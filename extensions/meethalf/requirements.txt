@@ -1,3 +1,2 @@
 geopy>=2.4.1, <3.0
-geopy>=2.4,<3.0
-requests>=2.32.3, <3.0requests>=2.32.0, <3.0
+requests>=2.34.2, <3.0requests>=2.32.0, <3.0

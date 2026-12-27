@@ -1,5 +1,4 @@
-httpx>=0.28.0
-sentence-transformers>=6.0.0
-numpy>=2.0.0
-openai>=1.42.0
-rich>=13.7.0
+httpx>=0.28.1
+numpy>=2.5.5
+openai>=1.58.1
+rich>=15.0.0
