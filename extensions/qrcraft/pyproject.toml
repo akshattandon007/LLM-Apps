@@ -5,8 +5,8 @@ description = "QR code toolkit — generate and decode QR codes from the termina
 requires-python = ">=3.10"
 dependencies = [
     "qrcode[pil]>=7.0",
-    "Pillow>=10.0",
-    "requests>=2.28",
+    "Pillow>=11.0.0",
+    "requests>=2.32.0",
 ]
 
 [project.scripts]

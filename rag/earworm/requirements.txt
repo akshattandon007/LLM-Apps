@@ -2,14 +2,14 @@
 #
 # Core deps
 streamlit>=1.28.0
-sentence-transformers>=2.6.0
-faiss-cpu>=1.7.4
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
 feedparser>=6.0.10
-requests>=2.31.0
-numpy>=1.24.0
+requests>=2.32.0
+numpy>=1.26.0
 
 # Optional: audio transcription
 # openai-whisper>=20231117
 
 # Dev
-pytest>=7.4.0
+pytest>=8.0.0

@@ -10,10 +10,10 @@ authors = [{name = "AI HUB Daily"}]
 license = {text = "MIT"}
 requires-python = ">=3.10"
 dependencies = [
-    "sentence-transformers>=2.2.0",
-    "chromadb>=0.4.0",
-    "rich>=13.0.0",
-    "pyyaml>=6.0",
+    "sentence-transformers>=3.0.0",
+    "chromadb>=1.5.0",
+    "rich>=13.7.0",
+    "pyyaml>=6.0.1",
 ]
 
 [project.optional-dependencies]
