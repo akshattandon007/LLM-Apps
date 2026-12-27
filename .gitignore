@@ -4,3 +4,8 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
+*.test_fix*
+batch5-ideas*
+check_types*
+debug_*
+test_write_check*
