@@ -11,7 +11,7 @@
   "dependencies": {
     "daisyui": "^5.7.9",
     "next": "^16.0.0",
-    "openai": "^4.104.0",
+    "openai": "^7.82.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
