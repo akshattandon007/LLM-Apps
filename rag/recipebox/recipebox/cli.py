@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .indexer import RandomEmbeddingProvider, RecipeIndex, SentenceTransformerProvider
 from .models import Recipe, RecipeCollection
-from .storage import load_recipes, save_recipes, import_recipes_from_directory
-from .indexer import RecipeIndex, SentenceTransformerProvider, RandomEmbeddingProvider
 from .search import RecipeSearch
+from .storage import import_recipes_from_directory, load_recipes, save_recipes
 
 
 def _get_search(recipes: RecipeCollection, demo: bool = False):
@@ -21,7 +21,9 @@ def _get_search(recipes: RecipeCollection, demo: bool = False):
         try:
             provider = SentenceTransformerProvider()
         except ImportError:
-            print("⚠  sentence-transformers not available, using demo mode (random embeddings)")
+            print(
+                "⚠  sentence-transformers not available, using demo mode (random embeddings)"
+            )
             provider = RandomEmbeddingProvider()
     index = RecipeIndex(provider=provider)
     index.index_recipes(recipes)
@@ -34,6 +36,7 @@ def cmd_add(args):
 
     if args.file:
         from .models import recipe_from_text, recipe_from_yaml
+
         path = Path(args.file)
         if not path.exists():
             print(f"❌ File not found: {args.file}")
@@ -60,7 +63,9 @@ def cmd_add(args):
         print("  Instructions (one line, or leave blank):")
         instructions = input("    ").strip()
         cuisine = input("  Cuisine (e.g. Italian, Thai): ").strip()
-        meal_type = input("  Meal type (breakfast/lunch/dinner/snack/dessert): ").strip()
+        meal_type = input(
+            "  Meal type (breakfast/lunch/dinner/snack/dessert): "
+        ).strip()
         recipe = Recipe(
             title=title,
             ingredients=ingredients,
@@ -146,7 +151,9 @@ def cmd_interactive(args):
     """Interactive Q&A mode."""
     recipes = load_recipes(args.data_dir)
     if not recipes.recipes:
-        print("📭 Your recipe collection is empty. Add recipes first with `recipebox add`.")
+        print(
+            "📭 Your recipe collection is empty. Add recipes first with `recipebox add`."
+        )
         return
 
     searcher = _get_search(recipes)
@@ -168,11 +175,19 @@ def cmd_interactive(args):
             print(f"\n{result}\n")
         elif query.lower().startswith("stats"):
             stats = searcher.stats()
-            print(f"  📊 {stats['total']} recipes · {stats['cuisines']} cuisines · {stats['meal_types']} meal types")
-            print(f"  ⏱ Avg prep time: {stats['avg_prep_time']} min · {stats['total_ingredients']} total ingredients\n")
+            print(
+                f"  📊 {stats['total']} recipes · {stats['cuisines']} cuisines · {stats['meal_types']} meal types"
+            )
+            print(
+                f"  ⏱ Avg prep time: {stats['avg_prep_time']} min · {stats['total_ingredients']} total ingredients\n"
+            )
         elif query.lower().startswith("cuisines"):
             cuisines = searcher.list_cuisines()
-            print(f"  🌍 {', '.join(cuisines)}\n" if cuisines else "  No cuisines tagged.\n")
+            print(
+                f"  🌍 {', '.join(cuisines)}\n"
+                if cuisines
+                else "  No cuisines tagged.\n"
+            )
         elif query.lower().startswith("tags"):
             tags = searcher.list_tags()
             print(f"  🏷️ {', '.join(tags)}\n" if tags else "  No tags.\n")
@@ -212,7 +227,14 @@ def cmd_demo(args):
     samples = [
         Recipe(
             title="Classic Margherita Pizza",
-            ingredients=["Pizza dough", "San Marzano tomatoes", "Fresh mozzarella", "Fresh basil", "Extra virgin olive oil", "Salt"],
+            ingredients=[
+                "Pizza dough",
+                "San Marzano tomatoes",
+                "Fresh mozzarella",
+                "Fresh basil",
+                "Extra virgin olive oil",
+                "Salt",
+            ],
             instructions="Stretch dough, spread crushed tomatoes, add mozzarella slices, bake at 450°F for 12 min, top with basil.",
             cuisine="Italian",
             meal_type="dinner",
@@ -223,7 +245,15 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Thai Green Curry",
-            ingredients=["Coconut milk", "Green curry paste", "Chicken thighs", "Bamboo shoots", "Thai basil", "Fish sauce", "Jasmine rice"],
+            ingredients=[
+                "Coconut milk",
+                "Green curry paste",
+                "Chicken thighs",
+                "Bamboo shoots",
+                "Thai basil",
+                "Fish sauce",
+                "Jasmine rice",
+            ],
             instructions="Sauté curry paste, add coconut milk and chicken, simmer 25 min, add bamboo shoots, serve over rice.",
             cuisine="Thai",
             meal_type="dinner",
@@ -234,7 +264,14 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Overnight Oats",
-            ingredients=["Rolled oats", "Greek yogurt", "Almond milk", "Chia seeds", "Maple syrup", "Blueberries"],
+            ingredients=[
+                "Rolled oats",
+                "Greek yogurt",
+                "Almond milk",
+                "Chia seeds",
+                "Maple syrup",
+                "Blueberries",
+            ],
             instructions="Mix all ingredients, refrigerate overnight, top with blueberries before serving.",
             cuisine="American",
             meal_type="breakfast",
@@ -245,7 +282,18 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Chicken Tikka Masala",
-            ingredients=["Chicken breast", "Yogurt", "Garam masala", "Turmeric", "Cumin", "Tomato puree", "Cream", "Onion", "Ginger", "Garlic"],
+            ingredients=[
+                "Chicken breast",
+                "Yogurt",
+                "Garam masala",
+                "Turmeric",
+                "Cumin",
+                "Tomato puree",
+                "Cream",
+                "Onion",
+                "Ginger",
+                "Garlic",
+            ],
             instructions="Marinate chicken in yogurt+spices, grill, simmer in tomato-cream sauce with onions for 20 min.",
             cuisine="Indian",
             meal_type="dinner",
@@ -256,7 +304,15 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Avocado Toast",
-            ingredients=["Sourdough bread", "Avocado", "Cherry tomatoes", "Lemon juice", "Salt", "Pepper", "Red pepper flakes"],
+            ingredients=[
+                "Sourdough bread",
+                "Avocado",
+                "Cherry tomatoes",
+                "Lemon juice",
+                "Salt",
+                "Pepper",
+                "Red pepper flakes",
+            ],
             instructions="Toast bread, mash avocado, spread on toast, top with halved tomatoes, lemon, salt, and pepper.",
             cuisine="American",
             meal_type="breakfast",
@@ -267,7 +323,16 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Miso Ramen",
-            ingredients=["Ramen noodles", "Miso paste", "Chicken broth", "Soft-boiled egg", "Chashu pork", "Green onions", "Nori", "Corn"],
+            ingredients=[
+                "Ramen noodles",
+                "Miso paste",
+                "Chicken broth",
+                "Soft-boiled egg",
+                "Chashu pork",
+                "Green onions",
+                "Nori",
+                "Corn",
+            ],
             instructions="Boil broth with miso paste, cook noodles, assemble with toppings in bowl.",
             cuisine="Japanese",
             meal_type="dinner",
@@ -278,7 +343,14 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Banana Pancakes",
-            ingredients=["Banana", "Eggs", "Oats", "Baking powder", "Cinnamon", "Honey"],
+            ingredients=[
+                "Banana",
+                "Eggs",
+                "Oats",
+                "Baking powder",
+                "Cinnamon",
+                "Honey",
+            ],
             instructions="Mash banana, mix with other ingredients, cook on griddle 3 min per side, drizzle honey.",
             cuisine="American",
             meal_type="breakfast",
@@ -289,7 +361,13 @@ def cmd_demo(args):
         ),
         Recipe(
             title="Strawberry Spinach Smoothie",
-            ingredients=["Spinach", "Strawberries", "Banana", "Almond milk", "Flax seeds"],
+            ingredients=[
+                "Spinach",
+                "Strawberries",
+                "Banana",
+                "Almond milk",
+                "Flax seeds",
+            ],
             instructions="Blend all ingredients until smooth, serve immediately.",
             cuisine="American",
             meal_type="breakfast",
@@ -334,8 +412,12 @@ def build_parser():
         prog="recipebox",
         description="🍳 RecipeBox — RAG over your personal recipe collection",
     )
-    parser.add_argument("--data-dir", help="Custom data directory (default: ~/.recipebox)")
-    parser.add_argument("--version", action="version", version=f"RecipeBox v{__version__}")
+    parser.add_argument(
+        "--data-dir", help="Custom data directory (default: ~/.recipebox)"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"RecipeBox v{__version__}"
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -354,19 +436,29 @@ def build_parser():
 
     # search
     p_search = sub.add_parser("search", help="Search recipes")
-    p_search.add_argument("query", help="Search query (ingredients, cuisine, meal type, etc.)")
-    p_search.add_argument("--mode", choices=["semantic", "keyword", "hybrid"], default="hybrid")
+    p_search.add_argument(
+        "query", help="Search query (ingredients, cuisine, meal type, etc.)"
+    )
+    p_search.add_argument(
+        "--mode", choices=["semantic", "keyword", "hybrid"], default="hybrid"
+    )
     p_search.add_argument("--top-k", type=int, default=10)
     p_search.set_defaults(func=cmd_search)
 
     # interactive
-    sub.add_parser("interactive", aliases=["i", "chat"], help="Interactive Q&A mode").set_defaults(func=cmd_interactive)
+    sub.add_parser(
+        "interactive", aliases=["i", "chat"], help="Interactive Q&A mode"
+    ).set_defaults(func=cmd_interactive)
 
     # stats
-    sub.add_parser("stats", help="Show collection statistics").set_defaults(func=cmd_stats)
+    sub.add_parser("stats", help="Show collection statistics").set_defaults(
+        func=cmd_stats
+    )
 
     # demo
-    sub.add_parser("demo", help="Run demo with sample recipes").set_defaults(func=cmd_demo)
+    sub.add_parser("demo", help="Run demo with sample recipes").set_defaults(
+        func=cmd_demo
+    )
 
     return parser
 

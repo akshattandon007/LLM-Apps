@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from src.models import College
 from src.scorecard import search_colleges
 
 
@@ -64,18 +63,27 @@ async def find_colleges(
         return f"No colleges found matching {criteria}. Try broadening your search."
 
     lines: list[str] = []
-    lines.append(f"Found {len(results)} college(s):")
-    lines.append("")
+    lines.extend((f"Found {len(results)} college(s):", ""))
 
     for i, c in enumerate(results, 1):
-        lines.append(f"{i}. {c.name} — {c.city}, {c.state}")
-        lines.append(f"   Net price: {_format_money(c.net_price)}")
-        lines.append(f"   Tuition: ${c.tuition_in_state:,}/yr in-state" if c.tuition_in_state else "   Tuition (in-state): N/A")
-        lines.append(f"   Graduation rate: {_format_pct(c.graduation_rate)}")
-        lines.append(f"   Median earnings (10 yrs): {_format_money(c.median_earnings)}")
-        lines.append(f"   Enrollment: {_format_size(c.enrollment_size)} ({c.enrollment_size:,})" if c.enrollment_size else "   Enrollment: N/A")
+        lines.extend(
+            (
+                f"{i}. {c.name} — {c.city}, {c.state}",
+                f"   Net price: {_format_money(c.net_price)}",
+                f"   Tuition: ${c.tuition_in_state:,}/yr in-state"
+                if c.tuition_in_state
+                else "   Tuition (in-state): N/A",
+                f"   Graduation rate: {_format_pct(c.graduation_rate)}",
+                f"   Median earnings (10 yrs): {_format_money(c.median_earnings)}",
+                f"   Enrollment: {_format_size(c.enrollment_size)} ({c.enrollment_size:,})"
+                if c.enrollment_size
+                else "   Enrollment: N/A",
+            )
+        )
         if c.programs:
-            lines.append(f"   Programs: {', '.join(c.programs[:5])}{'…' if len(c.programs) > 5 else ''}")
+            lines.append(
+                f"   Programs: {', '.join(c.programs[:5])}{'…' if len(c.programs) > 5 else ''}"
+            )
         lines.append("")
 
     return "\n".join(lines)

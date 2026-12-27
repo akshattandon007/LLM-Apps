@@ -106,7 +106,7 @@ PATTERNS: list[tuple[str, re.Pattern, str, str]] = [
     (
         "Twilio / SendGrid / Mailgun Key",
         re.compile(
-            r"(?i)(SG\.[0-9a-zA-Z\-_]{22,68}|key-[0-9a-zA-Z]{32})"
+            r"(?i)(SG\.[0-9a-zA-Z\-_]{22,68}|key-[0-9a-zA-Z]{32})",
         ),
         "HIGH",
         "SendGrid API key or Mailgun API key — email service access.",

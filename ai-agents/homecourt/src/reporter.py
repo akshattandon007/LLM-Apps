@@ -43,18 +43,24 @@ def format_verdict(verdict: Verdict) -> str:
 
     # ── Dissenting opinion ───────────────────────────────────────────────
     if verdict.dissenting_opinion:
-        lines.append(_SEPARATOR)
-        lines.append("  DISSENTING OPINION")
-        lines.append(_SEPARATOR)
-        lines.append(f"  💬 {verdict.dissenting_opinion}")
-        lines.append("")
+        lines.extend(
+            (
+                _SEPARATOR,
+                "  DISSENTING OPINION",
+                _SEPARATOR,
+                f"  💬 {verdict.dissenting_opinion}",
+                "",
+            )
+        )
 
     # ── Footer ───────────────────────────────────────────────────────────
-    lines.append(
-        "  — This verdict is binding in the court of friendship.     —"
+    lines.extend(
+        (
+            "  — This verdict is binding in the court of friendship.     —",
+            "  — Share freely. Appeal fees: one snack per party.  —",
+            "",
+        )
     )
-    lines.append("  — Share freely. Appeal fees: one snack per party.  —")
-    lines.append("")
 
     return "\n".join(lines)
 

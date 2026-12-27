@@ -1,22 +1,18 @@
-"""
-LabelLens — Unit Tests
-"""
+"""LabelLens — Unit Tests"""
 
 import os
 import sys
-import tempfile
 import unittest
 
 # Add parent to path so imports work
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config import Config
 from data_sources import (
     BIG_9_ALLERGENS,
     COMMON_INGREDIENTS,
     build_allergen_corpus,
-    search_off_products,
     extract_ingredients,
+    search_off_products,
 )
 
 
@@ -32,8 +28,10 @@ class TestAllergenKnowledgeBase(unittest.TestCase):
         required = {"common_names", "hidden_sources", "notes", "fda_labeling"}
         for name, info in BIG_9_ALLERGENS.items():
             with self.subTest(allergen=name):
-                self.assertTrue(required.issubset(info.keys()),
-                                f"{name} missing: {required - info.keys()}")
+                self.assertTrue(
+                    required.issubset(info.keys()),
+                    f"{name} missing: {required - info.keys()}",
+                )
 
     def test_each_allergen_has_common_names(self):
         """Each allergen should list at least 3 common names."""

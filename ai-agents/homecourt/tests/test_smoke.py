@@ -6,9 +6,9 @@ No API key or network call is required.
 
 from src.court import run_simulated_demo
 from src.jurors import render_verdict
-from src.personas import PERSONAS, PERSONA_MAP, get_persona
-from src.reporter import format_verdict
 from src.models import Verdict
+from src.personas import PERSONA_MAP, PERSONAS, get_persona
+from src.reporter import format_verdict
 
 
 class TestPersonas:
@@ -58,7 +58,9 @@ class TestJurors:
             assert len(verdict.reasoning) > 20
 
     def test_different_cases_have_different_case_names(
-        self, sushi_vs_pizza, text_mom_now_vs_later
+        self,
+        sushi_vs_pizza,
+        text_mom_now_vs_later,
     ):
         """Different cases produce verdicts with different case names."""
         v1 = render_verdict(sushi_vs_pizza, "zen_master", mode="simulate")

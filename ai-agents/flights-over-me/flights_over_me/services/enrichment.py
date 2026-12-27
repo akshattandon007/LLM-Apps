@@ -57,7 +57,8 @@ class EnrichmentClient:
     async def _get_json(self, url: str) -> dict | None:
         try:
             resp = await self._http.get(
-                url, headers={"User-Agent": self._s.user_agent}
+                url,
+                headers={"User-Agent": self._s.user_agent},
             )
         except httpx.HTTPError as exc:
             logger.debug("adsbdb request failed: %s", exc)
@@ -77,7 +78,7 @@ class EnrichmentClient:
             return cached or None  # cached "" sentinel means "looked up, nothing"
 
         data = await self._get_json(
-            f"{self._s.adsbdb_base_url}/callsign/{callsign}"
+            f"{self._s.adsbdb_base_url}/callsign/{callsign}",
         )
         route = None
         flightroute = (data or {}).get("response", {}).get("flightroute")
@@ -96,7 +97,8 @@ class EnrichmentClient:
         return route
 
     async def aircraft_for_icao24(
-        self, icao24: str | None
+        self,
+        icao24: str | None,
     ) -> tuple[str | None, str | None]:
         """Return ``(aircraft_type, registration)`` for a transponder address."""
         if not icao24:
@@ -106,7 +108,7 @@ class EnrichmentClient:
             return cached  # type: ignore[return-value]
 
         data = await self._get_json(
-            f"{self._s.adsbdb_base_url}/aircraft/{icao24}"
+            f"{self._s.adsbdb_base_url}/aircraft/{icao24}",
         )
         aircraft = (data or {}).get("response", {}).get("aircraft")
         result: tuple[str | None, str | None] = (None, None)

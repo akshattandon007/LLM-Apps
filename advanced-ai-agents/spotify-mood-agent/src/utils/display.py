@@ -1,17 +1,11 @@
-"""
-Rich terminal output for the mood report.
-"""
+"""Rich terminal output for the mood report."""
 
 from __future__ import annotations
-
-import json
 
 from rich.console import Console
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
-from rich import box
-from rich.text import Text
 
 from src.spotify.models import MoodReport
 
@@ -67,7 +61,7 @@ def print_report(report: MoodReport, format: str = "rich") -> None:
     )
     console.print(
         f"  Analysed [bold]{report.tracks_analysed}[/bold] tracks "
-        f"from the last [dim]{duration_str}[/dim]"
+        f"from the last [dim]{duration_str}[/dim]",
     )
     console.print()
 

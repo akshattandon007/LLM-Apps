@@ -1,12 +1,10 @@
-"""
-Base agent class with shared Anthropic client and web search support.
-"""
+"""Base agent class with shared Anthropic client and web search support."""
 
-import os
 import json
+import os
 import time
+
 import anthropic
-from typing import Optional
 
 
 class BaseAgent:
@@ -26,8 +24,8 @@ class BaseAgent:
         self,
         system: str,
         messages: list,
-        tools: Optional[list] = None,
-        max_tokens: int = None,
+        tools: list | None = None,
+        max_tokens: int | None = None,
         retries: int = 3,
     ) -> anthropic.types.Message:
         """Call the Anthropic API with automatic retry on rate limit errors."""
@@ -45,7 +43,9 @@ class BaseAgent:
                 return self.client.messages.create(**kwargs)
             except anthropic.RateLimitError:
                 wait = 60 * (attempt + 1)  # 60s, 120s, 180s
-                print(f"\n  ⏳ Rate limit hit. Waiting {wait}s before retry ({attempt + 1}/{retries})...")
+                print(
+                    f"\n  ⏳ Rate limit hit. Waiting {wait}s before retry ({attempt + 1}/{retries})..."
+                )
                 time.sleep(wait)
                 if attempt == retries - 1:
                     raise
@@ -70,9 +70,7 @@ class BaseAgent:
                 if line.strip().startswith("```"):
                     inside = not inside
                     continue
-                if inside or not any(
-                    text.strip().startswith("```") for text in [line]
-                ):
+                if inside or not any(text.strip().startswith("```") for text in [line]):
                     json_lines.append(line)
             text = "\n".join(json_lines)
         return json.loads(text.strip())

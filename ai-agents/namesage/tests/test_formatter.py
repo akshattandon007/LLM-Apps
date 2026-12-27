@@ -1,7 +1,6 @@
 """Tests for the NameSage formatter module."""
 
 from typing import Any
-from unittest.mock import patch
 
 from namesage.formatter import print_profile
 

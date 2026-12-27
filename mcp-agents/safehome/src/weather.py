@@ -47,15 +47,19 @@ def get_active_alerts(lat: float, lon: float) -> list[dict]:
     alerts = []
     for f in features:
         props = f.get("properties") or {}
-        alerts.append({
-            "headline": props.get("headline") or "Unknown",
-            "event": props.get("event") or "",
-            "severity": props.get("severity") or "",
-            "urgency": props.get("urgency") or "",
-            "instruction": props.get("instruction") or "",
-            "areaDesc": props.get("areaDesc") or "",
-            "expires": (props.get("expires") or "")[:19] if props.get("expires") else "",
-        })
+        alerts.append(
+            {
+                "headline": props.get("headline") or "Unknown",
+                "event": props.get("event") or "",
+                "severity": props.get("severity") or "",
+                "urgency": props.get("urgency") or "",
+                "instruction": props.get("instruction") or "",
+                "areaDesc": props.get("areaDesc") or "",
+                "expires": (props.get("expires") or "")[:19]
+                if props.get("expires")
+                else "",
+            }
+        )
 
     _alerts_cache[cache_key] = alerts
     return alerts
@@ -75,14 +79,18 @@ def get_alerts_for_state(state_code: str) -> list[dict]:
     alerts = []
     for f in features[:30]:  # cap at 30
         props = f.get("properties") or {}
-        alerts.append({
-            "headline": props.get("headline") or "Unknown",
-            "event": props.get("event") or "",
-            "severity": props.get("severity") or "",
-            "urgency": props.get("urgency") or "",
-            "areaDesc": props.get("areaDesc") or "",
-            "expires": (props.get("expires") or "")[:19] if props.get("expires") else "",
-        })
+        alerts.append(
+            {
+                "headline": props.get("headline") or "Unknown",
+                "event": props.get("event") or "",
+                "severity": props.get("severity") or "",
+                "urgency": props.get("urgency") or "",
+                "areaDesc": props.get("areaDesc") or "",
+                "expires": (props.get("expires") or "")[:19]
+                if props.get("expires")
+                else "",
+            }
+        )
     return alerts
 
 
@@ -122,8 +130,14 @@ def get_forecast(lat: float, lon: float) -> dict | None:
 
     # Extract relevant fields
     result = {
-        "location": (points_data.get("properties") or {}).get("relativeLocation", {}).get("properties", {}).get("city", ""),
-        "state": (points_data.get("properties") or {}).get("relativeLocation", {}).get("properties", {}).get("state", ""),
+        "location": (points_data.get("properties") or {})
+        .get("relativeLocation", {})
+        .get("properties", {})
+        .get("city", ""),
+        "state": (points_data.get("properties") or {})
+        .get("relativeLocation", {})
+        .get("properties", {})
+        .get("state", ""),
         "forecast_zone": (points_data.get("properties") or {}).get("forecastZone", ""),
         "periods": [
             {
@@ -162,7 +176,7 @@ def format_alerts(alerts: list[dict]) -> str:
         lines.append(
             f"- **{a.get('event')}** — Severity: {a.get('severity')} "
             f"(Urgency: {a.get('urgency')})\n"
-            f"  {a.get('headline')[:150]}"
+            f"  {a.get('headline')[:150]}",
         )
         if a.get("instruction"):
             lines.append(f"  _Instruction:_ {a.get('instruction')[:200]}")
@@ -191,6 +205,6 @@ def format_forecast(forecast: dict) -> str:
         unit = p.get("tempUnit", "F")
         lines.append(
             f"- **{p.get('name')}**: {temp}{unit}, {p.get('shortForecast')}  "
-            f"(Wind: {p.get('windSpeed')} {p.get('windDirection')})"
+            f"(Wind: {p.get('windSpeed')} {p.get('windDirection')})",
         )
     return "\n".join(lines)

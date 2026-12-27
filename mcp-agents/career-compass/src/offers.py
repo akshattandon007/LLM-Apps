@@ -13,12 +13,21 @@ from .models import JobOffer, OfferComparisonResult
 def _total_comp(offer: JobOffer) -> float:
     """Calculate total annual compensation for a job offer."""
     base = offer.base_salary
-    signing_annualized = offer.signing_bonus / 4 if offer.signing_bonus else 0  # amortize over 4 years
+    signing_annualized = (
+        offer.signing_bonus / 4 if offer.signing_bonus else 0
+    )  # amortize over 4 years
     annual_bonus = offer.base_salary * (offer.annual_bonus_target / 100)
     equity = offer.equity_value
     relocation_annualized = offer.relocation / 3 if offer.relocation else 0
     benefits = offer.health_benefits_value
-    return base + signing_annualized + annual_bonus + equity + relocation_annualized + benefits
+    return (
+        base
+        + signing_annualized
+        + annual_bonus
+        + equity
+        + relocation_annualized
+        + benefits
+    )
 
 
 def compare_offer(
@@ -45,6 +54,7 @@ def compare_offer(
 
     Returns:
         OfferComparisonResult with total compensation and purchasing power.
+
     """
     offer = JobOffer(
         base_salary=salary,
@@ -61,14 +71,20 @@ def compare_offer(
     # Cost-of-living adjustment
     col = find_cost_of_living(location) if location else None
     col_index = col.index if col else 100.0
-    purchasing_power = round(total * (100.0 / col_index), 2) if col_index != 100.0 else total
+    purchasing_power = (
+        round(total * (100.0 / col_index), 2) if col_index != 100.0 else total
+    )
 
     breakdown = {
         "base_salary": salary,
-        "annualized_signing": round(offer.signing_bonus / 4, 2) if offer.signing_bonus else 0.0,
+        "annualized_signing": round(offer.signing_bonus / 4, 2)
+        if offer.signing_bonus
+        else 0.0,
         "target_annual_bonus": round(salary * (annual_bonus_pct / 100), 2),
         "annual_equity": equity,
-        "annualized_relocation": round(offer.relocation / 3, 2) if offer.relocation else 0.0,
+        "annualized_relocation": round(offer.relocation / 3, 2)
+        if offer.relocation
+        else 0.0,
         "health_benefits_estimate": offer.health_benefits_value,
     }
 

@@ -11,7 +11,9 @@ RECALLS_URL = "https://api.nhtsa.gov/recalls/recallsByVehicle"
 
 
 def _simulate(query: VehicleQuery, error: str) -> RecallReport:
-    seed = int(hashlib.sha256(f"{query.make}{query.model}".lower().encode()).hexdigest(), 16)
+    seed = int(
+        hashlib.sha256(f"{query.make}{query.model}".lower().encode()).hexdigest(), 16
+    )
     if seed % 3 == 0:  # simulate a recall-free vehicle ~1/3 of the time
         return RecallReport(recalls=[], source="simulated", error=error)
     return RecallReport(

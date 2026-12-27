@@ -53,10 +53,16 @@ def synthesize(
     """
     client = _get_synthesizer_client()
     if client is not None:
-        return client.synthesize(query, sub_questions, search_results, extracted, cross_ref)
+        return client.synthesize(
+            query, sub_questions, search_results, extracted, cross_ref
+        )
 
     return _synthesize_heuristic(
-        query, sub_questions, search_results, extracted, cross_ref,
+        query,
+        sub_questions,
+        search_results,
+        extracted,
+        cross_ref,
     )
 
 
@@ -71,7 +77,9 @@ def _synthesize_heuristic(
     citation_index = _build_citation_index(extracted)
     all_citations: list[str] = []
     for content in extracted:
-        all_citations.append(f"[{citation_index[content.url]}] {content.title} — {content.url}")
+        all_citations.append(
+            f"[{citation_index[content.url]}] {content.title} — {content.url}"
+        )
 
     # Build a map: source_type -> content snippets
     source_text: dict[str, list[str]] = defaultdict(list)
@@ -87,7 +95,7 @@ def _synthesize_heuristic(
     background_items = []
     for st in ["web", "arxiv"]:
         for snippet in source_text.get(st, []):
-            background_items.append(snippet)
+            background_items.append(snippet)  # noqa: PERF402
     if background_items:
         body = "\n\n".join(background_items[:5])
         citations = []
@@ -95,17 +103,19 @@ def _synthesize_heuristic(
             idx = citation_index.get(content.url)
             if idx:
                 citations.append(f"[{idx}]")
-        sections.append(ReportSection(
-            heading="Background & Key Facts",
-            body=body,
-            citations=list(set(citations)),
-        ))
+        sections.append(
+            ReportSection(
+                heading="Background & Key Facts",
+                body=body,
+                citations=list(set(citations)),
+            )
+        )
 
     # --- Current State section ---
     state_items = []
     for st in ["arxiv", "blog", "web"]:
         for snippet in source_text.get(st, []):
-            state_items.append(snippet)
+            state_items.append(snippet)  # noqa: PERF402
     if state_items:
         body = "\n\n".join(state_items[:5])
         citations = []
@@ -113,11 +123,13 @@ def _synthesize_heuristic(
             idx = citation_index.get(content.url)
             if idx:
                 citations.append(f"[{idx}]")
-        sections.append(ReportSection(
-            heading="Current State of Research & Development",
-            body=body,
-            citations=list(set(citations)),
-        ))
+        sections.append(
+            ReportSection(
+                heading="Current State of Research & Development",
+                body=body,
+                citations=list(set(citations)),
+            )
+        )
 
     # --- Controversies / Debates section ---
     controversy_items = []
@@ -129,25 +141,31 @@ def _synthesize_heuristic(
                 controversy_items.append(f"**Counterpoint**: {c_text}")
     if not controversy_items:
         controversy_items.append(
-            "No significant contradictions were identified across the reviewed sources."
+            "No significant contradictions were identified across the reviewed sources.",
         )
-    sections.append(ReportSection(
-        heading="Controversies & Debates",
-        body="\n\n".join(controversy_items[:6]),
-        citations=[],
-    ))
+    sections.append(
+        ReportSection(
+            heading="Controversies & Debates",
+            body="\n\n".join(controversy_items[:6]),
+            citations=[],
+        )
+    )
 
     # --- Consensus section ---
     consensus_body = ""
     if cross_ref.consensus_points:
         consensus_body = "\n\n".join(cross_ref.consensus_points[:5])
     else:
-        consensus_body = "No strong consensus signals were detected across the reviewed sources."
-    sections.append(ReportSection(
-        heading="Consensus & Widely Accepted Findings",
-        body=consensus_body,
-        citations=[],
-    ))
+        consensus_body = (
+            "No strong consensus signals were detected across the reviewed sources."
+        )
+    sections.append(
+        ReportSection(
+            heading="Consensus & Widely Accepted Findings",
+            body=consensus_body,
+            citations=[],
+        )
+    )
 
     # --- Gaps section ---
     gaps_body = ""
@@ -155,31 +173,35 @@ def _synthesize_heuristic(
         gaps_body = "\n\n".join(f"- {g}" for g in cross_ref.gaps[:5])
     else:
         gaps_body = "No significant research gaps were explicitly flagged in the reviewed sources."
-    sections.append(ReportSection(
-        heading="Research Gaps & Open Questions",
-        body=gaps_body,
-        citations=[],
-    ))
+    sections.append(
+        ReportSection(
+            heading="Research Gaps & Open Questions",
+            body=gaps_body,
+            citations=[],
+        )
+    )
 
     # --- Executive summary ---
     summary_parts = [
-        f"Research was conducted across {len(extracted)} sources "
-        f"({len(search_results.get(SourceType.WEB, []))} web, "
-        f"{len(search_results.get(SourceType.ARXIV, []))} arXiv, "
-        f"{len(search_results.get(SourceType.HN, []))} HN, "
-        f"{len(search_results.get(SourceType.BLOG, []))} blog)."
+        (
+            f"Research was conducted across {len(extracted)} sources "
+            f"({len(search_results.get(SourceType.WEB, []))} web, "
+            f"{len(search_results.get(SourceType.ARXIV, []))} arXiv, "
+            f"{len(search_results.get(SourceType.HN, []))} HN, "
+            f"{len(search_results.get(SourceType.BLOG, []))} blog)."
+        ),
     ]
     if cross_ref.consensus_points:
         summary_parts.append(
-            f"{len(cross_ref.consensus_points)} areas of consensus were identified."
+            f"{len(cross_ref.consensus_points)} areas of consensus were identified.",
         )
     if cross_ref.contradictions:
         summary_parts.append(
-            f"{len(cross_ref.contradictions)} contradictions were flagged for further investigation."
+            f"{len(cross_ref.contradictions)} contradictions were flagged for further investigation.",
         )
     if cross_ref.gaps:
         summary_parts.append(
-            f"{len(cross_ref.gaps)} research gaps were noted."
+            f"{len(cross_ref.gaps)} research gaps were noted.",
         )
 
     return ResearchReport(

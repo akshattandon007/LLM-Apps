@@ -7,18 +7,15 @@ discover activities across all 475+ NPS units (parks, monuments, historic sites)
 from __future__ import annotations
 
 import logging
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from mcp.server import Server, NotificationOptions
-from mcp.server.models import InitializationOptions
 import mcp.server.stdio
-import mcp.types as types
-
+from dotenv import load_dotenv
+from mcp import types
+from mcp.server import Server
+from src.models import Campground, Park, ParkAlert
 from src.nps import NPSClient
-from src.models import Park, ParkAlert, Campground, ParkEvent
 
 env_path = Path(__file__).parent / ".env"
 if env_path.exists():
@@ -87,15 +84,16 @@ async def _search_parks(
 ) -> str:
     """Search for national parks by name, state, or keyword."""
     async with NPSClient() as client:
-        parks = await client.search_parks(query=query, state_code=state_code, limit=limit)
+        parks = await client.search_parks(
+            query=query, state_code=state_code, limit=limit
+        )
 
     if not parks:
         return "No parks found matching your criteria."
 
     parts = [f"Found **{len(parks)}** park(s):\n"]
     for p in parks:
-        parts.append(_park_to_text(p))
-        parts.append("---")
+        parts.extend((_park_to_text(p), "---"))
     return "\n".join(parts)
 
 
@@ -163,16 +161,20 @@ async def _get_park_alerts(park_code: str | None = None, limit: int = 20) -> str
         msg = f"for **{park_code.upper()}**" if park_code else "across all parks"
         return f"No current alerts {msg}."
 
-    header = f"for **{alerts[0].park_code.upper()}**" if park_code else f"across all parks (**{len(alerts)}** alerts)"
+    header = (
+        f"for **{alerts[0].park_code.upper()}**"
+        if park_code
+        else f"across all parks (**{len(alerts)}** alerts)"
+    )
     parts = [f"⚠️ Current alerts {header}:\n"]
     for a in alerts:
-        parts.append(_alert_to_text(a))
-        parts.append("")
+        parts.extend((_alert_to_text(a), ""))
     return "\n".join(parts)
 
 
 async def _find_campgrounds(
-    park_code: str | None = None, limit: int = 20
+    park_code: str | None = None,
+    limit: int = 20,
 ) -> str:
     """Find campgrounds, optionally filtered by park."""
     async with NPSClient() as client:
@@ -188,13 +190,13 @@ async def _find_campgrounds(
     parts.append("")
 
     for cg in campgrounds:
-        parts.append(_campground_to_text(cg))
-        parts.append("---")
+        parts.extend((_campground_to_text(cg), "---"))
     return "\n".join(parts)
 
 
 async def _get_park_events(
-    park_code: str | None = None, limit: int = 20
+    park_code: str | None = None,
+    limit: int = 20,
 ) -> str:
     """Get upcoming events at parks."""
     async with NPSClient() as client:
@@ -222,8 +224,7 @@ async def _get_park_events(
             lines.append(f"   💰 {e.fee_info}")
         if e.url:
             lines.append(f"   🔗 [More info]({e.url})")
-        parts.append("\n".join(lines))
-        parts.append("---")
+        parts.extend(("\n".join(lines), "---"))
     return "\n".join(parts)
 
 
@@ -418,7 +419,8 @@ async def list_prompts() -> list[types.Prompt]:
 
 @app.get_prompt()
 async def get_prompt(
-    name: str, arguments: dict[str, str] | None
+    name: str,
+    arguments: dict[str, str] | None,
 ) -> types.GetPromptResult:
     if name == "plan_park_visit":
         park_code = (arguments or {}).get("park_code", "")
@@ -457,4 +459,5 @@ async def main() -> None:
 
 if __name__ == "__main__":
     import asyncio
+
     asyncio.run(main())

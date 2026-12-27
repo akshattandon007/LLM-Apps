@@ -7,9 +7,8 @@ semantic search.
 from __future__ import annotations
 
 import json
-import pickle
+import pickle  # nosec
 from pathlib import Path
-from typing import Optional
 
 import faiss
 import numpy as np
@@ -22,8 +21,10 @@ class VectorStore:
 
     def __init__(self, dim: int = 384):
         self.dim = dim
-        self.index: Optional[faiss.IndexFlatL2] = None
-        self.chunks: list[Chunk] = []  # alignment: position in index == position in list
+        self.index: faiss.IndexFlatL2 | None = None
+        self.chunks: list[
+            Chunk
+        ] = []  # alignment: position in index == position in list
         self._initialized = False
 
     def _ensure_index(self):
@@ -43,7 +44,7 @@ class VectorStore:
         self,
         query_embedding: np.ndarray,
         top_k: int = 5,
-        metadata_filter: Optional[dict] = None,
+        metadata_filter: dict | None = None,
     ) -> list[tuple[Chunk, float]]:
         """Search the index.
 
@@ -55,6 +56,7 @@ class VectorStore:
 
         Returns:
             List of (Chunk, L2 distance) tuples, sorted by distance (ascending).
+
         """
         if self.index is None or self.index.ntotal == 0:
             return []
@@ -67,9 +69,10 @@ class VectorStore:
             if idx == -1:
                 continue
             chunk = self.chunks[int(idx)]
-            if metadata_filter:
-                if not all(chunk.metadata.get(k) == v for k, v in metadata_filter.items()):
-                    continue
+            if metadata_filter and not all(
+                chunk.metadata.get(k) == v for k, v in metadata_filter.items()
+            ):
+                continue
             results.append((chunk, float(dist)))
 
         return results
@@ -85,26 +88,27 @@ class VectorStore:
         # Save chunks as JSON lines
         chunks_data = []
         for chunk in self.chunks:
-            chunks_data.append({
-                "id": chunk.id,
-                "text": chunk.text,
-                "metadata": chunk.metadata,
-            })
-        with open(directory / "chunks.jsonl", "w") as f:
-            for cd in chunks_data:
-                f.write(json.dumps(cd) + "\n")
+            chunks_data.append(
+                {
+                    "id": chunk.id,
+                    "text": chunk.text,
+                    "metadata": chunk.metadata,
+                }
+            )
+        with open(directory / "chunks.jsonl", "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(cd) + "\n" for cd in chunks_data)
 
         # Save state info
         with open(directory / "state.pkl", "wb") as f:
             pickle.dump({"dim": self.dim, "initialized": self._initialized}, f)
 
     @classmethod
-    def load(cls, directory: str | Path) -> "VectorStore":
+    def load(cls, directory: str | Path) -> VectorStore:
         """Load a persisted VectorStore."""
         directory = Path(directory)
 
         with open(directory / "state.pkl", "rb") as f:
-            state = pickle.load(f)
+            state = pickle.load(f)  # nosec
 
         store = cls(dim=state.get("dim", 384))
 
@@ -116,7 +120,7 @@ class VectorStore:
         chunks_path = directory / "chunks.jsonl"
         if chunks_path.exists():
             store.chunks = []
-            with open(chunks_path) as f:
+            with open(chunks_path, encoding="utf-8") as f:
                 for line in f:
                     cd = json.loads(line)
                     chunk = Chunk(

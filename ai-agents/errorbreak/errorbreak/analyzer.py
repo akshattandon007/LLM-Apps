@@ -5,17 +5,16 @@ from __future__ import annotations
 import base64
 import json
 import os
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 from urllib.parse import urlparse
 
 import httpx
 
 from errorbreak.config import settings
 
-
 # -- Data model ----------------------------------------------------------------
+
 
 @dataclass
 class AnalysisResult:
@@ -37,6 +36,7 @@ class AnalysisError:
 
 # -- Public API ----------------------------------------------------------------
 
+
 def analyze_image(image_path: str) -> AnalysisResult:
     """Analyze an error screenshot image and return fix steps.
 
@@ -49,6 +49,7 @@ def analyze_image(image_path: str) -> AnalysisResult:
     Raises:
         FileNotFoundError: If the local image does not exist.
         RuntimeError: If the API call fails or returns an unexpected response.
+
     """
     image_data = _load_image(image_path)
     prompt = _build_prompt(image_data)
@@ -64,6 +65,7 @@ def analyze_text(error_text: str) -> AnalysisResult:
 
     Returns:
         An AnalysisResult with the error breakdown.
+
     """
     prompt = _build_text_prompt(error_text)
     raw = _call_llm(prompt)
@@ -96,7 +98,9 @@ def _load_image(path_or_url: str) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"Image not found: {path_or_url}")
     if path.suffix.lower() not in IMG_EXTENSIONS:
-        raise ValueError(f"Unsupported image format: {path.suffix} (supported: {sorted(IMG_EXTENSIONS)})")
+        raise ValueError(
+            f"Unsupported image format: {path.suffix} (supported: {sorted(IMG_EXTENSIONS)})"
+        )
 
     return {
         "mime_type": f"image/{path.suffix.lstrip('.')}",
@@ -131,11 +135,11 @@ def _build_prompt(image_data: dict) -> list[dict]:
                 {
                     "type": "image_url",
                     "image_url": {
-                        "url": f"data:{image_data['mime_type']};base64,{image_data['data']}"
+                        "url": f"data:{image_data['mime_type']};base64,{image_data['data']}",
                     },
                 },
             ],
-        }
+        },
     ]
 
 
@@ -162,20 +166,21 @@ def _build_text_prompt(error_text: str) -> list[dict]:
                         "}\n\n"
                         "Be specific and actionable."
                     ),
-                }
+                },
             ],
-        }
+        },
     ]
 
 
 # -- LLM call via OpenRouter ---------------------------------------------------
+
 
 def _call_llm(messages: list[dict]) -> dict:
     """Send the prompt to OpenRouter and return the parsed response JSON."""
     if not settings.configured:
         raise RuntimeError(
             "ERRORBREAK_API_KEY is not set. "
-            "Run: export ERRORBREAK_API_KEY='your-openrouter-key'"
+            "Run: export ERRORBREAK_API_KEY='your-openrouter-key'",
         )
 
     headers = {
@@ -207,7 +212,9 @@ def _call_llm(messages: list[dict]) -> dict:
     content = choice.get("message", {}).get("content", "")
 
     if not content:
-        raise RuntimeError("LLM returned empty content — model may have been filtered or refused.")
+        raise RuntimeError(
+            "LLM returned empty content — model may have been filtered or refused."
+        )
 
     return _extract_json(content)
 
@@ -240,6 +247,7 @@ def _parse_response(raw: dict) -> AnalysisResult:
 
 # -- Simulated fallback --------------------------------------------------------
 
+
 def _simulate_analysis(image_path: str) -> AnalysisResult:
     """Return simulated data when no API key is available (for demo/testing)."""
     _ = image_path  # unused in simulation
@@ -248,7 +256,7 @@ def _simulate_analysis(image_path: str) -> AnalysisResult:
         plain_english="Python can't find a file you're trying to open.",
         severity="error",
         root_cause="You tried to open a file that doesn't exist at the path you specified. "
-                    "This often happens when the file was moved, renamed, or the path has a typo.",
+        "This often happens when the file was moved, renamed, or the path has a typo.",
         fix_steps=[
             "Check that the file path is spelled correctly.",
             "Verify the file exists at that location using `ls` or File Explorer.",

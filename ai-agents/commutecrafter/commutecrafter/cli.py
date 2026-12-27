@@ -6,7 +6,6 @@ import argparse
 import json
 import os
 import sys
-import time
 
 from . import __version__
 from .models import ContentItem
@@ -36,7 +35,7 @@ def _gather(topic: str, offline: bool) -> list[ContentItem]:
         try:
             fetched = src.fetch(topic)
             all_items.extend(fetched)
-        except Exception as exc:  # noqa: BLE001 - sources are best-effort
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - sources are best-effort  # noqa: BLE001
             warnings.append(f"{src.name}: {type(exc).__name__}")
 
     # Dedupe across sources (same URL may appear from different services)
@@ -50,7 +49,9 @@ def _gather(topic: str, offline: bool) -> list[ContentItem]:
         deduped.append(item)
 
     if not deduped:
-        print(f"[dim]Live sources returned nothing for '{topic}' — trying offline corpus.[/dim]")
+        print(
+            f"[dim]Live sources returned nothing for '{topic}' — trying offline corpus.[/dim]"
+        )
         return _load_offline(topic)
 
     if warnings:
@@ -64,10 +65,12 @@ def _load_offline(topic: str) -> list[ContentItem]:
 
     # We are inside the package, so "data" is a package sibling. Use importlib.
     try:
-        text = importlib.resources.read_text("commutecrafter.data", "sample_corpus.json")
+        text = importlib.resources.read_text(
+            "commutecrafter.data", "sample_corpus.json"
+        )
     except (FileNotFoundError, ModuleNotFoundError, ImportError, OSError):
         pkg_dir = os.path.join(os.path.dirname(__file__), "data")
-        with open(os.path.join(pkg_dir, "sample_corpus.json"), "r", encoding="utf-8") as fh:
+        with open(os.path.join(pkg_dir, "sample_corpus.json"), encoding="utf-8") as fh:
             text = fh.read()
 
     import re
@@ -91,7 +94,7 @@ def _load_offline(topic: str) -> list[ContentItem]:
                     words=int(rec.get("words", 500)),
                     summary=rec.get("summary", ""),
                     category=rec.get("category", "general"),
-                )
+                ),
             )
     return matched or [
         ContentItem(
@@ -101,12 +104,14 @@ def _load_offline(topic: str) -> list[ContentItem]:
             words=1200,
             summary="A fallback item from the offline corpus.",
             category="general",
-        )
+        ),
     ]
 
 
 def _gather_multi(
-    topics: list[str], offline: bool, per_topic: int = 4
+    topics: list[str],
+    offline: bool,
+    per_topic: int = 4,
 ) -> list[ContentItem]:
     all_items: list[ContentItem] = []
     for topic in topics[:5]:
@@ -121,15 +126,18 @@ def _gather_multi(
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
+    from .llm import apply_template_reasons, enrich_plan
     from .planner import build_plan
     from .timing import clamp_minutes
     from .weather import recommend_mode, weather_for_city
-    from .llm import apply_template_reasons, enrich_plan
 
     topics = _parse_topics(args.interests)
     items = _gather_multi(topics, offline=args.offline, per_topic=10)
     if not items:
-        print("[red]Error: no items could be gathered from any source.[/red]", file=sys.stderr)
+        print(
+            "[red]Error: no items could be gathered from any source.[/red]",
+            file=sys.stderr,
+        )
         return 1
 
     store = None if args.no_cache else Store()
@@ -175,9 +183,11 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
     # Persist
     if store and not args.dry_run:
-        plan_id = store.record_plan(plan)
+        store.record_plan(plan)
         if plan.scheduled_items:
-            urls = [(s.item.url, s.item.title, s.item.source) for s in plan.scheduled_items]
+            urls = [
+                (s.item.url, s.item.title, s.item.source) for s in plan.scheduled_items
+            ]
             store.mark_served(urls)
 
     # Output
@@ -210,9 +220,9 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 
 def cmd_sources(args: argparse.Namespace) -> int:
-    from .sources import SOURCE_NAMES
-
     from rich.console import Console
+
+    from .sources import SOURCE_NAMES
 
     console = args.console or Console()
     from rich.table import Table
@@ -222,7 +232,16 @@ def cmd_sources(args: argparse.Namespace) -> int:
     table.add_column("key?")
     table.add_column("category")
     for name in SOURCE_NAMES:
-        table.add_row(name, "no key", {"wikipedia": "culture", "arxiv": "deep", "hackernews": "news", "gutenberg": "reflective"}.get(name, "?"))
+        table.add_row(
+            name,
+            "no key",
+            {
+                "wikipedia": "culture",
+                "arxiv": "deep",
+                "hackernews": "news",
+                "gutenberg": "reflective",
+            }.get(name, "?"),
+        )
     console.print(table)
     console.print("All sources are keyless and public.")
     return 0
@@ -266,17 +285,65 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # plan
     pp = sub.add_parser("plan", help="Build a commute plan")
-    pp.add_argument("-m", "--minutes", type=float, default=22.0, help="Commute window in minutes (default 22)")
-    pp.add_argument("-i", "--interests", default="curious", help="Comma-separated topics (default 'curious')")
-    pp.add_argument("--mode", choices=["read", "listen", "either"], default=None, help="Force a consumption mode")
-    pp.add_argument("--no-weather", dest="no_weather", action="store_true", help="Ignore weather even if --city is given")
-    pp.add_argument("-t", "--transport", default=None, help="Transport mode (walk, drive, train…)")
-    pp.add_argument("-c", "--city", default=None, help="Your city for weather‑aware mode selection")
-    pp.add_argument("--tolerance", type=int, default=90, help="Acceptable overshoot/undershoot in seconds (default 90)")
-    pp.add_argument("--offline", action="store_true", help="Use bundled sample corpus instead of live APIs")
-    pp.add_argument("--explain", action="store_true", default=True, help="LLM enrichment (default on, falls back to template)")
-    pp.add_argument("--no-explain", dest="explain", action="store_false", help="Skip LLM enrichment even when key set")
-    pp.add_argument("--no-cache", action="store_true", help="Skip reading/writing the server-URL cache")
+    pp.add_argument(
+        "-m",
+        "--minutes",
+        type=float,
+        default=22.0,
+        help="Commute window in minutes (default 22)",
+    )
+    pp.add_argument(
+        "-i",
+        "--interests",
+        default="curious",
+        help="Comma-separated topics (default 'curious')",
+    )
+    pp.add_argument(
+        "--mode",
+        choices=["read", "listen", "either"],
+        default=None,
+        help="Force a consumption mode",
+    )
+    pp.add_argument(
+        "--no-weather",
+        dest="no_weather",
+        action="store_true",
+        help="Ignore weather even if --city is given",
+    )
+    pp.add_argument(
+        "-t", "--transport", default=None, help="Transport mode (walk, drive, train…)"
+    )
+    pp.add_argument(
+        "-c", "--city", default=None, help="Your city for weather‑aware mode selection"
+    )
+    pp.add_argument(
+        "--tolerance",
+        type=int,
+        default=90,
+        help="Acceptable overshoot/undershoot in seconds (default 90)",
+    )
+    pp.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use bundled sample corpus instead of live APIs",
+    )
+    pp.add_argument(
+        "--explain",
+        action="store_true",
+        default=True,
+        help="LLM enrichment (default on, falls back to template)",
+    )
+    pp.add_argument(
+        "--no-explain",
+        dest="explain",
+        action="store_false",
+        help="Skip LLM enrichment even when key set",
+    )
+    pp.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Skip reading/writing the server-URL cache",
+    )
     pp.add_argument("--dry-run", action="store_true", help="Don't persist the plan")
     pp.add_argument("-j", "--json", action="store_true", help="Output as JSON")
     pp.set_defaults(func=cmd_plan)
@@ -291,7 +358,9 @@ def _build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_search)
 
     # sources
-    sub.add_parser("sources", help="Show available content sources").set_defaults(func=cmd_sources)
+    sub.add_parser("sources", help="Show available content sources").set_defaults(
+        func=cmd_sources
+    )
 
     # history
     hp = sub.add_parser("history", help="Show recent plans")
@@ -299,7 +368,9 @@ def _build_parser() -> argparse.ArgumentParser:
     hp.set_defaults(func=cmd_history)
 
     # clear
-    sub.add_parser("clear", help="Delete all cached served URLs and history").set_defaults(func=cmd_clear)
+    sub.add_parser(
+        "clear", help="Delete all cached served URLs and history"
+    ).set_defaults(func=cmd_clear)
 
     # stats
     sub.add_parser("stats", help="Show database stats").set_defaults(func=cmd_stats)

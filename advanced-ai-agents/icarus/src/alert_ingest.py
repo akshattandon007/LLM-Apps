@@ -1,6 +1,6 @@
-"""Alert ingestion — accept and parse alerts from PagerDuty, Prometheus, CloudWatch, or manual.
+"""Alert ingestion — accept and parse alerts from PagerDuty, Prometheus, CloudWatch, or manual.  # noqa: E501
 
-Module-level ``_client`` singleton (httpx.Client) is injected for tests via ``set_client``.
+Module-level ``_client`` singleton (httpx.Client) is injected for tests via ``set_client``.  # noqa: E501
 When no client is configured, ``fetch_alert`` falls back to a simulated alert.
 """
 
@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 
@@ -29,7 +30,7 @@ def get_client() -> httpx.Client | None:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _parse_ts(value: Any) -> datetime:
@@ -38,7 +39,7 @@ def _parse_ts(value: Any) -> datetime:
     if isinstance(value, datetime):
         return value
     try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return datetime.fromisoformat(str(value))
     except ValueError:
         return _utcnow()
 
@@ -58,7 +59,9 @@ def parse_pagerduty_alert(payload: dict) -> Alert:
     """Parse a PagerDuty v2 webhook payload (or a bare incident dict)."""
     event = payload.get("event", payload)
     incident = event.get("incident", event)
-    service = incident.get("service", {}) if isinstance(incident.get("service"), dict) else {}
+    service = (
+        incident.get("service", {}) if isinstance(incident.get("service"), dict) else {}
+    )
     svc_name = (
         service.get("name")
         or service.get("summary")
@@ -72,7 +75,9 @@ def parse_pagerduty_alert(payload: dict) -> Alert:
         id=str(incident.get("id") or event.get("id") or f"pd-{uuid.uuid4().hex[:8]}"),
         source=AlertSource.pagerduty,
         severity=_coerce_severity(sev),
-        title=str(incident.get("title") or event.get("event_type") or "PagerDuty incident"),
+        title=str(
+            incident.get("title") or event.get("event_type") or "PagerDuty incident"
+        ),
         message=str(incident.get("description") or incident.get("title") or ""),
         service=str(svc_name),
         timestamp=_parse_ts(incident.get("created_at") or event.get("occurred_at")),
@@ -86,7 +91,12 @@ def parse_prometheus_alert(payload: dict) -> Alert:
     first = alerts[0]
     labels = first.get("labels", {})
     annotations = first.get("annotations", {})
-    svc = labels.get("service") or labels.get("namespace") or labels.get("job") or "unknown-service"
+    svc = (
+        labels.get("service")
+        or labels.get("namespace")
+        or labels.get("job")
+        or "unknown-service"
+    )
     alertname = labels.get("alertname") or "Prometheus alert"
     return Alert(
         id=f"prom-{alertname}-{uuid.uuid4().hex[:6]}",
@@ -94,11 +104,15 @@ def parse_prometheus_alert(payload: dict) -> Alert:
         severity=_coerce_severity(labels.get("severity", "warning")),
         title=str(alertname),
         message=str(
-            annotations.get("description") or annotations.get("summary") or ""
+            annotations.get("description") or annotations.get("summary") or "",
         ),
         service=str(svc),
         timestamp=_parse_ts(first.get("startsAt")),
-        metadata={"status": payload.get("status", ""), "alert_count": len(alerts), **labels},
+        metadata={
+            "status": payload.get("status", ""),
+            "alert_count": len(alerts),
+            **labels,
+        },
     )
 
 
@@ -164,7 +178,9 @@ def parse_alert(source: str | AlertSource, payload: dict) -> Alert:
 
 
 def _observability_base() -> str:
-    return os.environ.get("OBSERVABILITY_BASE_URL", "https://observability.example.com").rstrip("/")
+    return os.environ.get(
+        "OBSERVABILITY_BASE_URL", "https://observability.example.com"
+    ).rstrip("/")
 
 
 def fetch_alert(alert_id: str, source: str | AlertSource = AlertSource.manual) -> Alert:
@@ -176,7 +192,9 @@ def fetch_alert(alert_id: str, source: str | AlertSource = AlertSource.manual) -
     """
     key = AlertSource(source) if isinstance(source, str) else source
     if _client is not None:
-        resp = _client.get(f"{_observability_base()}/alerts/{alert_id}", params={"source": key.value})
+        resp = _client.get(
+            f"{_observability_base()}/alerts/{alert_id}", params={"source": key.value}
+        )
         resp.raise_for_status()
         return parse_alert(key, resp.json())
     return simulate_alert(service=alert_id, source=key)
@@ -215,17 +233,21 @@ def simulate_alert_payload(
                     "service": {"name": service, "summary": service},
                     "created_at": _utcnow().isoformat(),
                 },
-            }
+            },
         }
     if key == AlertSource.prometheus:
         return {
             "status": "firing",
             "alerts": [
                 {
-                    "labels": {"alertname": "HighErrorRate", "service": service, "severity": severity},
+                    "labels": {
+                        "alertname": "HighErrorRate",
+                        "service": service,
+                        "severity": severity,
+                    },
                     "annotations": {"summary": title, "description": message},
                     "startsAt": _utcnow().isoformat(),
-                }
+                },
             ],
         }
     if key == AlertSource.cloudwatch:

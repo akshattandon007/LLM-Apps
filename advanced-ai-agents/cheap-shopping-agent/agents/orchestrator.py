@@ -1,9 +1,7 @@
-"""
-Orchestrator Agent — Coordinates all sub-agents in sequence.
-"""
+"""Orchestrator Agent — Coordinates all sub-agents in sequence."""
 
-from .product_extractor import ProductExtractorAgent
 from .price_comparison import PriceComparisonAgent
+from .product_extractor import ProductExtractorAgent
 from .promo_code import PromoCodeAgent
 
 
@@ -17,7 +15,6 @@ class OrchestratorAgent:
 
     async def run(self, url: str) -> None:
         """Run the full pipeline for a given product URL."""
-
         print("\n" + "┌" + "─" * 58 + "┐")
         print("│  STEP 1: Extract Product Details" + " " * 25 + "│")
         print("└" + "─" * 58 + "┘\n")
@@ -50,7 +47,9 @@ class OrchestratorAgent:
         specs = product.get("specs", [])
         if specs:
             print(f"     Specs:    {' | '.join(specs[:3])}")
-        print(f"     Price:    {product.get('original_price')} @ {product.get('original_retailer')}")
+        print(
+            f"     Price:    {product.get('original_price')} @ {product.get('original_retailer')}"
+        )
 
     def _print_price_summary(self, price_data: dict) -> None:
         cheapest = price_data.get("cheapest_retailer", {})
@@ -66,7 +65,9 @@ class OrchestratorAgent:
         if alternatives:
             print("\n  📊 Other Options:")
             for alt in alternatives[:4]:
-                print(f"     • {alt.get('name')}: {alt.get('price')} (delivery: {alt.get('delivery', '?')})")
+                print(
+                    f"     • {alt.get('name')}: {alt.get('price')} (delivery: {alt.get('delivery', '?')})"
+                )
 
         if price_data.get("notes"):
             print(f"\n  📝 Notes: {price_data.get('notes')}")

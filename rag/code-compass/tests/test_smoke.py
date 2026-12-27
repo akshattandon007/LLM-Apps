@@ -5,8 +5,6 @@ Runs against a live FastAPI test server with the sample codebase.
 
 from __future__ import annotations
 
-import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -22,9 +20,11 @@ INDEX_DIR = PROJECT_DIR / "data" / "index"
 SAMPLE_GENERATOR = PROJECT_DIR / "generate_sample_codebase.py"
 if not SAMPLE_DIR.exists():
     print("Generating sample codebase...")
-    import subprocess
+    import subprocess  # nosec
 
-    subprocess.run([sys.executable, str(SAMPLE_GENERATOR)], cwd=str(PROJECT_DIR), check=True)
+    subprocess.run(  # nosec
+        [sys.executable, str(SAMPLE_GENERATOR)], cwd=str(PROJECT_DIR), check=True
+    )
 
 BASE_URL = "http://127.0.0.1:8000"
 TIMEOUT = 30
@@ -64,8 +64,12 @@ def test_ingest():
     assert r.status_code == 200, f"Ingest failed: {r.status_code} {r.text}"
     data = r.json()
     print(f"  [PASS] Ingested: {data}")
-    assert data["files_ingested"] >= 3, f"Expected >=3 files, got {data['files_ingested']}"
-    assert data["chunks_created"] > 0, f"Expected >0 chunks, got {data['chunks_created']}"
+    assert data["files_ingested"] >= 3, (
+        f"Expected >=3 files, got {data['files_ingested']}"
+    )
+    assert data["chunks_created"] > 0, (
+        f"Expected >0 chunks, got {data['chunks_created']}"
+    )
     return data
 
 
@@ -81,10 +85,14 @@ def test_query_main_entry():
     print(f"  [PASS] Query returned answer ({len(data['answer'])} chars)")
     print(f"  Sources: {len(data['sources'])}")
     for src in data["sources"]:
-        print(f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})")
+        print(
+            f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})"
+        )
     # Should find main.py
     files = [s["file_path"] for s in data["sources"]]
-    assert any("main.py" in f for f in files), f"Expected main.py in results, got {files}"
+    assert any("main.py" in f for f in files), (
+        f"Expected main.py in results, got {files}"
+    )
     return data
 
 
@@ -100,12 +108,14 @@ def test_query_validation():
     print(f"  [PASS] Query returned answer ({len(data['answer'])} chars)")
     print(f"  Sources: {len(data['sources'])}")
     for src in data["sources"]:
-        print(f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})")
+        print(
+            f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})"
+        )
     # Should find validators.py
     files = [s["file_path"] for s in data["sources"]]
-    assert any(
-        "validators" in f for f in files
-    ), f"Expected validators in results, got {files}"
+    assert any("validators" in f for f in files), (
+        f"Expected validators in results, got {files}"
+    )
     return data
 
 
@@ -121,7 +131,9 @@ def test_query_classes():
     print(f"  [PASS] Query returned answer ({len(data['answer'])} chars)")
     print(f"  Sources: {len(data['sources'])}")
     for src in data["sources"]:
-        print(f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})")
+        print(
+            f"    - {src['file_path']}:{src['start_line']} (score: {src['relevance_score']:.3f})"
+        )
     return data
 
 
@@ -159,7 +171,7 @@ def main():
         print(f"--- {name} ---")
         try:
             fn()
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"  [FAIL] {e}")
             failures.append(name)
         print()

@@ -18,7 +18,9 @@ SOURCE_CLASSES: dict[str, type[BaseSource]] = {
 SOURCE_NAMES = tuple(SOURCE_CLASSES)
 
 
-def build_sources(names: list[str] | None = None, timeout: int = 15) -> list[BaseSource]:
+def build_sources(
+    names: list[str] | None = None, timeout: int = 15
+) -> list[BaseSource]:
     """Instantiate the requested sources (all of them by default)."""
     chosen = names or list(SOURCE_NAMES)
     unknown = [n for n in chosen if n not in SOURCE_CLASSES]
@@ -28,10 +30,10 @@ def build_sources(names: list[str] | None = None, timeout: int = 15) -> list[Bas
 
 
 __all__ = [
-    "BaseSource",
-    "SourceError",
     "SOURCE_CLASSES",
     "SOURCE_NAMES",
+    "BaseSource",
+    "SourceError",
     "build_sources",
     "dedupe",
 ]

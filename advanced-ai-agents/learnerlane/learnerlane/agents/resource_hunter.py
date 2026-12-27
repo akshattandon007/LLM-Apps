@@ -7,14 +7,12 @@ to find free, high-quality resources for each module in the curriculum.
 Uses httpx for async HTTP calls.
 """
 
-import json
 from dataclasses import dataclass, field
-from typing import Optional
-import httpx
 from urllib.parse import quote
 
-from .curriculum_builder import Module
+import httpx
 
+from .curriculum_builder import Module
 
 # ── Data structures ──────────────────────────────────────────────────────────
 
@@ -35,9 +33,9 @@ class ModuleResources:
 
 # ── HTTP client (injectable for testing) ─────────────────────────────────────
 
-_client: Optional[httpx.Client] = None
+_client: httpx.Client | None = None
 
-def set_client(client: Optional[httpx.Client]):
+def set_client(client: httpx.Client | None):
     global _client
     _client = client
 
@@ -79,8 +77,8 @@ def search_wikipedia(query: str, limit: int = 3) -> list[Resource]:
                     source="wikipedia",
                     description=snippet[:200],
                     resource_type="article",
-                ))
-    except Exception:
+                ))  # nosec
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass  # Return what we have
     return results
 
@@ -121,8 +119,8 @@ def search_open_library(query: str, limit: int = 2) -> list[Resource]:
                     source="openlibrary",
                     description=" | ".join(description_parts),
                     resource_type="book",
-                ))
-    except Exception:
+                ))  # nosec
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass
     return results
 

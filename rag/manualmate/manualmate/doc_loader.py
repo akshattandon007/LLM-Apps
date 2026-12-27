@@ -1,12 +1,10 @@
 """Document loader for ManualMate — reads PDFs and text files."""
 
 import re
-import os
 from pathlib import Path
-from typing import List, Tuple
 
 
-def load_document(filepath: str) -> Tuple[str, str]:
+def load_document(filepath: str) -> tuple[str, str]:
     """Load text from a file. Returns (text, source_filename)."""
     path = Path(filepath)
     if not path.exists():
@@ -44,7 +42,7 @@ def _load_pdf(path: Path) -> str:
     return "\n\n".join(pages)
 
 
-def chunk_text(text: str, chunk_size: int = 600, overlap: int = 80) -> List[str]:
+def chunk_text(text: str, chunk_size: int = 600, overlap: int = 80) -> list[str]:
     """Split text into overlapping sentence-boundary chunks.
 
     Args:
@@ -101,7 +99,6 @@ def chunk_text(text: str, chunk_size: int = 600, overlap: int = 80) -> List[str]
         if current and current_len + sent_len + 1 > chunk_size:
             chunks.append(" ".join(current))
             # Keep last sentences for overlap
-            overlap_text = ""
             overlap_sents = []
             ol = 0
             for s in reversed(current):
@@ -122,7 +119,7 @@ def chunk_text(text: str, chunk_size: int = 600, overlap: int = 80) -> List[str]
     return chunks
 
 
-def chunk_document(text: str, source: str, doc_id: str, chunk_size: int = 600, overlap: int = 80) -> List["Chunk"]:  # noqa: F821
+def chunk_document(text: str, source: str, doc_id: str, chunk_size: int = 600, overlap: int = 80) -> list["Chunk"]:  # ruff: ignore[undefined-name]  # noqa: F821
     """Split a document into Chunk objects with metadata."""
     from manualmate.models import Chunk  # avoid circular import at module level
 

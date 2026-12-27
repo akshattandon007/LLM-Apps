@@ -4,24 +4,23 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime, timezone
+from pathlib import Path
 
 from dotenv import load_dotenv
-from pathlib import Path
 
 env_path = Path(__file__).parent / ".env"
 if env_path.exists():
     load_dotenv(env_path)
 
-from src.schedule import whats_on_right_now, whats_on_tonight, daily_schedule
-from src.search import search_show, search_by_genre
 from src.recommendations import find_similar_shows
+from src.schedule import daily_schedule, whats_on_right_now, whats_on_tonight
+from src.search import search_by_genre, search_show
 from src.tvmaze import TVMazeClient
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="WhatToWatch — TV schedule and streaming recommender"
+        description="WhatToWatch — TV schedule and streaming recommender",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

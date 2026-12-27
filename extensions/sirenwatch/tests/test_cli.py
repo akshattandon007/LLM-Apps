@@ -2,7 +2,6 @@
 
 import os
 import sys
-import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -57,7 +56,9 @@ class TestFormatAlerts:
 
     def test_extreme_severity_icon(self):
         """Extreme severity should show the red icon."""
-        alert = Alert(id="test-3", event="Tornado Warning", severity="Extreme", area="Test")
+        alert = Alert(
+            id="test-3", event="Tornado Warning", severity="Extreme", area="Test"
+        )
         output = format_alerts([alert])
         assert "EXTREME" in output
 

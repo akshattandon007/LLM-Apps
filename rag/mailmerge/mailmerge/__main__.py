@@ -6,8 +6,7 @@ import sys
 from pathlib import Path
 
 from .ingest import chunk_emails
-from .models import EmailChunk
-from .search import add_chunks, search, get_or_create_collection
+from .search import add_chunks, get_or_create_collection, search
 
 
 def cmd_ingest(args):
@@ -19,7 +18,9 @@ def cmd_ingest(args):
 
     print(f"Ingesting {mbox_path} ...")
     chunk_list = []
-    for chunk in chunk_emails(str(mbox_path), chunk_size=args.chunk_size, overlap=args.overlap):
+    for chunk in chunk_emails(
+        str(mbox_path), chunk_size=args.chunk_size, overlap=args.overlap
+    ):
         chunk_list.append(
             {
                 "id": chunk.chunk_id,
@@ -28,7 +29,7 @@ def cmd_ingest(args):
                 "sender": chunk.metadata.sender,
                 "date": chunk.metadata.date,
                 "labels": ", ".join(chunk.metadata.labels),
-            }
+            },
         )
 
     if not chunk_list:
@@ -54,9 +55,9 @@ def cmd_search(args):
         print("No results found.")
         return 0
 
-    print(f"\n{'='*60}")
-    print(f"  Top {len(hits)} results for: \"{args.query}\"")
-    print(f"{'='*60}\n")
+    print(f"\n{'=' * 60}")
+    print(f'  Top {len(hits)} results for: "{args.query}"')
+    print(f"{'=' * 60}\n")
 
     for i, hit in enumerate(hits, 1):
         score_pct = hit.score * 100
@@ -76,23 +77,34 @@ def cmd_status(args):
         col = get_or_create_collection(db_dir=args.db_dir)
         count = col.count()
         print(f"MailMerge index: {count} chunks in ChromaDB at {args.db_dir}")
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"Index not found or error: {e}", file=sys.stderr)
         return 1
     return 0
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mailmerge", description="Offline email RAG — search your email archives locally.")
-    parser.add_argument("--db-dir", default=os.path.expanduser("~/.mailmerge/chroma"), help="ChromaDB directory")
+    parser = argparse.ArgumentParser(
+        prog="mailmerge",
+        description="Offline email RAG — search your email archives locally.",
+    )
+    parser.add_argument(
+        "--db-dir",
+        default=os.path.expanduser("~/.mailmerge/chroma"),
+        help="ChromaDB directory",
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     # ingest
     p_ingest = sub.add_parser("ingest", help="Ingest an mbox file")
     p_ingest.add_argument("mbox", help="Path to .mbox file (e.g., from Google Takeout)")
-    p_ingest.add_argument("--chunk-size", type=int, default=800, help="Character chunk size")
-    p_ingest.add_argument("--overlap", type=int, default=100, help="Chunk overlap in chars")
+    p_ingest.add_argument(
+        "--chunk-size", type=int, default=800, help="Character chunk size"
+    )
+    p_ingest.add_argument(
+        "--overlap", type=int, default=100, help="Chunk overlap in chars"
+    )
 
     # search
     p_search = sub.add_parser("search", help="Search the email archive")
@@ -106,9 +118,9 @@ def main():
 
     if args.command == "ingest":
         return cmd_ingest(args)
-    elif args.command == "search":
+    if args.command == "search":
         return cmd_search(args)
-    elif args.command == "status":
+    if args.command == "status":
         return cmd_status(args)
 
     return 0

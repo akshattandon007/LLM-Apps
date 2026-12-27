@@ -2,22 +2,25 @@
 
 import argparse
 import sys
-from typing import Optional
 
 from . import __version__
-from .models import Show, WatchGroup
 from .coordinator import BingeCoordinator
+from .models import Show
 
 
 def _print_show(show: Show):
     """Pretty-print a show."""
     genres = ", ".join(show.genres) if show.genres else "N/A"
     print(f"\n📺 {show.name}")
-    print(f"   ID: {show.id} | Status: {show.status} | Premiered: {show.premiered or 'N/A'}")
+    print(
+        f"   ID: {show.id} | Status: {show.status} | Premiered: {show.premiered or 'N/A'}"
+    )
     print(f"   Genres: {genres}")
     if show.summary:
         # Truncate long summaries
-        summary = show.summary[:200] + "..." if len(show.summary) > 200 else show.summary
+        summary = (
+            show.summary[:200] + "..." if len(show.summary) > 200 else show.summary
+        )
         print(f"   Summary: {summary}")
 
 
@@ -83,12 +86,16 @@ def cmd_group_create(args, coord: BingeCoordinator):
 
     existing = coord.get_group(show.name)
     if existing:
-        print(f"Group '{show.name}' already exists with {len(existing.friends)} friend(s).")
+        print(
+            f"Group '{show.name}' already exists with {len(existing.friends)} friend(s)."
+        )
         return
 
     coord.create_group(show.id, show.name)
     print(f"✅ Created watch group for '{show.name}' (ID: {show.id}).")
-    print(f"   Add friends with: bingeplanner group add \"{show.name}\" --name \"Friend\" --season 1 --episode 0")
+    print(
+        f'   Add friends with: bingeplanner group add "{show.name}" --name "Friend" --season 1 --episode 0'
+    )
 
 
 def cmd_group_add(args, coord: BingeCoordinator):
@@ -96,11 +103,13 @@ def cmd_group_add(args, coord: BingeCoordinator):
     group = coord.get_group(args.show)
     if not group:
         print(f"No watch group for '{args.show}'. Create one first with:")
-        print(f"   bingeplanner group create \"{args.show}\"")
+        print(f'   bingeplanner group create "{args.show}"')
         return
 
     coord.add_friend_to_group(args.show, args.name, args.season, args.episode)
-    print(f"✅ Added {args.name} (S{args.season:02d}E{args.episode:02d}) to '{args.show}'.")
+    print(
+        f"✅ Added {args.name} (S{args.season:02d}E{args.episode:02d}) to '{args.show}'."
+    )
 
 
 def cmd_group_remove(args, coord: BingeCoordinator):
@@ -116,7 +125,7 @@ def cmd_group_list(args, coord: BingeCoordinator):
     groups = coord.list_groups()
     if not groups:
         print("No watch groups yet. Create one with:")
-        print("   bingeplanner group create \"Show Name\"")
+        print('   bingeplanner group create "Show Name"')
         return
 
     for g in groups:
@@ -125,7 +134,11 @@ def cmd_group_list(args, coord: BingeCoordinator):
             print("   No friends added yet.")
         else:
             for f in g.friends:
-                progress = f"S{f.current_season:02d}E{f.current_episode:02d}" if f.current_episode > 0 else "Not started"
+                progress = (
+                    f"S{f.current_season:02d}E{f.current_episode:02d}"
+                    if f.current_episode > 0
+                    else "Not started"
+                )
                 print(f"   👤 {f.name}: {progress}")
 
 
@@ -140,9 +153,11 @@ def cmd_group_delete(args, coord: BingeCoordinator):
 def cmd_progress(args, coord: BingeCoordinator):
     """Update a friend's watch progress."""
     if coord.update_progress(args.show, args.name, args.season, args.episode):
-        print(f"✅ Updated {args.name} to S{args.season:02d}E{args.episode:02d} on '{args.show}'.")
+        print(
+            f"✅ Updated {args.name} to S{args.season:02d}E{args.episode:02d} on '{args.show}'."
+        )
     else:
-        print(f"Could not update. Check that the group and friend exist.")
+        print("Could not update. Check that the group and friend exist.")
 
 
 def cmd_plan(args, coord: BingeCoordinator):
@@ -157,7 +172,7 @@ def cmd_plan(args, coord: BingeCoordinator):
         return
 
     if plan.episode is None:
-        print(f"Could not determine next episode. Check the show ID is correct.")
+        print("Could not determine next episode. Check the show ID is correct.")
         return
 
     print(f"\n📋 Watch Plan for '{plan.show_name}'")
@@ -166,7 +181,11 @@ def cmd_plan(args, coord: BingeCoordinator):
     if plan.episode.air_date:
         print(f"      Air date: {plan.episode.air_date}")
     if plan.episode.summary:
-        s = plan.episode.summary[:200] + "..." if len(plan.episode.summary) > 200 else plan.episode.summary
+        s = (
+            plan.episode.summary[:200] + "..."
+            if len(plan.episode.summary) > 200
+            else plan.episode.summary
+        )
         print(f"      {s}")
 
     # Show who's ahead/behind
@@ -174,14 +193,20 @@ def cmd_plan(args, coord: BingeCoordinator):
     if group:
         max_f = max(group.friends, key=lambda f: (f.current_season, f.current_episode))
         min_f = min(group.friends, key=lambda f: (f.current_season, f.current_episode))
-        print(f"\n   📊 Progress Gap:")
-        print(f"      Furthest: {max_f.name} (S{max_f.current_season:02d}E{max_f.current_episode:02d})")
-        print(f"      Behind:   {min_f.name} (S{min_f.current_season:02d}E{min_f.current_episode:02d})")
+        print("\n   📊 Progress Gap:")
+        print(
+            f"      Furthest: {max_f.name} (S{max_f.current_season:02d}E{max_f.current_episode:02d})"
+        )
+        print(
+            f"      Behind:   {min_f.name} (S{min_f.current_season:02d}E{min_f.current_episode:02d})"
+        )
         if plan.suggested_slots:
-            print(f"\n   🕐 Suggested Times:")
+            print("\n   🕐 Suggested Times:")
             for slot in plan.suggested_slots[:3]:
                 names = ", ".join(slot.friends_available)
-                print(f"      {slot.day} {slot.start_time.strftime('%H:%M')}-{slot.end_time.strftime('%H:%M')} — {names}")
+                print(
+                    f"      {slot.day} {slot.start_time.strftime('%H:%M')}-{slot.end_time.strftime('%H:%M')} — {names}"
+                )
 
 
 def cmd_recap(args, coord: BingeCoordinator):
@@ -211,7 +236,7 @@ def cmd_episodes(args, coord: BingeCoordinator):
         print(f"No episode data for '{show.name}'.")
         return
     print(f"\n📋 Episodes for '{show.name}' ({len(episodes)} total):")
-    for ep in episodes[:args.limit]:
+    for ep in episodes[: args.limit]:
         _print_episode(ep, show.name)
     if len(episodes) > args.limit:
         print(f"\n... and {len(episodes) - args.limit} more. Use --limit to show more.")
@@ -223,16 +248,18 @@ def build_parser() -> argparse.ArgumentParser:
         prog="bingeplanner",
         description="Multi-Agent Watch Party Coordinator — coordinate group TV watching across different paces.",
         epilog="Examples:\n"
-               "  bingeplanner search \"Severance\"\n"
-               "  bingeplanner show 456 --episodes\n"
-               "  bingeplanner group create \"Severance\"\n"
-               "  bingeplanner group add \"Severance\" --name Alice --season 1 --episode 3\n"
-               "  bingeplanner plan \"Severance\"\n"
-               "  bingeplanner recap \"Severance\" --name Alice\n"
-               "  bingeplanner spoiler \"Severance\" --day Wednesday",
+        '  bingeplanner search "Severance"\n'
+        "  bingeplanner show 456 --episodes\n"
+        '  bingeplanner group create "Severance"\n'
+        '  bingeplanner group add "Severance" --name Alice --season 1 --episode 3\n'
+        '  bingeplanner plan "Severance"\n'
+        '  bingeplanner recap "Severance" --name Alice\n'
+        '  bingeplanner spoiler "Severance" --day Wednesday',
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--version", action="version", version=f"BingePlanner v{__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"BingePlanner v{__version__}"
+    )
 
     sub = parser.add_subparsers(dest="command", help="Available commands")
 
@@ -256,13 +283,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_ga.add_argument("show", help="Show name")
     p_ga.add_argument("--name", "-n", required=True, help="Friend's name")
     p_ga.add_argument("--season", "-s", type=int, default=1, help="Current season")
-    p_ga.add_argument("--episode", "-e", type=int, default=0, help="Current episode (0 = not started)")
+    p_ga.add_argument(
+        "--episode", "-e", type=int, default=0, help="Current episode (0 = not started)"
+    )
 
     p_gr = group_sub.add_parser("remove", help="Remove a friend from a group")
     p_gr.add_argument("show", help="Show name")
     p_gr.add_argument("--name", "-n", required=True, help="Friend's name")
 
-    p_gl = group_sub.add_parser("list", help="List all groups and their friends")
+    group_sub.add_parser("list", help="List all groups and their friends")
 
     p_gd = group_sub.add_parser("delete", help="Delete a watch group")
     p_gd.add_argument("show", help="Show name to delete")
@@ -271,8 +300,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_prog = sub.add_parser("progress", help="Update a friend's watch progress")
     p_prog.add_argument("show", help="Show name")
     p_prog.add_argument("--name", "-n", required=True, help="Friend's name")
-    p_prog.add_argument("--season", "-s", type=int, required=True, help="Current season")
-    p_prog.add_argument("--episode", "-e", type=int, required=True, help="Current episode")
+    p_prog.add_argument(
+        "--season", "-s", type=int, required=True, help="Current season"
+    )
+    p_prog.add_argument(
+        "--episode", "-e", type=int, required=True, help="Current episode"
+    )
 
     # plan
     p_plan = sub.add_parser("plan", help="Generate a watch plan for the group")
@@ -286,26 +319,18 @@ def build_parser() -> argparse.ArgumentParser:
     # spoiler
     p_spoil = sub.add_parser("spoiler", help="Check spoiler risk for the group")
     p_spoil.add_argument("show", help="Show name")
-    p_spoil.add_argument("--day", "-d", default="Monday", help="Social media day to watch out for")
+    p_spoil.add_argument(
+        "--day", "-d", default="Monday", help="Social media day to watch out for"
+    )
 
     # episodes
     p_eps = sub.add_parser("episodes", help="List episodes for a show by name")
     p_eps.add_argument("show", help="Show name")
-    p_eps.add_argument("--limit", "-l", type=int, default=20, help="Max episodes to show")
+    p_eps.add_argument(
+        "--limit", "-l", type=int, default=20, help="Max episodes to show"
+    )
 
     return parser
-
-
-COMMAND_MAP = {
-    "search": cmd_search,
-    "show": cmd_show,
-    "group": cmd_group,
-    "progress": cmd_progress,
-    "plan": cmd_plan,
-    "recap": cmd_recap,
-    "spoiler": cmd_spoiler,
-    "episodes": cmd_episodes,
-}
 
 
 def cmd_group(args, coord: BingeCoordinator):
@@ -324,7 +349,19 @@ def cmd_group(args, coord: BingeCoordinator):
         print("Unknown group command. Use: create, add, remove, list, delete")
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+COMMAND_MAP = {
+    "search": cmd_search,
+    "show": cmd_show,
+    "group": cmd_group,
+    "progress": cmd_progress,
+    "plan": cmd_plan,
+    "recap": cmd_recap,
+    "spoiler": cmd_spoiler,
+    "episodes": cmd_episodes,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
     """Main entry point."""
     parser = build_parser()
     args = parser.parse_args(argv)

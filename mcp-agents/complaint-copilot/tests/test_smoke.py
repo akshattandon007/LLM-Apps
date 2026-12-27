@@ -6,14 +6,12 @@ No external dependencies — everything runs against the local simulated databas
 
 from __future__ import annotations
 
-import pytest
-
 from src.drafter import draft_complaint
+from src.escalation import escalate_to_regulator
+from src.models import Country, IssueType
 from src.ombudsman import find_ombudsman
 from src.rights import get_rights, list_supported_issues
 from src.tracker import track_complaint
-from src.escalation import escalate_to_regulator
-from src.models import Country, IssueType
 
 # ═══════════════════════════════════════════════════════════════════════
 # draft_complaint
@@ -35,7 +33,9 @@ class TestDraftComplaint:
         assert "Yours faithfully" in result
 
     def test_draft_with_amount_and_outcome(
-        self, mock_company_british_airways, mock_issue_delayed_flight
+        self,
+        mock_company_british_airways,
+        mock_issue_delayed_flight,
     ):
         """Draft with amount and desired outcome."""
         result = draft_complaint(
@@ -48,7 +48,9 @@ class TestDraftComplaint:
         assert "Full compensation under UK EC261" in result
 
     def test_draft_with_legal_references(
-        self, mock_company_british_airways, mock_issue_delayed_flight
+        self,
+        mock_company_british_airways,
+        mock_issue_delayed_flight,
     ):
         """Draft with issue type and country to get legal references."""
         result = draft_complaint(
@@ -88,8 +90,8 @@ class TestDraftComplaint:
         r1 = draft_complaint(company="A", issue="Issue one")
         r2 = draft_complaint(company="A", issue="Issue two")
         # Extract reference lines
-        ref1 = [l for l in r1.split("\n") if "COMPLAINT REFERENCE" in l][0]
-        ref2 = [l for l in r2.split("\n") if "COMPLAINT REFERENCE" in l][0]
+        ref1 = next(l for l in r1.split("\n") if "COMPLAINT REFERENCE" in l)
+        ref2 = next(l for l in r2.split("\n") if "COMPLAINT REFERENCE" in l)
         assert ref1 != ref2
 
     def test_draft_has_response_deadline(self):
@@ -109,7 +111,9 @@ class TestFindOmbudsman:
 
     def test_known_airline(self, mock_company_british_airways):
         """Known company returns specific ombudsman."""
-        results = find_ombudsman(mock_company_british_airways, IssueType.DELAYED_CANCELLED_FLIGHT)
+        results = find_ombudsman(
+            mock_company_british_airways, IssueType.DELAYED_CANCELLED_FLIGHT
+        )
         assert len(results) >= 1
         # Should find CAA
         names = [r.name for r in results]
@@ -217,7 +221,11 @@ class TestTrackComplaint:
         """Tracking without a reference returns template info."""
         result = track_complaint(company=mock_company_british_airways)
         assert "British Airways" in result
-        assert "PENDING" in result or "escalation stages" in result or "reference" in result.lower()
+        assert (
+            "PENDING" in result
+            or "escalation stages" in result
+            or "reference" in result.lower()
+        )
 
     def test_track_with_new_reference(self, mock_company_british_airways):
         """Tracking with a new reference creates and returns status."""
@@ -287,7 +295,8 @@ class TestMCPServer:
 
     def test_server_imports(self):
         """Server module imports cleanly."""
-        import server  # noqa: F811
+        import server
+
         assert hasattr(server, "mcp")
         assert hasattr(server, "draft_complaint")
         assert hasattr(server, "find_ombudsman")
@@ -298,6 +307,7 @@ class TestMCPServer:
     def test_mcp_tool_names(self):
         """MCP server exposes the expected tool names."""
         import server
+
         tool_names = {tool.name for tool in server.mcp._tool_manager.list_tools()}
         expected = {
             "draft_complaint",

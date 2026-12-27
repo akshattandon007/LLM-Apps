@@ -1,11 +1,11 @@
 """Argument parsing and entry point for Pack Light."""
+
 import argparse
 import sys
-from datetime import datetime, date
-from pathlib import Path
+from datetime import date, datetime
 
-from packlight.weather import WeatherClient, GeocodeError, ForecastError
 from packlight.packer import PackingEngine
+from packlight.weather import ForecastError, GeocodeError, WeatherClient
 
 
 def _parse_date(raw: str) -> date:
@@ -21,25 +21,44 @@ def build_parser() -> argparse.ArgumentParser:
         description="Generate a weather-based packing list for your trip.",
     )
     location = parser.add_argument_group("Location (provide city OR lat/lon)")
-    location.add_argument("city", nargs="?", default=None,
-                          help="City name (e.g. 'Tokyo', 'Paris,FR')")
-    location.add_argument("--lat", type=float, default=None,
-                          help="Latitude (if not using city name)")
-    location.add_argument("--lon", type=float, default=None,
-                          help="Longitude (if not using city name)")
+    location.add_argument(
+        "city", nargs="?", default=None, help="City name (e.g. 'Tokyo', 'Paris,FR')"
+    )
+    location.add_argument(
+        "--lat", type=float, default=None, help="Latitude (if not using city name)"
+    )
+    location.add_argument(
+        "--lon", type=float, default=None, help="Longitude (if not using city name)"
+    )
 
-    parser.add_argument("--from", dest="date_from", default=None,
-                        help="Start date YYYY-MM-DD (default: today)")
-    parser.add_argument("--to", "--until", dest="date_to", default=None,
-                        help="End date YYYY-MM-DD (default: 3 days from start)")
-    parser.add_argument("-d", "--days", type=int, default=None,
-                        help="Trip length in days (alternative to --to)")
+    parser.add_argument(
+        "--from",
+        dest="date_from",
+        default=None,
+        help="Start date YYYY-MM-DD (default: today)",
+    )
+    parser.add_argument(
+        "--to",
+        "--until",
+        dest="date_to",
+        default=None,
+        help="End date YYYY-MM-DD (default: 3 days from start)",
+    )
+    parser.add_argument(
+        "-d",
+        "--days",
+        type=int,
+        default=None,
+        help="Trip length in days (alternative to --to)",
+    )
 
-    parser.add_argument("--rules", default=None,
-                        help="Path to custom rules YAML file")
-    parser.add_argument("--output", choices=["list", "table", "minimal"],
-                        default="list",
-                        help="Output format (default: list)")
+    parser.add_argument("--rules", default=None, help="Path to custom rules YAML file")
+    parser.add_argument(
+        "--output",
+        choices=["list", "table", "minimal"],
+        default="list",
+        help="Output format (default: list)",
+    )
     return parser
 
 
@@ -70,18 +89,17 @@ def main(argv: list[str] | None = None) -> int:
     date_from: date
     date_to: date
 
-    if args.date_from:
-        date_from = _parse_date(args.date_from)
-    else:
-        date_from = today
+    date_from = _parse_date(args.date_from) if args.date_from else today
 
     if args.date_to:
         date_to = _parse_date(args.date_to)
     elif args.days:
         from datetime import timedelta
+
         date_to = date_from + timedelta(days=args.days - 1)
     else:
         from datetime import timedelta
+
         date_to = date_from + timedelta(days=2)  # default 3-day trip
 
     if date_to < date_from:
@@ -130,8 +148,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ☐ {it}")
             print()
 
-    print(f"\n✅ Packing list generated for {location_name} "
-          f"({len(items)} items across {len(groups)} categories)")
+    print(
+        f"\n✅ Packing list generated for {location_name} "
+        f"({len(items)} items across {len(groups)} categories)"
+    )
     return 0
 
 

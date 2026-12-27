@@ -9,22 +9,19 @@ from unittest.mock import patch
 
 import httpx
 import pytest
-
 from errorbreak.analyzer import (
     AnalysisResult,
     _extract_json,
     _load_image,
     _parse_response,
     _simulate_analysis,
-    analyze_image,
     analyze_text,
 )
-from errorbreak.config import settings
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def sample_png(tmp_path: Path) -> Path:
@@ -57,6 +54,7 @@ def _ensure_no_real_key():
 # _load_image
 # ---------------------------------------------------------------------------
 
+
 class TestLoadImage:
     def test_local_png(self, sample_png):
         result = _load_image(str(sample_png))
@@ -77,7 +75,9 @@ class TestLoadImage:
         """With a mockable approach — test the URL parsing doesn't crash."""
         request = httpx.Request("GET", "https://example.com/error.png")
         with patch.object(httpx, "get") as mock_get:
-            mock_get.return_value = httpx.Response(200, content=b"fake_image_bytes", request=request)
+            mock_get.return_value = httpx.Response(
+                200, content=b"fake_image_bytes", request=request
+            )
             result = _load_image("https://example.com/error.png")
             assert result["mime_type"] == "image/png"
             assert len(result["data"]) > 0
@@ -86,6 +86,7 @@ class TestLoadImage:
 # ---------------------------------------------------------------------------
 # _extract_json
 # ---------------------------------------------------------------------------
+
 
 class TestExtractJson:
     def test_plain_json(self):
@@ -97,13 +98,14 @@ class TestExtractJson:
         assert _extract_json(text) == {"error_type": "Test", "fix_steps": ["a", "b"]}
 
     def test_json_in_backticks(self):
-        text = "```\n{\"error_type\": \"Test\"}\n```"
+        text = '```\n{"error_type": "Test"}\n```'
         assert _extract_json(text) == {"error_type": "Test"}
 
 
 # ---------------------------------------------------------------------------
 # _parse_response
 # ---------------------------------------------------------------------------
+
 
 class TestParseResponse:
     def test_full_result(self):
@@ -132,6 +134,7 @@ class TestParseResponse:
 # _simulate_analysis
 # ---------------------------------------------------------------------------
 
+
 class TestSimulateAnalysis:
     def test_returns_analysis_result(self):
         r = _simulate_analysis("demo.png")
@@ -144,6 +147,7 @@ class TestSimulateAnalysis:
 # ---------------------------------------------------------------------------
 # analyze_text (requires API key — skip unless ERRORBREAK_API_KEY is set)
 # ---------------------------------------------------------------------------
+
 
 class TestAnalyzeTextIntegration:
     @pytest.mark.skipif(
@@ -161,26 +165,31 @@ class TestAnalyzeTextIntegration:
 # CLI smoke test
 # ---------------------------------------------------------------------------
 
+
 class TestCLI:
     def test_help_output(self):
         from errorbreak.cli import main
+
         with pytest.raises(SystemExit) as exc:
             main(["--help"])
         assert exc.value.code == 0
 
     def test_no_args_output(self):
         from errorbreak.cli import main
+
         exit_code = main([])
         assert exit_code == 0  # prints usage
 
     def test_version(self):
         from errorbreak.cli import main
+
         with pytest.raises(SystemExit) as exc:
             main(["--version"])
         assert exc.value.code == 0
 
     def test_simulate_mode(self, capsys):
         from errorbreak.cli import main
+
         exit_code = main(["--simulate"])
         assert exit_code == 0
         captured = capsys.readouterr()
@@ -189,6 +198,7 @@ class TestCLI:
 
     def test_simulate_json(self, capsys):
         from errorbreak.cli import main
+
         exit_code = main(["--simulate", "--json"])
         assert exit_code == 0
         captured = capsys.readouterr()

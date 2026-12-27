@@ -17,7 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.fastmcp import FastMCP
-
 from src.comparer import compare_colleges as _compare_colleges
 from src.earnings import earnings_by_program as _earnings_by_program
 from src.profile import college_profile as _college_profile
@@ -43,6 +42,7 @@ async def find_colleges(
         state: Two-letter state abbreviation (e.g. 'CA', 'TX').
         major: Area of study (e.g. 'Computer Science', 'Nursing').
         size_pref: 'Small (<5000)', 'Medium (5000-15000)', or 'Large (>15000)'.
+
     """
     return await _find_colleges(
         budget_max=budget_max,
@@ -58,6 +58,7 @@ async def college_profile(school_name: str) -> str:
 
     Args:
         school_name: Full or partial name of the college (e.g. 'Stanford University').
+
     """
     return await _college_profile(school_name)
 
@@ -69,6 +70,7 @@ async def compare_colleges(school1: str, school2: str) -> str:
     Args:
         school1: Name of the first college.
         school2: Name of the second college.
+
     """
     return await _compare_colleges(school1, school2)
 
@@ -80,6 +82,7 @@ async def earnings_by_program(school: str, field_of_study: str) -> str:
     Args:
         school: Name of the college.
         field_of_study: Major or program name (e.g. 'Computer Science').
+
     """
     return await _earnings_by_program(school, field_of_study)
 

@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from src.models import (
     ActionItem,
-    AlertSeverity,
     Evidence,
     Incident,
     PostMortem,
-    RemediationActionStatus,
     RemediationPlan,
     RootCause,
     TimelineEntry,
@@ -100,10 +96,15 @@ def render_markdown(pm: PostMortem) -> str:
         if rc.related_incidents:
             lines += ["**Related Incidents:** " + ", ".join(rc.related_incidents), ""]
         if rc.correlations:
-            lines += ["### Correlations", "", "| Type | Description | Confidence |", "|---|---|---|"]
+            lines += [
+                "### Correlations",
+                "",
+                "| Type | Description | Confidence |",
+                "|---|---|---|",
+            ]
             for c in rc.correlations:
                 lines.append(
-                    f"| {c.kind} | {c.description} | {c.confidence:.0%} |"
+                    f"| {c.kind} | {c.description} | {c.confidence:.0%} |",
                 )
             lines.append("")
     else:
@@ -118,7 +119,7 @@ def render_markdown(pm: PostMortem) -> str:
         for a in pm.remediation.actions:
             lines.append(
                 f"| {a.id} | {a.type.value} | {'Yes' if a.destructive else 'No'} | "
-                f"{a.status.value} | {a.rationale} |"
+                f"{a.status.value} | {a.rationale} |",
             )
         lines.append("")
     else:
@@ -128,7 +129,9 @@ def render_markdown(pm: PostMortem) -> str:
     if pm.action_items:
         for item in pm.action_items:
             checkbox = "[ ]" if item.status == "open" else "[x]"
-            lines.append(f"- {checkbox} **{item.title}** _(Owner: {item.owner}, Priority: {item.priority})_")
+            lines.append(
+                f"- {checkbox} **{item.title}** _(Owner: {item.owner}, Priority: {item.priority})_"
+            )
     else:
         lines.append("_No action items recorded._")
     lines.append("")
@@ -140,13 +143,19 @@ def render_markdown(pm: PostMortem) -> str:
 
 
 def _build_timeline(
-    incident: Incident, evidence: Evidence, remediation: RemediationPlan
+    incident: Incident,
+    evidence: Evidence,
+    remediation: RemediationPlan,
 ) -> list[TimelineEntry]:
     entries: list[TimelineEntry] = []
     alert = incident.alert
 
     entries.append(
-        TimelineEntry(timestamp=incident.opened_at, event="Incident opened", detail=f"Alert: {alert.title}")
+        TimelineEntry(
+            timestamp=incident.opened_at,
+            event="Incident opened",
+            detail=f"Alert: {alert.title}",
+        ),
     )
     for dep in evidence.deployments:
         entries.append(
@@ -154,9 +163,11 @@ def _build_timeline(
                 timestamp=dep.timestamp,
                 event="Deployment",
                 detail=f"{dep.version or dep.sha[:7]} by {dep.author} (status: {dep.status})",
-            )
+            ),
         )
-    error_logs = [l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")]
+    error_logs = [
+        l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")
+    ]
     if error_logs:
         first_err = error_logs[0]
         entries.append(
@@ -164,14 +175,14 @@ def _build_timeline(
                 timestamp=first_err.timestamp,
                 event="Error burst begins",
                 detail=f"{first_err.level} {first_err.message}",
-            )
+            ),
         )
     entries.append(
         TimelineEntry(
             timestamp=alert.timestamp,
             event="Alert fired",
             detail=f"Alert source: {alert.source.value}, severity: {alert.severity.value}",
-        )
+        ),
     )
     for action in remediation.actions:
         if action.approved_at:
@@ -180,7 +191,7 @@ def _build_timeline(
                     timestamp=action.approved_at,
                     event="Remediation approved",
                     detail=f"Action: {action.type.value} ({action.id})",
-                )
+                ),
             )
         if action.executed_at:
             entries.append(
@@ -188,7 +199,7 @@ def _build_timeline(
                     timestamp=action.executed_at,
                     event="Remediation executed",
                     detail=f"Action: {action.type.value} ({action.id})",
-                )
+                ),
             )
     entries.sort(key=lambda e: e.timestamp)
     return entries
@@ -197,7 +208,9 @@ def _build_timeline(
 def _build_impact(evidence: Evidence) -> str:
     err_metrics = [m for m in evidence.metrics if "error" in m.name.lower()]
     peak = max((m.value for m in err_metrics), default=0.0)
-    error_logs = [l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")]
+    error_logs = [
+        l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")
+    ]
     duration = ""
     if error_logs:
         first = error_logs[0].timestamp
@@ -220,40 +233,38 @@ def _build_action_items(root_cause: RootCause, evidence: Evidence) -> list[Actio
     )
 
     if "deployment_overlap" in kinds:
-        items.append(
-            ActionItem(
-                title="Add integration test covering the checkout payment flow",
-                owner="backend",
-                priority="high",
-            )
-        )
-        items.append(
-            ActionItem(
-                title="Require canary deployment before full rollout to production",
-                owner="platform",
-                priority="high",
-            )
-        )
-        items.append(
-            ActionItem(
-                title="Attach automated rollback to the deploy pipeline",
-                owner="platform",
-                priority="medium",
+        items.extend(
+            (
+                ActionItem(
+                    title="Add integration test covering the checkout payment flow",
+                    owner="backend",
+                    priority="high",
+                ),
+                ActionItem(
+                    title="Require canary deployment before full rollout to production",
+                    owner="platform",
+                    priority="high",
+                ),
+                ActionItem(
+                    title="Attach automated rollback to the deploy pipeline",
+                    owner="platform",
+                    priority="medium",
+                ),
             )
         )
     if has_dependency_signal:
-        items.append(
-            ActionItem(
-                title="Add timeout/retry budget to downstream payment gateway calls",
-                owner="backend",
-                priority="high",
-            )
-        )
-        items.append(
-            ActionItem(
-                title="Set up dependency health alerts for payment gateway",
-                owner="observability",
-                priority="medium",
+        items.extend(
+            (
+                ActionItem(
+                    title="Add timeout/retry budget to downstream payment gateway calls",
+                    owner="backend",
+                    priority="high",
+                ),
+                ActionItem(
+                    title="Set up dependency health alerts for payment gateway",
+                    owner="observability",
+                    priority="medium",
+                ),
             )
         )
     if "metric_anomaly" in kinds and "deployment_overlap" not in kinds:
@@ -262,20 +273,20 @@ def _build_action_items(root_cause: RootCause, evidence: Evidence) -> list[Actio
                 title="Review auto-scaling thresholds for the affected service",
                 owner="platform",
                 priority="medium",
-            )
+            ),
         )
-    items.append(
-        ActionItem(
-            title="Review alert thresholds to reduce noise on lower-severity signals",
-            owner="observability",
-            priority="low",
-        )
-    )
-    items.append(
-        ActionItem(
-            title="Update runbook with incident learnings",
-            owner="platform",
-            priority="low",
+    items.extend(
+        (
+            ActionItem(
+                title="Review alert thresholds to reduce noise on lower-severity signals",
+                owner="observability",
+                priority="low",
+            ),
+            ActionItem(
+                title="Update runbook with incident learnings",
+                owner="platform",
+                priority="low",
+            ),
         )
     )
     return items

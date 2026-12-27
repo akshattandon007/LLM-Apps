@@ -1,8 +1,7 @@
 """High-level outfit service — geocode → weather → outfit suggestion."""
 
-from .models import OutfitSuggestion, WeatherData
 from .rules import generate_outfit
-from .weather import geocode, fetch_weather, weather_description
+from .weather import fetch_weather, geocode, weather_description
 
 
 def get_outfit_for_location(location_name: str) -> dict:
@@ -15,7 +14,7 @@ def get_outfit_for_location(location_name: str) -> dict:
     if geo is None:
         raise RuntimeError(
             f"Could not find location '{location_name}'. "
-            "Try a larger city or check the spelling."
+            "Try a larger city or check the spelling.",
         )
 
     # Step 2: Fetch current weather

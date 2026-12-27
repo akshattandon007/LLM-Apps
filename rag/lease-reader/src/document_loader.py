@@ -11,14 +11,13 @@ from dataclasses import dataclass
 
 import fitz  # PyMuPDF
 
-
 # Regex used to spot lease-style section headers. Kept loose so we
 # catch "Section 4.2", "4.2", "VII.", "7. PETS", etc.
 _SECTION_HEADER_RE = re.compile(
     r"^\s*(?i:section\s+)?"
     r"(?:\d+(?:\.\d+)*|(?i:[ivxlcdm])+\.?)"
     r"[\s.\-–:]+"
-    r"([A-Z][A-Za-z &'\-/]{3,})"
+    r"([A-Z][A-Za-z &'\-/]{3,})",
 )
 
 
@@ -44,11 +43,13 @@ def extract_raw_pages(pdf_path: str) -> list[RawPage]:
                     stripped = line.strip()
                     if _SECTION_HEADER_RE.match(stripped):
                         headers.append(stripped)
-            pages.append(RawPage(
-                page_number=page_index,
-                text=text,
-                headers=headers,
-            ))
+            pages.append(
+                RawPage(
+                    page_number=page_index,
+                    text=text,
+                    headers=headers,
+                )
+            )
     finally:
         doc.close()
     return pages

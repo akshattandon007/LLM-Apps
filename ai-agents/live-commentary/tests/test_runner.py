@@ -2,7 +2,7 @@ import unittest
 
 from livecommentary.engine import TemplateEngine
 from livecommentary.providers.simulated import SimulatedProvider
-from livecommentary.runner import Runner, CommentaryLine
+from livecommentary.runner import CommentaryLine, Runner
 
 
 class CollectingRunner:
@@ -39,8 +39,9 @@ class TestRunner(unittest.TestCase):
 
     def test_spanish_engine(self):
         sink = CollectingRunner()
-        runner = Runner(provider=self.provider,
-                        engine=TemplateEngine(language="Spanish"), emit=sink)
+        runner = Runner(
+            provider=self.provider, engine=TemplateEngine(language="Spanish"), emit=sink
+        )
         runner.tick("sim-1")
         self.assertTrue(any(l.text.startswith("¡GOOOL!") for l in sink.lines))
 

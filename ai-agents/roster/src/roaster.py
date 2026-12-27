@@ -4,29 +4,24 @@ from __future__ import annotations
 
 import os
 import random
-from typing import List, Optional
 
 from dotenv import load_dotenv
 
 from src.models import (
-    Expression,
     GroupPhoto,
-    Outfit,
     Person,
     Roast,
     RoastCard,
     RoastTarget,
     Tone,
-    Vibe,
 )
-from src.tones import TONE_MAP
 
 load_dotenv()
 
 
 # ── Simulated roast templates per tone ──────────────────────────────────────
 
-_SIMULATED_ROASTS: dict[str, dict[str, List[str]]] = {
+_SIMULATED_ROASTS: dict[str, dict[str, list[str]]] = {
     "siblings": {
         "expression": [
             "That smile screams 'I'm the favourite' and we both know that's a lie.",
@@ -165,7 +160,7 @@ _SIMULATED_ROASTS: dict[str, dict[str, List[str]]] = {
 }
 
 
-def _pick_roasts(person: Person, tone: Tone) -> List[str]:
+def _pick_roasts(person: Person, tone: Tone) -> list[str]:
     """Generate 2-3 roast lines for a person in simulated mode."""
     tone_name = tone.name
     templates = _SIMULATED_ROASTS.get(tone_name, _SIMULATED_ROASTS["siblings"])
@@ -177,14 +172,14 @@ def _pick_roasts(person: Person, tone: Tone) -> List[str]:
     for key in ["expression", "vibe"]:
         pool = templates.get(key, [])
         if pool:
-            lines.append(random.choice(pool))
+            lines.append(random.choice(pool))  # nosec
             targets_used.add(key)
 
     # Pick one more from outfit, body_language, or arrangement
-    extra = random.choice(["outfit", "body_language", "arrangement"])
+    extra = random.choice(["outfit", "body_language", "arrangement"])  # nosec
     pool = templates.get(extra, [])
     if pool:
-        lines.append(random.choice(pool))
+        lines.append(random.choice(pool))  # nosec
         targets_used.add(key)
 
     # Add tone-specific closing verdict
@@ -200,7 +195,7 @@ def _pick_roasts(person: Person, tone: Tone) -> List[str]:
     return lines
 
 
-def _get_roast_targets() -> List[RoastTarget]:
+def _get_roast_targets() -> list[RoastTarget]:
     """Return a random subset of roast targets."""
     return list(RoastTarget)
 
@@ -213,7 +208,7 @@ class Roaster:
     """
 
     def __init__(self):
-        self.api_key: Optional[str] = os.getenv("LLM_API_KEY")
+        self.api_key: str | None = os.getenv("LLM_API_KEY")
         self.live: bool = bool(self.api_key)
 
     def set_client(self, api_key: str) -> None:
@@ -222,7 +217,10 @@ class Roaster:
         self.live = bool(api_key)
 
     def generate_roasts(
-        self, group: GroupPhoto, tone: Tone, simulate: bool = True
+        self,
+        group: GroupPhoto,
+        tone: Tone,
+        simulate: bool = True,
     ) -> RoastCard:
         """Generate roasts for every person in the group photo.
 
@@ -234,6 +232,7 @@ class Roaster:
 
         Returns:
             A fully populated RoastCard.
+
         """
         if not simulate and self.live:
             # Placeholder for live LLM integration
@@ -243,7 +242,7 @@ class Roaster:
 
     def _simulated_roast(self, group: GroupPhoto, tone: Tone) -> RoastCard:
         """Generate roasts from preset templates."""
-        roasts: List[Roast] = []
+        roasts: list[Roast] = []
 
         for person in group.people:
             lines = _pick_roasts(person, tone)
@@ -283,7 +282,9 @@ class Roaster:
         """
         # For now, fall back to simulated with a note
         card = self._simulated_roast(group, tone)
-        card.group_roast += "\n\n[Live LLM mode not yet implemented — used simulated roasts.]"
+        card.group_roast += (
+            "\n\n[Live LLM mode not yet implemented — used simulated roasts.]"
+        )
         return card
 
     @staticmethod
@@ -294,11 +295,11 @@ class Roaster:
 
         group_roasts = {
             "siblings": [
-                f"This family photo is a case study in shared genetics and questionable styling.",
+                "This family photo is a case study in shared genetics and questionable styling.",
                 f"{size} people, one gene pool, and somehow it's still a grab bag.",
             ],
             "coworkers": [
-                f"This team photo perfectly captures the energy of a meeting that ran 20 minutes over.",
+                "This team photo perfectly captures the energy of a meeting that ran 20 minutes over.",
                 f"A group of {size} professionals who all agreed on one thing: get this over with.",
             ],
             "old_friends": [
@@ -307,11 +308,11 @@ class Roaster:
             ],
             "merciless": [
                 f"A collection of {size} people who all thought they looked good today. The camera disagrees.",
-                f"This photo is a visual apology to everyone who wasn't there.",
+                "This photo is a visual apology to everyone who wasn't there.",
             ],
             "self_deprecating": [
                 f"{size} people, zero coordination, maximum regret. My people.",
-                f"This photo is a masterclass in what-not-to-do and we're all teaching it.",
+                "This photo is a masterclass in what-not-to-do and we're all teaching it.",  # nosec
             ],
         }
 

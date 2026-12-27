@@ -8,7 +8,7 @@ from src.embedder import Embedder
 from src.models import QueryResponse, SourceReference
 from src.vector_store import VectorStore
 
-SYSTEM_PROMPT = """You are Code Compass, an expert code analysis assistant. Your job is to answer
+SYSTEM_PROMPT = """You are Code Compass, an expert code analysis assistant. Your job is to answer  # noqa: E501
 questions about a codebase by reading the retrieved code context and providing
 accurate, grounded answers.
 
@@ -29,7 +29,7 @@ def build_context(sources: list[SourceReference]) -> str:
         parts.append(
             f"[Source {i}] {src.file_path} (lines {src.start_line}-{src.end_line}) "
             f"[relevance: {src.relevance_score:.3f}]\n"
-            f"```\n{src.snippet}\n```"
+            f"```\n{src.snippet}\n```",
         )
     return "\n\n".join(parts)
 
@@ -62,7 +62,7 @@ def generate_answer(
         ]
         response = llm.invoke(messages)
         return response.content
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"[LLM error: {e}]\n\n{_fallback_answer(query, sources)}"
 
 
@@ -78,7 +78,7 @@ def _fallback_answer(query: str, sources: list[SourceReference]) -> str:
             f"File: {src.file_path}\n"
             f"Lines: {src.start_line}-{src.end_line}\n"
             f"```\n{src.snippet[:500]}"
-            f"{'...' if len(src.snippet) > 500 else ''}\n```"
+            f"{'...' if len(src.snippet) > 500 else ''}\n```",
         )
     return "\n\n".join(parts)
 

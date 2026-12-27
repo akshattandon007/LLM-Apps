@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import imaplib
-import json
-import os
 import re
 import sqlite3
 from email import message_from_bytes
 from email.header import decode_header
-from typing import Optional
 from urllib.parse import quote_plus
 
 try:
@@ -76,7 +73,7 @@ def llm_complete(
         resp.raise_for_status()
         data = resp.json()
         return data["choices"][0]["message"]["content"]
-    except Exception:
+    except Exception:  # noqa: BLE001
         return _rule_based_extract(user_prompt)
 
 
@@ -114,7 +111,7 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
                     results.append({"url": match.group(1), "title": match.group(2).strip()})
                     if len(results) >= max_results:
                         break
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
 
     if not results:
@@ -141,7 +138,7 @@ def connect_imap(
         conn = imaplib.IMAP4_SSL(server)
         conn.login(email, password)
         return conn
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"IMAP connection failed: {exc}")
         return None
 
@@ -215,7 +212,7 @@ def search_subscription_emails(
                     "body_snippet": body_text[:200],
                 })
 
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"IMAP search error: {exc}")
 
     return results

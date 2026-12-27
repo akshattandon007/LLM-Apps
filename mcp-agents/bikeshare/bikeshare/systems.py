@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-bikeshare/systems.py — Curated list of bike/scooter share systems with GBFS URLs.
+"""bikeshare/systems.py — Curated list of bike/scooter share systems with GBFS URLs.
 
 Each entry: city_key -> {"name", "country", "system_name", "gbfs_url"}
 Sources: Mobility Database, official system GBFS endpoints.
@@ -104,7 +103,6 @@ CITIES = {
         "system_name": "GREENbike",
         "gbfs_url": "https://gbfs.greenbikeslc.org/gbfs/gbfs.json",
     },
-
     # ── Canada ─────────────────────────────────────────────
     "toronto": {
         "name": "Toronto",
@@ -124,7 +122,6 @@ CITIES = {
         "system_name": "Mobi",
         "gbfs_url": "https://gbfs.mobibikes.ca/gbfs/gbfs.json",
     },
-
     # ── Europe ─────────────────────────────────────────────
     "london": {
         "name": "London",
@@ -192,7 +189,6 @@ CITIES = {
         "system_name": "Veturilo",
         "gbfs_url": "https://gbfs.nextbike.net/maps/gbfs/v1/nextbike_warsaw/gbfs.json",
     },
-
     # ── Asia / Oceania ─────────────────────────────────────
     "tokyo": {
         "name": "Tokyo",

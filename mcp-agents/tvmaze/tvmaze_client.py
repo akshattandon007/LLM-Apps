@@ -1,12 +1,11 @@
-"""
-TVMaze API client — wraps the public TVMaze REST API (no key required).
-"""
+"""TVMaze API client — wraps the public TVMaze REST API (no key required)."""
 
 from __future__ import annotations
 
-import httpx
 from dataclasses import dataclass, field
 from typing import Any
+
+import httpx
 
 BASE_URL = "https://api.tvmaze.com"
 
@@ -26,6 +25,7 @@ def _get_client() -> httpx.Client:
 # ---------------------------------------------------------------------------
 # Data models
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Show:
@@ -51,7 +51,7 @@ class Show:
     source: str = "live"
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Show":
+    def from_dict(cls, d: dict[str, Any]) -> Show:
         network = None
         if d.get("network") and isinstance(d["network"], dict):
             network = d["network"].get("name")
@@ -98,7 +98,7 @@ class Episode:
     source: str = "live"
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Episode":
+    def from_dict(cls, d: dict[str, Any]) -> Episode:
         image = d.get("image") or {}
         return cls(
             id=d["id"],
@@ -124,7 +124,7 @@ class CastMember:
     source: str = "live"
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "CastMember":
+    def from_dict(cls, d: dict[str, Any]) -> CastMember:
         person = d.get("person", {})
         character = d.get("character", {})
         image = person.get("image") or {}
@@ -156,6 +156,7 @@ def _strip_html(text: str | None) -> str | None:
     if not text:
         return text
     import re
+
     clean = re.sub(r"<[^>]+>", "", text)
     return clean.strip()
 
@@ -163,6 +164,7 @@ def _strip_html(text: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 # API calls
 # ---------------------------------------------------------------------------
+
 
 def search_shows(query: str) -> list[Show]:
     """Search for TV shows by name."""
@@ -214,17 +216,19 @@ def get_schedule(country: str = "US", date: str | None = None) -> list[ScheduleI
     items = []
     for entry in resp.json():
         show_dict = entry.get("show", {})
-        items.append(ScheduleItem(
-            id=entry.get("id", 0),
-            name=entry.get("name", ""),
-            airdate=entry.get("airdate"),
-            airtime=entry.get("airtime"),
-            season=entry.get("season"),
-            number=entry.get("number"),
-            show_name=show_dict.get("name"),
-            show_id=show_dict.get("id"),
-            summary=_strip_html(entry.get("summary", "")),
-        ))
+        items.append(
+            ScheduleItem(
+                id=entry.get("id", 0),
+                name=entry.get("name", ""),
+                airdate=entry.get("airdate"),
+                airtime=entry.get("airtime"),
+                season=entry.get("season"),
+                number=entry.get("number"),
+                show_name=show_dict.get("name"),
+                show_id=show_dict.get("id"),
+                summary=_strip_html(entry.get("summary", "")),
+            )
+        )
     return items
 
 
@@ -240,17 +244,29 @@ def simulate_search_shows(query: str) -> list[Show]:
     """Simulated fallback when API is unavailable."""
     return [
         Show(
-            id=1, name=f"'{query}' — The Series", type="Scripted",
-            language="English", genres=["Drama"], status="Running",
-            premiered="2020-01-01", summary=f"A fictional show about {query}.",
-            rating=7.5, source="simulated",
+            id=1,
+            name=f"'{query}' — The Series",
+            type="Scripted",
+            language="English",
+            genres=["Drama"],
+            status="Running",
+            premiered="2020-01-01",
+            summary=f"A fictional show about {query}.",
+            rating=7.5,
+            source="simulated",
         ),
         Show(
-            id=2, name=f"The {query} Chronicles", type="Reality",
-            language="English", genres=["Reality"], status="Ended",
-            premiered="2019-06-15", ended="2023-03-10",
+            id=2,
+            name=f"The {query} Chronicles",
+            type="Reality",
+            language="English",
+            genres=["Reality"],
+            status="Ended",
+            premiered="2019-06-15",
+            ended="2023-03-10",
             summary=f"A reality series following {query} experts.",
-            rating=6.8, source="simulated",
+            rating=6.8,
+            source="simulated",
         ),
     ]
 
@@ -260,13 +276,15 @@ def simulate_episodes(show_name: str, season_count: int = 2) -> list[Episode]:
     eps: list[Episode] = []
     for s in range(1, season_count + 1):
         for ep in range(1, 4):
-            eps.append(Episode(
-                id=s * 100 + ep,
-                name=f"Episode {s}.{ep}",
-                season=s,
-                number=ep,
-                airdate=f"2024-0{s}-0{ep}",
-                summary=f"In this episode of {show_name}...",
-                source="simulated",
-            ))
+            eps.append(
+                Episode(
+                    id=s * 100 + ep,
+                    name=f"Episode {s}.{ep}",
+                    season=s,
+                    number=ep,
+                    airdate=f"2024-0{s}-0{ep}",
+                    summary=f"In this episode of {show_name}...",
+                    source="simulated",
+                )
+            )
     return eps

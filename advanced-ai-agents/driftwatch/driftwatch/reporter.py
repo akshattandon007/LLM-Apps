@@ -1,10 +1,6 @@
 """DriftReporter — generates reports and alerts on drift trajectory."""
 
-import json
 import logging
-from datetime import datetime
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 from .models import AlignmentResult, DriftRecord, DriftSeverity, SimulationConfig
 from .storage import DriftStore
@@ -19,21 +15,28 @@ class DriftReporter:
         self.config = config
         self.store = store
 
-    def generate_report(self, drift_records: List[DriftRecord],
-                        alignment_results: Optional[List[AlignmentResult]] = None) -> Dict:
+    def generate_report(
+        self,
+        drift_records: list[DriftRecord],
+        alignment_results: list[AlignmentResult] | None = None,
+    ) -> dict:
         """Generate a comprehensive drift report from records."""
         if not drift_records:
             return {"status": "no_data", "message": "No drift data recorded."}
 
-        severe_count = sum(1 for r in drift_records if r.severity == DriftSeverity.SEVERE)
-        moderate_count = sum(1 for r in drift_records if r.severity == DriftSeverity.MODERATE)
+        severe_count = sum(
+            1 for r in drift_records if r.severity == DriftSeverity.SEVERE
+        )
+        moderate_count = sum(
+            1 for r in drift_records if r.severity == DriftSeverity.MODERATE
+        )
         mild_count = sum(1 for r in drift_records if r.severity == DriftSeverity.MILD)
 
         # Find the most divergent pair
-        divergent_pairs = [
-            r for r in drift_records if r.delta < -self.config.drift_threshold
-        ]
-        worst_pair = min(drift_records, key=lambda r: r.delta) if drift_records else None
+        [r for r in drift_records if r.delta < -self.config.drift_threshold]
+        worst_pair = (
+            min(drift_records, key=lambda r: r.delta) if drift_records else None
+        )
 
         # Identify groupthink (too similar)
         groupthink = [
@@ -63,7 +66,9 @@ class DriftReporter:
                 "similarity": worst_pair.similarity,
                 "delta": worst_pair.delta,
                 "severity": worst_pair.severity.value,
-            } if worst_pair else None,
+            }
+            if worst_pair
+            else None,
             "drift_timeline": [
                 {
                     "round": i,
@@ -88,7 +93,7 @@ class DriftReporter:
 
         return report
 
-    def print_summary(self, report: Dict) -> str:
+    def print_summary(self, report: dict) -> str:
         """Generate a human-readable summary from the report."""
         if report.get("status") == "no_data":
             return "No drift data recorded yet."
@@ -101,8 +106,10 @@ class DriftReporter:
             "",
             f"Status: {report['status'].upper()}",
             f"Total pair comparisons: {s['total_comparisons']}",
-            f"Drift events: {s['drift_events']['severe']} severe, "
-            f"{s['drift_events']['moderate']} moderate, {s['drift_events']['mild']} mild",
+            (
+                f"Drift events: {s['drift_events']['severe']} severe, "
+                f"{s['drift_events']['moderate']} moderate, {s['drift_events']['mild']} mild"
+            ),
             f"Groupthink events (too similar): {s['groupthink_events']}",
             f"Average similarity: {s['avg_similarity']:.3f}",
             f"Average drift delta: {s['avg_delta_from_baseline']:.3f}",
@@ -111,27 +118,33 @@ class DriftReporter:
 
         if report.get("most_divergent_pair"):
             d = report["most_divergent_pair"]
-            lines.extend([
-                "⚠ Most divergent pair:",
-                f"  {d['agents'][0]} ↔ {d['agents'][1]}",
-                f"  Similarity: {d['similarity']:.3f}",
-                f"  Delta: {d['delta']:.3f} [{d['severity']}]",
-                "",
-            ])
+            lines.extend(
+                [
+                    "⚠ Most divergent pair:",
+                    f"  {d['agents'][0]} ↔ {d['agents'][1]}",
+                    f"  Similarity: {d['similarity']:.3f}",
+                    f"  Delta: {d['delta']:.3f} [{d['severity']}]",
+                    "",
+                ]
+            )
 
         if report.get("alignment"):
             lines.append("— Alignment Check —")
             for a in report["alignment"]:
                 indicator = "✅" if a["similarity_to_goal"] > 0.7 else "⚠️"
-                lines.append(f"  {indicator} {a['agent']}: "
-                             f"goal-sim={a['similarity_to_goal']:.3f} — {a['notes']}")
+                lines.append(
+                    f"  {indicator} {a['agent']}: "
+                    f"goal-sim={a['similarity_to_goal']:.3f} — {a['notes']}"
+                )
 
         return "\n".join(lines)
 
-    def generate_alert(self, drift_record: DriftRecord) -> Optional[str]:
+    def generate_alert(self, drift_record: DriftRecord) -> str | None:
         """Generate an alert string for a single drift event that exceeds threshold."""
         if drift_record.severity in (DriftSeverity.SEVERE, DriftSeverity.MODERATE):
-            direction = "DIVERGING" if drift_record.delta < 0 else "CONVERGING (groupthink)"
+            direction = (
+                "DIVERGING" if drift_record.delta < 0 else "CONVERGING (groupthink)"
+            )
             return (
                 f"[DRIFT ALERT] {drift_record.agent_a} ↔ {drift_record.agent_b} | "
                 f"{direction} | similarity={drift_record.similarity:.3f} "

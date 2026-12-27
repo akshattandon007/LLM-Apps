@@ -1,4 +1,5 @@
 """Answer-builder tests: citations and key dates must appear in output."""
+
 from datetime import date
 from pathlib import Path
 
@@ -13,7 +14,9 @@ TODAY = date(2026, 10, 12)
 def _ask(folder: Path, question: str):
     store = build(ingest_folder(folder))
     return build_answer(
-        store, question, search(store, question),
+        store,
+        question,
+        search(store, question),
         today=TODAY,
     )
 
@@ -23,8 +26,8 @@ def test_answer_cites_source_and_dates(sample_folder: Path):
     assert "Science Fair" in out
     assert "permission-slip-science-fair" in out
     assert "p.1" in out
-    assert "2026-11-20" in out          # science fair date
-    assert "2026-10-28" in out          # slip due date
+    assert "2026-11-20" in out  # science fair date
+    assert "2026-10-28" in out  # slip due date
     assert "deadline" in out.lower()
 
 

@@ -23,7 +23,7 @@ class IngestRequest(BaseModel):
 
     directory_path: str
     extensions: list[str] = Field(
-        default_factory=lambda: [".py", ".js", ".ts", ".jsx", ".tsx"]
+        default_factory=lambda: [".py", ".js", ".ts", ".jsx", ".tsx"],
     )
     chunk_size: int = 500
     chunk_overlap: int = 50

@@ -1,10 +1,8 @@
 """Voltage and plug matching logic for PortMatch."""
 
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
-from .database import lookup_country, DEVICE_PRESETS
-
+from .database import DEVICE_PRESETS
 
 # Plug type descriptions for user-friendly output
 PLUG_DESCRIPTIONS = {
@@ -29,37 +27,43 @@ PLUG_DESCRIPTIONS = {
 @dataclass
 class Device:
     """A device the user wants to use abroad."""
+
     name: str
-    plug_type: str          # The plug type the device has (A, B, C, ...)
-    voltage_min: int        # Minimum rated voltage (e.g. 100)
-    voltage_max: int        # Maximum rated voltage (e.g. 240)
+    plug_type: str  # The plug type the device has (A, B, C, ...)
+    voltage_min: int  # Minimum rated voltage (e.g. 100)
+    voltage_max: int  # Maximum rated voltage (e.g. 240)
     note: str = ""
 
 
 @dataclass
 class MatchResult:
     """Result of checking one device against a destination country."""
+
     device_name: str
     needs_adapter: bool
     adapter_description: str
     needs_converter: bool
     converter_description: str
-    compatible: bool        # Overall: can this device be used?
+    compatible: bool  # Overall: can this device be used?
     warning: str = ""
 
 
 @dataclass
 class CountryInfo:
     """Electrical info for a destination country."""
+
     name: str
     plug_types: list[str]
     voltage: int
     frequency: int
 
 
-def resolve_device(device_ref: str, plug_type: Optional[str] = None,
-                   voltage_min: Optional[int] = None,
-                   voltage_max: Optional[int] = None) -> Device:
+def resolve_device(
+    device_ref: str,
+    plug_type: str | None = None,
+    voltage_min: int | None = None,
+    voltage_max: int | None = None,
+) -> Device:
     """Resolve a device reference (preset name or custom).
 
     If device_ref is a known preset, return that preset's specs.
@@ -96,7 +100,9 @@ def match_device(device: Device, country: CountryInfo) -> MatchResult:
 
     if device_plug in country_plugs:
         needs_adapter = False
-        adapter_desc = f"✅ No adapter needed — Type {device_plug} is used in {country.name}"
+        adapter_desc = (
+            f"✅ No adapter needed — Type {device_plug} is used in {country.name}"
+        )
     else:
         needs_adapter = True
         # Suggest which country plug types to get an adapter for
@@ -144,4 +150,6 @@ def match_device(device: Device, country: CountryInfo) -> MatchResult:
 
 def get_plug_description(plug_type: str) -> str:
     """Get a human-readable description of a plug type."""
-    return PLUG_DESCRIPTIONS.get(plug_type.upper(), f"Type {plug_type.upper()} (unknown)")
+    return PLUG_DESCRIPTIONS.get(
+        plug_type.upper(), f"Type {plug_type.upper()} (unknown)"
+    )

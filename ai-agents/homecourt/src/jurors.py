@@ -21,8 +21,10 @@ from src.personas import get_persona
 # ── Simulated verdicts ──────────────────────────────────────────────────────
 
 _DISSENTING_OPTIONS = [
-    "One juror was overheard muttering 'I'd have ruled the other way' "
-    "before being escorted out.",
+    (
+        "One juror was overheard muttering 'I'd have ruled the other way' "
+        "before being escorted out."
+    ),
     "A tiny dog on the jury panel disagrees but no one understands bark.",
     "The judge's cat gave a dissenting tail-flick. It has been noted.",
     "An anonymous text poll of 12 strangers on the internet split 7–5.",
@@ -34,52 +36,64 @@ _DISSENTING_OPTIONS = [
 
 _SIMULATED_REASONING: dict[str, list[str]] = {
     "grumpy": [
-        "I've seen this exact argument play out a thousand times since 1952. "
-        "Side A has the common sense God gave a goose, and Side B is overthinking "
-        "things like usual. In my day, we didn't have 'dilemmas' — we had "
-        "problems and we solved them. Both sides have merit in the way that "
-        "stale bread has merit: technically edible but nobody's thrilled.",
+        (
+            "I've seen this exact argument play out a thousand times since 1952. "
+            "Side A has the common sense God gave a goose, and Side B is overthinking "
+            "things like usual. In my day, we didn't have 'dilemmas' — we had "
+            "problems and we solved them. Both sides have merit in the way that "
+            "stale bread has merit: technically edible but nobody's thrilled."
+        ),
     ],
     "dramatic": [
-        "Ladies and gentlemen of the court — and by that I mean everyone "
-        "watching at home — this case has it ALL. Tears. Betrayal. A truly "
-        "questionable life choice from Party B. The evidence is CLEAR. The "
-        "testimony is COMPELLING. And I am READY to deliver the verdict "
-        "that will be talked about for WEEKS.",
+        (
+            "Ladies and gentlemen of the court — and by that I mean everyone "
+            "watching at home — this case has it ALL. Tears. Betrayal. A truly "
+            "questionable life choice from Party B. The evidence is CLEAR. The "
+            "testimony is COMPELLING. And I am READY to deliver the verdict "
+            "that will be talked about for WEEKS."
+        ),
     ],
     "clinical": [
-        "ANALYSIS:\n\nSide A argument: coherence score 7/10, evidence 5/10, "
-        "emotional content 9/10 (deduction applied). Weighted score: 6.2.\n\n"
-        "Side B argument: coherence score 8/10, evidence 6/10, emotional "
-        "content 3/10 (neutral). Weighted score: 7.1.\n\n"
-        "CONCLUSION: Side B presents the stronger logical case. Side A's "
-        "argument relies heavily on subjective preference which, while valid "
-        "as opinion, does not constitute persuasive evidence in this tribunal.",
+        (
+            "ANALYSIS:\n\nSide A argument: coherence score 7/10, evidence 5/10, "
+            "emotional content 9/10 (deduction applied). Weighted score: 6.2.\n\n"
+            "Side B argument: coherence score 8/10, evidence 6/10, emotional "
+            "content 3/10 (neutral). Weighted score: 7.1.\n\n"
+            "CONCLUSION: Side B presents the stronger logical case. Side A's "
+            "argument relies heavily on subjective preference which, while valid "
+            "as opinion, does not constitute persuasive evidence in this tribunal."
+        ),
     ],
     "serene": [
-        "Like two rivers meeting at a confluence, both arguments flow from "
-        "the same source: the human desire for things to be right. Side A's "
-        "path is straight and clear; Side B meanders through careful "
-        "consideration. Neither is wrong. But the river that reaches the sea "
-        "first is the one that moves without hesitation. Side A carries the "
-        "current of conviction. Let that be your lesson: conviction, not "
-        "perfection, brings resolution.",
+        (
+            "Like two rivers meeting at a confluence, both arguments flow from "
+            "the same source: the human desire for things to be right. Side A's "
+            "path is straight and clear; Side B meanders through careful "
+            "consideration. Neither is wrong. But the river that reaches the sea "
+            "first is the one that moves without hesitation. Side A carries the "
+            "current of conviction. Let that be your lesson: conviction, not "
+            "perfection, brings resolution."
+        ),
     ],
     "casual": [
-        "OK so I've listened to both of you and here's the tea. Side A is "
-        "coming from such a valid place — I see you, I respect you. But Side B "
-        "is ACTUALLY making some really good points and I think everyone's "
-        "just afraid to admit it. Here's the thing: you're both kind of right "
-        "and kind of wrong, which is so on brand honestly. But someone has to "
-        "win and someone has to lose — that's the game, bestie.",
+        (
+            "OK so I've listened to both of you and here's the tea. Side A is "
+            "coming from such a valid place — I see you, I respect you. But Side B "
+            "is ACTUALLY making some really good points and I think everyone's "
+            "just afraid to admit it. Here's the thing: you're both kind of right "
+            "and kind of wrong, which is so on brand honestly. But someone has to "
+            "win and someone has to lose — that's the game, bestie."
+        ),
     ],
     "poetic": [
-        "Hark, the court hath weigh'd the pleas of both and finds a truth "
-        "most curious: that neither party is entirely right nor yet entirely "
-        "wrong. Side A speaks with passion's fire, Side B with reason's "
-        "steady flame. Yet in the contest 'twixt the heart and mind, 'tis "
-        "the heart that moves the world — though the mind must chart the "
-        "course. The balance tips but doth not fall until the gavel falls.",
+        (
+            "Hark, the court hath weigh'd the pleas of both and finds a truth "
+            "most curious: that neither party is entirely right nor yet entirely "
+            "wrong. Side A speaks with passion's fire, Side B with reason's "
+            "steady flame. Yet in the contest 'twixt the heart and mind, 'tis "
+            "the heart that moves the world — though the mind must chart the "
+            "course. The balance tips but doth not fall until the gavel falls."
+        ),
     ],
 }
 
@@ -87,10 +101,10 @@ _SIMULATED_RULINGS: list[str] = [
     "Side A wins by a nose. Victory: sweet. Side B: better luck next lifetime.",
     "The court finds in favour of Side B. Side A's argument was emotionally compelling but logically bankrupt.",
     "Split decision. Side B wins the argument, but Side A wins the moral high ground.",
-    "Side A is the victor — and frankly, it wasn't close.",
+    "Side A is the victor — and frankly, it wasn't close.",  # nosec
     "The court rules for Side B. No notes. Well, some notes. Mostly 'try harder'.",
-    "Side A prevails. The court recommends ice cream for Side B.",
-    "Siding with Side B. The evidence was clear, the tears were not.",
+    "Side A prevails. The court recommends ice cream for Side B.",  # nosec
+    "Siding with Side B. The evidence was clear, the tears were not.",  # nosec
     "Both sides raise interesting points. Side A wins on vibes alone.",
     "Judgment for Side B. Let this be a lesson in the power of a well-structured argument.",
     "Side A takes it. The court is not accepting appeals at this time.",
@@ -136,8 +150,8 @@ def _build_messages(case: Case, persona: PersonaDef) -> list[dict]:
     """Build the message list for an LLM chat completion."""
     case_text = (
         f"Case: {case.title}\n\n"
-        f"{case.pleas[0].side}: \"{case.pleas[0].argument}\"\n\n"
-        f"{case.pleas[1].side}: \"{case.pleas[1].argument}\""
+        f'{case.pleas[0].side}: "{case.pleas[0].argument}"\n\n'
+        f'{case.pleas[1].side}: "{case.pleas[1].argument}"'
     )
 
     return [
@@ -156,7 +170,7 @@ def _call_llm(messages: list[dict]) -> str:
     if not api_key:
         raise RuntimeError(
             "LLM_API_KEY not set. Either configure your .env file or use "
-            "--simulate mode."
+            "--simulate mode.",
         )
 
     headers = {
@@ -225,6 +239,7 @@ def render_verdict(
     -------
     Verdict
         The structured verdict.
+
     """
     persona = get_persona(persona_key)
 

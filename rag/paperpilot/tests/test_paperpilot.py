@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-import json
-import os
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
-
-from paperpilot.arxiv_client import search_arxiv, fetch_paper, _parse_feed
+from paperpilot.arxiv_client import _parse_feed, fetch_paper, search_arxiv
 from paperpilot.indexer import PaperIndex
 from paperpilot.models import ArxivPaper, Chunk, SearchHit
-
 
 # ── Sample arXiv XML response ───────────────────────────────────────────
 
@@ -25,7 +21,7 @@ SAMPLE_ATOM_XML = """<?xml version="1.0" encoding="UTF-8"?>
   <entry>
     <id>http://arxiv.org/abs/2401.00001</id>
     <title>Test Paper: Attention Is All You Need</title>
-    <summary>This paper introduces the Transformer model. It relies entirely on self-attention mechanisms without recurrence. Experiments show superior translation quality.</summary>
+    <summary>This paper introduces the Transformer model. It relies entirely on self-attention mechanisms without recurrence. Experiments show superior translation quality.</summary>  # noqa: E501
     <author><name>Jane Smith</name></author>
     <published>2024-01-01T00:00:00Z</published>
     <updated>2024-01-02T00:00:00Z</updated>
@@ -33,12 +29,12 @@ SAMPLE_ATOM_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <category term="cs.CL"/>
     <category term="cs.LG"/>
     <link href="http://arxiv.org/abs/2401.00001" rel="alternate" type="text/html"/>
-    <link href="http://arxiv.org/pdf/2401.00001" rel="related" type="application/pdf" title="PDF"/>
+    <link href="http://arxiv.org/pdf/2401.00001" rel="related" type="application/pdf" title="PDF"/>  # noqa: E501
   </entry>
   <entry>
     <id>http://arxiv.org/abs/2402.00002</id>
     <title>Understanding Deep Learning</title>
-    <summary>A comprehensive overview of deep learning techniques. Covers CNNs, RNNs, and transformers with practical examples and theoretical foundations.</summary>
+    <summary>A comprehensive overview of deep learning techniques. Covers CNNs, RNNs, and transformers with practical examples and theoretical foundations.</summary>  # noqa: E501
     <author><name>John Doe</name></author>
     <published>2024-02-01T00:00:00Z</published>
     <updated>2024-02-02T00:00:00Z</updated>
@@ -195,6 +191,7 @@ def test_list_papers(sample_papers):
 def test_query_papers_no_hits():
     """Test query with no context."""
     from paperpilot.llm import query_papers
+
     result = query_papers("test", [])
     assert "No relevant papers found" in result
 
@@ -203,8 +200,12 @@ def test_query_papers_with_hits():
     """Test query with context (uses mock LLM)."""
     from paperpilot.llm import query_papers
 
-    chunk = Chunk(text="Transformers use attention mechanisms.", paper_id="2401.00001",
-                  title="Attention Paper", chunk_index=0)
+    chunk = Chunk(
+        text="Transformers use attention mechanisms.",
+        paper_id="2401.00001",
+        title="Attention Paper",
+        chunk_index=0,
+    )
     hit = SearchHit(chunk=chunk, score=0.95)
 
     with patch("paperpilot.llm._get_client") as mock_get:

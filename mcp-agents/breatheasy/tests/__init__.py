@@ -32,9 +32,7 @@ def make_http_client(
         if air_quality is not None
         else load_fixture("air_quality_sample.json")
     )
-    geocode = (
-        geocode if geocode is not None else load_fixture("geo_sample.json")
-    )
+    geocode = geocode if geocode is not None else load_fixture("geo_sample.json")
 
     def handler(request: httpx.Request) -> httpx.Response:
         if "/v1/search" in request.url.path:

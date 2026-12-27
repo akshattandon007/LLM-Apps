@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-import sys
 import argparse
+import sys
 from pathlib import Path
 
 # Ensure project root is on sys.path
@@ -12,11 +12,11 @@ _project_root = str(Path(__file__).resolve().parent)
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
-from src.searcher import find_pros, get_pro_details
-from src.licenser import check_license
 from src.estimator import get_estimate
+from src.licenser import check_license
 from src.reviewer import summarize_reviews
-from src.scheduler import book_appointment, get_available_slots
+from src.scheduler import book_appointment
+from src.searcher import find_pros
 
 
 def cmd_find(args):
@@ -25,7 +25,9 @@ def cmd_find(args):
         print(f"No {args.service_type}s found for ZIP {args.zip}.")
         return
     for i, r in enumerate(results, 1):
-        print(f"{i}. {r['name']} ⭐{r['rating']} ({r['review_count']} reviews) — {r['phone']}")
+        print(
+            f"{i}. {r['name']} ⭐{r['rating']} ({r['review_count']} reviews) — {r['phone']}"
+        )
         print(f"   Licensed: {r['licensed']} | Available now: {r['available_now']}")
 
 
@@ -48,7 +50,9 @@ def cmd_license(args):
 def cmd_reviews(args):
     result = summarize_reviews(args.professional)
     print(f"Professional: {result.get('professional', args.professional)}")
-    print(f"Rating: {result.get('rating', 'N/A')}/5.0 ({result.get('review_count', 0)} reviews)")
+    print(
+        f"Rating: {result.get('rating', 'N/A')}/5.0 ({result.get('review_count', 0)} reviews)"
+    )
     print(f"Sentiment: {result.get('sentiment', 'unknown')}")
     print(f"\n{result.get('summary', 'N/A')}")
 
@@ -67,17 +71,21 @@ def cmd_emergency(args):
 
 
 def cmd_book(args):
-    date_param = args.date if args.date else None
+    date_param = args.date or None
     result = book_appointment(args.pro_name, args.time, date_param)
     if result.get("success"):
         print(f"✅ Booked! Confirmation: {result['confirmation_number']}")
-        print(f"   {result['professional']} on {result['appointment_date']} at {result['appointment_time']}")
+        print(
+            f"   {result['professional']} on {result['appointment_date']} at {result['appointment_time']}"
+        )
     else:
         print(f"❌ {result.get('error', 'Booking failed')}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="HomeFix CLI — test HomeFix tools directly")
+    parser = argparse.ArgumentParser(
+        description="HomeFix CLI — test HomeFix tools directly"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_find = sub.add_parser("find", help="Find pros by service type + ZIP")

@@ -1,5 +1,4 @@
-"""
-Spotify Mood Agent — CLI entry point.
+"""Spotify Mood Agent — CLI entry point.
 
 Usage:
     python -m src.main
@@ -82,12 +81,13 @@ def cli() -> None:
     try:
         sp = get_spotify_client(cache_path=args.cache)
         user = check_auth_status(sp)
-        console.print(f"  ✅ Connected as [bold]{user['display_name']}[/bold] "
-                      f"([dim]{user['product']}[/dim])")
-    except EnvironmentError as e:
+        console.print(
+            f"  ✅ Connected as [bold]{user['display_name']}[/bold] ([dim]{user['product']}[/dim])"
+        )
+    except OSError as e:
         console.print(f"[red]Configuration error:[/red] {e}")
         sys.exit(1)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         console.print(f"[red]Spotify auth failed:[/red] {e}")
         console.print("[dim]Run: python scripts/authenticate.py[/dim]")
         sys.exit(1)
@@ -99,7 +99,7 @@ def cli() -> None:
         progress.add_task("fetch")
         try:
             session = spotify.get_recently_played(limit=args.tracks)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             console.print(f"[red]Failed to fetch tracks:[/red] {e}")
             sys.exit(1)
 
@@ -110,7 +110,7 @@ def cli() -> None:
 
     console.print(
         f"  📀 Fetched [bold]{session.track_count}[/bold] tracks "
-        f"([bold]{len(session.tracks_with_features)}[/bold] with audio features)"
+        f"([bold]{len(session.tracks_with_features)}[/bold] with audio features)",
     )
     console.print()
 
@@ -122,18 +122,18 @@ def cli() -> None:
     agent = MoodAgent(verbose=args.verbose, on_tool_call=on_tool_call)
 
     with make_progress_spinner("Agent is analysing your listening history...") as progress:
-        task = progress.add_task("analyse")
+        progress.add_task("analyse")
         if not args.verbose:
             try:
                 report = agent.analyse(session)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 console.print(f"[red]Analysis failed:[/red] {e}")
                 sys.exit(1)
         else:
             progress.stop()
             try:
                 report = agent.analyse(session)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 console.print(f"[red]Analysis failed:[/red] {e}")
                 sys.exit(1)
 
@@ -148,12 +148,14 @@ def cli() -> None:
             fmt = "json"
 
         from io import StringIO
+
         from rich.console import Console as RichConsole
 
-        file_console = RichConsole(file=StringIO(), no_color=True, width=100)
+        RichConsole(file=StringIO(), no_color=True, width=100)
 
         if fmt == "markdown":
             from src.utils.display import _to_markdown
+
             output_path.write_text(_to_markdown(report))
         elif fmt == "json":
             output_path.write_text(report.model_dump_json(indent=2))

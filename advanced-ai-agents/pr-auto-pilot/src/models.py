@@ -2,27 +2,26 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ReviewCategory(str, Enum):
+class ReviewCategory(StrEnum):
     logic = "logic"
     security = "security"
     edge_case = "edge_case"
     performance = "performance"
 
 
-class IssueSeverity(str, Enum):
+class IssueSeverity(StrEnum):
     critical = "critical"
     major = "major"
     minor = "minor"
     suggestion = "suggestion"
 
 
-class IssueStatus(str, Enum):
+class IssueStatus(StrEnum):
     found = "found"
     patched = "patched"
     failed = "failed"
@@ -31,6 +30,7 @@ class IssueStatus(str, Enum):
 
 class PRInfo(BaseModel):
     """Information about a pull request extracted from its URL."""
+
     repo_owner: str
     repo_name: str
     pr_number: int
@@ -54,7 +54,7 @@ class PRInfo(BaseModel):
         except (IndexError, ValueError):
             raise ValueError(
                 f"Could not parse PR URL. Expected format: "
-                f"https://github.com/owner/repo/pull/NUM, got {url}"
+                f"https://github.com/owner/repo/pull/NUM, got {url}",
             )
         return cls(
             repo_owner=owner,
@@ -66,6 +66,7 @@ class PRInfo(BaseModel):
 
 class FileDiff(BaseModel):
     """A single file's diff in a pull request."""
+
     filename: str
     status: str = "modified"  # added, modified, removed, renamed
     patch: str = ""
@@ -76,6 +77,7 @@ class FileDiff(BaseModel):
 
 class Issue(BaseModel):
     """A code issue found during review."""
+
     file: str
     line_start: int = 0
     line_end: int = 0
@@ -90,6 +92,7 @@ class Issue(BaseModel):
 
 class Patch(BaseModel):
     """A patch to apply to the repository."""
+
     file: str
     diff: str = ""  # Unified diff format
     issue_ref: int = 0  # Index into the issues list
@@ -100,6 +103,7 @@ class Patch(BaseModel):
 
 class TestResult(BaseModel):
     """Result of running the test suite."""
+
     passed: bool = False
     total: int = 0
     passed_count: int = 0
@@ -111,11 +115,12 @@ class TestResult(BaseModel):
 
 class ReviewReport(BaseModel):
     """Complete review report."""
+
     pr_info: PRInfo
     files_changed: list[FileDiff] = Field(default_factory=list)
     issues: list[Issue] = Field(default_factory=list)
     patches: list[Patch] = Field(default_factory=list)
-    test_results: Optional[TestResult] = None
+    test_results: TestResult | None = None
     iteration_count: int = 0
     confidence: float = 0.0
     summary: str = ""

@@ -5,9 +5,7 @@ Live mode stubs the real LLM-vision path for when an API key is present.
 """
 
 import os
-import base64
 from pathlib import Path
-from typing import Optional
 
 from .models import IdentificationResult
 
@@ -60,7 +58,10 @@ ARTIFACT_LIBRARY: dict[str, dict] = {
 
 KEYWORD_MAP: list[tuple[list[str], str]] = [
     (["camera", "brownie", "kodak", "photograph", "box camera"], "vintage camera"),
-    (["spice", "ras el hanout", "moroccan", "north african", "cumin", "cardamom"], "ras el hanout"),
+    (
+        ["spice", "ras el hanout", "moroccan", "north african", "cumin", "cardamom"],
+        "ras el hanout",
+    ),
     (["slicer", "egg slicer", "kitchen", "wire cutter", "chrome"], "egg slicer"),
     (["aloe", "succulent", "plant", "gel", "leaves", "fleshy"], "aloe vera"),
     (["amethyst", "quartz", "crystal", "purple", "violet", "mineral"], "amethyst"),
@@ -83,7 +84,7 @@ def _fuzzy_match(query: str) -> str:
     return ""
 
 
-def identify_from_text(query: str) -> Optional[IdentificationResult]:
+def identify_from_text(query: str) -> IdentificationResult | None:
     """Return an IdentificationResult from a text description (simulated)."""
     key = _fuzzy_match(query)
     if not key:
@@ -96,7 +97,9 @@ def identify_from_text(query: str) -> Optional[IdentificationResult]:
     )
 
 
-def identify_from_image(image_path: str, api_key: Optional[str] = None) -> Optional[IdentificationResult]:
+def identify_from_image(
+    image_path: str, api_key: str | None = None
+) -> IdentificationResult | None:
     """Identify an object from an image file.
 
     In simulated mode (no API key), falls back to guessing based on filename.

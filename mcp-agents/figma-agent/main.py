@@ -14,7 +14,6 @@ import argparse
 import sys
 
 from mcp.server.mcpserver import MCPServer
-
 from src.tools import register
 
 SERVER_NAME = "figma-agent"
@@ -46,7 +45,7 @@ def build_http_app():
 
     try:
         app.mount("/mcp", build_server().streamable_http_app())
-    except Exception as exc:  # older mcp SDK versions lack the mount helper
+    except Exception as exc:  # older mcp SDK versions lack the mount helper  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"warning: could not mount MCP HTTP endpoint: {exc}", file=sys.stderr)
 
     return app
@@ -54,7 +53,7 @@ def build_http_app():
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Figma MCP Agent — design extraction server"
+        description="Figma MCP Agent — design extraction server",
     )
     parser.add_argument(
         "--http",

@@ -1,13 +1,10 @@
 """Orchestrator — coordinates all specialized agents into a unified workflow."""
 
-import json
-from typing import Dict, List, Optional
-
+from .budget_agent import BudgetAgent
 from .inventory_agent import InventoryAgent
-from .recipe_agent import RecipeAgent, Recipe
-from .nutrition_agent import NutritionAgent, DietaryProfile
-from .budget_agent import BudgetAgent, WeeklyBudget
-from .schedule_agent import ScheduleAgent, TimeSlot
+from .nutrition_agent import DietaryProfile, NutritionAgent
+from .recipe_agent import RecipeAgent
+from .schedule_agent import ScheduleAgent
 
 
 class Orchestrator:
@@ -22,12 +19,14 @@ class Orchestrator:
     6. OUTPUT: Generate grocery list and weekly plan
     """
 
-    def __init__(self,
-                 inventory: Optional[InventoryAgent] = None,
-                 recipes: Optional[RecipeAgent] = None,
-                 nutrition: Optional[NutritionAgent] = None,
-                 budget: Optional[BudgetAgent] = None,
-                 schedule: Optional[ScheduleAgent] = None):
+    def __init__(
+        self,
+        inventory: InventoryAgent | None = None,
+        recipes: RecipeAgent | None = None,
+        nutrition: NutritionAgent | None = None,
+        budget: BudgetAgent | None = None,
+        schedule: ScheduleAgent | None = None,
+    ):
         self.inventory = inventory or InventoryAgent()
         self.recipes = recipes or RecipeAgent()
         self.nutrition = nutrition or NutritionAgent()
@@ -36,13 +35,15 @@ class Orchestrator:
 
     # ── Full pipeline ─────────────────────────────────────────────────────────
 
-    def run_weekly_plan(self,
-                        dietary_restrictions: Optional[List[str]] = None,
-                        max_calories_per_meal: Optional[int] = None,
-                        min_protein_g: Optional[float] = None,
-                        weekdays_only: bool = True,
-                        dinners_per_week: int = 5,
-                        budget_per_meal: Optional[float] = None) -> Dict:
+    def run_weekly_plan(
+        self,
+        dietary_restrictions: list[str] | None = None,
+        max_calories_per_meal: int | None = None,
+        min_protein_g: float | None = None,
+        weekdays_only: bool = True,
+        dinners_per_week: int = 5,
+        budget_per_meal: float | None = None,
+    ) -> dict:
         """Run the full multi-agent orchestration pipeline.
 
         Returns a complete weekly plan with grocery list.
@@ -64,7 +65,8 @@ class Orchestrator:
             )
             self.nutrition.set_profile(dp)
             candidates = self.recipes.filter_by_diet(
-                candidates, self.nutrition,
+                candidates,
+                self.nutrition,
                 restrictions=dietary_restrictions,
                 max_calories=max_calories_per_meal,
                 min_protein=min_protein_g,
@@ -80,7 +82,7 @@ class Orchestrator:
         candidates = budget_friendly or candidates  # fallback if all excluded
 
         # Step 5: Schedule Agent — fit into week
-        slots = self.schedule.generate_week_slots(
+        self.schedule.generate_week_slots(
             weekdays_only=weekdays_only,
             dinners_per_week=dinners_per_week,
         )
@@ -90,8 +92,7 @@ class Orchestrator:
         # Step 6: Build grocery list (missing ingredients)
         planned_ids = set()
         for day_meals in plan.values():
-            for meal in day_meals:
-                planned_ids.add(meal.get("id"))
+            planned_ids.update(meal.get("id") for meal in day_meals)
         planned_recipes = [r for r in self.recipes.recipes if r.id in planned_ids]
 
         grocery_list = {}
@@ -104,7 +105,7 @@ class Orchestrator:
         meal_dicts = []
         for day_meals in plan.values():
             for m in day_meals:
-                meal_dicts.append(m)
+                meal_dicts.append(m)  # noqa: PERF402
         budget_check = self.budget.check_weekly_budget(meal_dicts)
 
         return {
@@ -113,8 +114,9 @@ class Orchestrator:
                 for day, meals in plan.items()
                 if meals
             },
-            "grocery_list": sorted(grocery_list.items(),
-                                    key=lambda x: x[1], reverse=True),
+            "grocery_list": sorted(
+                grocery_list.items(), key=lambda x: x[1], reverse=True
+            ),
             "budget": budget_check,
             "inventory_summary": {
                 "total_items": len(available),
@@ -124,24 +126,29 @@ class Orchestrator:
             "meals_planned": sum(len(v) for v in plan.values()),
         }
 
-    def inventory_check(self) -> Dict:
+    def inventory_check(self) -> dict:
         """Quick inventory status — single agent query."""
         return {
-            "items": [{"name": i.name, "qty": i.quantity, "unit": i.unit}
-                      for i in self.inventory.list_items()],
+            "items": [
+                {"name": i.name, "qty": i.quantity, "unit": i.unit}
+                for i in self.inventory.list_items()
+            ],
             "low_stock": [i.name for i in self.inventory.get_low_stock_items()],
             "expiring": [i.name for i in self.inventory.get_expiring_items()],
         }
 
-    def recommend_for_ingredients(self, ingredients: List[str]) -> List[Dict]:
+    def recommend_for_ingredients(self, ingredients: list[str]) -> list[dict]:
         """Quick recipe recommendation — uses Recipe + Nutrition agents."""
         candidates = self.recipes.find_by_ingredients(ingredients)
         # Score each by nutrition fit
         scored = []
         for r in candidates:
             nutrition_score = self.nutrition.score_meal_nutrition(r.nutrition)
-            coverage = sum(1 for i in r.ingredients
-                           if i.lower().strip() in {x.lower() for x in ingredients})
+            coverage = sum(
+                1
+                for i in r.ingredients
+                if i.lower().strip() in {x.lower() for x in ingredients}
+            )
             combined = (coverage / len(r.ingredients)) * 0.6 + nutrition_score * 0.4
             scored.append((combined, r))
         scored.sort(reverse=True, key=lambda x: x[0])

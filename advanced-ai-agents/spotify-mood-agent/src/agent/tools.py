@@ -1,5 +1,4 @@
-"""
-Tool definitions for the Claude mood analysis agent.
+"""Tool definitions for the Claude mood analysis agent.
 Works without Spotify audio features (restricted Nov 2024).
 Claude uses its knowledge of artists/songs + genre/metadata signals instead.
 """
@@ -9,7 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from src.spotify.models import RecentlyPlayedSession, Track
+from src.spotify.models import RecentlyPlayedSession
 
 TOOL_DEFINITIONS = [
     {
@@ -27,7 +26,7 @@ TOOL_DEFINITIONS = [
                     "type": "integer",
                     "description": "Max tracks to return (default: all)",
                     "default": 50,
-                }
+                },
             },
             "required": [],
         },
@@ -70,7 +69,7 @@ TOOL_DEFINITIONS = [
                 "mood_json": {
                     "type": "string",
                     "description": "JSON string with the full mood analysis.",
-                }
+                },
             },
             "required": ["mood_json"],
         },
@@ -128,7 +127,7 @@ class ToolExecutor:
             return json.dumps({"error": f"Unknown tool: {tool_name}"})
         try:
             return json.dumps(handler(**tool_input), default=str)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return json.dumps({"error": str(e)})
 
     def _get_track_list(self, limit: int = 50) -> list[dict]:
@@ -162,11 +161,13 @@ class ToolExecutor:
                 if key.lower() in genre.lower() or genre.lower() in key.lower():
                     emotion = val
                     break
-            enriched.append({
-                "genre": genre,
-                "track_count": count,
-                "emotional_association": emotion,
-            })
+            enriched.append(
+                {
+                    "genre": genre,
+                    "track_count": count,
+                    "emotional_association": emotion,
+                }
+            )
 
         return {
             "genre_breakdown": enriched,
@@ -178,8 +179,12 @@ class ToolExecutor:
         timestamps = [t.played_at for t in tracks if t.played_at]
 
         # Time of day distribution
-        hour_counts: dict[str, int] = {"morning (6-12)": 0, "afternoon (12-18)": 0,
-                                        "evening (18-22)": 0, "night (22-6)": 0}
+        hour_counts: dict[str, int] = {
+            "morning (6-12)": 0,
+            "afternoon (12-18)": 0,
+            "evening (18-22)": 0,
+            "night (22-6)": 0,
+        }
         for ts in timestamps:
             h = ts.hour
             if 6 <= h < 12:
@@ -225,7 +230,9 @@ class ToolExecutor:
         return {
             "artists": [{"name": n, **d} for n, d in sorted_artists[:15]],
             "unique_artist_count": len(artist_map),
-            "artist_diversity": "high" if len(artist_map) > len(self._session.tracks) * 0.6 else "low",
+            "artist_diversity": "high"
+            if len(artist_map) > len(self._session.tracks) * 0.6
+            else "low",
         }
 
     def _synthesise_mood(self, mood_json: str) -> dict:

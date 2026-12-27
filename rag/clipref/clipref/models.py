@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import dataclasses
-import datetime
 
 
 @dataclasses.dataclass(frozen=True)
@@ -52,9 +51,8 @@ class SearchResult:
     """Cosine similarity score (0-1, higher = more relevant)."""
 
     def __str__(self) -> str:
-        return (
-            f"[{self.score:.3f}] {self.source_path}\n"
-            f"  {self.text[:200]}" + ("..." if len(self.text) > 200 else "")
+        return f"[{self.score:.3f}] {self.source_path}\n  {self.text[:200]}" + (
+            "..." if len(self.text) > 200 else ""
         )
 
 

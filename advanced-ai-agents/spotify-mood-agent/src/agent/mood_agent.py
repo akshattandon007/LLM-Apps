@@ -1,5 +1,4 @@
-"""
-Core mood agent — orchestrates the Claude tool-use reasoning loop.
+"""Core mood agent — orchestrates the Claude tool-use reasoning loop.
 
 Works without Spotify audio features (restricted endpoint) by relying on
 track names, artists, genres, popularity, timestamps, and Claude's knowledge.
@@ -7,10 +6,10 @@ track names, artists, genres, popularity, timestamps, and Claude's knowledge.
 
 from __future__ import annotations
 
-import json
 import logging
 import os
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 import anthropic
 
@@ -27,12 +26,12 @@ MAX_ITERATIONS = 12
 class MoodAgent:
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         verbose: bool = False,
-        on_tool_call: Optional[Callable[[str, dict], None]] = None,
+        on_tool_call: Callable[[str, dict], None] | None = None,
     ) -> None:
         self._client = anthropic.Anthropic(
-            api_key=api_key or os.environ.get("ANTHROPIC_API_KEY")
+            api_key=api_key or os.environ.get("ANTHROPIC_API_KEY"),
         )
         self._verbose = verbose
         self._on_tool_call = on_tool_call
@@ -93,11 +92,13 @@ class MoodAgent:
                     self._on_tool_call(tool_name, tool_input)
 
                 result_str = executor.execute(tool_name, tool_input)
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": result_str,
-                })
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result_str,
+                    }
+                )
 
                 if tool_name == "synthesise_mood" and executor.final_result:
                     messages.append({"role": "user", "content": tool_results})

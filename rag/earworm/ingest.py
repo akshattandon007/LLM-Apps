@@ -15,29 +15,26 @@ import sys
 from datetime import datetime
 
 import feedparser
-
-from models import (
-    get_db,
-    init_db,
-    insert_show,
-    insert_episode,
-    clear_chunks_for_episode,
-    insert_chunk,
-    list_shows,
-    list_episodes,
-    stats as db_stats,
-)
 from chunker import chunk_transcript
 from embedder import (
-    load_model,
-    load_index,
-    save_index,
-    load_id_map,
-    save_id_map,
     create_index,
     embed_texts,
+    load_id_map,
+    load_index,
+    load_model,
     rebuild_index_from_db,
+    save_id_map,
+    save_index,
 )
+from models import (
+    clear_chunks_for_episode,
+    get_db,
+    init_db,
+    insert_chunk,
+    insert_episode,
+    insert_show,
+)
+from models import stats as db_stats
 
 
 def parse_srt(text: str) -> str:
@@ -78,15 +75,14 @@ def parse_vtt(text: str) -> str:
 def load_transcript(filepath: str) -> str:
     """Load and parse a transcript file (txt, srt, vtt)."""
     ext = os.path.splitext(filepath)[1].lower()
-    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
+    with open(filepath, encoding="utf-8", errors="replace") as f:
         raw = f.read()
 
     if ext == ".srt":
         return parse_srt(raw)
-    elif ext == ".vtt":
+    if ext == ".vtt":
         return parse_vtt(raw)
-    else:
-        return raw.strip()
+    return raw.strip()
 
 
 def transcribe_audio(filepath: str) -> str:
@@ -99,13 +95,17 @@ def transcribe_audio(filepath: str) -> str:
         return result["text"].strip()
     except ImportError:
         print(
-            "ERROR: openai-whisper not installed. Install with: pip install openai-whisper"
+            "ERROR: openai-whisper not installed. Install with: pip install openai-whisper",
         )
         sys.exit(1)
 
 
 def process_transcript(
-    conn, show_id: int, episode_id: int, transcript: str, model=None
+    conn,
+    show_id: int,
+    episode_id: int,
+    transcript: str,
+    model=None,
 ):
     """Chunk and embed a transcript, storing chunks in DB and FAISS."""
     if model is None:
@@ -290,12 +290,14 @@ def cmd_rebuild(args):
     print("Rebuilding FAISS index from database...")
     conn = get_db()
     init_db(conn)
-    index, id_map = rebuild_index_from_db(conn)
+    index, _id_map = rebuild_index_from_db(conn)
     print(f"Done. {index.ntotal} vectors indexed.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Earworm — podcast transcript ingestion")
+    parser = argparse.ArgumentParser(
+        description="Earworm — podcast transcript ingestion"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     # RSS

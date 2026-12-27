@@ -1,5 +1,4 @@
-"""
-src/document_loader.py
+"""src/document_loader.py
 ──────────────────────
 Responsible for fetching, parsing, and chunking API documentation
 from a given URL. Handles multi-page crawling for doc sites.
@@ -7,9 +6,7 @@ from a given URL. Handles multi-page crawling for doc sites.
 
 from __future__ import annotations
 
-import re
 import time
-from typing import List
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -27,24 +24,32 @@ HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (compatible; APIDocRAGBot/1.0; "
         "+https://github.com/your-org/api-rag-agent)"
-    )
+    ),
 }
-REQUEST_TIMEOUT = 15          # seconds per page fetch
-MAX_PAGES = 30                # cap crawl at 30 linked pages
-CRAWL_DELAY = 0.5             # polite delay between requests (seconds)
+REQUEST_TIMEOUT = 15  # seconds per page fetch
+MAX_PAGES = 30  # cap crawl at 30 linked pages
+CRAWL_DELAY = 0.5  # polite delay between requests (seconds)
 
 # Tags that typically contain meaningful doc content
 CONTENT_TAGS = ["article", "main", "section", "div[role='main']"]
 
 # Tags to strip (nav, ads, footers add noise)
 NOISE_TAGS = [
-    "nav", "footer", "header", "aside",
-    "script", "style", "noscript",
-    "[class*='sidebar']", "[class*='menu']", "[class*='cookie']",
+    "nav",
+    "footer",
+    "header",
+    "aside",
+    "script",
+    "style",
+    "noscript",
+    "[class*='sidebar']",
+    "[class*='menu']",
+    "[class*='cookie']",
 ]
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
+
 
 def _clean_text(raw: str) -> str:
     """Collapse whitespace and strip boilerplate line noise."""
@@ -80,10 +85,10 @@ def _same_domain(base_url: str, candidate: str) -> bool:
     return urlparse(base_url).netloc == urlparse(candidate).netloc
 
 
-def _collect_links(html: str, base_url: str) -> List[str]:
+def _collect_links(html: str, base_url: str) -> list[str]:
     """Extract in-domain <a href> links from an HTML page."""
     soup = BeautifulSoup(html, "lxml")
-    links: List[str] = []
+    links: list[str] = []
     for a in soup.find_all("a", href=True):
         href = a["href"].split("#")[0].split("?")[0]  # strip anchors / query
         full = urljoin(base_url, href)
@@ -94,9 +99,9 @@ def _collect_links(html: str, base_url: str) -> List[str]:
 
 # ─── Main Loader ──────────────────────────────────────────────────────────────
 
+
 def fetch_page(url: str) -> tuple[str, str] | tuple[None, None]:
-    """
-    Fetch a URL and return (html_text, resolved_url).
+    """Fetch a URL and return (html_text, resolved_url).
     Returns (None, None) on failure.
     """
     try:
@@ -117,9 +122,8 @@ def load_documents_from_url(
     chunk_size: int = 1000,
     chunk_overlap: int = 200,
     crawl: bool = True,
-) -> List[Document]:
-    """
-    Load and chunk documentation starting from `start_url`.
+) -> list[Document]:
+    """Load and chunk documentation starting from `start_url`.
 
     Parameters
     ----------
@@ -131,10 +135,11 @@ def load_documents_from_url(
     Returns
     -------
     List of LangChain Document objects ready for embedding.
+
     """
     visited: set[str] = set()
-    queue: List[str] = [start_url]
-    raw_docs: List[Document] = []
+    queue: list[str] = [start_url]
+    raw_docs: list[Document] = []
 
     with Progress(
         SpinnerColumn(),
@@ -164,11 +169,11 @@ def load_documents_from_url(
                             "source": resolved_url or url,
                             "page_title": _extract_title(html),
                         },
-                    )
+                    ),
                 )
                 console.print(
                     f"  [green]✓[/green] Loaded: {resolved_url or url} "
-                    f"({len(text):,} chars)"
+                    f"({len(text):,} chars)",
                 )
 
             if crawl:
@@ -181,13 +186,13 @@ def load_documents_from_url(
 
     console.print(
         f"\n[bold green]✔  Fetched {len(raw_docs)} page(s) "
-        f"from {len(visited)} URL(s) visited.[/bold green]"
+        f"from {len(visited)} URL(s) visited.[/bold green]",
     )
 
     if not raw_docs:
         raise ValueError(
             f"No content could be extracted from {start_url}. "
-            "Check that the URL is publicly accessible HTML."
+            "Check that the URL is publicly accessible HTML.",
         )
 
     # ── Chunk ────────────────────────────────────────────────
@@ -200,7 +205,7 @@ def load_documents_from_url(
     chunks = splitter.split_documents(raw_docs)
     console.print(
         f"[bold cyan]✔  Split into {len(chunks)} chunks "
-        f"(size≈{chunk_size}, overlap={chunk_overlap}).[/bold cyan]\n"
+        f"(size≈{chunk_size}, overlap={chunk_overlap}).[/bold cyan]\n",
     )
     return chunks
 

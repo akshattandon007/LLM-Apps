@@ -4,10 +4,9 @@ Uses only stdlib: urllib and json.  No API key required.
 """
 
 import json
-import urllib.request
 import urllib.error
 import urllib.parse
-from typing import Optional
+import urllib.request
 
 BASE_URL = "https://world.openfoodfacts.org"
 SEARCH_PATH = "/cgi/search.pl"
@@ -16,17 +15,19 @@ PRODUCT_PATH = "/api/v0/product"
 
 def search_foods(query: str, page_size: int = 1) -> list[dict]:
     """Search products by name.  Returns list of product dicts."""
-    params = urllib.parse.urlencode({
-        "search_terms": query,
-        "json": "1",
-        "page_size": str(page_size),
-    })
+    params = urllib.parse.urlencode(
+        {
+            "search_terms": query,
+            "json": "1",
+            "page_size": str(page_size),
+        }
+    )
     url = f"{BASE_URL}{SEARCH_PATH}?{params}"
     data = _fetch_json(url)
     return data.get("products", [])
 
 
-def lookup_barcode(barcode: str) -> Optional[dict]:
+def lookup_barcode(barcode: str) -> dict | None:
     """Look up a single product by barcode.  Returns product dict or None."""
     url = f"{BASE_URL}{PRODUCT_PATH}/{barcode}.json"
     data = _fetch_json(url)
@@ -40,10 +41,9 @@ def _fetch_json(url: str) -> dict:
     try:
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": "pocketdiet/0.1.0 (cli tool)"},
+            headers={"User-Agent": "pocketdiet/0.1.0 (cli tool)"},  # nosec
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, json.JSONDecodeError,
-            OSError, ValueError):
+    except (urllib.error.URLError, json.JSONDecodeError, OSError, ValueError):
         return {}

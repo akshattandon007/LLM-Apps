@@ -2,7 +2,6 @@
 
 from collections import defaultdict
 from datetime import date, timedelta
-from typing import Optional
 
 from src.merchant_db import MERCHANT_DB, resolve_merchant
 from src.models import (
@@ -41,14 +40,13 @@ def _detect_frequency(dates: list[date]) -> Frequency:
 
     if 25 <= avg_interval <= 35:
         return Frequency.MONTHLY
-    elif 6 <= avg_interval <= 8:
+    if 6 <= avg_interval <= 8:
         return Frequency.WEEKLY
-    elif 85 <= avg_interval <= 100:
+    if 85 <= avg_interval <= 100:
         return Frequency.QUARTERLY
-    elif 355 <= avg_interval <= 375:
+    if 355 <= avg_interval <= 375:
         return Frequency.YEARLY
-    else:
-        return Frequency.UNKNOWN
+    return Frequency.UNKNOWN
 
 
 def _compute_annual_cost(amount: float, frequency: Frequency) -> float:
@@ -99,7 +97,7 @@ def detect_recurring(charges: list[Charge]) -> list[Subscription]:
             continue
 
         dates = [c.transaction_date for c in charge_list]
-        amounts = sorted(set(c.amount for c in charge_list))
+        amounts = sorted({c.amount for c in charge_list})
         avg_amount = sum(amounts) / len(amounts)
 
         subs = Subscription(
@@ -118,13 +116,14 @@ def detect_recurring(charges: list[Charge]) -> list[Subscription]:
             continue
 
         dates = [c.transaction_date for c in charge_list]
-        amounts = sorted(set(c.amount for c in charge_list))
+        amounts = sorted({c.amount for c in charge_list})
         avg_amount = sum(amounts) / len(amounts)
 
         # Check if this resolves now
         merchant_name, _ = resolve_merchant(desc)
         display_name = (
-            merchant_name.title() if merchant_name
+            merchant_name.title()
+            if merchant_name
             else (desc.title() if desc.islower() or desc.isupper() else desc)
         )
 
@@ -152,10 +151,12 @@ def detect_recurring(charges: list[Charge]) -> list[Subscription]:
                 if existing.merchant.lower() == key:
                     existing.occurrences += sub.occurrences
                     existing.amount = max(existing.amount, sub.amount)
-                    if sub.first_seen and (existing.first_seen is None or sub.first_seen < existing.first_seen):
+                    if sub.first_seen and (
+                        existing.first_seen is None
+                        or sub.first_seen < existing.first_seen
+                    ):
                         existing.first_seen = sub.first_seen
-                    if sub.last_seen > existing.last_seen:
-                        existing.last_seen = sub.last_seen
+                    existing.last_seen = max(existing.last_seen, sub.last_seen)
                     break
 
     return sorted(deduped, key=lambda s: -s.amount)
@@ -178,7 +179,7 @@ def categorize(subscriptions: list[Subscription]) -> list[CategorizedSub]:
                 first_seen=sub.first_seen,
                 last_seen=sub.last_seen,
                 occurrences=sub.occurrences,
-            )
+            ),
         )
     return sorted(results, key=lambda s: -s.annual_cost)
 
@@ -202,10 +203,14 @@ def estimate_annual_cost(subscriptions: list[CategorizedSub]) -> str:
             label = cat.value.replace("_", " ").title()
             lines.append(f"  {label:20s} ${total:>8.2f}/yr")
 
-    lines.append("")
-    lines.append(f"  {'TOTAL':20s} ${overall_total:>8.2f}/yr")
-    lines.append(f"  {'Monthly equivalent':20s} ${overall_total/12:>8.2f}/mo")
-    lines.append("")
+    lines.extend(
+        (
+            "",
+            f"  {'TOTAL':20s} ${overall_total:>8.2f}/yr",
+            f"  {'Monthly equivalent':20s} ${overall_total / 12:>8.2f}/mo",
+            "",
+        )
+    )
     return "\n".join(lines)
 
 
@@ -238,17 +243,17 @@ def track_trials(subscriptions: list[CategorizedSub]) -> list[str]:
             if days_left <= 0:
                 warnings.append(
                     f"⚠ {sub.merchant} trial CONVERTED today — you're now being charged ${sub.amount}/mo. "
-                    f"Cancel now to avoid the first charge."
+                    f"Cancel now to avoid the first charge.",
                 )
             elif days_left <= warning_window.days:
                 warnings.append(
                     f"⚠ {sub.merchant} trial ends in {days_left} day(s) on {sub.trial_end}. "
-                    f"Will convert to ${sub.amount}/{sub.frequency.value}. Cancel ahead if unwanted."
+                    f"Will convert to ${sub.amount}/{sub.frequency.value}. Cancel ahead if unwanted.",
                 )
             else:
                 warnings.append(
                     f"ℹ {sub.merchant} trial runs until {sub.trial_end} ({days_left} days remaining). "
-                    f"After that: ${sub.amount}/{sub.frequency.value}."
+                    f"After that: ${sub.amount}/{sub.frequency.value}.",
                 )
 
     if not warnings:

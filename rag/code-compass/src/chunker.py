@@ -80,7 +80,7 @@ def _init_parser(language: str) -> Parser | None:
         parser = Parser()
         parser.set_language(lang)
         return parser
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 
@@ -110,7 +110,7 @@ def _get_docstring(source_bytes: bytes, node, language: str) -> str:
                     expr = first_stmt.child(0)
                     if expr and expr.type == "string":
                         return _get_node_text(source_bytes, expr).strip('"').strip("'")
-        except Exception:
+        except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
             pass
 
     return ""
@@ -282,7 +282,7 @@ def _fallback_chunk_by_lines(
                     start_line=i + 1,
                     end_line=end,
                     chunk_type="module",
-                    name=file_path.split("/")[-1],
+                    name=file_path.rsplit("/", maxsplit=1)[-1],
                     content=code,
                     docstring="",
                 )
@@ -315,7 +315,7 @@ def chunk_file(
             )
             if chunks:
                 return chunks
-        except Exception:
+        except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
             pass
 
     # Fallback

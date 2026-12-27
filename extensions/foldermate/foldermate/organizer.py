@@ -2,7 +2,6 @@
 
 import shutil
 from pathlib import Path
-from typing import List, Tuple
 
 from .config import FolderMateConfig
 from .scanner import FileInfo
@@ -10,14 +9,15 @@ from .undo import UndoLog
 
 
 def plan_moves(
-    files: List[FileInfo], config: FolderMateConfig
-) -> List[Tuple[FileInfo, Path]]:
+    files: list[FileInfo],
+    config: FolderMateConfig,
+) -> list[tuple[FileInfo, Path]]:
     """Determine the target paths for each file without moving anything.
 
     Returns list of (FileInfo, target_path) pairs.
     """
     source = config.source_dir.resolve()
-    moves: List[Tuple[FileInfo, Path]] = []
+    moves: list[tuple[FileInfo, Path]] = []
 
     for f in files:
         target_dir = source
@@ -53,7 +53,9 @@ def plan_moves(
 
 
 def execute_moves(
-    moves: List[Tuple[FileInfo, Path]], config: FolderMateConfig, undo: UndoLog
+    moves: list[tuple[FileInfo, Path]],
+    config: FolderMateConfig,
+    undo: UndoLog,
 ) -> int:
     """Move files from source to target, logging each move for undo."""
     moved_count = 0

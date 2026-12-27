@@ -1,4 +1,5 @@
 """Shared fixtures: synthetic school documents generated on the fly."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,21 +27,24 @@ def _write_pdf(path: Path, pages: list[list[str]]) -> None:
 def newsletter_pdf(tmp_path: Path) -> Path:
     """A 2-page school newsletter."""
     path = tmp_path / "newsletter-october.pdf"
-    _write_pdf(path, [
+    _write_pdf(
+        path,
         [
-            "Maplewood Elementary School Newsletter - October 2026",
-            "",
-            "Welcome back, families!",
-            "The annual Book Fair will be held on October 14 in the school library.",
-            "Students may browse during library time all week.",
+            [
+                "Maplewood Elementary School Newsletter - October 2026",
+                "",
+                "Welcome back, families!",
+                "The annual Book Fair will be held on October 14 in the school library.",
+                "Students may browse during library time all week.",
+            ],
+            [
+                "The Fall Family Picnic is scheduled for Saturday, October 24 at the park.",
+                "Please bring a dish to share.",
+                "School picture day is November 3.",
+                "Lunch menus for the month are attached.",
+            ],
         ],
-        [
-            "The Fall Family Picnic is scheduled for Saturday, October 24 at the park.",
-            "Please bring a dish to share.",
-            "School picture day is November 3.",
-            "Lunch menus for the month are attached.",
-        ],
-    ])
+    )
     return path
 
 
@@ -48,24 +52,28 @@ def newsletter_pdf(tmp_path: Path) -> Path:
 def permission_slip_pdf(tmp_path: Path) -> Path:
     """A one-page science-fair permission slip with a deadline."""
     path = tmp_path / "permission-slip-science-fair.pdf"
-    _write_pdf(path, [
+    _write_pdf(
+        path,
         [
-            "Science Fair Permission Slip",
-            "",
-            "The Maplewood Science Fair will take place on November 20.",
-            "Please complete and return this slip to your child's teacher by October 28.",
-            "Student name: ______  Room: ______",
-            "Parent signature: ______",
-            "Check one: [ ] I can volunteer   [ ] My child will attend.",
-            "Questions? Email Mrs. Alvarez at alvarez@maplewood.example.",
+            [
+                "Science Fair Permission Slip",
+                "",
+                "The Maplewood Science Fair will take place on November 20.",
+                "Please complete and return this slip to your child's teacher by October 28.",
+                "Student name: ______  Room: ______",
+                "Parent signature: ______",
+                "Check one: [ ] I can volunteer   [ ] My child will attend.",
+                "Questions? Email Mrs. Alvarez at alvarez@maplewood.example.",
+            ],
         ],
-    ])
+    )
     return path
 
 
 @pytest.fixture
-def sample_folder(tmp_path: Path, newsletter_pdf: Path,
-                  permission_slip_pdf: Path) -> Path:
+def sample_folder(
+    tmp_path: Path, newsletter_pdf: Path, permission_slip_pdf: Path
+) -> Path:
     """A realistic parent's school-document folder."""
     (tmp_path / "pta-notes.txt").write_text(
         "PTA meeting notes - October 5\n"

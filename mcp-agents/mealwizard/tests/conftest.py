@@ -5,9 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-
 from src.models import Recipe
-
 
 SAMPLE_RECIPE_RAW: dict[str, Any] = {
     "idMeal": "52772",
@@ -64,7 +62,7 @@ def mock_mealdb_response() -> dict[str, Any]:
         "meals": [
             {"idMeal": "52772", "strMeal": "Chicken Teriyaki", "strMealThumb": ""},
             {"idMeal": "52801", "strMeal": "Chicken Fried Rice", "strMealThumb": ""},
-        ]
+        ],
     }
 
 

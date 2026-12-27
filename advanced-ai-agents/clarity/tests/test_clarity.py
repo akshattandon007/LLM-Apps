@@ -1,33 +1,29 @@
 #!/usr/bin/env python3
-"""
-Tests for Clarity — Legal Document Clarity Analyzer.
-"""
-import sys
+"""Tests for Clarity — Legal Document Clarity Analyzer."""
+
 import os
-import json
-import tempfile
+import sys
 
 # Add project to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agents.clause_extractor import ClauseExtractor, _rule_based_extract
-from agents.plain_translator import PlainTranslator, _rule_based_translate
-from agents.risk_advisor import RiskAdvisor, _rule_based_risk
 from agents.orchestrator import Orchestrator
-
+from agents.plain_translator import PlainTranslator, _rule_based_translate
+from agents.risk_advisor import _rule_based_risk
 
 SAMPLE_CONTRACT = """
 SERVICE AGREEMENT
 
-1. PAYMENT TERMS: The Client shall pay a monthly fee of $49.99. Late payments shall incur a fee of $25.00.
+1. PAYMENT TERMS: The Client shall pay a monthly fee of $49.99. Late payments shall incur a fee of $25.00.  # noqa: E501
 
-2. AUTO-RENEWAL: This Agreement shall automatically renew for successive one-year terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the current term.
+2. AUTO-RENEWAL: This Agreement shall automatically renew for successive one-year terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the current term.  # noqa: E501
 
-3. ARBITRATION: Any dispute arising out of this Agreement shall be resolved by binding arbitration in accordance with the rules of the American Arbitration Association. The Client waives any right to a jury trial.
+3. ARBITRATION: Any dispute arising out of this Agreement shall be resolved by binding arbitration in accordance with the rules of the American Arbitration Association. The Client waives any right to a jury trial.  # noqa: E501
 
-4. LIMITATION OF LIABILITY: IN NO EVENT SHALL THE COMPANY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES.
+4. LIMITATION OF LIABILITY: IN NO EVENT SHALL THE COMPANY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES.  # noqa: E501
 
-5. CONFIDENTIALITY: Each party agrees to maintain the confidentiality of all proprietary information disclosed during the term of this Agreement.
+5. CONFIDENTIALITY: Each party agrees to maintain the confidentiality of all proprietary information disclosed during the term of this Agreement.  # noqa: E501
 
 6. GOVERNING LAW: This Agreement shall be governed by the laws of the State of Delaware.
 """
@@ -41,8 +37,9 @@ def test_clause_extractor_rule_based():
     clauses = extractor.extract(SAMPLE_CONTRACT)
     assert isinstance(clauses, list), "Should return a list"
     assert len(clauses) > 0, "Should extract at least one clause"
-    assert all("text" in c and "type" in c for c in clauses), \
+    assert all("text" in c and "type" in c for c in clauses), (
         "Each clause should have 'text' and 'type'"
+    )
     print(f"  ✅ Extracted {len(clauses)} clause(s) from sample contract")
 
 
@@ -56,24 +53,29 @@ def test_clause_extractor_empty():
 
 def test_plain_translator_rule_based():
     """Test rule-based plain language translation."""
-    translator = PlainTranslator(api_key="", model="")
-    clause = {"text": "The Lessee hereby agrees to indemnify and hold harmless the Lessor.", "type": "liability_and_indemnification"}
+    PlainTranslator(api_key="", model="")
+    clause = {
+        "text": "The Lessee hereby agrees to indemnify and hold harmless the Lessor.",
+        "type": "liability_and_indemnification",
+    }
     result = _rule_based_translate(clause)
     assert "plain_text" in result, "Should have plain_text key"
     assert "confidence" in result, "Should have confidence key"
-    assert "protect from loss" in result["plain_text"].lower(), \
+    assert "protect from loss" in result["plain_text"].lower(), (
         "Should replace 'indemnify' with plain language"
+    )
     print(f"  ✅ Translated clause: {result['plain_text'][:60]}...")
 
 
 def test_risk_advisor_rule_based():
     """Test rule-based risk assessment."""
     clause_text = "This Agreement shall automatically renew for successive terms. The Client waives any right to a jury trial and agrees to binding arbitration."
-    flags, score, explanation = _rule_based_risk(clause_text)
+    flags, score, _explanation = _rule_based_risk(clause_text)
     assert isinstance(flags, list), "Flags should be a list"
     assert len(flags) > 0, "Should flag at least one risk"
-    assert "auto_renewal" in flags or "binding_arbitration" in flags, \
+    assert "auto_renewal" in flags or "binding_arbitration" in flags, (
         "Should detect auto-renewal or arbitration"
+    )
     assert 0 <= score <= 1, "Score should be between 0 and 1"
     print(f"  ✅ Found flags: {flags}, score: {score:.2f}")
 
@@ -92,7 +94,11 @@ def test_orchestrator_compilation():
     ]
     risks = [
         {"score": 0.2, "flags": [], "explanation": "Standard payment clause."},
-        {"score": 0.8, "flags": ["auto_renewal"], "explanation": "Auto-renewal without notice."},
+        {
+            "score": 0.8,
+            "flags": ["auto_renewal"],
+            "explanation": "Auto-renewal without notice.",
+        },
     ]
 
     report = orchestrator.compile_report(clauses, translations, risks)
@@ -112,16 +118,18 @@ def test_orchestrator_markdown():
         "report_title": "Clarity — Document Analysis Report",
         "generated_at": "2025-01-01T00:00:00Z",
         "summary": "📋 Document contains 1 clause(s) analyzed.\n⚠️  1 high-risk clause(s).",
-        "clauses": [{
-            "clause_number": 1,
-            "clause_type": "auto_renewal",
-            "original_text": "Auto-renew clause",
-            "plain_language": "This renews automatically.",
-            "confidence": 0.9,
-            "risk_score": 0.8,
-            "risk_flags": ["auto_renewal"],
-            "risk_explanation": "Traps user in renewal.",
-        }],
+        "clauses": [
+            {
+                "clause_number": 1,
+                "clause_type": "auto_renewal",
+                "original_text": "Auto-renew clause",
+                "plain_language": "This renews automatically.",
+                "confidence": 0.9,
+                "risk_score": 0.8,
+                "risk_flags": ["auto_renewal"],
+                "risk_explanation": "Traps user in renewal.",
+            }
+        ],
         "risk_summary": {"auto_renewal": 1},
         "questions_to_ask": ["When can I cancel?"],
         "recommendation": "⚠️ CAUTION",
@@ -152,19 +160,25 @@ def test_orchestrator_empty():
 def test_risk_advisor_empty():
     """Test risk advisor with no flags."""
     text = "The parties agree to cooperate in good faith."
-    flags, score, explanation = _rule_based_risk(text)
+    flags, score, _explanation = _rule_based_risk(text)
     assert isinstance(flags, list), "Flags should be a list"
     assert len(flags) == 0, "Friendly clause should have no flags"
     assert score == 0.0, "Score should be 0"
-    print(f"  ✅ No flags for cooperative clause")
+    print("  ✅ No flags for cooperative clause")
 
 
 def test_plain_translator_multiple_clauses():
     """Test translation with multiple clauses."""
     translator = PlainTranslator(api_key="", model="")
     clauses = [
-        {"text": "Party A shall indemnify Party B.", "type": "liability_and_indemnification"},
-        {"text": "This agreement is governed by the laws of New York.", "type": "governing_law_and_jurisdiction"},
+        {
+            "text": "Party A shall indemnify Party B.",
+            "type": "liability_and_indemnification",
+        },
+        {
+            "text": "This agreement is governed by the laws of New York.",
+            "type": "governing_law_and_jurisdiction",
+        },
     ]
     results = translator.translate(clauses)
     assert len(results) == 2, "Should translate 2 clauses"
@@ -192,10 +206,10 @@ if __name__ == "__main__":
         try:
             test()
             passed += 1
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"  ❌ {test.__name__}: {e}")
             failed += 1
 
-    print(f"\n{'='*40}")
+    print(f"\n{'=' * 40}")
     print(f"Results: {passed} passed, {failed} failed")
     sys.exit(0 if failed == 0 else 1)

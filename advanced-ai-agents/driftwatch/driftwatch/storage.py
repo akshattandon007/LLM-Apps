@@ -1,10 +1,7 @@
 """SQLite storage for agent output histories and drift records."""
 
-import json
 import sqlite3
 from datetime import datetime
-from pathlib import Path
-from typing import List, Optional
 
 from .models import AgentOutput, DriftRecord, DriftSeverity
 
@@ -14,7 +11,7 @@ class DriftStore:
 
     def __init__(self, db_path: str = "driftwatch.db"):
         self.db_path = db_path
-        self._conn: Optional[sqlite3.Connection] = None
+        self._conn: sqlite3.Connection | None = None
 
     def connect(self):
         if self._conn is None:
@@ -50,7 +47,7 @@ class DriftStore:
                 alignment_notes TEXT
             );
             CREATE INDEX IF NOT EXISTS idx_drift_time ON drift_records(timestamp);
-            CREATE INDEX IF NOT EXISTS idx_agent_outputs_agent ON agent_outputs(agent_name);
+            CREATE INDEX IF NOT EXISTS idx_agent_outputs_agent ON agent_outputs(agent_name);  # noqa: E501
         """)
         conn.commit()
 
@@ -58,7 +55,12 @@ class DriftStore:
         conn = self.connect()
         conn.execute(
             "INSERT INTO agent_outputs (agent_name, text, timestamp, round_number) VALUES (?, ?, ?, ?)",
-            (output.agent_name, output.text, output.timestamp.isoformat(), output.round_number),
+            (
+                output.agent_name,
+                output.text,
+                output.timestamp.isoformat(),
+                output.round_number,
+            ),
         )
         conn.commit()
 
@@ -66,12 +68,20 @@ class DriftStore:
         conn = self.connect()
         conn.execute(
             "INSERT INTO drift_records (agent_a, agent_b, similarity, similarity_baseline, delta, timestamp, severity, alignment_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (record.agent_a, record.agent_b, record.similarity, record.similarity_baseline,
-             record.delta, record.timestamp.isoformat(), record.severity.value, record.alignment_notes),
+            (
+                record.agent_a,
+                record.agent_b,
+                record.similarity,
+                record.similarity_baseline,
+                record.delta,
+                record.timestamp.isoformat(),
+                record.severity.value,
+                record.alignment_notes,
+            ),
         )
         conn.commit()
 
-    def get_recent_outputs(self, agent_name: str, limit: int = 50) -> List[AgentOutput]:
+    def get_recent_outputs(self, agent_name: str, limit: int = 50) -> list[AgentOutput]:
         conn = self.connect()
         rows = conn.execute(
             "SELECT agent_name, text, timestamp, round_number FROM agent_outputs WHERE agent_name = ? ORDER BY round_number DESC LIMIT ?",
@@ -87,12 +97,12 @@ class DriftStore:
             for r in rows
         ]
 
-    def get_all_agents(self) -> List[str]:
+    def get_all_agents(self) -> list[str]:
         conn = self.connect()
         rows = conn.execute("SELECT DISTINCT agent_name FROM agent_outputs").fetchall()
         return [r["agent_name"] for r in rows]
 
-    def get_recent_drift(self, limit: int = 100) -> List[DriftRecord]:
+    def get_recent_drift(self, limit: int = 100) -> list[DriftRecord]:
         conn = self.connect()
         rows = conn.execute(
             "SELECT agent_a, agent_b, similarity, similarity_baseline, delta, timestamp, severity, alignment_notes FROM drift_records ORDER BY timestamp DESC LIMIT ?",
@@ -112,7 +122,7 @@ class DriftStore:
             for r in rows
         ]
 
-    def get_baseline_similarity(self, agent_a: str, agent_b: str) -> Optional[float]:
+    def get_baseline_similarity(self, agent_a: str, agent_b: str) -> float | None:
         """Get the mean similarity from the first N records as baseline."""
         conn = self.connect()
         rows = conn.execute(

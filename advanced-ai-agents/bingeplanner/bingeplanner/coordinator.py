@@ -9,13 +9,9 @@ The coordinator acts as the central agent that:
 6. Suggests watch slots based on availability
 """
 
-from typing import Optional
-
-from .models import Show, Episode, Friend, WatchGroup, WatchPlan, TimeSlot
-from . import show_service
-from . import tracker
 from . import recap as recap_module
-from . import scheduler
+from . import scheduler, show_service, tracker
+from .models import Episode, Show, WatchGroup, WatchPlan
 
 
 class BingeCoordinator:
@@ -25,7 +21,7 @@ class BingeCoordinator:
         """Search for a show by name."""
         return show_service.search_shows(query)
 
-    def get_show_info(self, show_id: int) -> Optional[Show]:
+    def get_show_info(self, show_id: int) -> Show | None:
         """Get detailed show info."""
         return show_service.get_show(show_id)
 
@@ -33,7 +29,7 @@ class BingeCoordinator:
         """Get all episodes for a show."""
         return show_service.get_episodes(show_id)
 
-    def get_group(self, show_name: str) -> Optional[WatchGroup]:
+    def get_group(self, show_name: str) -> WatchGroup | None:
         """Get a watch group by show name."""
         return tracker.find_group(show_name)
 
@@ -41,8 +37,9 @@ class BingeCoordinator:
         """Create a new watch group."""
         return tracker.create_group(show_id, show_name)
 
-    def add_friend_to_group(self, show_name: str, friend_name: str,
-                            season: int = 1, episode: int = 0) -> Optional[WatchGroup]:
+    def add_friend_to_group(
+        self, show_name: str, friend_name: str, season: int = 1, episode: int = 0
+    ) -> WatchGroup | None:
         """Add a friend to a group."""
         return tracker.add_friend(show_name, friend_name, season, episode)
 
@@ -50,8 +47,9 @@ class BingeCoordinator:
         """Remove a friend from a group."""
         return tracker.remove_friend(show_name, friend_name)
 
-    def update_progress(self, show_name: str, friend_name: str,
-                        season: int, episode: int) -> bool:
+    def update_progress(
+        self, show_name: str, friend_name: str, season: int, episode: int
+    ) -> bool:
         """Update a friend's watch progress."""
         return tracker.update_progress(show_name, friend_name, season, episode)
 
@@ -63,7 +61,7 @@ class BingeCoordinator:
         """Delete a watch group."""
         return tracker.delete_group(show_name)
 
-    def get_next_group_episode(self, group: WatchGroup) -> Optional[Episode]:
+    def get_next_group_episode(self, group: WatchGroup) -> Episode | None:
         """Get the next episode the group should watch together.
 
         The safe episode is the one AFTER the least-watched friend's current
@@ -77,15 +75,20 @@ class BingeCoordinator:
             next_ep = show_service.get_next_episode(group.show_id, min_s, min_ep)
         return next_ep
 
-    def generate_plan(self, show_name: str,
-                      availability: Optional[dict[str, list[tuple[str, str]]]] = None) -> Optional[WatchPlan]:
+    def generate_plan(
+        self,
+        show_name: str,
+        availability: dict[str, list[tuple[str, str]]] | None = None,
+    ) -> WatchPlan | None:
         """Generate a complete watch plan for a group.
 
         Args:
             show_name: The show name to plan for.
-            availability: Optional dict of friend_name -> list of (day, start, end) slots.
+            availability: Optional dict of friend_name -> list of (day, start, end) slots.  # noqa: E501
+
         Returns:
             A WatchPlan or None if the group doesn't exist.
+
         """
         group = tracker.find_group(show_name)
         if not group:
@@ -119,12 +122,14 @@ class BingeCoordinator:
         if availability:
             friend_names = [f.name for f in group.friends]
             plan.suggested_slots = scheduler.suggest_slots_for_group(
-                friend_names, availability, next_ep
+                friend_names,
+                availability,
+                next_ep,
             )
 
         return plan
 
-    def get_recap_for_friend(self, show_name: str, friend_name: str) -> Optional[str]:
+    def get_recap_for_friend(self, show_name: str, friend_name: str) -> str | None:
         """Generate a spoiler-safe recap for a friend to catch up.
 
         Only covers episodes up to and including what they've watched.
@@ -147,13 +152,17 @@ class BingeCoordinator:
 
         # Get all episodes up to their current position
         episodes = show_service.get_episodes_up_to(
-            group.show_id, friend.current_season, friend.current_episode
+            group.show_id,
+            friend.current_season,
+            friend.current_episode,
         )
 
         last_ep = episodes[-1] if episodes else None
         return recap_module.generate_recap(episodes, last_ep)
 
-    def check_spoiler_risk(self, show_name: str, social_media_day: str = "Monday") -> str:
+    def check_spoiler_risk(
+        self, show_name: str, social_media_day: str = "Monday"
+    ) -> str:
         """Check if anyone in the group is at risk of spoilers.
 
         Alerts if one friend is N+ episodes ahead of another.
@@ -176,9 +185,8 @@ class BingeCoordinator:
 
         if gap == 0:
             return "🎉 Everyone is caught up! No spoiler risk."
-        elif gap <= 2:
+        if gap <= 2:
             return f"⚠️ Mild gap: {max_f.name} is {gap} episode(s) ahead of {min_f.name}. Be careful on {social_media_day}."
-        elif gap <= 5:
+        if gap <= 5:
             return f"🔴 Spoiler risk! {max_f.name} is {gap} episodes ahead of {min_f.name}. Avoid show talk on {social_media_day}."
-        else:
-            return f"🚨 HIGH SPOILER RISK! {max_f.name} is {gap} episodes ahead of {min_f.name}. Suggest a catch-up session before {social_media_day}."
+        return f"🚨 HIGH SPOILER RISK! {max_f.name} is {gap} episodes ahead of {min_f.name}. Suggest a catch-up session before {social_media_day}."

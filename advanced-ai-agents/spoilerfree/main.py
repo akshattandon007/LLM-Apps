@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-SpoilerFree — Multi-Agent Spoiler Detection & Redaction System.
+"""SpoilerFree — Multi-Agent Spoiler Detection & Redaction System.
 
 A CLI tool that coordinates three specialized agents to protect you
 from spoilers about TV shows and movies you haven't finished yet.
@@ -21,23 +20,24 @@ Usage:
 """
 
 import argparse
-import sys
 import os
-import json
+import sys
 
 # Ensure project root is on path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from agents.tracker import TrackerAgent
-from agents.scanner import ScannerAgent
 from agents.guard import SpoilerGuardAgent
+from agents.scanner import ScannerAgent
+from agents.tracker import TrackerAgent
 
 
 def cmd_add(args, tracker):
     """Add a show to tracking."""
     tracker.add_show(args.name, args.seasons)
     print(f"✅ Added '{args.name}' ({args.seasons} season(s)) to tracking.")
-    print("   Use 'spoilerfree watched \"{}\" S E' to mark episodes as watched.".format(args.name))
+    print(
+        f"   Use 'spoilerfree watched \"{args.name}\" S E' to mark episodes as watched."
+    )
 
 
 def cmd_watched(args, tracker):
@@ -46,7 +46,9 @@ def cmd_watched(args, tracker):
     if success:
         print(f"✅ Marked {args.name} S{args.season}E{args.episode} as watched.")
     else:
-        print(f"❌ Show '{args.name}' not found. Add it first with 'spoilerfree add \"{args.name}\"'.")
+        print(
+            f"❌ Show '{args.name}' not found. Add it first with 'spoilerfree add \"{args.name}\"'."
+        )
 
 
 def cmd_status(args, tracker):
@@ -75,15 +77,19 @@ def cmd_check(args, tracker):
         # Fetch URL content
         try:
             import urllib.request
-            req = urllib.request.Request(args.url, headers={"User-Agent": "SpoilerFree/1.0"})
+
+            req = urllib.request.Request(
+                args.url, headers={"User-Agent": "SpoilerFree/1.0"}
+            )
             with urllib.request.urlopen(req, timeout=15) as resp:
                 content = resp.read().decode("utf-8", errors="replace")
             # Extract text content (strip HTML tags)
             import re
+
             text = re.sub(r"<[^>]+>", " ", content)
             text = re.sub(r"\s+", " ", text).strip()
             print(f"📄 Fetched {len(text)} characters from {args.url}\n")
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"❌ Failed to fetch URL: {e}")
             sys.exit(1)
 
@@ -135,7 +141,7 @@ def cmd_check(args, tracker):
 
         # Save to file for convenience
         output_path = "spoilerfree_output.txt"
-        with open(output_path, "w") as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             f.write(redacted_text)
         print(f"\n💾 Full redacted text saved to {output_path}")
     else:
@@ -160,7 +166,9 @@ Examples:
     # add
     p_add = subparsers.add_parser("add", help="Add a show to tracking")
     p_add.add_argument("name", help="Show name (e.g. 'Stranger Things')")
-    p_add.add_argument("--seasons", type=int, default=1, help="Total seasons (default: 1)")
+    p_add.add_argument(
+        "--seasons", type=int, default=1, help="Total seasons (default: 1)"
+    )
 
     # watched
     p_watched = subparsers.add_parser("watched", help="Mark episode as watched")
@@ -169,10 +177,10 @@ Examples:
     p_watched.add_argument("episode", type=int, help="Episode number")
 
     # status
-    p_status = subparsers.add_parser("status", help="Show watch progress")
+    subparsers.add_parser("status", help="Show watch progress")
 
     # list (alias)
-    p_list = subparsers.add_parser("list", help="List tracked shows")
+    subparsers.add_parser("list", help="List tracked shows")
 
     # remove
     p_remove = subparsers.add_parser("remove", help="Remove a show")
@@ -183,8 +191,12 @@ Examples:
     text_group = p_check.add_mutually_exclusive_group()
     text_group.add_argument("--text", help="Text to check for spoilers")
     text_group.add_argument("--url", help="URL to check for spoilers")
-    p_check.add_argument("--strictness", choices=["relaxed", "normal", "strict"],
-                        default="normal", help="Spoiler detection strictness")
+    p_check.add_argument(
+        "--strictness",
+        choices=["relaxed", "normal", "strict"],
+        default="normal",
+        help="Spoiler detection strictness",
+    )
 
     args = parser.parse_args()
 

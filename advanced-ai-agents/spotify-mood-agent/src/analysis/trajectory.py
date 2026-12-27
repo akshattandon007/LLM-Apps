@@ -1,12 +1,10 @@
-"""
-Temporal mood arc detection.
+"""Temporal mood arc detection.
 Analyses how valence and energy evolve over the listening session.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from src.spotify.models import Track
 
@@ -14,7 +12,8 @@ from src.spotify.models import Track
 @dataclass
 class TrajectoryPoint:
     """Mood snapshot at a point in the session."""
-    position: int       # Track index (0 = most recent)
+
+    position: int  # Track index (0 = most recent)
     valence: float
     energy: float
     track_name: str
@@ -25,11 +24,11 @@ class MoodTrajectory:
     """Full temporal mood arc for a session."""
 
     points: list[TrajectoryPoint]
-    valence_trend: float     # Positive = increasing valence over time
-    energy_trend: float      # Positive = increasing energy over time
-    direction: str           # "up", "down", "stable", "volatile"
-    arc_label: str           # Human-readable arc description
-    volatility: float        # Std dev of valence deltas
+    valence_trend: float  # Positive = increasing valence over time
+    energy_trend: float  # Positive = increasing energy over time
+    direction: str  # "up", "down", "stable", "volatile"
+    arc_label: str  # Human-readable arc description
+    volatility: float  # Std dev of valence deltas
 
     def to_dict(self) -> dict:
         return {
@@ -45,7 +44,7 @@ class MoodTrajectory:
                     "energy": round(p.energy, 3),
                     "track": p.track_name,
                 }
-                for p in self.points[::max(1, len(self.points) // 5)]  # 5 sample points
+                for p in self.points[:: max(1, len(self.points) // 5)]  # 5 sample points
             ],
         }
 
@@ -90,9 +89,8 @@ def _arc_label(direction: str, valence_slope: float, energy_slope: float) -> str
     return labels.get(key, "Varied emotional journey")
 
 
-def compute_trajectory(tracks: list[Track]) -> Optional[MoodTrajectory]:
-    """
-    Compute the mood trajectory across a list of tracks.
+def compute_trajectory(tracks: list[Track]) -> MoodTrajectory | None:
+    """Compute the mood trajectory across a list of tracks.
 
     Tracks should be in reverse-chronological order (most recent first),
     as returned by Spotify's recently played endpoint.
@@ -111,7 +109,7 @@ def compute_trajectory(tracks: list[Track]) -> Optional[MoodTrajectory]:
         TrajectoryPoint(
             position=i,
             valence=t.audio_features.valence,  # type: ignore[union-attr]
-            energy=t.audio_features.energy,    # type: ignore[union-attr]
+            energy=t.audio_features.energy,  # type: ignore[union-attr]
             track_name=t.display_name,
         )
         for i, t in enumerate(chronological)

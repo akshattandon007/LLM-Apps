@@ -1,7 +1,6 @@
 """Cost Estimator Agent — estimates moving costs based on household size and distance."""
 
-from models import MoveDetails, CostEstimate
-
+from models import CostEstimate, MoveDetails
 
 # Base cost estimates by household size (USD 2025)
 SIZE_COST_BASES = {
@@ -13,14 +12,13 @@ SIZE_COST_BASES = {
 }
 
 # Distance multiplier (floored zip-code distance approximation)
-SHORT_DISTANCE_MULTIPLIER = 1.0    # same city
-MEDIUM_DISTANCE_MULTIPLIER = 1.3   # different city in same region
-LONG_DISTANCE_MULTIPLIER = 2.0     # cross-country
+SHORT_DISTANCE_MULTIPLIER = 1.0  # same city
+MEDIUM_DISTANCE_MULTIPLIER = 1.3  # different city in same region
+LONG_DISTANCE_MULTIPLIER = 2.0  # cross-country
 
 
 def _estimate_distance_miles(zip1: str, zip2: str) -> tuple[int, float]:
-    """
-    Rough distance estimation based on first digit of zip code.
+    """Rough distance estimation based on first digit of zip code.
     US zip code regions: 0=NE, 1=SE, 2=Mid-Atlantic, 3=SE, 4=Midwest,
     5=MW/Plains, 6=Central, 7=South, 8=West, 9=West Coast.
     """
@@ -35,10 +33,9 @@ def _estimate_distance_miles(zip1: str, zip2: str) -> tuple[int, float]:
     diff = abs(first1 - first2)
     if diff == 0:
         return 30, SHORT_DISTANCE_MULTIPLIER
-    elif diff <= 2:
+    if diff <= 2:
         return 100, MEDIUM_DISTANCE_MULTIPLIER
-    else:
-        return 500, LONG_DISTANCE_MULTIPLIER
+    return 500, LONG_DISTANCE_MULTIPLIER
 
 
 def run(details: MoveDetails) -> CostEstimate:
@@ -47,7 +44,8 @@ def run(details: MoveDetails) -> CostEstimate:
 
     bases = SIZE_COST_BASES.get(details.household_size, SIZE_COST_BASES["1br"])
     distance_miles, multiplier = _estimate_distance_miles(
-        details.current_zip, details.new_zip
+        details.current_zip,
+        details.new_zip,
     )
 
     # Truck rental: base + distance component
@@ -61,7 +59,9 @@ def run(details: MoveDetails) -> CostEstimate:
 
     # Security deposit (if renting)
     if details.is_renting:
-        estimate.security_deposit = round(1500.0 * (1 if details.household_size in ["studio", "1br"] else 1.5), 0)
+        estimate.security_deposit = round(
+            1500.0 * (1 if details.household_size in ["studio", "1br"] else 1.5), 0
+        )
     else:
         estimate.security_deposit = 0.0
 
@@ -69,7 +69,12 @@ def run(details: MoveDetails) -> CostEstimate:
     estimate.cleaning = round(bases["truck"] * 2.5, 0)
 
     # Travel costs (gas/fuel, tolls)
-    estimate.travel = round(bases["travel"] * multiplier * (distance_miles / 50 if distance_miles > 0 else 1), 0)
+    estimate.travel = round(
+        bases["travel"]
+        * multiplier
+        * (distance_miles / 50 if distance_miles > 0 else 1),
+        0,
+    )
 
     # Notes
     estimate.notes = [
@@ -81,6 +86,8 @@ def run(details: MoveDetails) -> CostEstimate:
     ]
 
     if details.household_size in ["3br", "house"]:
-        estimate.notes.append("Large households: consider full-service movers for heavy items (piano, treadmill, etc.).")
+        estimate.notes.append(
+            "Large households: consider full-service movers for heavy items (piano, treadmill, etc.)."
+        )
 
     return estimate

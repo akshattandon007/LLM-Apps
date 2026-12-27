@@ -1,7 +1,7 @@
 """RAG chain — retrieval + generation with temporal reasoning and privacy warning."""
+
 from __future__ import annotations
 
-import os
 import re
 from typing import Any
 
@@ -9,30 +9,34 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 
-from src.models import Chunk, Citation, DocumentType, Intent, QueryResponse
-from src.vector_store import VectorStore
-from src.embedder import embed_query
 from src.classifier import classify_intent
-
+from src.embedder import embed_query
+from src.models import Chunk, Citation, Intent, QueryResponse
+from src.vector_store import VectorStore
 
 # ----- Prompt template for Claude -----
 
-RAG_PROMPT = ChatPromptTemplate.from_messages([
-    (
-        "system",
-        "You are a medical records assistant called Chart. You answer questions based on the user's uploaded medical record chunks.\n\n"
-        "Rules:\n"
-        "1. Answer in plain English using only the provided context.\n"
-        "2. Include the specific document name and date for each fact you cite.\n"
-        "3. If the information is not in the context, say 'I could not find this information in your records.'\n"
-        "4. For temporal trend questions, compare values across dates and describe the change.\n"
-        "5. Always end with: 'This answer is generated from your uploaded medical records and is not a substitute for professional medical advice.'\n\n"
-        "Context:\n{context}\n\nQuestion: {question}\nAnswer:"
-    ),
-])
+RAG_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            (
+                "You are a medical records assistant called Chart. You answer questions based on the user's uploaded medical record chunks.\n\n"
+                "Rules:\n"
+                "1. Answer in plain English using only the provided context.\n"
+                "2. Include the specific document name and date for each fact you cite.\n"
+                "3. If the information is not in the context, say 'I could not find this information in your records.'\n"
+                "4. For temporal trend questions, compare values across dates and describe the change.\n"
+                "5. Always end with: 'This answer is generated from your uploaded medical records and is not a substitute for professional medical advice.'\n\n"
+                "Context:\n{context}\n\nQuestion: {question}\nAnswer:"
+            ),
+        ),
+    ]
+)
 
 
 # ----- Local fallback answer generator -----
+
 
 def _fmt_val(v: dict[str, Any]) -> str:
     return f"{v.get('value', '')} {v.get('unit', '')}".strip()
@@ -52,7 +56,9 @@ def _extract_lab_value_from_text(text: str, lab_name: str) -> str | None:
     escaped = re.escape(lab_name)
     # Try exact match first (e.g., 'ldl' matches 'LDL Cholesterol')
     pat = re.compile(
-        r"(?i)" + escaped + r".{0,50}?([><]?\s*\d+\.?\d*)\s*(mg/dL|ng/mL|pg/mL|mmol/L|%|g/dL|mEq/L|IU/L|U/L|mm3|cells/µL)",
+        r"(?i)"
+        + escaped
+        + r".{0,50}?([><]?\s*\d+\.?\d*)\s*(mg/dL|ng/mL|pg/mL|mmol/L|%|g/dL|mEq/L|IU/L|U/L|mm3|cells/µL)",
         re.DOTALL,
     )
     m = pat.search(text)
@@ -79,23 +85,42 @@ def _generate_local_answer(question: str, chunks: list[Chunk], intent: Intent) -
         # Look for vaccination records
         for chunk in chunks:
             text_lower = chunk.text.lower()
-            if "tetanus" in text_lower or "vaccine" in text_lower or "shot" in text_lower or "immunization" in text_lower:
+            if (
+                "tetanus" in text_lower
+                or "vaccine" in text_lower
+                or "shot" in text_lower
+                or "immunization" in text_lower
+            ):
                 # Extract date
                 date_match = re.search(r"(\d{4}[-/]\d{1,2}[-/]\d{1,2})", chunk.text)
                 if date_match:
                     return f"Your tetanus shot was administered on {date_match.group(1)} (source: {chunk.doc_name})."
                 # Try month format
-                date_match = re.search(r"(?i)((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2},?\s+\d{4})", chunk.text)
+                date_match = re.search(
+                    r"(?i)((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2},?\s+\d{4})",
+                    chunk.text,
+                )
                 if date_match:
                     return f"Your tetanus shot was administered on {date_match.group(1)} (source: {chunk.doc_name})."
-                date_match = re.search(r"(?i)((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{4})", chunk.text)
+                date_match = re.search(
+                    r"(?i)((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{4})",
+                    chunk.text,
+                )
                 if date_match:
                     return f"Your tetanus shot was administered around {date_match.group(1)} (source: {chunk.doc_name})."
                 return f"Your records indicate a tetanus shot was given (source: {chunk.doc_name})."
 
     if intent == Intent.LAB_VALUE:
         # Search for specific lab values
-        lab_names = ["hba1c", "a1c", "ldl", "hdl", "cholesterol", "vitamin d", "glucose"]
+        lab_names = [
+            "hba1c",
+            "a1c",
+            "ldl",
+            "hdl",
+            "cholesterol",
+            "vitamin d",
+            "glucose",
+        ]
         for lab in lab_names:
             if lab in q_lower:
                 result = _find_lab_value(chunks, lab)
@@ -104,7 +129,15 @@ def _generate_local_answer(question: str, chunks: list[Chunk], intent: Intent) -
 
     if intent == Intent.TEMPORAL_TREND:
         # Compare values across dates
-        lab_names = ["hba1c", "a1c", "ldl", "hdl", "cholesterol", "glucose", "vitamin d"]
+        lab_names = [
+            "hba1c",
+            "a1c",
+            "ldl",
+            "hdl",
+            "cholesterol",
+            "glucose",
+            "vitamin d",
+        ]
         target_lab = ""
         for lab in lab_names:
             if lab in q_lower:
@@ -125,19 +158,20 @@ def _generate_local_answer(question: str, chunks: list[Chunk], intent: Intent) -
                         values_by_date.append((date_str, val))
             if len(values_by_date) >= 2:
                 lines = [f"  {d}: {v}" for d, v in sorted(values_by_date)]
-                return f"Here is how your {target_lab} changed over time:\n" + "\n".join(lines)
-            elif len(values_by_date) == 1:
+                return (
+                    f"Here is how your {target_lab} changed over time:\n"
+                    + "\n".join(lines)
+                )
+            if len(values_by_date) == 1:
                 d, v = values_by_date[0]
-                return f"Your {target_lab} was {v} on {d if d else 'the recorded date'}. Only one data point was found, so a trend cannot be determined."
-            else:
-                return f"I could not find values for {target_lab} in your records."
+                return f"Your {target_lab} was {v} on {d or 'the recorded date'}. Only one data point was found, so a trend cannot be determined."
+            return f"I could not find values for {target_lab} in your records."
 
     if intent == Intent.MEDICATION_HISTORY:
         meds: set[str] = set()
         sources: set[str] = set()
         for chunk in chunks:
-            for m in chunk.medications:
-                meds.add(m)
+            meds.update(chunk.medications)
             if chunk.doc_name:
                 sources.add(chunk.doc_name)
         if meds:
@@ -158,7 +192,7 @@ def _format_context(chunks: list[Chunk]) -> str:
     for i, chunk in enumerate(chunks, 1):
         parts.append(
             f"[Document {i}: {chunk.doc_name} | Type: {chunk.doc_type.value} | "
-            f"Section: {chunk.section} | Date: {chunk.date_range}]\n{chunk.text[:1500]}"
+            f"Section: {chunk.section} | Date: {chunk.date_range}]\n{chunk.text[:1500]}",
         )
     return "\n\n---\n\n".join(parts)
 
@@ -181,7 +215,7 @@ def _compute_confidence(chunks: list[Chunk], scores: list[float]) -> str:
     avg_score = sum(scores) / len(scores)
     if avg_score > 0.6:
         return "HIGH"
-    elif avg_score > 0.3:
+    if avg_score > 0.3:
         return "MEDIUM"
     return "LOW"
 
@@ -190,8 +224,7 @@ def _compute_date_range(chunks: list[Chunk]) -> str:
     dates: set[str] = set()
     for c in chunks:
         if c.date_range:
-            for d in c.date_range.split(", "):
-                dates.add(d)
+            dates.update(c.date_range.split(", "))
     return ", ".join(sorted(dates)) if dates else ""
 
 
@@ -225,7 +258,9 @@ def answer_question(
     # 3. Generate answer
     if api_key:
         try:
-            llm = ChatAnthropic(api_key=api_key, model="claude-sonnet-4-20250514", temperature=0)
+            llm = ChatAnthropic(
+                api_key=api_key, model="claude-sonnet-4-20250514", temperature=0
+            )
             context = _format_context(chunks)
             chain = (
                 {"context": RunnablePassthrough(), "question": RunnablePassthrough()}
@@ -233,7 +268,7 @@ def answer_question(
                 | llm
             )
             answer = chain.invoke({"context": context, "question": question}).content
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             answer = f"(Claude generation failed: {e}. Using local fallback.)\n\n"
             answer += _generate_local_answer(question, chunks, intent)
     else:

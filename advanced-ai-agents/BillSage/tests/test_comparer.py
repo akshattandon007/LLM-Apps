@@ -1,8 +1,9 @@
 """Tests for MarketComparerAgent."""
 
-import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from billsage.comparer import MarketComparerAgent
 from billsage.models import BillDetails, ServiceType

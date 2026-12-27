@@ -1,12 +1,14 @@
 """errorbreak — Screenshot your error, get plain-English fix steps."""
 
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
 setup(
     name="errorbreak",
     version="0.1.0",
     description="Screenshot an error message and get a plain-English explanation with fix steps.",
-    long_description=open("README.md").read(),
+    long_description=(Path(__file__).parent / "README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",
     author="AI Hub Daily",
     url="https://github.com/akshattandon007/LLM-Apps",

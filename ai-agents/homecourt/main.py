@@ -39,9 +39,11 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.simulate:
         from src.court import run_simulated_demo
+
         run_simulated_demo()
     elif args.plead:
         from src.court import run_interactive_session
+
         run_interactive_session()
     else:
         # Default: show usage

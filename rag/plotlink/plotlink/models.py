@@ -1,12 +1,12 @@
 """TV episode data models."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
 class Episode:
     """A single TV episode from TVmaze."""
+
     id: int
     show_name: str
     show_id: int
@@ -14,8 +14,8 @@ class Episode:
     number: int
     name: str
     summary: str
-    air_date: Optional[str] = None
-    runtime: Optional[int] = None
+    air_date: str | None = None
+    runtime: int | None = None
 
     @property
     def label(self) -> str:
@@ -43,11 +43,12 @@ class Episode:
 @dataclass
 class Show:
     """A TV show from TVmaze search results."""
+
     id: int
     name: str
-    summary: Optional[str] = None
-    premiered: Optional[str] = None
-    status: Optional[str] = None
+    summary: str | None = None
+    premiered: str | None = None
+    status: str | None = None
     genres: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:

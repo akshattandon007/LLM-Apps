@@ -11,13 +11,13 @@ from __future__ import annotations
 import sys
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Deque, List, Optional, Set
 
 from .engine import CommentaryEngine
 from .models import MatchEvent, MatchState
 from .providers.base import MatchProvider
-from .tts import Speaker, NullSpeaker
+from .tts import NullSpeaker, Speaker
 
 
 @dataclass
@@ -35,8 +35,8 @@ class Runner:
     history_size: int = 6
     emit: Callable[[CommentaryLine], None] = None  # output sink
 
-    _seen: Set[str] = field(default_factory=set, init=False)
-    _history: Deque[str] = field(default_factory=deque, init=False)
+    _seen: set[str] = field(default_factory=set, init=False)
+    _history: deque[str] = field(default_factory=deque, init=False)
 
     def __post_init__(self):
         self._history = deque(maxlen=self.history_size)
@@ -44,18 +44,18 @@ class Runner:
             self.emit = _default_emit
 
     # -- single tick ------------------------------------------------------
-    def tick(self, match_id: str) -> List[CommentaryLine]:
+    def tick(self, match_id: str) -> list[CommentaryLine]:
         """Process one poll: return commentary for any new events."""
         state = self.provider.get_state(match_id)
         events = self.provider.get_events(match_id)
-        produced: List[CommentaryLine] = []
+        produced: list[CommentaryLine] = []
         for event in events:
             if event.id in self._seen:
                 continue
             self._seen.add(event.id)
             try:
                 text = self.engine.commentate(state, event, list(self._history))
-            except Exception as exc:  # never let one bad event kill the loop
+            except Exception as exc:  # never let one bad event kill the loop  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 text = f"[commentary unavailable: {exc}] {event.text}"
             if text:
                 self._history.append(text)
@@ -69,8 +69,8 @@ class Runner:
     def run(
         self,
         match_id: str,
-        max_ticks: Optional[int] = None,
-        on_state: Optional[Callable[[MatchState], None]] = None,
+        max_ticks: int | None = None,
+        on_state: Callable[[MatchState], None] | None = None,
     ) -> None:
         """Poll until the match is final (or ``max_ticks`` is reached)."""
         ticks = 0

@@ -3,8 +3,8 @@
 import httpx
 
 from saferide.agents.weather_agent import (
-    _classify_condition,
     _assess_hazard,
+    _classify_condition,
     geocode,
     get_forecast,
     set_client,
@@ -38,6 +38,7 @@ def test_assess_hazard():
 
 def test_get_forecast_api_error_fallback():
     """When Open-Meteo is unreachable, return simulated forecast."""
+
     def handler(request):
         return httpx.Response(500)
 
@@ -52,17 +53,21 @@ def test_get_forecast_api_error_fallback():
 
 def test_get_forecast_success():
     """When Open-Meteo returns valid data, parse it."""
+
     def handler(request):
-        return httpx.Response(200, json={
-            "current": {
-                "temperature_2m": 15.3,
-                "apparent_temperature": 13.1,
-                "precipitation": 0.2,
-                "wind_speed_10m": 12.5,
-                "wind_gusts_10m": 20.0,
-                "visibility": 18000.0,
-            }
-        })
+        return httpx.Response(
+            200,
+            json={
+                "current": {
+                    "temperature_2m": 15.3,
+                    "apparent_temperature": 13.1,
+                    "precipitation": 0.2,
+                    "wind_speed_10m": 12.5,
+                    "wind_gusts_10m": 20.0,
+                    "visibility": 18000.0,
+                },
+            },
+        )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         set_client(client)
@@ -77,6 +82,7 @@ def test_get_forecast_success():
 
 def test_geocode_fallback():
     """When geocoding fails, return None (caller handles)."""
+
     def handler(request):
         return httpx.Response(500)
 

@@ -12,11 +12,12 @@ Every model turn is a loop:
 
 We cap the loop at N iterations to avoid runaway costs.
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from anthropic import Anthropic
@@ -25,7 +26,6 @@ from .approval_queue import ApprovalQueue
 from .config import SYSTEM_PROMPT, Settings
 from .scheduler import Scheduler
 from .slack_mcp_client import SlackMCPClient
-
 
 log = logging.getLogger(__name__)
 
@@ -88,7 +88,12 @@ CUSTOM_TOOLS: list[dict[str, Any]] = [
                 },
                 "action": {
                     "type": "string",
-                    "enum": ["daily_digest", "rota_reminder", "stale_dm_scan", "custom_draft"],
+                    "enum": [
+                        "daily_digest",
+                        "rota_reminder",
+                        "stale_dm_scan",
+                        "custom_draft",
+                    ],
                 },
                 "payload": {
                     "type": "object",
@@ -148,8 +153,8 @@ class PMAgent:
     async def _dispatch_tool(self, name: str, args: dict[str, Any]) -> str:
         if name == "queue_message_for_approval":
             try:
-                send_at = datetime.fromisoformat(args["scheduled_send_at"].replace("Z", "+00:00"))
-            except Exception:
+                send_at = datetime.fromisoformat(args["scheduled_send_at"])
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 return "ERROR: scheduled_send_at must be valid ISO8601."
             approval_id = self.approvals.enqueue(
                 channel=args["channel"],
@@ -194,11 +199,11 @@ class PMAgent:
         # Inject current time context — the model can't know it otherwise.
         now_note = {
             "role": "user",
-            "content": f"(context: now is {datetime.now(timezone.utc).isoformat()} UTC; "
-                       f"principal timezone is {self.settings.timezone})",
+            "content": f"(context: now is {datetime.now(UTC).isoformat()} UTC; "
+            f"principal timezone is {self.settings.timezone})",
         }
         # Trim history to keep context manageable
-        trimmed = self._history[-(self._max_history_turns * 2):]
+        trimmed = self._history[-(self._max_history_turns * 2) :]
         messages = [now_note] + trimmed
 
         tools = self._tool_definitions()
@@ -228,11 +233,15 @@ class PMAgent:
             for tu in tool_uses:
                 log.info("Tool call: %s(%s)", tu.name, json.dumps(tu.input)[:200])
                 result = await self._dispatch_tool(tu.name, tu.input or {})
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": tu.id,
-                    "content": result,
-                })
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": tu.id,
+                        "content": result,
+                    }
+                )
             messages.append({"role": "user", "content": tool_results})
 
-        return "Reached max tool iterations without a final answer. IDK what to do next."
+        return (
+            "Reached max tool iterations without a final answer. IDK what to do next."
+        )

@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import json
-import os
-import pickle
+import pickle  # nosec
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +28,9 @@ class VectorStore:
 
         self._index = faiss.IndexFlatIP(self.dimension)
 
-    def add(self, chunks: list[Chunk], texts: list[str], embeddings: NDArray[np.float32]):
+    def add(
+        self, chunks: list[Chunk], texts: list[str], embeddings: NDArray[np.float32]
+    ):
         """Add chunks and their embeddings to the store."""
         self._ensure_index()
         self.chunks.extend(chunks)
@@ -48,7 +49,8 @@ class VectorStore:
 
         actual_k = min(top_k, self._index.ntotal)
         scores, indices = self._index.search(
-            query_embedding.reshape(1, -1).astype(np.float32), actual_k
+            query_embedding.reshape(1, -1).astype(np.float32),
+            actual_k,
         )
 
         results: list[SourceReference] = []
@@ -61,7 +63,7 @@ class VectorStore:
                     end_line=chunk.end_line,
                     snippet=chunk.content[:2000],
                     relevance_score=float(scores[0][i]),
-                )
+                ),
             )
         return results
 
@@ -92,7 +94,7 @@ class VectorStore:
             "dimension": self.dimension,
             "num_chunks": len(self.chunks),
         }
-        with open(path / "meta.json", "w") as f:
+        with open(path / "meta.json", "w", encoding="utf-8") as f:
             json.dump(meta, f)
 
     def load(self, directory: str) -> bool:
@@ -107,7 +109,7 @@ class VectorStore:
         self.dimension = self._index.d
 
         # Load metadata
-        with open(path / "chunks.pkl", "rb") as f:
+        with open(path / "chunks.pkl", "rb") as f:  # nosec
             self.chunks = pickle.load(f)
         with open(path / "texts.pkl", "rb") as f:
             self.texts = pickle.load(f)

@@ -9,8 +9,8 @@ import base64
 import os
 
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 # PBKDF2 iteration count — OWASP 2023 minimum recommendation
 ITERATIONS = 600_000
@@ -63,8 +63,8 @@ def decrypt(payload_b64: str, master_password: str) -> str:
         raise ValueError("Invalid vault data (too short)")
 
     salt = packed[:SALT_LEN]
-    nonce = packed[SALT_LEN:SALT_LEN + NONCE_LEN]
-    ciphertext = packed[SALT_LEN + NONCE_LEN:]
+    nonce = packed[SALT_LEN : SALT_LEN + NONCE_LEN]
+    ciphertext = packed[SALT_LEN + NONCE_LEN :]
 
     key = _derive_key(master_password, salt)
     aesgcm = AESGCM(key)

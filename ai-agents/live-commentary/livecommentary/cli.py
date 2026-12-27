@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional
 
 from .config import Settings
 from .engine import ClaudeEngine, TemplateEngine
@@ -33,9 +32,11 @@ def _build_engine(settings: Settings, language: str, style: str, force_offline: 
                 language=language,
                 style=style,
             ), "claude"
-        except Exception as exc:  # missing SDK, etc.
-            print(f"[warn] Claude engine unavailable ({exc}); using offline engine.",
-                  file=sys.stderr)
+        except Exception as exc:  # missing SDK, etc.  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+            print(
+                f"[warn] Claude engine unavailable ({exc}); using offline engine.",
+                file=sys.stderr,
+            )
     return TemplateEngine(language=language, style=style), "template"
 
 
@@ -62,7 +63,8 @@ def cmd_discover(args, settings: Settings) -> int:
         return 0
     for s in results:
         flag = {"in": "● LIVE", "final": "✓ FT", "scheduled": "· upcoming"}.get(
-            s.status, s.status
+            s.status,
+            s.status,
         )
         clock = f" {s.clock}" if s.clock else ""
         print(f"{s.match_id:>12}  {flag:<10}{clock:<6}  {s.description}  [{s.league}]")
@@ -74,16 +76,22 @@ def _run(args, settings: Settings, match_id: str, provider_name: str) -> int:
     engine, kind = _build_engine(settings, args.language, args.style, args.offline)
     speaker = make_speaker(enabled=args.speak, language=args.language)
 
-    print(f"# provider={provider.name} engine={kind} language={args.language} "
-          f"style={args.style} match={match_id}", file=sys.stderr)
+    print(
+        f"# provider={provider.name} engine={kind} language={args.language} "
+        f"style={args.style} match={match_id}",
+        file=sys.stderr,
+    )
 
     last_score = {"v": None}
 
     def on_state(state):
         if state.scoreline() != last_score["v"]:
             last_score["v"] = state.scoreline()
-            print(f"\n=== {state.home.name} vs {state.away.name} — "
-                  f"{state.headline()} ===", file=sys.stderr)
+            print(
+                f"\n=== {state.home.name} vs {state.away.name} — "
+                f"{state.headline()} ===",
+                file=sys.stderr,
+            )
 
     runner = Runner(provider=provider, engine=engine, speaker=speaker)
     runner.run(match_id, max_ticks=args.max_ticks, on_state=on_state)
@@ -109,29 +117,51 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     def add_common(sp):
-        sp.add_argument("--language", default="English",
-                        help="Commentary language, e.g. English, Spanish, Japanese.")
-        sp.add_argument("--style", default="play-by-play", choices=sorted(STYLES),
-                        help="Commentator persona.")
-        sp.add_argument("--speak", action="store_true",
-                        help="Speak the commentary aloud (needs gTTS or pyttsx3).")
-        sp.add_argument("--offline", action="store_true",
-                        help="Force the offline template engine even if a key exists.")
-        sp.add_argument("--max-ticks", type=int, default=None,
-                        help="Stop after N polls (useful for testing).")
+        sp.add_argument(
+            "--language",
+            default="English",
+            help="Commentary language, e.g. English, Spanish, Japanese.",
+        )
+        sp.add_argument(
+            "--style",
+            default="play-by-play",
+            choices=sorted(STYLES),
+            help="Commentator persona.",
+        )
+        sp.add_argument(
+            "--speak",
+            action="store_true",
+            help="Speak the commentary aloud (needs gTTS or pyttsx3).",
+        )
+        sp.add_argument(
+            "--offline",
+            action="store_true",
+            help="Force the offline template engine even if a key exists.",
+        )
+        sp.add_argument(
+            "--max-ticks",
+            type=int,
+            default=None,
+            help="Stop after N polls (useful for testing).",
+        )
 
     # demo
     d = sub.add_parser("demo", help="Run an offline scripted match end to end.")
     add_common(d)
-    d.add_argument("--speed", type=float, default=30.0,
-                   help="Simulated minutes per real second (higher = faster).")
+    d.add_argument(
+        "--speed",
+        type=float,
+        default=30.0,
+        help="Simulated minutes per real second (higher = faster).",
+    )
     d.set_defaults(func=cmd_demo)
 
     # live
     lv = sub.add_parser("live", help="Commentate a real live match.")
     add_common(lv)
-    lv.add_argument("--provider", default="espn",
-                    help="Provider name (espn, football-data, ...).")
+    lv.add_argument(
+        "--provider", default="espn", help="Provider name (espn, football-data, ...)."
+    )
     lv.add_argument("--match", required=True, help="Match/event id from the provider.")
     lv.add_argument("--sport", default="soccer", help="ESPN sport slug.")
     lv.add_argument("--league", default="eng.1", help="ESPN league slug.")
@@ -148,7 +178,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main(argv: Optional[list] = None) -> int:
+def main(argv: list | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     settings = Settings.load()

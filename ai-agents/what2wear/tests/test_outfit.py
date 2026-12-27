@@ -1,10 +1,9 @@
 """Tests for What2Wear outfit service (integration)."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
-
 from what2wear.outfit import get_outfit_for_location
 from what2wear.weather import set_client
 
@@ -15,7 +14,15 @@ def test_get_outfit_for_location_success():
     geocode_resp = MagicMock(spec=httpx.Response)
     geocode_resp.status_code = 200
     geocode_resp.json.return_value = {
-        "results": [{"name": "Tokyo", "latitude": 35.6762, "longitude": 139.6503, "country": "Japan", "admin1": "Tokyo"}]
+        "results": [
+            {
+                "name": "Tokyo",
+                "latitude": 35.6762,
+                "longitude": 139.6503,
+                "country": "Japan",
+                "admin1": "Tokyo",
+            }
+        ],
     }
 
     weather_resp = MagicMock(spec=httpx.Response)
@@ -33,7 +40,7 @@ def test_get_outfit_for_location_success():
             "cloud_cover": 30,
             "wind_speed_10m": 8.0,
             "uv_index": 5.0,
-        }
+        },
     }
 
     mock_client = MagicMock(spec=httpx.Client)

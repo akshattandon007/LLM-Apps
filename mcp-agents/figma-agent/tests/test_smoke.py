@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import tools  # noqa: E402
-from src.models import StyleToken  # noqa: E402
+from src import tools
 
 # ------------------------------------------------------------------ fake data
 
@@ -46,7 +44,7 @@ CANONICAL_FILE = {
                                 "visible": True,
                                 "opacity": 1.0,
                                 "color": {"r": 0.13, "g": 0.13, "b": 0.13},
-                            }
+                            },
                         ],
                         "strokes": [],
                         "effects": [],
@@ -65,7 +63,7 @@ CANONICAL_FILE = {
                                         "visible": True,
                                         "opacity": 1.0,
                                         "color": {"r": 1.0, "g": 1.0, "b": 1.0},
-                                    }
+                                    },
                                 ],
                                 "strokes": [],
                                 "effects": [],
@@ -77,7 +75,7 @@ CANONICAL_FILE = {
                                     "letterSpacing": 0,
                                     "textAlign": "left",
                                 },
-                            }
+                            },
                         ],
                     },
                     {
@@ -92,7 +90,7 @@ CANONICAL_FILE = {
                                 "visible": True,
                                 "opacity": 1.0,
                                 "color": {"r": 1.0, "g": 1.0, "b": 1.0},
-                            }
+                            },
                         ],
                         "strokes": [],
                         "effects": [],
@@ -121,7 +119,7 @@ CANONICAL_NODES = {
                         "visible": True,
                         "opacity": 1.0,
                         "color": {"r": 0.13, "g": 0.13, "b": 0.13},
-                    }
+                    },
                 ],
                 "strokes": [],
                 "effects": [],
@@ -133,9 +131,9 @@ CANONICAL_NODES = {
                     "paddingBottom": 16,
                 },
                 "children": [],
-            }
-        }
-    }
+            },
+        },
+    },
 }
 
 CANONICAL_IMAGES = {
@@ -154,7 +152,7 @@ CANONICAL_COMPONENT = {
         "type": "COMPONENT",
         "remote": False,
         "containingFrame": {"name": "Buttons", "pageId": "1:1"},
-    }
+    },
 }
 
 CANONICAL_VERSIONS = {
@@ -173,7 +171,7 @@ CANONICAL_VERSIONS = {
             "createdAt": "2026-08-14T10:00:00Z",
             "userName": "Bob",
         },
-    ]
+    ],
 }
 
 
@@ -317,7 +315,7 @@ def main() -> int:
         except AssertionError as exc:
             failed += 1
             print(f"FAIL  {fn.__name__}: {exc}")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             failed += 1
             print(f"ERROR {fn.__name__}: {type(exc).__name__}: {exc}")
     print(f"\n{len(TESTS) - failed}/{len(TESTS)} smoke tests passed")

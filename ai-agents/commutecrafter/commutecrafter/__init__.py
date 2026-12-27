@@ -2,6 +2,6 @@
 
 __version__ = "1.0.0"
 
-from .models import ContentItem, Plan, ScheduledItem, Segment  # noqa: F401
+from .models import ContentItem, Plan, ScheduledItem, Segment
 
 __all__ = ["ContentItem", "Plan", "ScheduledItem", "Segment", "__version__"]

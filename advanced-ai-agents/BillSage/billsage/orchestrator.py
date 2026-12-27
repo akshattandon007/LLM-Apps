@@ -8,13 +8,11 @@ The orchestrator runs the full pipeline:
 5. Report is assembled and returned
 """
 
-from typing import Optional
-
-from .models import BillDetails, BillSageReport
-from .scanner import BillScannerAgent
-from .comparer import MarketComparerAgent
 from .calculator import SavingsCalculatorAgent
+from .comparer import MarketComparerAgent
+from .models import BillDetails, BillSageReport
 from .negotiator import NegotiatorAgent
+from .scanner import BillScannerAgent
 from .utils import save_report
 
 
@@ -27,7 +25,9 @@ class BillSageOrchestrator:
         self.calculator = SavingsCalculatorAgent()
         self.negotiator = NegotiatorAgent()
 
-    def analyze(self, user_input: str, output_path: Optional[str] = None) -> BillSageReport:
+    def analyze(
+        self, user_input: str, output_path: str | None = None
+    ) -> BillSageReport:
         """Run the full pipeline: scan → compare → calculate → negotiate.
 
         Args:
@@ -36,6 +36,7 @@ class BillSageOrchestrator:
 
         Returns:
             Complete BillSageReport with all findings
+
         """
         # Step 1: Scan bill
         bill = self.scanner.scan(user_input)
@@ -86,21 +87,35 @@ class BillSageOrchestrator:
         tips = []
 
         if bill.discount_ending_soon:
-            tips.append("Your promotional discount is ending soon — call now to lock in a renewal rate")
+            tips.append(
+                "Your promotional discount is ending soon — call now to lock in a renewal rate"
+            )
 
         if bill.contract_term_months and bill.contract_term_months > 6:
-            tips.append("Set a calendar reminder for when your contract ends to shop around")
+            tips.append(
+                "Set a calendar reminder for when your contract ends to shop around"
+            )
         elif not bill.contract_term_months:
-            tips.append("Being out of contract gives you maximum negotiating power — use it!")
+            tips.append(
+                "Being out of contract gives you maximum negotiating power — use it!"
+            )
 
-        if bill.service_type in ("internet", "mobile") and bill.speed_mbps and bill.speed_mbps > 200:
-            tips.append("You may be paying for more speed than you need — check if a lower tier saves money")
+        if (
+            bill.service_type in ("internet", "mobile")
+            and bill.speed_mbps
+            and bill.speed_mbps > 200
+        ):
+            tips.append(
+                "You may be paying for more speed than you need — check if a lower tier saves money"
+            )
 
-        tips.extend([
-            "Call during business hours (Tue-Wed morning) for the most patient retention agents",
-            "Have your latest bill handy before calling — know exactly what you're paying",
-            "If the first agent can't help, politely ask for the retention/cancellation department",
-            "Set a reminder to re-negotiate every 12 months — loyalty doesn't automatically earn discounts",
-        ])
+        tips.extend(
+            [
+                "Call during business hours (Tue-Wed morning) for the most patient retention agents",
+                "Have your latest bill handy before calling — know exactly what you're paying",
+                "If the first agent can't help, politely ask for the retention/cancellation department",
+                "Set a reminder to re-negotiate every 12 months — loyalty doesn't automatically earn discounts",
+            ]
+        )
 
         return tips

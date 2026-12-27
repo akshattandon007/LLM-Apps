@@ -56,16 +56,20 @@ class Flight(BaseModel):
     vertical_rate_ms: float | None = Field(None, description="Climb(+)/descend(-) m/s")
     on_ground: bool = False
     distance_km: float | None = Field(
-        None, description="Ground distance from the search point"
+        None,
+        description="Ground distance from the search point",
     )
     bearing_deg: float | None = Field(
-        None, description="Compass direction from observer to the aircraft"
+        None,
+        description="Compass direction from observer to the aircraft",
     )
     elevation_deg: float | None = Field(
-        None, description="Angle above the horizon; 90 = directly overhead"
+        None,
+        description="Angle above the horizon; 90 = directly overhead",
     )
     slant_range_km: float | None = Field(
-        None, description="True line-of-sight distance from observer"
+        None,
+        description="True line-of-sight distance from observer",
     )
     last_contact: int | None = Field(None, description="Unix time of last position")
 

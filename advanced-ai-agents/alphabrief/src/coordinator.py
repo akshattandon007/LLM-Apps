@@ -3,18 +3,17 @@
 The coordinator orchestrates the multi-agent pipeline and produces a
 structured markdown briefing with specific alerts.
 """
+
 from __future__ import annotations
 
 import logging
-from datetime import date
-from typing import Optional
 
+from .fundamental_agent import FundamentalAgent
 from .models import DailyBriefing, PortfolioSummary
 from .portfolio_agent import PortfolioAgent
-from .technical_agent import TechnicalAgent
-from .fundamental_agent import FundamentalAgent
-from .sentiment_agent import SentimentAgent
 from .risk_agent import RiskAgent
+from .sentiment_agent import SentimentAgent
+from .technical_agent import TechnicalAgent
 
 logger = logging.getLogger(__name__)
 
@@ -22,8 +21,13 @@ logger = logging.getLogger(__name__)
 class Coordinator:
     """Orchestrates the 5 specialist agents and synthesises results."""
 
-    def __init__(self, tickers: list[str], shares: Optional[list[float]] = None,
-                 avg_costs: Optional[list[float]] = None, simulate: bool = False) -> None:
+    def __init__(
+        self,
+        tickers: list[str],
+        shares: list[float] | None = None,
+        avg_costs: list[float] | None = None,
+        simulate: bool = False,
+    ) -> None:
         self.tickers = tickers
         self.shares = shares or [10.0] * len(tickers)
         self.avg_costs = avg_costs or [150.0] * len(tickers)
@@ -79,7 +83,7 @@ class Coordinator:
     def to_markdown(self, briefing: DailyBriefing) -> str:
         """Render the full briefing as structured markdown."""
         lines = [
-            f"# AlphaBrief — Daily Briefing",
+            "# AlphaBrief — Daily Briefing",
             f"**{briefing.briefing_date.isoformat()}** | Generated {briefing.generated_at.strftime('%H:%M UTC')}",
             "",
             "---",
@@ -91,20 +95,24 @@ class Coordinator:
             "---",
             "",
         ]
-        for section_key in ["portfolio", "technical", "fundamental", "sentiment", "risk"]:
-            lines.append(briefing.sections.get(section_key, ""))
-            lines.append("")
+        for section_key in [
+            "portfolio",
+            "technical",
+            "fundamental",
+            "sentiment",
+            "risk",
+        ]:
+            lines.extend((briefing.sections.get(section_key, ""), ""))
 
         if briefing.all_alerts:
-            lines.append("---")
-            lines.append("")
-            lines.append("## All Alerts")
+            lines.extend(("---", "", "## All Alerts"))
             for a in briefing.all_alerts:
                 lines.append(f"- {a}")
             lines.append("")
 
-        lines.append("---")
-        lines.append(f"*AlphaBrief v0.1.0 — {briefing.briefing_date.isoformat()}*")
+        lines.extend(
+            ("---", f"*AlphaBrief v0.1.0 — {briefing.briefing_date.isoformat()}*")
+        )
         return "\n".join(lines)
 
     # ------------------------------------------------------------------
@@ -114,19 +122,27 @@ class Coordinator:
     @staticmethod
     def _format_portfolio(p: PortfolioSummary) -> str:
         lines = ["## Portfolio", ""]
-        lines.append(f"| Ticker | Shares | Price | Value | Cost Basis | P&L | P&L % | Weight |")
-        lines.append(f"|--------|--------|-------|-------|------------|-----|-------|--------|")
+        lines.extend(
+            (
+                "| Ticker | Shares | Price | Value | Cost Basis | P&L | P&L % | Weight |",
+                "|--------|--------|-------|-------|------------|-----|-------|--------|",
+            )
+        )
         for h in p.holdings:
             lines.append(
                 f"| {h.ticker} | {h.shares:.0f} | ${h.current_price:.2f} | ${h.market_value:,.2f} | "
-                f"${h.cost_basis:,.2f} | ${h.pnl:+,.2f} | {h.pnl_pct:+.2f}% | {h.weight:.1f}% |"
+                f"${h.cost_basis:,.2f} | ${h.pnl:+,.2f} | {h.pnl_pct:+.2f}% | {h.weight:.1f}% |",
             )
-        lines.append("")
-        lines.append(f"**Total Value:** ${p.total_value:,.2f}")
-        lines.append(f"**Total Cost:** ${p.total_cost:,.2f}")
-        lines.append(f"**Total P&L:** ${p.total_pnl:+,.2f} ({p.total_pnl_pct:+.2f}%)")
-        lines.append(f"**Cash Reserve:** ${p.cash:,.2f}")
-        lines.append("")
+        lines.extend(
+            (
+                "",
+                f"**Total Value:** ${p.total_value:,.2f}",
+                f"**Total Cost:** ${p.total_cost:,.2f}",
+                f"**Total P&L:** ${p.total_pnl:+,.2f} ({p.total_pnl_pct:+.2f}%)",
+                f"**Cash Reserve:** ${p.cash:,.2f}",
+                "",
+            )
+        )
         return "\n".join(lines)
 
     @staticmethod
@@ -136,12 +152,18 @@ class Coordinator:
             lines.append("No technical signals available.")
             return "\n".join(lines)
 
-        lines.append("| Ticker | Indicator | Value | Signal | Detail |")
-        lines.append("|--------|-----------|-------|--------|--------|")
+        lines.extend(
+            (
+                "| Ticker | Indicator | Value | Signal | Detail |",
+                "|--------|-----------|-------|--------|--------|",
+            )
+        )
         for sig in briefing.technical.signals:
-            emoji = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}.get(sig.signal, "⚪")
+            emoji = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}.get(
+                sig.signal, "⚪"
+            )
             lines.append(
-                f"| {sig.ticker} | {sig.indicator} | {sig.value} | {emoji} {sig.signal.upper()} | {sig.detail} |"
+                f"| {sig.ticker} | {sig.indicator} | {sig.value} | {emoji} {sig.signal.upper()} | {sig.detail} |",
             )
         lines.append("")
         if briefing.technical.alerts:
@@ -159,17 +181,19 @@ class Coordinator:
             return "\n".join(lines)
 
         for f in briefing.fundamental.filings:
-            lines.append(f"### {f.ticker} — {f.filing_type} ({f.filing_date})")
-            lines.append("")
-            lines.append(f"{f.summary}")
+            lines.extend(
+                (
+                    f"### {f.ticker} — {f.filing_type} ({f.filing_date})",
+                    "",
+                    f"{f.summary}",
+                )
+            )
             if f.key_changes:
-                lines.append("")
-                lines.append("**Key Changes:**")
+                lines.extend(("", "**Key Changes:**"))
                 for kc in f.key_changes:
                     lines.append(f"- {kc}")
             if f.risk_factors:
-                lines.append("")
-                lines.append("**Risk Factors:**")
+                lines.extend(("", "**Risk Factors:**"))
                 for rf in f.risk_factors:
                     lines.append(f"- {rf}")
             lines.append("")
@@ -178,19 +202,26 @@ class Coordinator:
     @staticmethod
     def _format_sentiment(briefing: DailyBriefing) -> str:
         lines = ["## News Sentiment", ""]
-        lines.append(f"**Overall Mood:** {briefing.sentiment.overall_mood.upper()}")
-        lines.append("")
+        lines.extend(
+            (f"**Overall Mood:** {briefing.sentiment.overall_mood.upper()}", "")
+        )
         if not briefing.sentiment.scores:
             lines.append("No sentiment data available.")
             return "\n".join(lines)
 
-        lines.append("| Ticker | Score | Direction | Sources | Top Headline |")
-        lines.append("|--------|-------|-----------|---------|--------------|")
+        lines.extend(
+            (
+                "| Ticker | Score | Direction | Sources | Top Headline |",
+                "|--------|-------|-----------|---------|--------------|",
+            )
+        )
         for s in briefing.sentiment.scores:
-            emoji = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}.get(s.direction, "⚪")
+            emoji = {"bullish": "🟢", "bearish": "🔴", "neutral": "⚪"}.get(
+                s.direction, "⚪"
+            )
             headline = s.top_headlines[0][:80] if s.top_headlines else "—"
             lines.append(
-                f"| {s.ticker} | {s.score:+.4f} | {emoji} {s.direction.upper()} | {s.source_count} | {headline} |"
+                f"| {s.ticker} | {s.score:+.4f} | {emoji} {s.direction.upper()} | {s.source_count} | {headline} |",
             )
         lines.append("")
         if briefing.sentiment.alerts:
@@ -204,13 +235,17 @@ class Coordinator:
     def _format_risk(briefing: DailyBriefing) -> str:
         lines = ["## Risk Metrics", ""]
         r = briefing.risk
-        lines.append(f"- **Portfolio Beta:** {r.portfolio_beta:.2f}")
-        lines.append(f"- **Weighted Volatility (daily):** {r.weighted_volatility:.2f}%")
-        lines.append(f"- **Concentration (Top 3):** {r.concentration_top3_pct:.1f}%")
-        lines.append(f"- **Max Single Holding:** {r.max_single_weight:.1f}%")
-        lines.append(f"- **Correlation Alert:** {'YES' if r.correlation_alert else 'No'}")
-        lines.append(f"- **Estimated Sharpe (annual):** {r.sharpe_ratio_est:.2f}")
-        lines.append("")
+        lines.extend(
+            (
+                f"- **Portfolio Beta:** {r.portfolio_beta:.2f}",
+                f"- **Weighted Volatility (daily):** {r.weighted_volatility:.2f}%",
+                f"- **Concentration (Top 3):** {r.concentration_top3_pct:.1f}%",
+                f"- **Max Single Holding:** {r.max_single_weight:.1f}%",
+                f"- **Correlation Alert:** {'YES' if r.correlation_alert else 'No'}",
+                f"- **Estimated Sharpe (annual):** {r.sharpe_ratio_est:.2f}",
+                "",
+            )
+        )
         if r.alerts:
             lines.append("**Alerts:**")
             for a in r.alerts:
@@ -228,10 +263,17 @@ class Coordinator:
         )
 
         # Key alerts summary
-        high_priority = [a for a in briefing.all_alerts if "bullish" in a.lower() or "bearish" in a.lower()
-                         or "high concentration" in a.lower() or "death cross" in a.lower()
-                         or "golden cross" in a.lower()
-                         or "overbought" in a.lower() or "oversold" in a.lower()]
+        high_priority = [
+            a
+            for a in briefing.all_alerts
+            if "bullish" in a.lower()
+            or "bearish" in a.lower()
+            or "high concentration" in a.lower()
+            or "death cross" in a.lower()
+            or "golden cross" in a.lower()
+            or "overbought" in a.lower()
+            or "oversold" in a.lower()
+        ]
         if high_priority:
             summary += "\n\n**Key Alerts:**\n"
             for a in high_priority[:5]:

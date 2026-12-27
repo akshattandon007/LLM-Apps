@@ -1,9 +1,6 @@
 """Embed filing chunks using sentence-transformers."""
 
 import hashlib
-import json
-from pathlib import Path
-from typing import Optional
 
 from .models import Chunk
 
@@ -34,7 +31,7 @@ class Embedder:
             raise ImportError(
                 "sentence-transformers is not installed. "
                 "Install with: pip install mintdocs[full]  OR  "
-                "pip install sentence-transformers"
+                "pip install sentence-transformers",
             )
         self._model = SentenceTransformer("all-MiniLM-L6-v2")
 
@@ -68,6 +65,8 @@ class Embedder:
         vectors = []
         for text in texts:
             digest = hashlib.sha256(text.encode()).digest()
-            vec = [((digest[i % 32] + digest[(i + 1) % 32]) / 510.0) for i in range(dim)]
+            vec = [
+                ((digest[i % 32] + digest[(i + 1) % 32]) / 510.0) for i in range(dim)
+            ]
             vectors.append(vec)
         return vectors

@@ -1,12 +1,16 @@
 """Setup for MintDocs — SEC Filing & Annual Report Q&A with RAG."""
 
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
 setup(
     name="mintdocs",
     version="0.1.0",
     description="SEC Filing & Annual Report Q&A with RAG — fetch, chunk, embed, and query 10-K/10-Q filings",
-    long_description=open("README.md").read() if __import__("os").path.exists("README.md") else "",
+    long_description=(Path(__file__).parent / "README.md").read_text(encoding="utf-8")
+    if (Path(__file__).parent / "README.md").exists()
+    else "",
     long_description_content_type="text/markdown",
     author="MintDocs",
     url="https://github.com/mintdocs/mintdocs",

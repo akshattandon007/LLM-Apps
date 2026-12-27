@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 # ── Enums ──────────────────────────────────────────────────────────────────────
 
 
-class DegreeLevel(str, Enum):
+class DegreeLevel(StrEnum):
     """Typical education requirement for an occupation."""
 
     HIGH_SCHOOL = "high_school"
@@ -21,7 +20,7 @@ class DegreeLevel(str, Enum):
     NONE = "none"
 
 
-class GrowthOutlook(str, Enum):
+class GrowthOutlook(StrEnum):
     """Job growth classification."""
 
     DECLINE = "decline"
@@ -37,16 +36,22 @@ class GrowthOutlook(str, Enum):
 class Occupation(BaseModel):
     """A single occupation entry."""
 
-    soc_code: str = Field(description="Standard Occupational Classification code, e.g. 15-1252")
+    soc_code: str = Field(
+        description="Standard Occupational Classification code, e.g. 15-1252"
+    )
     title: str = Field(description="Occupation title, e.g. Software Developer")
     median_wage: float = Field(description="Annual median wage in USD")
     p10_wage: float = Field(description="10th percentile annual wage")
     p90_wage: float = Field(description="90th percentile annual wage")
     typical_education: DegreeLevel = Field(description="Typical entry-level education")
     experience_years: int = Field(default=0, description="Typical years of experience")
-    growth_rate: float = Field(default=0.0, description="Projected growth rate as decimal (0.07 = 7%)")
+    growth_rate: float = Field(
+        default=0.0, description="Projected growth rate as decimal (0.07 = 7%)"
+    )
     openings_year: int = Field(default=0, description="Projected annual job openings")
-    description: str = Field(default="", description="Brief description of the occupation")
+    description: str = Field(
+        default="", description="Brief description of the occupation"
+    )
 
 
 # ── Cost of Living ──────────────────────────────────────────────────────────────
@@ -73,7 +78,9 @@ class SkillGap(BaseModel):
 
     skill_name: str
     category: str = Field(description="e.g. 'certification', 'tool', 'soft_skill'")
-    importance: str = Field(default="required", description="required / recommended / nice_to_have")
+    importance: str = Field(
+        default="required", description="required / recommended / nice_to_have"
+    )
     typical_courses: list[str] = Field(default_factory=list)
     typical_cost_range: str = Field(default="")
 
@@ -115,14 +122,20 @@ class JobOffer(BaseModel):
 
     base_salary: float = Field(description="Annual base salary in USD")
     signing_bonus: float = Field(default=0.0)
-    annual_bonus_target: float = Field(default=0.0, description="Target annual bonus as % of base")
-    equity_value: float = Field(default=0.0, description="Annual RSU/option value estimate")
+    annual_bonus_target: float = Field(
+        default=0.0, description="Target annual bonus as % of base"
+    )
+    equity_value: float = Field(
+        default=0.0, description="Annual RSU/option value estimate"
+    )
     relocation: float = Field(default=0.0)
     location: str = Field(default="", description="City, ST or zip code")
     employer_name: str = Field(default="")
     pto_days: int = Field(default=10)
     has_401k_match: bool = Field(default=False)
-    health_benefits_value: float = Field(default=5000.0, description="Estimated annual health benefit value")
+    health_benefits_value: float = Field(
+        default=5000.0, description="Estimated annual health benefit value"
+    )
 
 
 # ── Tool Results ───────────────────────────────────────────────────────────────

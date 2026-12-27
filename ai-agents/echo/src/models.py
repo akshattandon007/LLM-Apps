@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from pydantic import BaseModel, Field
 
 
@@ -12,13 +10,13 @@ class TranscriptLine(BaseModel):
 
     speaker: str = Field(description="Speaker name or label")
     text: str = Field(description="What the speaker said")
-    timestamp: Optional[str] = Field(default=None, description="Optional timestamp")
+    timestamp: str | None = Field(default=None, description="Optional timestamp")
 
 
 class Transcript(BaseModel):
     """Full conversation transcript."""
 
-    lines: List[TranscriptLine] = Field(description="All lines in order")
+    lines: list[TranscriptLine] = Field(description="All lines in order")
 
 
 class SpeakerStats(BaseModel):
@@ -47,7 +45,7 @@ class RepeatedPhrase(BaseModel):
 
     phrase: str
     count: int
-    speakers: List[str]
+    speakers: list[str]
 
 
 class AnalysisResult(BaseModel):
@@ -55,10 +53,10 @@ class AnalysisResult(BaseModel):
 
     total_words: int
     total_turns: int
-    speakers: List[SpeakerStats]
+    speakers: list[SpeakerStats]
     filler_word_summary: dict
     filler_words_total: int
-    energy_peaks: List[EnergyPoint]
-    repeated_phrases: List[RepeatedPhrase]
-    longest_turns: List[dict] = Field(default_factory=list)
-    shortest_turns: List[dict] = Field(default_factory=list)
+    energy_peaks: list[EnergyPoint]
+    repeated_phrases: list[RepeatedPhrase]
+    longest_turns: list[dict] = Field(default_factory=list)
+    shortest_turns: list[dict] = Field(default_factory=list)

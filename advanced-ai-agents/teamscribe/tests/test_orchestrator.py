@@ -1,13 +1,10 @@
 """Tests for TeamScribe orchestrator and storage."""
 
-import json
-from pathlib import Path
 from unittest.mock import MagicMock
 
 from teamscribe.models import MeetingRecord
 from teamscribe.orchestrator import Orchestrator
 from teamscribe.storage import Storage
-
 
 SAMPLE_RAW = "Alice: Let's use Python\nBob: Sounds good"
 SAMPLE_CLEANED = "- Agreed on Python"
@@ -22,7 +19,9 @@ class TestOrchestrator:
         for agent in orch.agents:
             agent.call_llm = MagicMock(return_value=SAMPLE_CLEANED)
         # MinuteTaker needs JSON
-        orch.agents[1].call_llm = MagicMock(return_value='{"decisions": [], "action_items": [], "key_points": ["Point 1"]}')
+        orch.agents[1].call_llm = MagicMock(
+            return_value='{"decisions": [], "action_items": [], "key_points": ["Point 1"]}'
+        )
         # Scribe needs separate mocks
         orch.agents[2].call_llm = MagicMock(return_value=FAKE_SUMMARY)
         orch.agents[2]._generate_email = MagicMock(return_value=FAKE_EMAIL)
@@ -46,7 +45,9 @@ class TestOrchestrator:
         orch = Orchestrator(model="gpt-4o-mini")
         for agent in orch.agents:
             agent.call_llm = MagicMock(return_value="")
-        orch.agents[1].call_llm = MagicMock(return_value='{"decisions": [], "action_items": [], "key_points": []}')
+        orch.agents[1].call_llm = MagicMock(
+            return_value='{"decisions": [], "action_items": [], "key_points": []}'
+        )
         orch.agents[2].call_llm = MagicMock(return_value="")
         orch.agents[2]._generate_email = MagicMock(return_value="")
         orch.agents[3].call_llm = MagicMock(return_value="[]")

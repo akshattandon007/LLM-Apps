@@ -1,11 +1,9 @@
 """Coordinator — orchestrates all three agents for a complete trip safety report."""
 
-from typing import Optional
-
+from saferide.agents import trip_advisor as advisor
 from saferide.agents import vehicle_agent as vehicle
 from saferide.agents import weather_agent as weather
-from saferide.agents import trip_advisor as advisor
-from saferide.models import TripReport, VehicleCheck
+from saferide.models import TripReport
 
 
 def run_full_check(
@@ -14,8 +12,8 @@ def run_full_check(
     year: int,
     origin: str,
     destination: str,
-    waypoints: Optional[list[str]] = None,
-    vin: Optional[str] = None,
+    waypoints: list[str] | None = None,
+    vin: str | None = None,
 ) -> TripReport:
     """Run the full multi-agent pipeline: vehicle → weather → compile."""
     # Agent 1: Vehicle Safety Scout
@@ -25,7 +23,9 @@ def run_full_check(
         v_check = vehicle.check_by_ymm(make, model, year)
 
     # Agent 2: Route Weather Scanner
-    origin_fc, dest_fc, waypoint_fcs = weather.get_route_forecast(origin, destination, waypoints)
+    origin_fc, dest_fc, waypoint_fcs = weather.get_route_forecast(
+        origin, destination, waypoints
+    )
 
     # Map names for report
     origin_name = origin

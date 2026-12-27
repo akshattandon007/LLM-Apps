@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Optional
 
 from openai import OpenAI
 
@@ -17,8 +16,16 @@ _DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
 def _get_openai_client() -> OpenAI:
     """Get an OpenAI-compatible client configured for the available LLM."""
-    api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("OPENROUTER_API_KEY") or "sk-placeholder"
-    base_url = os.environ.get("OPENAI_BASE_URL") or os.environ.get("OPENROUTER_BASE_URL") or _DEFAULT_BASE_URL
+    api_key = (
+        os.environ.get("OPENAI_API_KEY")
+        or os.environ.get("OPENROUTER_API_KEY")
+        or "sk-placeholder"
+    )
+    base_url = (
+        os.environ.get("OPENAI_BASE_URL")
+        or os.environ.get("OPENROUTER_BASE_URL")
+        or _DEFAULT_BASE_URL
+    )
     return OpenAI(api_key=api_key, base_url=base_url)
 
 
@@ -26,7 +33,7 @@ def _get_model() -> str:
     return os.environ.get("LLM_MODEL") or _DEFAULT_MODEL
 
 
-def analyze_mood(mood_input: str, client: Optional[OpenAI] = None) -> dict:
+def analyze_mood(mood_input: str, client: OpenAI | None = None) -> dict:
     """Use the LLM to analyze a mood description and extract search keywords.
 
     Returns a dict with:
@@ -65,7 +72,7 @@ Only output the JSON, no other text."""
 def curate_mixtape(
     mood_input: str,
     tracks: list[Track],
-    client: Optional[OpenAI] = None,
+    client: OpenAI | None = None,
 ) -> Mixtape:
     """Curate a mixtape from mood description and search results.
 
@@ -79,6 +86,7 @@ def curate_mixtape(
 
     Returns:
         A fully populated Mixtape object.
+
     """
     if client is None:
         client = _get_openai_client()
@@ -86,23 +94,26 @@ def curate_mixtape(
     # Build a compact list of available tracks for the LLM to choose from
     track_list = []
     for i, t in enumerate(tracks, 1):
-        track_list.append(f"{i}. \"{t.title}\" by {t.artist}" + (f" (album: {t.release})" if t.release else ""))
+        track_list.append(
+            f'{i}. "{t.title}" by {t.artist}'
+            + (f" (album: {t.release})" if t.release else "")
+        )
 
     track_text = "\n".join(track_list[:40])  # Cap at 40 tracks
 
-    prompt = f"""You are a world-class DJ and music curator. A user described their mood as:
+    prompt = f"""You are a world-class DJ and music curator. A user described their mood as:  # noqa: E501
 "{mood_input}"
 
 Here are real songs from MusicBrainz that somewhat match this mood:
 
 {track_text}
 
-Create a themed mixtape of exactly 8 songs from the list above. Choose songs that best fit the mood.
+Create a themed mixtape of exactly 8 songs from the list above. Choose songs that best fit the mood.  # noqa: E501
 
 Respond with JSON only:
 {{
     "playlist_name": "creative playlist name (3-6 words)",
-    "cover_art_description": "detailed DALL-E prompt for the cover art (1-2 sentences, visual only)",
+    "cover_art_description": "detailed DALL-E prompt for the cover art (1-2 sentences, visual only)",  # noqa: E501
     "vibe_description": "one sentence describing the overall vibe of this mixtape",
     "songs": [
         {{
@@ -134,13 +145,15 @@ Pick exactly 8 diverse songs that together tell an emotional story matching the 
                 title=s.get("title", "Unknown"),
                 artist=s.get("artist", "Unknown"),
                 why_it_fits=s.get("why_it_fits", ""),
-            )
+            ),
         )
 
     return Mixtape(
         mood=mood_analysis.get("mood", mood_input),
         mood_description=mood_analysis.get("description", ""),
-        playlist_name=data.get("playlist_name", f"{mood_analysis.get('mood', 'Mood')} Mixtape"),
+        playlist_name=data.get(
+            "playlist_name", f"{mood_analysis.get('mood', 'Mood')} Mixtape"
+        ),
         cover_art_description=data.get("cover_art_description", ""),
         vibe_description=data.get("vibe_description", ""),
         songs=songs,

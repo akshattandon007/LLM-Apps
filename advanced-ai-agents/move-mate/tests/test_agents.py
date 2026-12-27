@@ -1,6 +1,12 @@
-from datetime import date, timedelta
+from datetime import date
+
+from agents import (
+    address_changer,
+    cost_estimator,
+    timeline_architect,
+    utility_scheduler,
+)
 from models import MoveDetails, Playbook, TimelineEntry
-from agents import utility_scheduler, address_changer, cost_estimator, timeline_architect
 
 
 def _sample_details(**kwargs) -> MoveDetails:

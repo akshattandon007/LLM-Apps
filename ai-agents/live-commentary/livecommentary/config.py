@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 
 def _load_dotenv() -> None:
@@ -17,18 +16,18 @@ def _load_dotenv() -> None:
         from dotenv import load_dotenv
 
         load_dotenv()
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass  # dotenv is optional
 
 
 @dataclass
 class Settings:
-    anthropic_api_key: Optional[str] = None
+    anthropic_api_key: str | None = None
     anthropic_model: str = "claude-3-5-haiku-latest"
-    football_data_api_key: Optional[str] = None
+    football_data_api_key: str | None = None
 
     @classmethod
-    def load(cls) -> "Settings":
+    def load(cls) -> Settings:
         _load_dotenv()
         return cls(
             anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY"),

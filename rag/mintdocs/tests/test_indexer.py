@@ -1,12 +1,10 @@
 """Tests for the indexer module — building and loading indices."""
 
 import json
-import tempfile
 from datetime import date
 from pathlib import Path
 
 import pytest
-
 from mintdocs.indexer import Indexer, IndexerError
 from mintdocs.models import Chunk, FilingMetadata
 
@@ -36,8 +34,16 @@ class TestIndexerSimulate:
         indexer = Indexer(index_dir=index_dir, simulate=True)
 
         chunks_with_emb = [
-            (_make_chunk("The company operates globally.", "Item 1: Business"), [0.1] * 384),
-            (_make_chunk("Risk factors include supply chain.", "Item 1A: Risk Factors"), [0.2] * 384),
+            (
+                _make_chunk("The company operates globally.", "Item 1: Business"),
+                [0.1] * 384,
+            ),
+            (
+                _make_chunk(
+                    "Risk factors include supply chain.", "Item 1A: Risk Factors"
+                ),
+                [0.2] * 384,
+            ),
         ]
 
         result_dir = indexer.build_index(chunks_with_emb, ticker="AAPL")

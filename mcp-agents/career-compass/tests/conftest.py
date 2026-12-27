@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import pytest
-
 from src.models import (
     CareerPathResult,
     CareerStep,
     CostOfLiving,
     DegreeLevel,
-    GrowthOutlook,
     IndustryOutlook,
     IndustryResult,
     Occupation,
@@ -107,8 +105,22 @@ def sample_career_path_result() -> CareerPathResult:
         entry_title="Junior Developer",
         years=10,
         steps=[
-            CareerStep(step=1, title="Junior Developer", years_to_reach=0, salary_range="60,000 - 85,000", description="Entry-level", typical_promotion_path="2-3 years"),
-            CareerStep(step=2, title="Developer", years_to_reach=3, salary_range="85,000 - 120,000", description="Mid-level", typical_promotion_path="2-3 years"),
+            CareerStep(
+                step=1,
+                title="Junior Developer",
+                years_to_reach=0,
+                salary_range="60,000 - 85,000",
+                description="Entry-level",
+                typical_promotion_path="2-3 years",
+            ),
+            CareerStep(
+                step=2,
+                title="Developer",
+                years_to_reach=3,
+                salary_range="85,000 - 120,000",
+                description="Mid-level",
+                typical_promotion_path="2-3 years",
+            ),
         ],
         data_source="database",
     )

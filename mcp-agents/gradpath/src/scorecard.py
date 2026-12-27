@@ -206,7 +206,11 @@ def _simulate_search(
         c = _row_to_college(row)
 
         # Budget filter (net price)
-        if budget_max is not None and c.net_price is not None and c.net_price > budget_max:
+        if (
+            budget_max is not None
+            and c.net_price is not None
+            and c.net_price > budget_max
+        ):
             continue
 
         # State filter
@@ -341,7 +345,8 @@ async def get_college_profile(school_name: str) -> College | None:
 
 
 async def get_earnings(
-    school_name: str, field_of_study: str
+    school_name: str,
+    field_of_study: str,
 ) -> dict[str, object]:
     """Get earnings data for a specific field of study at a school."""
     if _is_simulated():
@@ -370,7 +375,7 @@ async def get_earnings(
         return {"median_earnings": None, "error": "School not found"}
 
     earnings = results[0].get(
-        "latest.earnings.10_yrs_after_entry.median_earnings"
+        "latest.earnings.10_yrs_after_entry.median_earnings",
     )
     return {
         "median_earnings": earnings,

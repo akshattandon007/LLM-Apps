@@ -1,7 +1,6 @@
 """Tests for SpillBuddy data module."""
 
-import pytest
-from spillbuddy.data import lookup, list_stains, list_fabrics, STAIN_DB
+from spillbuddy.data import STAIN_DB, list_fabrics, list_stains, lookup
 
 
 class TestLookup:
@@ -55,7 +54,10 @@ class TestLookup:
     def test_ink_synthetic(self):
         result = lookup("ink", "synthetic")
         assert result is not None
-        assert "rubbing alcohol" in result["method"].lower() or "hairspray" in result["method"].lower()
+        assert (
+            "rubbing alcohol" in result["method"].lower()
+            or "hairspray" in result["method"].lower()
+        )
 
     def test_mud_cotton(self):
         result = lookup("mud", "cotton")
@@ -65,7 +67,10 @@ class TestLookup:
     def test_pet_stains_carpet(self):
         result = lookup("pet_stains", "carpet")
         assert result is not None
-        assert "enzyme" in result["method"].lower() or "vinegar" in result["method"].lower()
+        assert (
+            "enzyme" in result["method"].lower()
+            or "vinegar" in result["method"].lower()
+        )
 
 
 class TestListFunctions:

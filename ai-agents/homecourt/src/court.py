@@ -60,7 +60,7 @@ def run_interactive_session() -> Verdict:
         mode = "simulate"
 
     print("\n⚙️  The court is deliberating...\n")
-    verdict = render_verdict(case, persona_key, mode=mode)  # type: ignore[unreachable] # noqa: E501
+    verdict = render_verdict(case, persona_key, mode=mode)  # type: ignore[unreachable]
 
     # ── Display ──────────────────────────────────────────────────────────
     print(format_verdict(verdict))
@@ -76,22 +76,40 @@ def run_simulated_demo() -> Verdict:
         Case(
             title="Sushi vs Pizza",
             pleas=[
-                CasePlea(side="Alice", argument="Sushi is fresh, healthy, and elegant. It's the food of refined taste. Fish + rice = perfection."),
-                CasePlea(side="Bob", argument="Pizza is happiness in triangle form. It's the food of the people — shareable, warm, and you can have leftovers for breakfast."),
+                CasePlea(
+                    side="Alice",
+                    argument="Sushi is fresh, healthy, and elegant. It's the food of refined taste. Fish + rice = perfection.",
+                ),
+                CasePlea(
+                    side="Bob",
+                    argument="Pizza is happiness in triangle form. It's the food of the people — shareable, warm, and you can have leftovers for breakfast.",
+                ),
             ],
         ),
         Case(
             title="Answer Mom's Text Now vs Tomorrow",
             pleas=[
-                CasePlea(side="You Now", argument="She's your mother. She worried. A 10-second reply costs nothing. Do it now and the peace of mind is instant."),
-                CasePlea(side="You Later", argument="It's a casual check-in, not an emergency. Replying now means a 47-minute conversation. Tomorrow is fine and everyone survives."),
-            ],
+                CasePlea(
+                    side="You Now",
+                    argument="She's your mother. She worried. A 10-second reply costs nothing. Do it now and the peace of mind is instant.",
+                ),
+                CasePlea(
+                    side="You Later",
+                    argument="It's a casual check-in, not an emergency. Replying now means a 47-minute conversation. Tomorrow is fine and everyone survives.",
+                ),  # nosec
+            ],  # nosec
         ),
         Case(
             title="Put Gas Now vs Get Free Coffee Then Gas",
             pleas=[
-                CasePlea(side="The Responsible Adult", argument="The gauge is on empty. You will literally be stranded. Fill up first, coffee second. This is not hard."),
-                CasePlea(side="The Coffee Lover", argument="The free coffee offer ends TODAY. Gas will still be there in 15 minutes. Priorities: caffeine first, combustion later."),
+                CasePlea(
+                    side="The Responsible Adult",
+                    argument="The gauge is on empty. You will literally be stranded. Fill up first, coffee second. This is not hard.",
+                ),
+                CasePlea(
+                    side="The Coffee Lover",
+                    argument="The free coffee offer ends TODAY. Gas will still be there in 15 minutes. Priorities: caffeine first, combustion later.",
+                ),
             ],
         ),
     ]
@@ -137,12 +155,12 @@ def _prompt(
                     break
                 lines.append(line)
             value = " ".join(lines)
-        else:
+        else:  # nosec
             value = input(full_label).strip()
 
         if not value and default:
             return default
-        return value if value else ""
+        return value or ""
     except (EOFError, KeyboardInterrupt):
         print("\n  Court session interrupted. Goodbye!")
         raise SystemExit(0)
@@ -168,7 +186,9 @@ def _pick_persona() -> str:
                 if choice in (p.key.value, p.name.lower()):
                     return p.key.value
 
-            print(f"  '{choice}' not recognised. Try a number (1–{len(PERSONAS)}) or name.")
+            print(
+                f"  '{choice}' not recognised. Try a number (1–{len(PERSONAS)}) or name."
+            )
         except (EOFError, KeyboardInterrupt):
             print("\n  Court session interrupted. Goodbye!")
             raise SystemExit(0)

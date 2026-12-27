@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -23,11 +22,11 @@ def isolated_env(tmp_path, monkeypatch):
 
 @pytest.fixture(scope="session")
 def corpus_records() -> list[dict]:
-    with open(CORPUS, "r", encoding="utf-8") as fh:
+    with open(CORPUS, encoding="utf-8") as fh:
         return json.load(fh)
 
 
-@pytest.fixture()
+@pytest.fixture
 def corpus_items(corpus_records):
     from commutecrafter.models import ContentItem
 

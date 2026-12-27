@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Ingenius — Smart Ingredient Substitutions.
+"""Ingenius — Smart Ingredient Substitutions.
 
 A CLI tool that takes a missing ingredient (and optional recipe context)
 and returns 3 viable substitutes with exact replacement ratios and
@@ -32,7 +31,6 @@ SITE_NAME = "Ingenius"
 
 def build_prompt(ingredient: str, recipe: str | None, mood: str | None) -> str:
     """Build a structured substitution prompt for the LLM."""
-
     system = (
         "You are a professional chef and food scientist. "
         "Given a missing ingredient, suggest exactly 3 substitutes ranked by how well "
@@ -64,7 +62,9 @@ def build_prompt(ingredient: str, recipe: str | None, mood: str | None) -> str:
 def call_llm(system: str, user: str) -> dict:
     """Call OpenRouter API and return parsed JSON."""
     if not OPENROUTER_API_KEY:
-        print("Error: OPENROUTER_API_KEY environment variable not set.", file=sys.stderr)
+        print(
+            "Error: OPENROUTER_API_KEY environment variable not set.", file=sys.stderr
+        )
         print("Get a free key at https://openrouter.ai/keys", file=sys.stderr)
         sys.exit(1)
 
@@ -114,11 +114,15 @@ def format_output(result: dict, ingredient: str) -> str:
 
     lines = [f"🧪 Ingenius — Substitutes for '{ingredient}'\n"]
     for i, sub in enumerate(subs, 1):
-        lines.append(f"  {i}. {sub.get('name', '?')}")
-        lines.append(f"     Ratio:    {sub.get('ratio', '?')}")
-        lines.append(f"     Why:      {sub.get('chemistry', '?')}")
-        lines.append(f"     Tip:      {sub.get('tip', '?')}")
-        lines.append("")
+        lines.extend(
+            (
+                f"  {i}. {sub.get('name', '?')}",
+                f"     Ratio:    {sub.get('ratio', '?')}",
+                f"     Why:      {sub.get('chemistry', '?')}",
+                f"     Tip:      {sub.get('tip', '?')}",
+                "",
+            )
+        )
     return "\n".join(lines)
 
 
@@ -135,11 +139,14 @@ def main():
         ),
     )
     parser.add_argument("ingredient", help="The missing ingredient (e.g. 'buttermilk')")
-    parser.add_argument("--recipe", "-r", help="Optional recipe context for better suggestions")
     parser.add_argument(
-        "--mood", "-m",
+        "--recipe", "-r", help="Optional recipe context for better suggestions"
+    )
+    parser.add_argument(
+        "--mood",
+        "-m",
         choices=["quick", "pantry", "gourmet"],
-        help="Substitution style: quick (fastest), pantry (staples only), gourmet (best flavour)"
+        help="Substitution style: quick (fastest), pantry (staples only), gourmet (best flavour)",
     )
     args = parser.parse_args()
 

@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from src.cross_reference import set_crossref_client
 from src.extractor import set_extractor_client
 from src.models import (
     CrossReferenceResult,
     ExtractedContent,
-    Finding,
     ReportSection,
     ResearchReport,
     SearchResult,
@@ -24,7 +21,6 @@ from src.searchers import (
     set_web_client,
 )
 from src.synthesizer import set_synthesizer_client
-
 
 # ---------------------------------------------------------------------------
 # Mock data
@@ -129,10 +125,11 @@ MOCK_EXTRACTED = [
 # Mock client classes (callable objects for injection)
 # ---------------------------------------------------------------------------
 
+
 class MockPlanner:
     """Mock planner that returns predefined sub-questions."""
 
-    def __init__(self, sub_questions: Optional[list[SubQuestion]] = None):
+    def __init__(self, sub_questions: list[SubQuestion] | None = None):
         self.sub_questions = sub_questions or [
             SubQuestion(question="What is ML?", intent="Background", priority=1),
             SubQuestion(question="Latest ML advances?", intent="Survey", priority=2),
@@ -145,7 +142,7 @@ class MockPlanner:
 class MockSearcher:
     """Mock searcher that returns predefined results."""
 
-    def __init__(self, results: Optional[list[SearchResult]] = None):
+    def __init__(self, results: list[SearchResult] | None = None):
         self.results = results or []
 
     def search(self, query: str, source: SourceType) -> list[SearchResult]:
@@ -155,10 +152,10 @@ class MockSearcher:
 class MockExtractor:
     """Mock extractor that returns predefined extracted content."""
 
-    def __init__(self, extracted: Optional[list[ExtractedContent]] = None):
+    def __init__(self, extracted: list[ExtractedContent] | None = None):
         self.extracted = extracted or MOCK_EXTRACTED
 
-    def extract(self, url: str, source_type: SourceType) -> Optional[ExtractedContent]:
+    def extract(self, url: str, source_type: SourceType) -> ExtractedContent | None:
         for e in self.extracted:
             if e.url == url:
                 return e
@@ -168,7 +165,7 @@ class MockExtractor:
 class MockCrossReference:
     """Mock cross-referencer that returns a predefined result."""
 
-    def __init__(self, result: Optional[CrossReferenceResult] = None):
+    def __init__(self, result: CrossReferenceResult | None = None):
         self.result = result or CrossReferenceResult(
             consensus_points=[
                 "Machine learning is widely accepted in computing.",
@@ -179,20 +176,22 @@ class MockCrossReference:
                     "claim": "'effective' vs 'limitation'",
                     "supporting": ["Transformer architectures are effective."],
                     "challenging": ["Self-attention has computational limitations."],
-                }
+                },
             ],
             gaps=["Interpretability of deep models remains not well understood."],
             cross_referenced_sources=2,
         )
 
-    def cross_reference(self, extracted: list[ExtractedContent]) -> CrossReferenceResult:
+    def cross_reference(
+        self, extracted: list[ExtractedContent]
+    ) -> CrossReferenceResult:
         return self.result
 
 
 class MockSynthesizer:
     """Mock synthesizer that returns a predefined report."""
 
-    def __init__(self, report: Optional[ResearchReport] = None):
+    def __init__(self, report: ResearchReport | None = None):
         self.report = report or ResearchReport(
             title="Mock Report",
             query="test query",
@@ -201,7 +200,9 @@ class MockSynthesizer:
             ],
             executive_summary="Mock summary.",
             sections=[
-                ReportSection(heading="Background", body="Mock body.", citations=["[1]"]),
+                ReportSection(
+                    heading="Background", body="Mock body.", citations=["[1]"]
+                ),
             ],
             sources_count=2,
             citations=["[1] Mock citation"],
@@ -219,14 +220,14 @@ _mock_clients = {}
 
 
 def setup_mocks(
-    planner: Optional[MockPlanner] = None,
-    web: Optional[MockSearcher] = None,
-    arxiv: Optional[MockSearcher] = None,
-    hn: Optional[MockSearcher] = None,
-    blog: Optional[MockSearcher] = None,
-    extractor: Optional[MockExtractor] = None,
-    crossref: Optional[MockCrossReference] = None,
-    synthesizer: Optional[MockSynthesizer] = None,
+    planner: MockPlanner | None = None,
+    web: MockSearcher | None = None,
+    arxiv: MockSearcher | None = None,
+    hn: MockSearcher | None = None,
+    blog: MockSearcher | None = None,
+    extractor: MockExtractor | None = None,
+    crossref: MockCrossReference | None = None,
+    synthesizer: MockSynthesizer | None = None,
 ):
     """Inject mock clients into all ARGUS modules."""
     set_planner_client(planner or MockPlanner())

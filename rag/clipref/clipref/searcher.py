@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import chromadb
 from chromadb.config import Settings as ChromaSettings
 
 from clipref import utils
-from clipref.models import SearchResult, Answer
-
+from clipref.models import Answer, SearchResult
 
 # ---------------------------------------------------------------------------
 # Retrieval
@@ -33,6 +31,7 @@ def search(
 
     Returns:
         List of SearchResult objects, sorted by relevance (highest first).
+
     """
     if not db_path.exists():
         return []
@@ -65,19 +64,21 @@ def search(
 
     for i in range(len(results["ids"][0])):
         chunk_id = results["ids"][0][i]
-        doc = (results["documents"][0][i] if results.get("documents") else "")
-        meta = (results["metadatas"][0][i] if results.get("metadatas") else {})
-        distance = (results["distances"][0][i] if results.get("distances") else 0.0)
+        doc = results["documents"][0][i] if results.get("documents") else ""
+        meta = results["metadatas"][0][i] if results.get("metadatas") else {}
+        distance = results["distances"][0][i] if results.get("distances") else 0.0
         # ChromaDB returns L2 distance by default; convert to similarity score
         score = max(0.0, 1.0 - distance / 2.0)
 
-        search_results.append(SearchResult(
-            chunk_id=chunk_id,
-            text=doc,
-            source_file=meta.get("source_file", "unknown"),
-            source_path=meta.get("source_path", "unknown"),
-            score=score,
-        ))
+        search_results.append(
+            SearchResult(
+                chunk_id=chunk_id,
+                text=doc,
+                source_file=meta.get("source_file", "unknown"),
+                source_path=meta.get("source_path", "unknown"),
+                score=score,
+            )
+        )
 
     return search_results
 
@@ -103,6 +104,7 @@ def generate_answer(
 
     Returns:
         Answer object, or None if the API key is missing or the call fails.
+
     """
     if not search_results:
         return None
@@ -153,7 +155,7 @@ def generate_answer(
             max_tokens=1024,
         )
         answer_text = response.choices[0].message.content
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return Answer(
             text=f"Failed to generate answer: {e}",
             sources=search_results,

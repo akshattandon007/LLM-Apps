@@ -7,19 +7,18 @@ Verifies that all modules import correctly and core functions work.
 from __future__ import annotations
 
 import pytest
-
-from src.models import Recipe, SeasonalProduce, Substitution
 from src.mealdb import MealDBClient
-from src.recipes import format_recipes, format_recipe_detail
+from src.mealplanner import format_plan, generate_plan
+from src.models import Recipe, SeasonalProduce, Substitution
+from src.recipes import format_recipe_detail, format_recipes
+from src.scaler import format_scaled, scale_recipe
+from src.season import format_seasonal, get_seasonal
 from src.substitutes import get_substitutes, list_all_ingredients
-from src.season import get_seasonal, format_seasonal
-from src.scaler import scale_recipe, format_scaled
-from src.mealplanner import generate_plan, format_plan
-
 
 # ------------------------------------------------------------------
 # Models
 # ------------------------------------------------------------------
+
 
 class TestModels:
     def test_recipe_ingredients(self, sample_recipe: Recipe):
@@ -49,7 +48,9 @@ class TestModels:
         assert "oil" in s.substitutes
 
     def test_seasonal_model(self):
-        sp = SeasonalProduce(month="Jan", region="US", fruits=["apple"], vegetables=["kale"])
+        sp = SeasonalProduce(
+            month="Jan", region="US", fruits=["apple"], vegetables=["kale"]
+        )
         assert "apple" in sp.fruits
         assert "kale" in sp.vegetables
 
@@ -57,6 +58,7 @@ class TestModels:
 # ------------------------------------------------------------------
 # Substitutes
 # ------------------------------------------------------------------
+
 
 class TestSubstitutes:
     def test_known_substitute(self):
@@ -88,6 +90,7 @@ class TestSubstitutes:
 # Seasonal produce
 # ------------------------------------------------------------------
 
+
 class TestSeasonal:
     def test_us_january(self):
         sp = get_seasonal("january", "US")
@@ -105,7 +108,19 @@ class TestSeasonal:
         assert sp.region == "EU"
 
     def test_short_month_names(self):
-        for short in ["jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]:
+        for short in [
+            "jan",
+            "feb",
+            "mar",
+            "apr",
+            "jun",
+            "jul",
+            "aug",
+            "sep",
+            "oct",
+            "nov",
+            "dec",
+        ]:
             sp = get_seasonal(short, "US")
             assert len(sp.fruits) > 0
 
@@ -128,6 +143,7 @@ class TestSeasonal:
 # ------------------------------------------------------------------
 # Scaler
 # ------------------------------------------------------------------
+
 
 class TestScaler:
     def test_scale_double(self, sample_recipe: Recipe):
@@ -161,6 +177,7 @@ class TestScaler:
 # Recipe formatting
 # ------------------------------------------------------------------
 
+
 class TestRecipeFormatting:
     def test_format_recipes_empty(self):
         result = format_recipes([], ["chicken"])
@@ -184,6 +201,7 @@ class TestRecipeFormatting:
 # Meal planner
 # ------------------------------------------------------------------
 
+
 class TestMealPlanner:
     def test_generate_plan_min_days(self):
         with pytest.raises(ValueError):
@@ -195,14 +213,27 @@ class TestMealPlanner:
 
     def test_format_plan(self):
         from src.models import MealPlanDay
-        plan = type("obj", (), {
-            "days": 3, "preferences": "Italian", "restrictions": "",
-            "meals": [
-                MealPlanDay(day=1, meal="Main meal", recipe_id="100", recipe_name="Pizza"),
-                MealPlanDay(day=2, meal="Main meal", recipe_id="101", recipe_name="Pasta"),
-                MealPlanDay(day=3, meal="Main meal", recipe_id="102", recipe_name="Risotto"),
-            ],
-        })()
+
+        plan = type(
+            "obj",
+            (),
+            {
+                "days": 3,
+                "preferences": "Italian",
+                "restrictions": "",
+                "meals": [
+                    MealPlanDay(
+                        day=1, meal="Main meal", recipe_id="100", recipe_name="Pizza"
+                    ),
+                    MealPlanDay(
+                        day=2, meal="Main meal", recipe_id="101", recipe_name="Pasta"
+                    ),
+                    MealPlanDay(
+                        day=3, meal="Main meal", recipe_id="102", recipe_name="Risotto"
+                    ),
+                ],
+            },
+        )()
         result = format_plan(plan)
         assert "Meal Plan" in result
         assert "Pizza" in result
@@ -210,6 +241,7 @@ class TestMealPlanner:
 
     def test_format_plan_empty(self):
         from src.models import MealPlan
+
         plan = MealPlan(days=3, preferences="", restrictions="", meals=[])
         result = format_plan(plan)
         assert "Could not generate" in result
@@ -218,6 +250,7 @@ class TestMealPlanner:
 # ------------------------------------------------------------------
 # MealDB client (skeleton — no live calls)
 # ------------------------------------------------------------------
+
 
 class TestMealDBClient:
     def test_client_init(self):
@@ -235,22 +268,26 @@ class TestMealDBClient:
 # Server module import
 # ------------------------------------------------------------------
 
+
 class TestServerImport:
     def test_server_imports(self):
         """Verify server.py imports without error."""
-        import importlib
-        import sys
         # Don't actually start the server, just check it can be imported
         # by verifying the file exists and modules compile
         import py_compile
-        py_compile.compile("/data/LLM-Apps/mcp-agents/mealwizard/server.py", doraise=True)
+
+        py_compile.compile(
+            "/data/LLM-Apps/mcp-agents/mealwizard/server.py", doraise=True
+        )
 
 
 # ------------------------------------------------------------------
 # Main CLI module import
 # ------------------------------------------------------------------
 
+
 class TestMainImport:
     def test_main_imports(self):
         import py_compile
+
         py_compile.compile("/data/LLM-Apps/mcp-agents/mealwizard/main.py", doraise=True)

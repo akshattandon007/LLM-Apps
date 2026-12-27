@@ -1,5 +1,4 @@
-"""
-Tests for the COSMOS Space Agent.
+"""Tests for the COSMOS Space Agent.
 Run: pytest tests/ -v
 """
 
@@ -27,7 +26,7 @@ class TestAgentCreation(unittest.TestCase):
 
     def test_create_client_with_key(self):
         """Should create client when API key is present."""
-        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key-123"}):
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key-123"}):  # noqa: SIM117
             with patch("anthropic.Anthropic") as mock_anthropic:
                 mock_anthropic.return_value = MagicMock()
                 client = create_client()
@@ -41,8 +40,18 @@ class TestPlanetTracker(unittest.TestCase):
         """All solar system planets should be accepted."""
         from scripts.planet_tracker import VALID_PLANETS
 
-        expected = {"mercury", "venus", "earth", "mars", "jupiter",
-                    "saturn", "uranus", "neptune", "pluto", "all"}
+        expected = {
+            "mercury",
+            "venus",
+            "earth",
+            "mars",
+            "jupiter",
+            "saturn",
+            "uranus",
+            "neptune",
+            "pluto",
+            "all",
+        }
         self.assertEqual(VALID_PLANETS, expected)
 
     def test_invalid_planet_not_in_set(self):
@@ -73,15 +82,19 @@ class TestConversationHistory(unittest.TestCase):
         mock_client.messages.create.return_value = mock_response
 
         history = []
-        response_text, updated_history = run_agent(
-            "Tell me about Mars missions", history, mock_client
+        _response_text, updated_history = run_agent(
+            "Tell me about Mars missions",
+            history,
+            mock_client,
         )
 
         # Check user message was added
-        self.assertTrue(any(
-            msg["role"] == "user" and "Mars" in str(msg["content"])
-            for msg in updated_history
-        ))
+        self.assertTrue(
+            any(
+                msg["role"] == "user" and "Mars" in str(msg["content"])
+                for msg in updated_history
+            )
+        )
 
         # Check assistant message was added
         self.assertTrue(any(msg["role"] == "assistant" for msg in updated_history))

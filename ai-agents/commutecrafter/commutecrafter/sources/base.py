@@ -7,7 +7,7 @@ plus a thin ``fetch`` wrapper that hits a keyless public API.
 from __future__ import annotations
 
 import time
-from typing import Iterable
+from collections.abc import Iterable
 
 import requests
 
@@ -43,14 +43,16 @@ class BaseSource:
                     raise SourceError(f"{self.name}: HTTP {resp.status_code}")
                 resp.raise_for_status()
                 return resp
-            except Exception as exc:  # noqa: BLE001 - retried then surfaced
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - retried then surfaced  # noqa: BLE001
                 last_error = exc
                 if attempt < self.retries:
                     time.sleep(0.6 * (attempt + 1))
         raise SourceError(f"{self.name}: {last_error}")
 
     # -- API ----------------------------------------------------------------
-    def fetch(self, topic: str, limit: int = 6) -> list[ContentItem]:  # pragma: no cover
+    def fetch(
+        self, topic: str, limit: int = 6
+    ) -> list[ContentItem]:  # pragma: no cover
         raise NotImplementedError
 
 

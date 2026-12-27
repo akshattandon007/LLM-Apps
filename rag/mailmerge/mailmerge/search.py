@@ -2,7 +2,6 @@
 
 import os
 from pathlib import Path
-from typing import Optional
 
 import chromadb
 from chromadb.config import Settings
@@ -16,8 +15,8 @@ DEFAULT_DB_DIR = os.path.expanduser("~/.mailmerge/chroma")
 DEFAULT_MODEL = "all-MiniLM-L6-v2"
 DEFAULT_TOP_K = 10
 
-_client: Optional[chromadb.ClientAPI] = None
-_encoder: Optional[SentenceTransformer] = None
+_client: chromadb.ClientAPI | None = None
+_encoder: SentenceTransformer | None = None
 
 
 def _get_client(db_dir: str = DEFAULT_DB_DIR) -> chromadb.ClientAPI:
@@ -76,7 +75,9 @@ def add_chunks(
         ]
 
         embeddings = encoder.encode(texts, show_progress_bar=False).tolist()
-        collection.add(ids=ids, embeddings=embeddings, metadatas=metadatas, documents=texts)
+        collection.add(
+            ids=ids, embeddings=embeddings, metadatas=metadatas, documents=texts
+        )
 
 
 def search(
@@ -84,7 +85,7 @@ def search(
     top_k: int = DEFAULT_TOP_K,
     collection_name: str = "mailmerge",
     db_dir: str = DEFAULT_DB_DIR,
-    metadata_filter: Optional[dict] = None,
+    metadata_filter: dict | None = None,
 ) -> list[SearchResult]:
     """Query the vector store and return ranked results."""
     collection = get_or_create_collection(collection_name, db_dir)
@@ -119,7 +120,7 @@ def search(
                     date=meta.get("date", "(no date)"),
                     snippet=doc_text[:300].replace("\n", " "),
                     score=score,
-                )
+                ),
             )
 
     return hits

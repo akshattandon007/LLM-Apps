@@ -15,6 +15,7 @@ class ProbeResult:
         status: One of "OK", "FAIL", "TIMEOUT", "ERROR", "OPEN", "CLOSED".
         detail: Human-readable one-line summary for the table output.
         data: Structured dict with typed fields for JSON output.
+
     """
 
     probe: str

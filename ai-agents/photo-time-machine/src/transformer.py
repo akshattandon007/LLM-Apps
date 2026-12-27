@@ -23,6 +23,7 @@ def transform_photo(
     -------
     list[EraTransformation]
         One entry per era, in chronological order.
+
     """
     results: list[EraTransformation] = []
 
@@ -40,7 +41,7 @@ def transform_photo(
                 caption=era.caption,
                 tagline=era.tagline,
                 output_image=None,
-            )
+            ),
         )
 
     return results

@@ -4,7 +4,7 @@ import argparse
 import getpass
 import sys
 
-from . import vault, generator, utils
+from . import generator, utils, vault
 
 
 def get_password(confirm=False):
@@ -121,7 +121,8 @@ def cmd_generate(args):
 
 def cmd_passphrase(args):
     phrase = generator.generate_passphrase(
-        word_count=args.words, separator=args.sep,
+        word_count=args.words,
+        separator=args.sep,
     )
     print(phrase)
     utils.copy_to_clipboard(phrase)

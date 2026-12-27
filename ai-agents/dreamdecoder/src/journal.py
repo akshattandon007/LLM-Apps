@@ -6,9 +6,8 @@ import json
 import os
 from collections import Counter
 from pathlib import Path
-from typing import Optional
 
-from .models import DreamEntry, DreamStats, DreamInterpretation
+from .models import DreamEntry, DreamStats
 
 JOURNAL_PATH = os.path.expanduser("~/.dreamdecoder_journal.json")
 
@@ -19,7 +18,7 @@ def _load_raw() -> dict:
     if not path.exists():
         return {"version": 1, "entries": []}
     try:
-        with open(path, "r") as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except (json.JSONDecodeError, OSError):
         return {"version": 1, "entries": []}
@@ -30,7 +29,7 @@ def _save_raw(data: dict) -> None:
     path = Path(JOURNAL_PATH)
     tmp = path.with_suffix(".tmp")
     try:
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         tmp.replace(path)
     finally:
@@ -54,7 +53,7 @@ def load_all() -> list[DreamEntry]:
     return entries
 
 
-def get_entry(entry_id: str) -> Optional[DreamEntry]:
+def get_entry(entry_id: str) -> DreamEntry | None:
     """Retrieve a single entry by ID."""
     for e in load_all():
         if e.id == entry_id:

@@ -1,23 +1,20 @@
-"""
-Tests for recall-alert MCP server.
+"""Tests for recall-alert MCP server.
 Uses MockTransport to simulate API responses without network calls.
 """
 
 from __future__ import annotations
 
-import json
 import httpx
 import pytest
-
 from recall_client import (
+    RecallResult,
     search_food_recall,
     search_vehicle_recall,
-    RecallResult,
     set_client,
 )
 
-
 # ── Fixtures ─────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture(autouse=True)
 def reset_client():
@@ -28,6 +25,7 @@ def reset_client():
 
 
 # ── RecallResult dataclass tests ─────────────────────────────────────────────
+
 
 def test_recall_result_creation():
     """Verify the dataclass fields work as expected."""
@@ -74,12 +72,13 @@ FDA_RESPONSE = {
             "report_date": "20251101",
             "product_type": "Food",
         },
-    ]
+    ],
 }
 
 
 def test_search_food_recall_returns_results():
     """Verify openFDA search returns parsed RecallResult objects."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         assert "peanut" in str(req.url).lower()
         return httpx.Response(200, json=FDA_RESPONSE)
@@ -99,6 +98,7 @@ def test_search_food_recall_returns_results():
 
 def test_search_food_recall_empty():
     """Verify empty response returns empty list."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"results": []})
 
@@ -110,6 +110,7 @@ def test_search_food_recall_empty():
 
 def test_search_food_recall_api_error():
     """Verify API errors raise through to caller."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text="Internal Server Error")
 
@@ -130,12 +131,13 @@ NHTSA_RESPONSE = {
             "Manufacturer": "Honda (American Honda Motor Co.)",
             "Remedy": "Dealers will inspect and repair free of charge",
         },
-    ]
+    ],
 }
 
 
 def test_search_vehicle_recall_found():
     """Verify NHTSA lookup by VIN returns parsed recalls."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         assert "1HGCM82633A004352" in str(req.url)
         return httpx.Response(200, json=NHTSA_RESPONSE)
@@ -163,6 +165,7 @@ def test_search_vehicle_recall_invalid_vin():
 
 def test_search_vehicle_recall_empty():
     """Verify empty NHTSA response returns empty list."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"results": []})
 
@@ -174,6 +177,7 @@ def test_search_vehicle_recall_empty():
 
 def test_search_vehicle_recall_api_error():
     """Verify NHTSA API errors propagate."""
+
     def handler(req: httpx.Request) -> httpx.Response:
         return httpx.Response(503, text="Service Unavailable")
 

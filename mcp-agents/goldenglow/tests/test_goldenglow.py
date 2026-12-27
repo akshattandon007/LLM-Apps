@@ -1,22 +1,18 @@
-"""
-Tests for Goldenglow MCP Agent — using real API calls (integration-style).
-"""
+"""Tests for Goldenglow MCP Agent — using real API calls (integration-style)."""
 
-import json
-import sys
 import os
+import sys
 
 # Allow import of server.py from parent dir
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import pytest
 from server import (
+    ACTIVITY_ADVICE,
+    WEATHER_CODES,
+    get_outdoor_plan,
     get_sun_times,
     get_weather,
-    get_outdoor_plan,
     parse_time,
-    WEATHER_CODES,
-    ACTIVITY_ADVICE,
 )
 
 
@@ -119,7 +115,9 @@ class TestGetOutdoorPlan:
         result = get_outdoor_plan(40.7, -74.0, "today", "gardening")
         assert "error" not in result
         assert "advice" in result
-        assert "water" in result["advice"].lower() or "morning" in result["advice"].lower()
+        assert (
+            "water" in result["advice"].lower() or "morning" in result["advice"].lower()
+        )
 
     def test_unknown_activity_falls_back(self):
         """Unknown activity should fall back to default."""

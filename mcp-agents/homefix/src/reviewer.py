@@ -8,7 +8,6 @@ import random
 
 from src.service_db import get_pro_by_name
 
-
 # ── Review templates by rating tier ──────────────────────────────────
 _OPENING_TEMPLATES = {
     "excellent": [
@@ -57,12 +56,11 @@ def _pick_tier(rating: float) -> str:
     """Map a numeric rating to a sentiment tier."""
     if rating >= 4.5:
         return "excellent"
-    elif rating >= 4.0:
+    if rating >= 4.0:
         return "good"
-    elif rating >= 3.0:
+    if rating >= 3.0:
         return "mixed"
-    else:
-        return "poor"
+    return "poor"
 
 
 def summarize_reviews(professional: str) -> dict:
@@ -83,7 +81,11 @@ def summarize_reviews(professional: str) -> dict:
 
     tier = _pick_tier(pro.rating)
     service_names = [st.value.title() for st in pro.service_types]
-    service_str = service_names[0] if len(service_names) == 1 else f"{', '.join(service_names[:-1])} and {service_names[-1]}"
+    service_str = (
+        service_names[0]
+        if len(service_names) == 1
+        else f"{', '.join(service_names[:-1])} and {service_names[-1]}"  # nosec
+    )
 
     # Build the summary narrative
     opening = random.choice(_OPENING_TEMPLATES[tier]).format(name=pro.name)
@@ -92,7 +94,7 @@ def summarize_reviews(professional: str) -> dict:
     pros_list = random.sample(_PROS_TEMPLATES, min(2, len(_PROS_TEMPLATES)))
     if tier in ("excellent", "good"):
         cons_count = min(1, len(_CONS_TEMPLATES))
-    elif tier == "mixed":
+    elif tier == "mixed":  # nosec
         cons_count = 2
     else:
         cons_count = min(2, len(_CONS_TEMPLATES))

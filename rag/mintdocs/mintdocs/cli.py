@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .fetcher import Fetcher
 from .chunker import chunk_filings
 from .embedder import Embedder
+from .fetcher import Fetcher
 from .indexer import Indexer
 from .query import QueryEngine
 
@@ -23,7 +23,9 @@ def build_parser() -> argparse.ArgumentParser:
         "10-K and 10-Q filings from the SEC EDGAR database.",
     )
     parser.add_argument(
-        "--version", action="version", version=f"mintdocs {__version__}"
+        "--version",
+        action="version",
+        version=f"mintdocs {__version__}",
     )
     parser.add_argument(
         "--index-dir",
@@ -112,7 +114,7 @@ def cmd_index(args: argparse.Namespace) -> int:
             forms=args.forms,
             quarters=args.quarters,
         )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"  ERROR fetching filings: {e}", file=sys.stderr)
         return 1
     finally:
@@ -140,7 +142,7 @@ def cmd_index(args: argparse.Namespace) -> int:
             }
             text = fetcher2.fetch_filing_text(filing_dict)
             chunker_texts.append((text, meta))
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"  ERROR downloading filing text: {e}", file=sys.stderr)
         return 1
     finally:
@@ -155,7 +157,11 @@ def cmd_index(args: argparse.Namespace) -> int:
 
     # 3. Embed
     embedder = Embedder(simulate=args.simulate)
-    print("  Computing embeddings..." if not args.simulate else "  [SIMULATED] Computing embeddings...")
+    print(
+        "  Computing embeddings..."
+        if not args.simulate
+        else "  [SIMULATED] Computing embeddings..."
+    )
     chunks_with_emb = embedder.embed_chunks(chunks)
     print(f"  Embedded {len(chunks_with_emb)} chunks")
 
@@ -164,8 +170,10 @@ def cmd_index(args: argparse.Namespace) -> int:
     ticker_dir = indexer.build_index(chunks_with_emb, ticker=args.ticker)
     print(f"  Index built at: {ticker_dir}")
 
-    print(f"\nDone! Indexed {args.ticker.upper()} — {len(chunks)} chunks across {len(metadata_list)} filings.")
-    print(f"Next: mintdocs ask \"your question\" --ticker {args.ticker.upper()}")
+    print(
+        f"\nDone! Indexed {args.ticker.upper()} — {len(chunks)} chunks across {len(metadata_list)} filings."
+    )
+    print(f'Next: mintdocs ask "your question" --ticker {args.ticker.upper()}')
     return 0
 
 
@@ -193,7 +201,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
 
     try:
         result = engine.query(question=args.question, ticker=args.ticker)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"  ERROR during query: {e}", file=sys.stderr)
         return 1
 
@@ -208,11 +216,10 @@ def main() -> int:
 
     if args.command == "index":
         return cmd_index(args)
-    elif args.command == "ask":
+    if args.command == "ask":
         return cmd_ask(args)
-    else:
-        parser.print_help()
-        return 1
+    parser.print_help()
+    return 1
 
 
 if __name__ == "__main__":

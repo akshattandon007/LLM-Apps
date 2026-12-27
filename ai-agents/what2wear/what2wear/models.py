@@ -1,12 +1,12 @@
 """Data models for What2Wear."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
 class WeatherData:
     """Current weather conditions from Open-Meteo."""
+
     temperature_c: float
     apparent_temperature_c: float
     humidity_pct: float
@@ -25,6 +25,7 @@ class WeatherData:
 @dataclass
 class OutfitSuggestion:
     """A complete outfit recommendation."""
+
     top: str = ""
     bottom: str = ""
     footwear: str = ""
@@ -37,6 +38,7 @@ class OutfitSuggestion:
 @dataclass
 class GeocodingResult:
     """Geocoding lookup result."""
+
     name: str
     latitude: float
     longitude: float

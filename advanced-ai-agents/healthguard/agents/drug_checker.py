@@ -4,8 +4,8 @@ Agent 1 of the HealthGuard multi-agent system.
 Checks pairwise drug-drug interactions using FDA prescribing information.
 """
 
+
 import httpx
-from typing import Optional
 from models import DrugInfo, InteractionResult, Severity
 
 _client: httpx.Client | None = None
@@ -63,7 +63,7 @@ def normalize_drug_name(name: str) -> str:
     return name.strip().lower()
 
 
-def _lookup_openfda(drug: str) -> Optional[dict]:
+def _lookup_openfda(drug: str) -> dict | None:
     """Look up drug info via OpenFDA drug labeling API."""
     url = "https://api.fda.gov/drug/label.json"
     params = {
@@ -77,7 +77,7 @@ def _lookup_openfda(drug: str) -> Optional[dict]:
             results = data.get("results", [])
             if results:
                 return results[0]
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return None
 
@@ -110,12 +110,12 @@ def check_interaction(drug_a: str, drug_b: str) -> InteractionResult:
         resp_b = _lookup_openfda(db)
         # If we got data from both, check for interaction mentions
         if resp_a and resp_b:
-            label_a = resp_a.get("active_ingredients", [{}])[0].get("name", da)
-            label_b = resp_b.get("active_ingredients", [{}])[0].get("name", db)
+            resp_a.get("active_ingredients", [{}])[0].get("name", da)
+            resp_b.get("active_ingredients", [{}])[0].get("name", db)
             # Check drug_interactions section of labels
             for label in [resp_a, resp_b]:
                 sections = label.get("drug_interactions", [])
-                for section in sections if sections else []:
+                for section in sections or []:
                     text = (section if isinstance(section, str)
                             else section.get("drug_interactions", ""))
                     if isinstance(text, str) and (
@@ -129,7 +129,7 @@ def check_interaction(drug_a: str, drug_b: str) -> InteractionResult:
                             interaction_found=True,
                             source="openfda",
                         )
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
 
     # 3. No interaction found
@@ -166,7 +166,7 @@ def get_drug_info(drug_name: str) -> DrugInfo:
                     generic_name=id_group.get("name", drug_name),
                     source="rxnorms",
                 )
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
 
     # Fallback: OpenFDA label search

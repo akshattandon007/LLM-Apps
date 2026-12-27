@@ -2,7 +2,6 @@
 
 from document_loader import load_and_chunk_from_text
 
-
 SAMPLE_TEXT = (
     "Recycling Guidelines for Springfield.\n\n"
     "Accepted Materials:\n"
@@ -51,10 +50,12 @@ def test_chunk_overlap_prevents_cutoff():
 
 def test_multiple_sources():
     """Chunks from different sources should retain distinct source names."""
-    chunks = load_and_chunk_from_text({
-        "city-a.pdf": "City A: All plastic is accepted.",
-        "city-b.pdf": "City B: Only #1 and #2 plastic.",
-    })
+    chunks = load_and_chunk_from_text(
+        {
+            "city-a.pdf": "City A: All plastic is accepted.",
+            "city-b.pdf": "City B: Only #1 and #2 plastic.",
+        }
+    )
     sources = {c["source"] for c in chunks}
     assert "city-a.pdf" in sources
     assert "city-b.pdf" in sources

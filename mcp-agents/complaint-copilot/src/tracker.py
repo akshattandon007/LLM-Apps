@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from src.models import ComplaintStatus
 
@@ -30,17 +29,17 @@ def create_tracker(company: str, reference: str) -> ComplaintStatus:
     return status
 
 
-def get_status(reference: str) -> Optional[ComplaintStatus]:
+def get_status(reference: str) -> ComplaintStatus | None:
     """Get the status of a tracked complaint by reference."""
     return _store.get(reference)
 
 
 def update_status(
     reference: str,
-    status: Optional[str] = None,
-    note: Optional[str] = None,
-    next_action: Optional[str] = None,
-) -> Optional[ComplaintStatus]:
+    status: str | None = None,
+    note: str | None = None,
+    next_action: str | None = None,
+) -> ComplaintStatus | None:
     """Update a complaint's status."""
     entry = _store.get(reference)
     if entry is None:
@@ -52,11 +51,11 @@ def update_status(
         entry.notes.append(note)
     if next_action:
         entry.next_action = next_action
-    entry.updated_at = datetime.now(timezone.utc)
+    entry.updated_at = datetime.now(UTC)
     return entry
 
 
-def track_complaint(company: str, reference: Optional[str] = None) -> str:
+def track_complaint(company: str, reference: str | None = None) -> str:
     """Get the status template and next action for a complaint.
 
     If reference is provided and exists, return current status.

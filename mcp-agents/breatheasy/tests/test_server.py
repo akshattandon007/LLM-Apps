@@ -1,14 +1,15 @@
 """MCP server tests — tool registration + tool behavior against injected
 fixture clients (no network). Tools return markdown or friendly error
-strings, never raise."""
+strings, never raise.
+"""
 
 import asyncio
 
 import httpx
 import pytest
-
-import breatheasy.server as server
+from breatheasy import server
 from breatheasy.api import OpenMeteoClient
+
 from tests import load_fixture, make_http_client
 
 
@@ -16,12 +17,12 @@ def run_tool(coro):
     return asyncio.run(coro)
 
 
-@pytest.fixture()
+@pytest.fixture
 def fixture_client():
     return OpenMeteoClient(make_http_client())
 
 
-@pytest.fixture()
+@pytest.fixture
 def use_client(monkeypatch):
     def _wire(client):
         monkeypatch.setattr(server, "get_client", lambda: client)
@@ -82,9 +83,9 @@ def test_get_air_quality_api_failure_returns_error_string(use_client):
     client = OpenMeteoClient(
         httpx.Client(
             transport=httpx.MockTransport(
-                lambda r: httpx.Response(500, json={})
-            )
-        )
+                lambda r: httpx.Response(500, json={}),
+            ),
+        ),
     )
     use_client(client)
     out = run_tool(server.get_air_quality("Brooklyn"))

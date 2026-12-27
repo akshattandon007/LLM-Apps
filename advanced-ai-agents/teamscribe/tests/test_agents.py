@@ -1,13 +1,12 @@
 """Tests for TeamScribe agents (mocked LLM)."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock
 
-from teamscribe.models import MeetingRecord
-from teamscribe.agents.transcriber import Transcriber
+from teamscribe.agents.archivist import Archivist
 from teamscribe.agents.minute_taker import MinuteTaker
 from teamscribe.agents.scribe import Scribe
-from teamscribe.agents.archivist import Archivist
-
+from teamscribe.agents.transcriber import Transcriber
+from teamscribe.models import MeetingRecord
 
 SAMPLE_RAW = """Alice: Let's discuss the new feature
 Bob: I think we should use Python for the backend
@@ -43,11 +42,13 @@ class TestTranscriber:
 class TestMinuteTaker:
     def test_process_parses_json(self):
         agent = MinuteTaker(model="gpt-4o-mini")
-        agent.call_llm = MagicMock(return_value='''{
-            "decisions": [{"topic": "Tech stack", "outcome": "Python + FastAPI", "rationale": "Team preference"}],
-            "action_items": [{"owner": "Bob", "description": "Update documentation", "deadline": "2026-11-12"}],
+        agent.call_llm = MagicMock(
+            return_value="""{
+            "decisions": [{"topic": "Tech stack", "outcome": "Python + FastAPI", "rationale": "Team preference"}],  # noqa: E501
+            "action_items": [{"owner": "Bob", "description": "Update documentation", "deadline": "2026-11-12"}],  # noqa: E501
             "key_points": ["Chose Python + FastAPI", "Documentation needs updating"]
-        }''')
+        }"""
+        )
         record = agent.process(make_record())
         assert len(record.decisions) == 1
         assert record.decisions[0].topic == "Tech stack"
@@ -70,7 +71,9 @@ class TestScribe:
         record = make_record()
         record.cleaned_notes = SAMPLE_CLEANED
         agent.call_llm = MagicMock(return_value="Meeting summary text")
-        agent._generate_email = MagicMock(return_value="Subject: Follow-up\n\nThanks team,")
+        agent._generate_email = MagicMock(
+            return_value="Subject: Follow-up\n\nThanks team,"
+        )
         record = agent.process(record)
         assert record.summary == "Meeting summary text"
         assert "Subject:" in record.follow_up_email
@@ -86,10 +89,11 @@ class TestArchivist:
         record.cleaned_notes = SAMPLE_CLEANED
         record.decisions = []  # no decisions for first test
 
-        result = agent.process(record)
+        agent.process(record)
         # Should have saved archive
         assert agent.archive_path.exists()
         import json
+
         data = json.loads(agent.archive_path.read_text())
         assert len(data["meetings"]) == 1
         assert data["meetings"][0]["title"] == "Sprint Planning"

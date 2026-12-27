@@ -1,5 +1,4 @@
-"""
-SketchIt Design Module
+"""SketchIt Design Module
 -----------------------
 Encapsulates all design-related content that shapes Claude's output:
 
@@ -15,6 +14,8 @@ touching transport/validation code, and the themes can be edited like data.
 """
 
 from __future__ import annotations
+
+from itertools import starmap
 
 # =============================================================================
 # DESIGN PHILOSOPHY — the aesthetic worldview
@@ -108,7 +109,7 @@ DESIGN_PRINCIPLES = """
 
 THEME_LIBRARY = {
     "anthropic": {
-        "description": "Anthropic's official brand — warm, literary, restrained. Ivory backgrounds, orange accent, editorial typography.",
+        "description": "Anthropic's official brand — warm, literary, restrained. Ivory backgrounds, orange accent, editorial typography.",  # noqa: E501
         "palette": {
             "ink": "#141413",
             "surface": "#faf9f5",
@@ -171,7 +172,7 @@ THEME_LIBRARY = {
         "best_for": "Wellness, sustainability, outdoor brands, artisan goods",
     },
     "modern-minimalist": {
-        "description": "Grayscale restraint. Charcoal, white, one careful accent. Editorial clarity.",
+        "description": "Grayscale restraint. Charcoal, white, one careful accent. Editorial clarity.",  # noqa: E501
         "palette": {
             "primary": "#0a0a0a",
             "accent": "#525252",
@@ -294,7 +295,7 @@ def _format_theme_for_prompt(name: str, theme: dict) -> str:
 
 def _format_theme_library() -> str:
     """Render the full theme library for the system prompt."""
-    blocks = [_format_theme_for_prompt(name, t) for name, t in THEME_LIBRARY.items()]
+    blocks = list(starmap(_format_theme_for_prompt, THEME_LIBRARY.items()))
     return "\n".join(blocks)
 
 
@@ -308,7 +309,7 @@ You MUST respond with a JSON object ONLY (no markdown code fences, no prose
 before or after). The shape:
 
 {
-  "explanation": "1–3 sentences on what you changed and WHY from a design perspective. Name the aesthetic direction you committed to.",
+  "explanation": "1–3 sentences on what you changed and WHY from a design perspective. Name the aesthetic direction you committed to.",  # noqa: E501
   "operations": [ ... ]
 }
 
@@ -354,10 +355,10 @@ User: "Make the login form look premium and change color scheme to blue"
 
 Your response (raw JSON, no fences):
 {
-  "explanation": "Arctic Frost direction — cobalt blue on near-white with generous whitespace and Manrope throughout. A single dominant CTA, soft shadows, and tactile focus states establish premium feel without the 'AI SaaS' cliché.",
+  "explanation": "Arctic Frost direction — cobalt blue on near-white with generous whitespace and Manrope throughout. A single dominant CTA, soft shadows, and tactile focus states establish premium feel without the 'AI SaaS' cliché.",  # noqa: E501
   "operations": [
-    { "type": "load_font", "href": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" },
-    { "type": "inject_css", "css": ":root{--color-ink:#0f172a;--color-primary:#0ea5e9;--color-primary-dark:#0284c7;--color-surface:#f0f9ff;--color-card:#ffffff;--space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--radius:10px;--shadow-card:0 1px 2px rgba(15,23,42,0.04),0 12px 40px rgba(15,23,42,0.08);--transition:180ms cubic-bezier(0.2,0.8,0.2,1)} body{background:var(--color-surface)!important;color:var(--color-ink)!important;font-family:'Manrope',sans-serif!important;font-weight:400} h1,h2,h3{font-family:'Manrope',sans-serif!important;font-weight:700;letter-spacing:-0.02em} form{background:var(--color-card)!important;padding:var(--space-5)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow-card)!important;max-width:420px!important;margin:var(--space-5) auto!important} input{width:100%!important;padding:12px 14px!important;border:1px solid #CBD5E1!important;border-radius:8px!important;font-size:15px!important;font-family:inherit!important;transition:border-color var(--transition),box-shadow var(--transition)!important} input:focus{outline:none!important;border-color:var(--color-primary)!important;box-shadow:0 0 0 3px rgba(14,165,233,0.15)!important} button[type=submit]{background:var(--color-primary)!important;color:white!important;padding:12px 20px!important;border:none!important;border-radius:8px!important;font-weight:600!important;font-family:inherit!important;cursor:pointer!important;transition:background var(--transition),transform var(--transition)!important} button[type=submit]:hover{background:var(--color-primary-dark)!important} button[type=submit]:active{transform:translateY(1px)!important}" }
+    { "type": "load_font", "href": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" },  # noqa: E501
+    { "type": "inject_css", "css": ":root{--color-ink:#0f172a;--color-primary:#0ea5e9;--color-primary-dark:#0284c7;--color-surface:#f0f9ff;--color-card:#ffffff;--space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--radius:10px;--shadow-card:0 1px 2px rgba(15,23,42,0.04),0 12px 40px rgba(15,23,42,0.08);--transition:180ms cubic-bezier(0.2,0.8,0.2,1)} body{background:var(--color-surface)!important;color:var(--color-ink)!important;font-family:'Manrope',sans-serif!important;font-weight:400} h1,h2,h3{font-family:'Manrope',sans-serif!important;font-weight:700;letter-spacing:-0.02em} form{background:var(--color-card)!important;padding:var(--space-5)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow-card)!important;max-width:420px!important;margin:var(--space-5) auto!important} input{width:100%!important;padding:12px 14px!important;border:1px solid #CBD5E1!important;border-radius:8px!important;font-size:15px!important;font-family:inherit!important;transition:border-color var(--transition),box-shadow var(--transition)!important} input:focus{outline:none!important;border-color:var(--color-primary)!important;box-shadow:0 0 0 3px rgba(14,165,233,0.15)!important} button[type=submit]{background:var(--color-primary)!important;color:white!important;padding:12px 20px!important;border:none!important;border-radius:8px!important;font-weight:600!important;font-family:inherit!important;cursor:pointer!important;transition:background var(--transition),transform var(--transition)!important} button[type=submit]:hover{background:var(--color-primary-dark)!important} button[type=submit]:active{transform:translateY(1px)!important}" }  # noqa: E501
   ]
 }
 """

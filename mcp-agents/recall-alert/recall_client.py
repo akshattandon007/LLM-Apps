@@ -1,5 +1,4 @@
-"""
-recall_client.py — API clients for openFDA (food/drug/device) and NHTSA (vehicle) recalls.
+"""recall_client.py — API clients for openFDA (food/drug/device) and NHTSA (vehicle) recalls.  # noqa: E501
 
 Each function returns a list of recall dicts with a normalized schema.
 Supports `set_client()` injection for hermetic testing.
@@ -7,22 +6,23 @@ Supports `set_client()` injection for hermetic testing.
 
 from __future__ import annotations
 
-import httpx
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
 
+import httpx
 
 # ── Data models ──────────────────────────────────────────────────────────────
+
 
 @dataclass
 class RecallResult:
     """Normalized recall record across all sources."""
-    source: str          # "openFDA" or "NHTSA"
+
+    source: str  # "openFDA" or "NHTSA"
     recall_id: str
     product: str
     description: str
-    date: str            # ISO date string
+    date: str  # ISO date string
     classification: str  # "Class I", "Class II", "Class III", "Safety", "Unknown"
     remedy: str = ""
     url: str = ""
@@ -55,10 +55,7 @@ def _normalize_fda_recall(entry: dict) -> RecallResult | None:
         classification = entry.get("classification", "").strip() or "Unknown"
         # Map codes like "Class I" to readable
         cl = classification.replace("_", " ").title()
-        if cl.startswith("Class"):
-            classification = cl
-        else:
-            classification = "Unknown"
+        classification = cl if cl.startswith("Class") else "Unknown"
 
         # Report date
         report_date = entry.get("report_date", "")
@@ -92,7 +89,7 @@ def _normalize_fda_recall(entry: dict) -> RecallResult | None:
             remedy=remedy[:300] if remedy else "",
             url=f"{OPENFDA_BASE}/drug/enforcement.json?search=recall_number:{entry.get('recall_number', '')}",
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return None
 
 
@@ -154,7 +151,7 @@ def _normalize_nhtsa_recall(entry: dict) -> RecallResult | None:
             remedy=remedy[:300] if remedy else "",
             url=f"https://www.nhtsa.gov/recalls?nhtsaId={nhtsa_id}" if nhtsa_id else "",
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return None
 
 

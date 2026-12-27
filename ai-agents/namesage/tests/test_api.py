@@ -1,11 +1,8 @@
 """Tests for the NameSage API module."""
 
-from unittest.mock import ANY
-
-import pytest
 import httpx
-
-from namesage.api import get_age, get_gender, get_nationality, get_rhymes, fetch_all
+import pytest
+from namesage.api import fetch_all, get_age, get_gender, get_nationality, get_rhymes
 
 
 @pytest.mark.asyncio

@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import pytest
-
 from src.characters import get_character, list_characters
-from src.conversation import Conversation
-from src.models import Character, Message
-from src.responder import generate_response, set_client, _simulate_response
-
+from src.models import Message
+from src.responder import _simulate_response, generate_response, set_client
 
 # ---------------------------------------------------------------------------
 # Character data tests
 # ---------------------------------------------------------------------------
+
 
 class TestCharacters:
     """All 6 characters are defined, accessible, and well-formed."""
@@ -133,7 +130,9 @@ class TestResponder:
         assert len(response) > 0
 
     def test_generate_response_live_mode_with_mock_client(
-        self, conversation, mock_httpx_client
+        self,
+        conversation,
+        mock_httpx_client,
     ):
         """generate_response works with simulate=False and a mock client."""
         conversation.start()
@@ -144,7 +143,8 @@ class TestResponder:
         assert mock_httpx_client.post.called, "httpx client should have been called"
 
     def test_generate_response_fallback_on_api_error(
-        self, conversation
+        self,
+        conversation,
     ):
         """On API error, returns a fallback string with catchphrase."""
         conversation.start()
@@ -186,6 +186,7 @@ class TestModels:
 
     def test_conversation_state_add_message(self):
         from src.models import ConversationState
+
         state = ConversationState(character_name="Test")
         msg = state.add_message("character", "Welcome")
         assert state.turn_count == 1
@@ -194,6 +195,7 @@ class TestModels:
 
     def test_voice_defaults(self):
         from src.models import CharacterVoice
+
         v = CharacterVoice()
         assert v.pitch == "neutral"
         assert v.speed == "normal"

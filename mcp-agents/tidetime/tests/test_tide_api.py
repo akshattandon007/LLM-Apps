@@ -1,9 +1,9 @@
 """Tests for the NOAA API client."""
 
 import sys
-sys.path.insert(0, "/tmp/tidetime")
 
-from datetime import date
+sys.path.insert(0, "/tmp/tidetime")  # nosec
+
 from tide_api import (
     format_tide_prediction,
     summarize_tide_day,

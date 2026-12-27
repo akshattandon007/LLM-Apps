@@ -1,5 +1,4 @@
-"""
-BookWorm MCP Server — Book search and discovery via Open Library.
+"""BookWorm MCP Server — Book search and discovery via Open Library.
 
 Exposes MCP tools for searching books, looking up details, author info,
 subject browsing, and cover images. Uses Open Library's free public API
@@ -37,9 +36,7 @@ def _clean_book_doc(doc: dict[str, Any]) -> dict[str, Any]:
     """Extract clean fields from a search result document."""
     cover_id = doc.get("cover_i")
     cover_url = (
-        f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg"
-        if cover_id
-        else None
+        f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg" if cover_id else None
     )
     return {
         "key": doc.get("key"),
@@ -94,7 +91,7 @@ def search_books(query: str, limit: int = 10, page: int = 1) -> list[dict[str, A
 
 @mcp.tool()
 def get_book(isbn: str = "", olid: str = "") -> dict[str, Any]:
-    """Get detailed book information by ISBN (10 or 13 digits) or Open Library ID (e.g. OL123M).
+    """Get detailed book information by ISBN (10 or 13 digits) or Open Library ID (e.g. OL123M).  # noqa: E501
 
     Provide exactly one identifier. Returns edition details including title,
     publishers, page count, ISBNs, and cover URL.
@@ -119,7 +116,7 @@ def get_book(isbn: str = "", olid: str = "") -> dict[str, Any]:
             ),
             "url": data.get("info_url"),
         }
-    elif olid:
+    if olid:
         edition = client.get_book_by_olid(olid)
         return _clean_edition(edition)
     return {"error": "Provide either isbn or olid."}
@@ -156,13 +153,19 @@ def get_author(author_id: str, include_works: bool = True) -> dict[str, Any]:
                 "key": w.get("key"),
                 "first_publish_year": w.get("first_publish_year"),
             }
-            for w in (works.get("entries", [])[:10] if "entries" in works else works.get("works", [])[:10])
+            for w in (
+                works.get("entries", [])[:10]
+                if "entries" in works
+                else works.get("works", [])[:10]
+            )
         ]
     return result
 
 
 @mcp.tool()
-def search_subject(subject: str, limit: int = 10, page: int = 1) -> list[dict[str, Any]]:
+def search_subject(
+    subject: str, limit: int = 10, page: int = 1
+) -> list[dict[str, Any]]:
     """Search for books by subject or topic (e.g. 'fantasy', 'cooking', 'space').
 
     Returns books in that subject category with title, author, and year.
@@ -192,14 +195,16 @@ def search_authors(query: str, limit: int = 10) -> list[dict[str, Any]]:
     docs = result.get("docs", [])
     cleaned = []
     for doc in docs[:limit]:
-        cleaned.append({
-            "key": doc.get("key"),
-            "name": doc.get("name") or doc.get("author_name", [""])[0],
-            "birth_date": doc.get("birth_date"),
-            "death_date": doc.get("death_date"),
-            "top_subjects": (doc.get("top_subjects") or [])[:5],
-            "work_count": doc.get("work_count"),
-        })
+        cleaned.append(
+            {
+                "key": doc.get("key"),
+                "name": doc.get("name") or doc.get("author_name", [""])[0],
+                "birth_date": doc.get("birth_date"),
+                "death_date": doc.get("death_date"),
+                "top_subjects": (doc.get("top_subjects") or [])[:5],
+                "work_count": doc.get("work_count"),
+            }
+        )
     return [
         {"total_results": result.get("numFound", 0), "results_returned": len(cleaned)},
         *cleaned,
@@ -215,6 +220,7 @@ def get_book_cover(olid: str, size: str = "M") -> str:
         size: Cover size — S (small), M (medium), L (large)
 
     Returns the cover image URL.
+
     """
     client = get_client()
     return client.get_book_cover_url(olid, size)

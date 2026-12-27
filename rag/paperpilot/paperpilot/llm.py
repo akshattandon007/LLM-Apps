@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from typing import Any
 
-import httpx
 from openai import OpenAI
 
 from .models import SearchHit
@@ -34,6 +33,7 @@ def query_papers(
 
     Returns:
         Generated answer text.
+
     """
     if not hits:
         return "No relevant papers found. Try indexing more papers first."
@@ -42,7 +42,7 @@ def query_papers(
     context_parts: list[str] = []
     for i, hit in enumerate(hits, 1):
         context_parts.append(
-            f"[{i}] From: \"{hit.chunk.title}\" (arXiv:{hit.chunk.paper_id})\n{hit.chunk.text}"
+            f'[{i}] From: "{hit.chunk.title}" (arXiv:{hit.chunk.paper_id})\n{hit.chunk.text}',
         )
 
     context = "\n\n".join(context_parts)
@@ -76,7 +76,7 @@ Answer the question using the context above. Cite sources as [1], [2], etc."""
             max_tokens=1500,
         )
         return resp.choices[0].message.content or ""
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error querying LLM: {e}"
 
 
@@ -92,6 +92,7 @@ def summarize_papers(
 
     Returns:
         Summary text.
+
     """
     if not papers:
         return "No papers to summarize."
@@ -116,11 +117,14 @@ def summarize_papers(
             model=model,
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Papers:\n\n{context}\n\nProvide a structured summary of these papers."},
+                {
+                    "role": "user",
+                    "content": f"Papers:\n\n{context}\n\nProvide a structured summary of these papers.",
+                },
             ],
             temperature=0.3,
             max_tokens=2000,
         )
         return resp.choices[0].message.content or ""
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error summarizing: {e}"

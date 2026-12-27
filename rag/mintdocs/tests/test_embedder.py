@@ -1,8 +1,9 @@
 """Tests for the embedder module — simulated mode only (no sentence-transformers)."""
 
+from datetime import date
+
 from mintdocs.embedder import Embedder
 from mintdocs.models import Chunk, FilingMetadata
-from datetime import date
 
 
 def _make_chunk(text: str, header: str = "Item 1: Business") -> Chunk:

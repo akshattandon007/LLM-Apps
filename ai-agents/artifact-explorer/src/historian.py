@@ -291,5 +291,7 @@ def _fallback_story(identification: IdentificationResult) -> dict:
         "cultural_significance": "Cultural significance data pending deeper research.",
         "practical_uses": f"A {identification.category} — typical uses vary. "
         "Inspect the object for manufacturer markings or instructions.",
-        "fun_facts": [f"{identification.name} was logged in the Artifact Explorer database on an unknown date."],
+        "fun_facts": [
+            f"{identification.name} was logged in the Artifact Explorer database on an unknown date."
+        ],
     }

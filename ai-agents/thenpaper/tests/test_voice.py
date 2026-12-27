@@ -2,8 +2,6 @@
 
 import json
 
-import pytest
-
 from thenpaper import voice
 from thenpaper.api import DayFacts, DayItem
 
@@ -12,7 +10,9 @@ def make_facts() -> DayFacts:
     return DayFacts(
         month=10,
         day=19,
-        events=[DayItem(year=1969, text="Apollo 11 splashdown celebration", kind="event")],
+        events=[
+            DayItem(year=1969, text="Apollo 11 splashdown celebration", kind="event")
+        ],
         births=[DayItem(year=1990, text="A future coder, born this day", kind="birth")],
         deaths=[],
         holidays=[],
@@ -46,11 +46,20 @@ def test_llm_success_anthropic(monkeypatch):
         assert headers["x-api-key"] == "sk-ant-fake"
         assert payload["messages"][0]["role"] == "user"
         return json.dumps(
-            {"content": [{"type": "text", "text": json.dumps(
-                {"headline": "MOON WALKS SHOCK THE WORLD",
-                 "dek": "A giant leap for all of us.",
-                 "twin_intro": "Your birthday twins are born today."}
-            )}]}
+            {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "headline": "MOON WALKS SHOCK THE WORLD",
+                                "dek": "A giant leap for all of us.",
+                                "twin_intro": "Your birthday twins are born today.",
+                            },
+                        ),
+                    }
+                ]
+            },
         )
 
     voice.set_poster(fake_poster)
@@ -69,9 +78,21 @@ def test_llm_success_openai(monkeypatch):
         assert url == voice.OPENAI_URL
         assert headers["Authorization"] == "Bearer sk-fake"
         return json.dumps(
-            {"choices": [{"message": {"content": json.dumps(
-                {"headline": "OPENAI HEADLINE", "dek": "Dek.", "twin_intro": "Twins."}
-            )}}]}
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "headline": "OPENAI HEADLINE",
+                                    "dek": "Dek.",
+                                    "twin_intro": "Twins.",
+                                },
+                            )
+                        }
+                    }
+                ]
+            },
         )
 
     voice.set_poster(fake_poster)
@@ -105,7 +126,9 @@ def test_llm_bad_json_falls_back(monkeypatch):
 
 def test_parse_llm_json_tolerates_fences():
     assert voice._parse_llm_json('```json\n{"headline": "A"}\n```') == {"headline": "A"}
-    assert voice._parse_llm_json('Here you go: {"headline": "B"} thanks') == {"headline": "B"}
+    assert voice._parse_llm_json('Here you go: {"headline": "B"} thanks') == {
+        "headline": "B"
+    }
     assert voice._parse_llm_json("garbage") == {}
 
 

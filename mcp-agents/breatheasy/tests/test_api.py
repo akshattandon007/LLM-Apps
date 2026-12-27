@@ -1,9 +1,9 @@
 """Tests for the OpenMeteoClient and payload helpers — fixture-driven,
-no network."""
+no network.
+"""
 
 import httpx
 import pytest
-
 from breatheasy.api import (
     OpenMeteoClient,
     daily_max_aqi,
@@ -11,6 +11,7 @@ from breatheasy.api import (
     today_from_payload,
     worst_hour_today,
 )
+
 from tests import load_fixture, make_http_client
 
 
@@ -39,7 +40,7 @@ def test_geocode_sends_expected_params():
         return httpx.Response(200, json={"results": []})
 
     client = OpenMeteoClient(
-        httpx.Client(transport=httpx.MockTransport(handler))
+        httpx.Client(transport=httpx.MockTransport(handler)),
     )
     client.geocode("Brooklyn, NY")
     assert captured["params"]["name"] == "Brooklyn, NY"
@@ -72,7 +73,7 @@ def test_air_quality_sends_forecast_days_and_variables():
         return httpx.Response(200, json=load_fixture("air_quality_sample.json"))
 
     client = OpenMeteoClient(
-        httpx.Client(transport=httpx.MockTransport(handler))
+        httpx.Client(transport=httpx.MockTransport(handler)),
     )
     client.air_quality(40.0, -74.0, days=4)
     assert seen["day"] == "4"
@@ -85,9 +86,9 @@ def test_http_error_raises_for_api():
     client = OpenMeteoClient(
         httpx.Client(
             transport=httpx.MockTransport(
-                lambda r: httpx.Response(500, json={"error": "boom"})
-            )
-        )
+                lambda r: httpx.Response(500, json={"error": "boom"}),
+            ),
+        ),
     )
     with pytest.raises(httpx.HTTPStatusError):
         client.air_quality(1.0, 2.0, days=1)
@@ -95,7 +96,8 @@ def test_http_error_raises_for_api():
 
 # -- Derived-data helpers --------------------------------------------------
 
-@pytest.fixture()
+
+@pytest.fixture
 def aq_hourly():
     return load_fixture("air_quality_sample.json")["hourly"]
 

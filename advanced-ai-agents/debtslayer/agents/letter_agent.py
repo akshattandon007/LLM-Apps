@@ -4,20 +4,23 @@ Uses template-based drafting (zero API dependencies).
 Can be upgraded to use any LLM provider by setting the DEEPSEEK_API_KEY
 or OPENAI_API_KEY environment variable.
 """
+
 from __future__ import annotations
+
 import os
-import json
-from typing import Optional
+
 from ..models import CreditorLetter
 
 
 class LetterAgent:
     """Drafts personalized negotiation letters for creditors."""
 
-    def __init__(self, llm_api_key: Optional[str] = None):
+    def __init__(self, llm_api_key: str | None = None):
         self.api_key = llm_api_key or os.environ.get("LLM_API_KEY", "")
 
-    def _template_letter(self, creditor: str, balance: float, apr: float, hardship: str) -> str:
+    def _template_letter(
+        self, creditor: str, balance: float, apr: float, hardship: str
+    ) -> str:
         """Generate a letter from a professional template."""
         templates = {
             "reduced hours": (
@@ -66,7 +69,9 @@ class LetterAgent:
         hl = hardship.lower()
         if any(w in hl for w in ["hour", "reduced", "cut", "part-time", "schedule"]):
             body = templates["reduced hours"]
-        elif any(w in hl for w in ["medical", "health", "surgery", "hospital", "illness"]):
+        elif any(
+            w in hl for w in ["medical", "health", "surgery", "hospital", "illness"]
+        ):
             body = templates["medical"]
         elif any(w in hl for w in ["job", "employ", "laid", "fired", "terminated"]):
             body = templates["job loss"]
@@ -83,7 +88,7 @@ class LetterAgent:
         hardship_reason: str = "unexpected financial difficulties",
     ) -> CreditorLetter:
         """Draft a creditor negotiation letter.
-        
+
         Uses an LLM if API key is configured, otherwise falls back to templates.
         """
         use_llm = bool(self.api_key)
@@ -101,7 +106,9 @@ class LetterAgent:
             body=body,
         )
 
-    def _llm_draft(self, creditor: str, balance: float, apr: float, hardship: str) -> str:
+    def _llm_draft(
+        self, creditor: str, balance: float, apr: float, hardship: str
+    ) -> str:
         """Use an LLM API to draft a personalized letter. (Stub — requires API setup.)"""
         # In a real deployment, call OpenAI/Debugger API here.
         # For now, fall back to template.

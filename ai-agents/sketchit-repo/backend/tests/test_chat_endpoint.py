@@ -21,8 +21,7 @@ def _build_mock_response(text: str):
 
 
 def _mock_anthropic_returning(text: str):
-    """
-    Return (patch_context, mock_client). The patch replaces server.Anthropic
+    """Return (patch_context, mock_client). The patch replaces server.Anthropic
     with a factory that yields a mock whose messages.create() returns `text`.
     """
     mock_client = MagicMock()

@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from pydantic import BaseModel, Field
 
 
 class CharacterVoice(BaseModel):
     """Voice style notes for TTS rendering."""
+
     pitch: str = "neutral"
     speed: str = "normal"
     tone: str = "conversational"
-    accent: Optional[str] = None
+    accent: str | None = None
 
 
 class Character(BaseModel):
@@ -26,7 +25,7 @@ class Character(BaseModel):
     catchphrase: str
     voice: CharacterVoice = Field(default_factory=CharacterVoice)
     biography: str = ""
-    knowledge_tags: List[str] = Field(default_factory=list)
+    knowledge_tags: list[str] = Field(default_factory=list)
 
 
 class Message(BaseModel):
@@ -41,10 +40,10 @@ class ConversationState(BaseModel):
     """The full state of an active conversation."""
 
     character_name: str
-    messages: List[Message] = Field(default_factory=list)
+    messages: list[Message] = Field(default_factory=list)
     turn_count: int = 0
     summary: str = ""
-    key_facts: List[str] = Field(default_factory=list)
+    key_facts: list[str] = Field(default_factory=list)
 
     def add_message(self, role: str, content: str) -> Message:
         """Add a message and advance the turn counter."""

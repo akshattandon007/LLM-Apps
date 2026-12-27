@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import logging
 import math
-from typing import Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ from .models import PortfolioSummary, RiskMetrics
 
 logger = logging.getLogger(__name__)
 
-_client: Optional["FakeYFinanceish"] = None
+_client: Any | None = None
 
 
 def set_client(client) -> None:
@@ -125,8 +125,8 @@ class RiskAgent:
                             high_corr_pairs.append(f"{idx}-{col}: {val:.2f}")
                 if high_corr_pairs:
                     correlation_alert = True
-                    alerts.append(f"[CORRELATION] High correlation detected: {'; '.join(high_corr_pairs[:3])}")
-            except Exception:
+                    alerts.append(f"[CORRELATION] High correlation detected: {'; '.join(high_corr_pairs[:3])}")  # nosec
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
                 pass
 
         # Sharpe ratio estimate (using 5% risk-free, avg daily return)

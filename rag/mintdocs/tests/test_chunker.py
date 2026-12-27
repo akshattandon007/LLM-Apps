@@ -121,7 +121,9 @@ class TestChunkFiling:
     def test_no_section_headers(self):
         """Text with no Item headers becomes one 'Full Filing' chunk."""
         meta = _make_metadata()
-        chunks = chunk_filing("Some random financial text that is long enough to keep.", meta)
+        chunks = chunk_filing(
+            "Some random financial text that is long enough to keep.", meta
+        )
         assert len(chunks) == 1
         assert chunks[0].section_header == "Full Filing"
 

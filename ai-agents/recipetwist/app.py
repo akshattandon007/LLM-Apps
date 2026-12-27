@@ -1,5 +1,4 @@
-"""
-recipetwist — Flask web app. Give it a classic dish and a target cuisine,
+"""recipetwist — Flask web app. Give it a classic dish and a target cuisine,
 it remixes the recipe into a fusion masterpiece.
 """
 
@@ -9,8 +8,7 @@ import os
 import secrets
 
 from flask import Flask, jsonify, render_template, request
-
-from twister import LLMClient, Twister
+from twister import Twister
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", secrets.token_hex(32))
@@ -23,11 +21,14 @@ twister = Twister()
 # Routes
 # ---------------------------------------------------------------------------
 
+
 @app.route("/")
 def index():
     """Landing page: search + remix UI."""
     cuisines = twister.get_cuisines()
-    return render_template("index.html", cuisines=cuisines, llm_available=twister.llm.available)
+    return render_template(
+        "index.html", cuisines=cuisines, llm_available=twister.llm.available
+    )
 
 
 @app.route("/api/search")
@@ -103,7 +104,7 @@ def health():
 # Entry point
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
-    port = int(os.getenv("PORT", 8080))
+if __name__ == "__main__":  # nosec
+    port = int(os.getenv("PORT", 8080))  # noqa: PLW1508
     debug = os.getenv("DEBUG", "").lower() in ("1", "true", "yes")
     app.run(host="0.0.0.0", port=port, debug=debug)

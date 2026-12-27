@@ -2,6 +2,7 @@
 
 These deliberately avoid touching the network or hitting either API.
 """
+
 from __future__ import annotations
 
 from notion_agent.notion_client_wrapper import _block_to_text, _normalise_id, _split_for_notion
@@ -11,7 +12,7 @@ from notion_agent.vector_store import chunk_text
 class TestNormaliseId:
     def test_plain_hex_id(self):
         raw = "a" * 32
-        assert _normalise_id(raw) == f"{'a'*8}-{'a'*4}-{'a'*4}-{'a'*4}-{'a'*12}"
+        assert _normalise_id(raw) == f"{'a' * 8}-{'a' * 4}-{'a' * 4}-{'a' * 4}-{'a' * 12}"
 
     def test_already_dashed(self):
         dashed = "12345678-1234-1234-1234-123456781234"
@@ -23,7 +24,7 @@ class TestNormaliseId:
 
     def test_uppercase_is_lowercased(self):
         raw = "A" * 32
-        assert _normalise_id(raw) == f"{'a'*8}-{'a'*4}-{'a'*4}-{'a'*4}-{'a'*12}"
+        assert _normalise_id(raw) == f"{'a' * 8}-{'a' * 4}-{'a' * 4}-{'a' * 4}-{'a' * 12}"
 
 
 class TestBlockToText:

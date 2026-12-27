@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class Program(str, Enum):
+class Program(StrEnum):
     """Federal food assistance programs for market filtering."""
 
     SNAP = "SNAP"
@@ -23,36 +22,36 @@ class Market(BaseModel):
 
     id: str = ""
     market_name: str = ""
-    address: Optional[str] = None
-    city: Optional[str] = None
-    state: Optional[str] = None
-    zip_code: Optional[str] = None
-    latitude: Optional[float] = None
-    longitude: Optional[float] = None
-    distance: Optional[str] = None
+    address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    zip_code: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    distance: str | None = None
     accepts_snap: bool = False
     accepts_wic: bool = False
     accepts_wic_cash: bool = False
     accepts_sfmnp: bool = False
     organic: bool = False
-    products: Optional[str] = None
-    season_dates: Optional[str] = None
-    season_hours: Optional[str] = None
-    website: Optional[str] = None
-    facebook: Optional[str] = None
-    twitter: Optional[str] = None
-    youtube: Optional[str] = None
-    contact_name: Optional[str] = None
-    contact_email: Optional[str] = None
-    contact_phone: Optional[str] = None
+    products: str | None = None
+    season_dates: str | None = None
+    season_hours: str | None = None
+    website: str | None = None
+    facebook: str | None = None
+    twitter: str | None = None
+    youtube: str | None = None
+    contact_name: str | None = None
+    contact_email: str | None = None
+    contact_phone: str | None = None
 
 
 class MarketDetails(Market):
     """Extended market info including schedule, directions, and links."""
 
-    schedule: Optional[str] = None
-    directions: Optional[str] = None
-    market_link: Optional[str] = None
+    schedule: str | None = None
+    directions: str | None = None
+    market_link: str | None = None
 
 
 class CSALocation(BaseModel):
@@ -60,17 +59,17 @@ class CSALocation(BaseModel):
 
     id: str = ""
     operation_name: str = ""
-    address: Optional[str] = None
-    city: Optional[str] = None
-    state: Optional[str] = None
-    zip_code: Optional[str] = None
-    distance: Optional[str] = None
-    latitude: Optional[float] = None
-    longitude: Optional[float] = None
-    website: Optional[str] = None
-    contact_name: Optional[str] = None
-    contact_phone: Optional[str] = None
-    contact_email: Optional[str] = None
+    address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    zip_code: str | None = None
+    distance: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    website: str | None = None
+    contact_name: str | None = None
+    contact_phone: str | None = None
+    contact_email: str | None = None
 
 
 class MarketSearchResult(BaseModel):

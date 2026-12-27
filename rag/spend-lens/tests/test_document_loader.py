@@ -1,11 +1,9 @@
-"""
-tests/test_document_loader.py
+"""tests/test_document_loader.py
 ──────────────────────────────
 Unit tests for the SpendLens document_loader module.
 Tests CSV parsing, transaction normalisation, and document chunking.
 """
 
-import io
 import sys
 import tempfile
 from pathlib import Path
@@ -24,7 +22,6 @@ from document_loader import (
     parse_csv_statement,
     transactions_to_documents,
 )
-
 
 # ─── _parse_amount ────────────────────────────────────────────────────────────
 
@@ -174,7 +171,9 @@ SAMPLE_CSV = """Date,Description,Amount,Category
 
 
 def test_parse_csv_statement():
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".csv", delete=False
+    ) as f:
         f.write(SAMPLE_CSV)
         tmp_path = f.name
 
@@ -210,7 +209,9 @@ ALT_CSV = """Transaction Date,Merchant,Debit,Credit
 
 
 def test_parse_csv_alternate_columns():
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".csv", delete=False
+    ) as f:
         f.write(ALT_CSV)
         tmp_path = f.name
 
@@ -235,7 +236,9 @@ def test_parse_csv_alternate_columns():
 
 
 def test_load_transactions_csv():
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".csv", delete=False
+    ) as f:
         f.write(SAMPLE_CSV)
         tmp_path = f.name
 
@@ -256,16 +259,30 @@ def test_load_transactions_unsupported():
 
 def test_transactions_to_documents():
     txs = [
-        Transaction(date="2025-01-15", description="STARBUCKS", amount=-5.75, category="Dining"),
-        Transaction(date="2025-01-16", description="UBER", amount=-24.50, category="Transport"),
-        Transaction(date="2025-02-01", description="NETFLIX", amount=-15.99, category="Entertainment"),
+        Transaction(
+            date="2025-01-15", description="STARBUCKS", amount=-5.75, category="Dining"
+        ),
+        Transaction(
+            date="2025-01-16", description="UBER", amount=-24.50, category="Transport"
+        ),
+        Transaction(
+            date="2025-02-01",
+            description="NETFLIX",
+            amount=-15.99,
+            category="Entertainment",
+        ),
     ]
     docs = transactions_to_documents(txs, group_by_month=True)
     # 3 individual docs + 2 monthly summaries = 5
     assert len(docs) == 5
 
     # Check monthly summary exists for January
-    jan_doc = [d for d in docs if d.metadata.get("type") == "monthly_summary" and d.metadata["month"] == "2025-01"]
+    jan_doc = [
+        d
+        for d in docs
+        if d.metadata.get("type") == "monthly_summary"
+        and d.metadata["month"] == "2025-01"
+    ]
     assert len(jan_doc) == 1
     assert jan_doc[0].metadata["transaction_count"] == 2
 
@@ -280,7 +297,9 @@ def test_transactions_to_documents():
 
 def test_transactions_to_documents_no_grouping():
     txs = [
-        Transaction(date="2025-01-15", description="TEST", amount=-5.00, category="Test"),
+        Transaction(
+            date="2025-01-15", description="TEST", amount=-5.00, category="Test"
+        ),
     ]
     docs = transactions_to_documents(txs, group_by_month=False)
     # Just the individual doc, no monthly summary

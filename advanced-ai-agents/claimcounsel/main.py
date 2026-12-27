@@ -1,25 +1,20 @@
-"""
-ClaimCounsel — Multi-Agent Insurance Claims Assistant
+"""ClaimCounsel — Multi-Agent Insurance Claims Assistant
 Main orchestrator that runs the full pipeline: Policy → Documents → Timeline → Letter
 """
 
-import sys
-import json
-from pathlib import Path
 from datetime import datetime
-from typing import Dict, Optional
+from pathlib import Path
 
-from config import CLAIMS_DIR, OUTPUT_DIR, POLICIES_DIR, DOCUMENTS_DIR
-from utils.file_utils import ensure_dirs, write_text_file, write_json_file
-from agents.policy_parser import PolicyParserAgent
 from agents.document_collector import DocumentCollectorAgent
-from agents.timeline_tracker import TimelineTrackerAgent
 from agents.letter_drafter import LetterDrafterAgent
+from agents.policy_parser import PolicyParserAgent
+from agents.timeline_tracker import TimelineTrackerAgent
+from config import DOCUMENTS_DIR, OUTPUT_DIR
+from utils.file_utils import ensure_dirs, write_json_file, write_text_file
 
 
 class ClaimCounselOrchestrator:
-    """
-    Orchestrates the four-agent pipeline for insurance claim assistance.
+    """Orchestrates the four-agent pipeline for insurance claim assistance.
 
     Pipeline:
     1. PolicyParserAgent — Understand coverage
@@ -42,12 +37,11 @@ class ClaimCounselOrchestrator:
         state_code: str,
         incident_date: str,
         incident_description: str,
-        policy_filepath: Optional[str] = None,
-        documents_dir: Optional[str] = None,
-        output_name: Optional[str] = None,
-    ) -> Dict:
-        """
-        Run the full ClaimCounsel pipeline.
+        policy_filepath: str | None = None,
+        documents_dir: str | None = None,
+        output_name: str | None = None,
+    ) -> dict:
+        """Run the full ClaimCounsel pipeline.
 
         Args:
             claim_type: auto | home | health | life | travel
@@ -60,6 +54,7 @@ class ClaimCounselOrchestrator:
 
         Returns:
             Dict with results from all agents.
+
         """
         print("=" * 60)
         print("  CLAIMCOUNSEL — Multi-Agent Claims Assistant")
@@ -73,8 +68,12 @@ class ClaimCounselOrchestrator:
         if policy_filepath and Path(policy_filepath).exists():
             policy_data = self.policy_parser.parse_policy(policy_filepath)
             if "error" not in policy_data:
-                policy_data["plain_english"] = self.policy_parser.summarize_in_plain_english(policy_data)
-                print(f"  ✓ Policy parsed: {policy_data.get('insurance_company', 'Unknown')}")
+                policy_data["plain_english"] = (
+                    self.policy_parser.summarize_in_plain_english(policy_data)
+                )
+                print(
+                    f"  ✓ Policy parsed: {policy_data.get('insurance_company', 'Unknown')}"
+                )
             else:
                 print(f"  ⚠ Policy parse issue: {policy_data.get('error')}")
         else:
@@ -136,7 +135,10 @@ class ClaimCounselOrchestrator:
         }
 
         # Save output
-        name = output_name or f"claim_{claim_type}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        name = (
+            output_name
+            or f"claim_{claim_type}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         output_path = Path(OUTPUT_DIR) / name
         output_path.mkdir(parents=True, exist_ok=True)
 
@@ -160,27 +162,34 @@ class ClaimCounselOrchestrator:
     def _format_report(self) -> str:
         """Format the full results as a readable text report."""
         lines = []
-        lines.append("=" * 65)
-        lines.append("  CLAIMCOUNSEL — CLAIM ASSISTANCE REPORT")
-        lines.append("=" * 65)
-        lines.append("")
+        lines.extend(
+            ("=" * 65, "  CLAIMCOUNSEL — CLAIM ASSISTANCE REPORT", "=" * 65, "")
+        )
 
         r = self.results
 
-        lines.append(f"Claim Type:    {r.get('claim_type', 'N/A').upper()}")
-        lines.append(f"State:         {r.get('state', 'N/A')}")
-        lines.append(f"Incident Date: {r.get('incident_date', 'N/A')}")
-        lines.append(f"Description:   {r.get('incident_description', 'N/A')}")
-        lines.append(f"Generated:     {r.get('run_timestamp', 'N/A')}")
-        lines.append("")
+        lines.extend(
+            (
+                f"Claim Type:    {r.get('claim_type', 'N/A').upper()}",
+                f"State:         {r.get('state', 'N/A')}",
+                f"Incident Date: {r.get('incident_date', 'N/A')}",
+                f"Description:   {r.get('incident_description', 'N/A')}",
+                f"Generated:     {r.get('run_timestamp', 'N/A')}",
+                "",
+            )
+        )
 
         # Timeline section
         timeline = r.get("timeline", {})
         lines.append("── TIMELINE & DEADLINES ──")
         if "error" not in timeline:
-            lines.append(f"  Filing Deadline:  {timeline.get('filing_deadline', 'N/A')}")
-            lines.append(f"  Days Remaining:   {timeline.get('days_remaining', 'N/A')}")
-            lines.append(f"  Status:           {timeline.get('status', 'N/A')}")
+            lines.extend(
+                (
+                    f"  Filing Deadline:  {timeline.get('filing_deadline', 'N/A')}",
+                    f"  Days Remaining:   {timeline.get('days_remaining', 'N/A')}",
+                    f"  Status:           {timeline.get('status', 'N/A')}",
+                )
+            )
         else:
             lines.append(f"  {timeline.get('error')}")
         lines.append("")
@@ -193,8 +202,9 @@ class ClaimCounselOrchestrator:
 
         # Readiness
         dr = r.get("document_readiness", {})
-        lines.append("── DOCUMENT READINESS ──")
-        lines.append(f"  Score: {dr.get('readiness_score', 'N/A')}")
+        lines.extend(
+            ("── DOCUMENT READINESS ──", f"  Score: {dr.get('readiness_score', 'N/A')}")
+        )
         if dr.get("documents_missing"):
             lines.append("  Missing:")
             for d in dr["documents_missing"][:5]:
@@ -204,11 +214,15 @@ class ClaimCounselOrchestrator:
         # Policy summary
         pa = r.get("policy_analysis", {})
         if pa and "error" not in pa:
-            lines.append("── POLICY COVERAGE ──")
-            lines.append(f"  Company:    {pa.get('insurance_company', 'N/A')}")
-            lines.append(f"  Policy #:   {pa.get('policy_number', 'N/A')}")
-            lines.append(f"  Deductible: {pa.get('deductible', 'N/A')}")
-            lines.append(f"  Type:       {pa.get('policy_type', 'N/A')}")
+            lines.extend(
+                (
+                    "── POLICY COVERAGE ──",
+                    f"  Company:    {pa.get('insurance_company', 'N/A')}",
+                    f"  Policy #:   {pa.get('policy_number', 'N/A')}",
+                    f"  Deductible: {pa.get('deductible', 'N/A')}",
+                    f"  Type:       {pa.get('policy_type', 'N/A')}",
+                )
+            )
             if pa.get("exclusions"):
                 lines.append("  Key Exclusions:")
                 for ex in pa["exclusions"][:4]:
@@ -223,12 +237,9 @@ class ClaimCounselOrchestrator:
             letter_lines = letter.split("\n")[:10]
             for l in letter_lines:
                 lines.append(f"  {l}")
-            lines.append("  ... (full letter in JSON report)")
-            lines.append("")
+            lines.extend(("  ... (full letter in JSON report)", ""))
 
-        lines.append("=" * 65)
-        lines.append("  Report generated by ClaimCounsel")
-        lines.append("=" * 65)
+        lines.extend(("=" * 65, "  Report generated by ClaimCounsel", "=" * 65))
 
         return "\n".join(lines)
 
@@ -236,24 +247,34 @@ class ClaimCounselOrchestrator:
 def main():
     """CLI entry point."""
     import argparse
+
     parser = argparse.ArgumentParser(
-        description="ClaimCounsel — Multi-Agent Insurance Claims Assistant"
+        description="ClaimCounsel — Multi-Agent Insurance Claims Assistant",
     )
-    parser.add_argument("--claim-type", default="auto",
-                        choices=["auto", "home", "health", "life", "travel"],
-                        help="Type of insurance claim")
-    parser.add_argument("--state", default="CA",
-                        help="Two-letter US state code")
-    parser.add_argument("--incident-date", default=datetime.now().strftime("%Y-%m-%d"),
-                        help="Incident date (YYYY-MM-DD)")
-    parser.add_argument("--description", default="No description provided",
-                        help="Description of the incident")
-    parser.add_argument("--policy", default=None,
-                        help="Path to insurance policy PDF/text file")
-    parser.add_argument("--documents", default=None,
-                        help="Directory containing supporting documents")
-    parser.add_argument("--output", default=None,
-                        help="Custom output name")
+    parser.add_argument(
+        "--claim-type",
+        default="auto",
+        choices=["auto", "home", "health", "life", "travel"],
+        help="Type of insurance claim",
+    )
+    parser.add_argument("--state", default="CA", help="Two-letter US state code")
+    parser.add_argument(
+        "--incident-date",
+        default=datetime.now().strftime("%Y-%m-%d"),
+        help="Incident date (YYYY-MM-DD)",
+    )
+    parser.add_argument(
+        "--description",
+        default="No description provided",
+        help="Description of the incident",
+    )
+    parser.add_argument(
+        "--policy", default=None, help="Path to insurance policy PDF/text file"
+    )
+    parser.add_argument(
+        "--documents", default=None, help="Directory containing supporting documents"
+    )
+    parser.add_argument("--output", default=None, help="Custom output name")
 
     args = parser.parse_args()
 

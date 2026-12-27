@@ -1,15 +1,12 @@
-"""
-Price Comparison Agent — Searches the internet for the best price on a product.
-"""
+"""Price Comparison Agent — Searches the internet for the best price on a product."""
 
 from .base import BaseAgent
 
-
-SYSTEM_PROMPT = """You are a price comparison expert. Your job is to find the cheapest legitimate retailer selling a specific product.
+SYSTEM_PROMPT = """You are a price comparison expert. Your job is to find the cheapest legitimate retailer selling a specific product.  # noqa: E501
 
 Given product details, use web search to:
 1. Search for the product on multiple retailers and price comparison sites
-2. Check sites like Google Shopping, PriceRunner, PriceSpy, CamelCamelCamel (for Amazon), Idealo, and major retailers
+2. Check sites like Google Shopping, PriceRunner, PriceSpy, CamelCamelCamel (for Amazon), Idealo, and major retailers  # noqa: E501
 3. Compare prices including delivery costs where visible
 4. Identify the top 5 cheapest options
 
@@ -53,16 +50,16 @@ class PriceComparisonAgent(BaseAgent):
         search_query = product.get("search_query", product_name)
         original_price = product.get("original_price", "unknown")
 
-        print(f"\n  💰 [Price Comparison] Searching for best price...")
+        print("\n  💰 [Price Comparison] Searching for best price...")
         print(f"     Query: {search_query}")
 
         prompt = f"""Find the cheapest price for this product:
 
 Product: {product_name}
-Brand: {product.get('brand')}
-Model: {product.get('model')}
-Specs: {', '.join(product.get('specs', []))}
-Original price: {original_price} at {product.get('original_retailer')}
+Brand: {product.get("brand")}
+Model: {product.get("model")}
+Specs: {", ".join(product.get("specs", []))}
+Original price: {original_price} at {product.get("original_retailer")}
 Search query: {search_query}
 
 Search for this product across multiple retailers and price comparison sites.
@@ -84,11 +81,13 @@ Find at least 3-5 different prices. Include UK retailers if the currency is GBP.
 
             tool_results = []
             for block in tool_use_blocks:
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": "Search completed successfully.",
-                })
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": "Search completed successfully.",
+                    }
+                )
 
             messages.append({"role": "user", "content": tool_results})
 
@@ -104,18 +103,22 @@ Find at least 3-5 different prices. Include UK retailers if the currency is GBP.
             print(f"  ✅ Cheapest: {cheapest.get('name')} — {cheapest.get('price')}")
             print(f"     Savings: {result.get('savings_vs_original', 'unknown')}")
             return result
-        except Exception as e:
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             # Retry with explicit JSON request
-            print(f"  🔄 Retrying JSON extraction...")
-            messages.append({"role": "assistant", "content": self._extract_text(response)})
-            messages.append({
-                "role": "user",
-                "content": "Now output ONLY the JSON object. No markdown, no explanation, just raw JSON."
-            })
+            print("  🔄 Retrying JSON extraction...")
+            messages.extend(
+                (
+                    {"role": "assistant", "content": self._extract_text(response)},
+                    {
+                        "role": "user",
+                        "content": "Now output ONLY the JSON object. No markdown, no explanation, just raw JSON.",
+                    },
+                )
+            )
             retry = self._call(system=SYSTEM_PROMPT, messages=messages)
             try:
                 return self._extract_json(retry)
-            except Exception:
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 return {
                     "cheapest_retailer": {
                         "name": "See notes",

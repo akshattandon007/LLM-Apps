@@ -9,18 +9,19 @@ Responsibilities:
 3. Parse approval shortcuts: `ok 42`, `cancel 42`, `edit 42 new text`.
 4. Anything else → send to Claude for reasoning.
 """
+
 from __future__ import annotations
 
 import asyncio
 import logging
 import re
 import sys
-from datetime import datetime, timezone
 
 # Auto-load .env from the repo root so users don't need shell gymnastics.
 # Safe no-op if python-dotenv isn't installed or .env doesn't exist.
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass
@@ -33,7 +34,6 @@ from .memory import Store
 from .scheduler import Scheduler
 from .slack_mcp_client import SlackMCPClient
 
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s | %(message)s",
@@ -41,8 +41,9 @@ logging.basicConfig(
 log = logging.getLogger("main")
 
 
-APPROVAL_CMD = re.compile(r"^\s*(ok|cancel|edit)\s+(\d+)(?:\s+(.+))?\s*$",
-                          re.IGNORECASE | re.DOTALL)
+APPROVAL_CMD = re.compile(
+    r"^\s*(ok|cancel|edit)\s+(\d+)(?:\s+(.+))?\s*$", re.IGNORECASE | re.DOTALL
+)
 
 
 async def run() -> None:
@@ -53,6 +54,7 @@ async def run() -> None:
     # We inherit the parent PATH so the MCP server's `npx` is findable — without
     # this, stdio_client starts with a near-empty env and "npx" fails with ENOENT.
     import os
+
     mcp_env = {
         "PATH": os.environ.get("PATH", ""),
         "HOME": os.environ.get("HOME", ""),
@@ -64,12 +66,12 @@ async def run() -> None:
         mcp_env["SLACK_TEAM_ID"] = settings.slack_team_id
 
     async with SlackMCPClient(settings.slack_mcp_server_cmd, env=mcp_env) as mcp:
-
         # --- DM-to-owner helper: used by approvals + cadences ---------------
         async def dm_owner(text: str) -> None:
             """Send a direct message to the principal. Uses the MCP write
             tool — permitted here because it's internal system-to-owner
-            communication (not an outbound message to a stakeholder)."""
+            communication (not an outbound message to a stakeholder).
+            """
             # Find a Slack post tool
             post_tool = next(
                 (t["name"] for t in mcp.all_tools if "post" in t["name"].lower()),
@@ -80,12 +82,15 @@ async def run() -> None:
                 print(f"\n[to owner] {text}\n")  # fallback for local dev
                 return
             try:
-                await mcp.call(post_tool, {
-                    "channel": settings.owner_slack_id,
-                    "text": text,
-                })
+                await mcp.call(
+                    post_tool,
+                    {
+                        "channel": settings.owner_slack_id,
+                        "text": text,
+                    },
+                )
             except Exception as e:
-                log.exception("Failed to DM owner: %s", e)
+                log.exception("Failed to DM owner: %s", e)  # ruff: ignore[redundant-exception-in-logging-message]  # noqa: TRY401
 
         async def send_to_slack(channel: str, text: str, thread_ts: str | None) -> None:
             post_tool = next(
@@ -116,9 +121,12 @@ async def run() -> None:
             return await pending_agent["agent"].chat(prompt)
 
         actions = Actions(
-            store=store, mcp=mcp, approvals=approvals,
+            store=store,
+            mcp=mcp,
+            approvals=approvals,
             owner_slack_id=settings.owner_slack_id,
-            notify_owner=dm_owner, summariser=summarise,
+            notify_owner=dm_owner,
+            summariser=summarise,
         )
 
         scheduler = Scheduler(
@@ -130,12 +138,16 @@ async def run() -> None:
 
         # Actions need a hook to schedule approval timers when they enqueue
         actions._schedule_timers = lambda aid: scheduler.schedule_approval_jobs(
-            aid, store.get_approval(aid)["scheduled_send"]
+            aid,
+            store.get_approval(aid)["scheduled_send"],
         )
 
         agent = PMAgent(
-            settings=settings, mcp=mcp, approvals=approvals,
-            scheduler=scheduler, store=store,
+            settings=settings,
+            mcp=mcp,
+            approvals=approvals,
+            scheduler=scheduler,
+            store=store,
         )
         pending_agent["agent"] = agent
 

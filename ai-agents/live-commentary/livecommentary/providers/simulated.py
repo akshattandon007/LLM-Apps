@@ -10,7 +10,6 @@ nothing else.
 from __future__ import annotations
 
 import time
-from typing import List, Optional
 
 from ..models import EventType, MatchEvent, MatchState, MatchSummary, Team
 from .base import MatchProvider
@@ -20,29 +19,93 @@ AWAY = Team(id="CHE", name="Chelsea", abbreviation="CHE")
 
 # (game_minute, EventType, text). Scores are derived from goal events.
 SCRIPT = [
-    (0, EventType.KICKOFF, "The referee blows the whistle and we are underway at the Emirates."),
-    (7, EventType.SHOT, "Saka drives in from the right and curls one just wide of the far post."),
-    (14, EventType.FOUL, "A heavy challenge in midfield from Caicedo earns a stern word from the referee."),
-    (23, EventType.GOAL, "GOAL! Odegaard threads it through and Jesus finishes first time into the bottom corner for Arsenal!"),
-    (31, EventType.SAVE, "Raya is out smartly to smother a dangerous through ball before Jackson can pounce."),
-    (39, EventType.CARD, "Yellow card for Chelsea's Cucurella after a cynical trip on Saka."),
-    (45, EventType.PERIOD_END, "Half time. Arsenal lead, but Chelsea have grown into the game."),
-    (46, EventType.PERIOD_START, "We're back for the second half, no changes from either side."),
-    (58, EventType.GOAL, "GOAL! Out of nowhere, Palmer curls a free kick over the wall and in! Chelsea are level!"),
-    (67, EventType.SUBSTITUTION, "Arsenal make a change: Trossard comes on for Jesus, looking for fresh legs up top."),
-    (74, EventType.PENALTY, "PENALTY to Arsenal! Saka is brought down in the box and the referee points to the spot."),
-    (75, EventType.GOAL, "GOAL! Odegaard sends the keeper the wrong way from the spot. Arsenal lead again!"),
-    (88, EventType.VAR, "VAR is checking a possible Chelsea equaliser for offside... and the goal is ruled out!"),
-    (90, EventType.GENERIC, "Five minutes of stoppage time signalled as Chelsea throw everyone forward."),
-    (95, EventType.FULL_TIME, "FULL TIME! Arsenal hold on to win a thriller against Chelsea."),
+    (
+        0,
+        EventType.KICKOFF,
+        "The referee blows the whistle and we are underway at the Emirates.",
+    ),
+    (
+        7,
+        EventType.SHOT,
+        "Saka drives in from the right and curls one just wide of the far post.",
+    ),
+    (
+        14,
+        EventType.FOUL,
+        "A heavy challenge in midfield from Caicedo earns a stern word from the referee.",
+    ),
+    (
+        23,
+        EventType.GOAL,
+        "GOAL! Odegaard threads it through and Jesus finishes first time into the bottom corner for Arsenal!",
+    ),
+    (
+        31,
+        EventType.SAVE,
+        "Raya is out smartly to smother a dangerous through ball before Jackson can pounce.",
+    ),
+    (
+        39,
+        EventType.CARD,
+        "Yellow card for Chelsea's Cucurella after a cynical trip on Saka.",
+    ),
+    (
+        45,
+        EventType.PERIOD_END,
+        "Half time. Arsenal lead, but Chelsea have grown into the game.",
+    ),
+    (
+        46,
+        EventType.PERIOD_START,
+        "We're back for the second half, no changes from either side.",
+    ),
+    (
+        58,
+        EventType.GOAL,
+        "GOAL! Out of nowhere, Palmer curls a free kick over the wall and in! Chelsea are level!",
+    ),
+    (
+        67,
+        EventType.SUBSTITUTION,
+        "Arsenal make a change: Trossard comes on for Jesus, looking for fresh legs up top.",
+    ),
+    (
+        74,
+        EventType.PENALTY,
+        "PENALTY to Arsenal! Saka is brought down in the box and the referee points to the spot.",
+    ),
+    (
+        75,
+        EventType.GOAL,
+        "GOAL! Odegaard sends the keeper the wrong way from the spot. Arsenal lead again!",
+    ),
+    (
+        88,
+        EventType.VAR,
+        "VAR is checking a possible Chelsea equaliser for offside... and the goal is ruled out!",
+    ),
+    (
+        90,
+        EventType.GENERIC,
+        "Five minutes of stoppage time signalled as Chelsea throw everyone forward.",
+    ),
+    (
+        95,
+        EventType.FULL_TIME,
+        "FULL TIME! Arsenal hold on to win a thriller against Chelsea.",
+    ),
 ]
 
 
 class SimulatedProvider(MatchProvider):
     name = "simulated"
 
-    def __init__(self, speed: float = 6.0, match_id: str = "sim-1",
-                 clock_minutes: Optional[float] = None):
+    def __init__(
+        self,
+        speed: float = 6.0,
+        match_id: str = "sim-1",
+        clock_minutes: float | None = None,
+    ):
         """``speed`` = simulated game-minutes per real second (higher = faster;
         the default plays the ~95' match in roughly 16 real seconds).
 
@@ -62,7 +125,7 @@ class SimulatedProvider(MatchProvider):
     def poll_interval(self) -> float:
         return max(60.0 / self.speed / 4.0, 0.25)
 
-    def discover(self, query: str = "") -> List[MatchSummary]:
+    def discover(self, query: str = "") -> list[MatchSummary]:
         return [
             MatchSummary(
                 match_id=self.match_id,
@@ -71,7 +134,7 @@ class SimulatedProvider(MatchProvider):
                 description=f"{HOME.name} vs {AWAY.name}",
                 status=self.get_state(self.match_id).status,
                 clock=self.get_state(self.match_id).clock,
-            )
+            ),
         ]
 
     def _scores_through(self, minute: float):
@@ -107,9 +170,9 @@ class SimulatedProvider(MatchProvider):
             venue="Emirates Stadium",
         )
 
-    def get_events(self, match_id: str) -> List[MatchEvent]:
+    def get_events(self, match_id: str) -> list[MatchEvent]:
         mins = self._elapsed_minutes()
-        out: List[MatchEvent] = []
+        out: list[MatchEvent] = []
         for i, (m, etype, text) in enumerate(SCRIPT):
             if m > mins:
                 break
@@ -123,6 +186,6 @@ class SimulatedProvider(MatchProvider):
                     clock=f"{m}'",
                     home_score=h,
                     away_score=a,
-                )
+                ),
             )
         return out

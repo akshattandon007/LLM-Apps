@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.models import ResearchReport, SourceType
+from src.models import ResearchReport
 
 
 def format_report(report: ResearchReport) -> str:
@@ -27,8 +27,7 @@ def format_report(report: ResearchReport) -> str:
 
     # Sub-questions
     if report.sub_questions:
-        lines.append("## Sub-Questions Investigated")
-        lines.append("")
+        lines.extend(("## Sub-Questions Investigated", ""))
         for sq in report.sub_questions:
             icon = "🔍"
             lines.append(f"- {icon} **{sq.question}**")
@@ -37,24 +36,16 @@ def format_report(report: ResearchReport) -> str:
         lines.append("")
 
     # Executive summary
-    lines.append("## Executive Summary")
-    lines.append("")
-    lines.append(report.executive_summary)
-    lines.append("")
+    lines.extend(("## Executive Summary", "", report.executive_summary, ""))
 
     # Report sections
     for section in report.sections:
-        lines.append(f"## {section.heading}")
-        lines.append("")
-        lines.append(section.body)
-        lines.append("")
+        lines.extend((f"## {section.heading}", "", section.body, ""))
         if section.citations:
-            lines.append("*See: " + ", ".join(section.citations) + "*")
-            lines.append("")
+            lines.extend(("*See: " + ", ".join(section.citations) + "*", ""))
 
     # Cross-reference summary
-    lines.append("## Cross-Reference Analysis")
-    lines.append("")
+    lines.extend(("## Cross-Reference Analysis", ""))
     cr = report.cross_reference
     lines.append(f"- **Sources cross-referenced:** {cr.cross_referenced_sources}")
     lines.append(f"- **Consensus points found:** {len(cr.consensus_points)}")

@@ -46,7 +46,8 @@ class OpenMeteoClient:
     def __init__(self, http_client: httpx.Client | None = None):
         if http_client is None:
             http_client = httpx.Client(
-                timeout=DEFAULT_TIMEOUT_SECONDS, follow_redirects=True
+                timeout=DEFAULT_TIMEOUT_SECONDS,
+                follow_redirects=True,
             )
         self._http = http_client
 
@@ -65,12 +66,15 @@ class OpenMeteoClient:
                     longitude=float(item["longitude"]),
                     country=item.get("country") or "",
                     admin1=item.get("admin1") or "",
-                )
+                ),
             )
         return results
 
     def air_quality(
-        self, latitude: float, longitude: float, days: int = 1
+        self,
+        latitude: float,
+        longitude: float,
+        days: int = 1,
     ) -> dict:
         """Fetch current + hourly air quality and pollen for coordinates.
 
@@ -95,6 +99,7 @@ class OpenMeteoClient:
 
 # -- Derived data helpers (pure functions over API payloads) --------------
 
+
 def aqi_series(hourly: dict) -> list:
     """Hourly AQI series — US AQI, falling back to European AQI."""
     us = hourly.get("us_aqi") or []
@@ -117,7 +122,8 @@ def daily_max_aqi(hourly: dict) -> list[tuple[str, int]]:
 
 
 def worst_hour_today(
-    hourly: dict, today: str
+    hourly: dict,
+    today: str,
 ) -> tuple[str, int] | None:
     """(HH:MM, aqi) of the worst hour on `today`, or None."""
     times = hourly.get("time") or []

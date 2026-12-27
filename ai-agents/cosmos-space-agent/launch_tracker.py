@@ -1,11 +1,10 @@
-"""
-launch_tracker.py — Track upcoming rocket launches worldwide.
-"""
+"""launch_tracker.py — Track upcoming rocket launches worldwide."""
 
 import os
+
 import anthropic
 
-LAUNCH_SYSTEM = """You are a rocket launch tracking specialist. Search for upcoming and recent rocket launches worldwide.
+LAUNCH_SYSTEM = """You are a rocket launch tracking specialist. Search for upcoming and recent rocket launches worldwide.  # noqa: E501
 
 For each launch provide:
 🚀 MISSION NAME
@@ -42,13 +41,19 @@ def get_upcoming_launches(count: int = 10, client: anthropic.Anthropic = None) -
         tool_results = []
         for block in response.content:
             if hasattr(block, "type") and block.type == "tool_use":
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": "Search completed.",
-                })
-        messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": tool_results})
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": "Search completed.",
+                    }
+                )
+        messages.extend(
+            (
+                {"role": "assistant", "content": response.content},
+                {"role": "user", "content": tool_results},
+            )
+        )
         response = client.messages.create(
             model="claude-opus-4-5",
             max_tokens=3000,
@@ -67,6 +72,7 @@ def get_upcoming_launches(count: int = 10, client: anthropic.Anthropic = None) -
 
 if __name__ == "__main__":
     import sys
+
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     print(f"\n🚀 Upcoming Launches (next {count})\n" + "═" * 50)
     print(get_upcoming_launches(count))

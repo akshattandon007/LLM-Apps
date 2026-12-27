@@ -1,6 +1,5 @@
-"""
-Clarity — Configuration
-"""
+"""Clarity — Configuration"""
+
 import os
 
 # Default LLM provider

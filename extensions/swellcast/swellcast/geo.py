@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-import urllib.request
 import urllib.error
+import urllib.request
 
 from .models import Location
 
@@ -15,7 +15,7 @@ def geocode(query: str) -> Location | None:
     """Resolve a place name to lat/lon via Open-Meteo Geocoding."""
     url = GEOCODING_URL.format(q=urllib.request.quote(query))
     try:
-        with urllib.request.urlopen(url, timeout=10) as resp:
+        with urllib.request.urlopen(url, timeout=10) as resp:  # nosec
             data = json.loads(resp.read())
     except (urllib.error.URLError, json.JSONDecodeError, OSError):
         return None

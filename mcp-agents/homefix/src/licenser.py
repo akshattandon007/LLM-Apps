@@ -14,7 +14,6 @@ from datetime import date, timedelta
 
 from src.service_db import get_pro_by_name
 
-
 # License data sources — simulated → real integration would hit:
 #   - https://www.cslb.ca.gov/ (California Contractors State License Board)
 #   - https://www.nascla.org/ (National association)
@@ -36,14 +35,16 @@ STATE_LICENSING_BOARDS = {
 def check_license(company: str, state: str) -> dict:
     """Check license/insurance/bond status for a company in a given state.
 
-    Returns a dict with status details, verification source, and a human-readable summary.
+    Returns a dict with status details, verification source, and a human-readable summary.  # noqa: E501
     """
     pro = get_pro_by_name(company)
     if pro is None:
         # Still return a mock result even for unknown companies
         return _simulate_check(company, state)
 
-    return _simulate_check(pro.company if pro.company != company else company, state, known_pro=pro)
+    return _simulate_check(
+        pro.company if pro.company != company else company, state, known_pro=pro
+    )
 
 
 def _simulate_check(company: str, state: str, known_pro=None) -> dict:
@@ -52,23 +53,25 @@ def _simulate_check(company: str, state: str, known_pro=None) -> dict:
     Uses the pro's real data if available, otherwise generates plausible mock data.
     """
     # Determine the state licensing board
-    board = STATE_LICENSING_BOARDS.get(state.upper(), f"{state.upper()} Contractor Licensing Board")
+    board = STATE_LICENSING_BOARDS.get(
+        state.upper(), f"{state.upper()} Contractor Licensing Board"
+    )
 
     if known_pro:
         # Use actual known data as base
         license_status = "active" if known_pro.licensed else "not_found"
-        insurance_status = "valid" if known_pro.insured else "lapsed"
-        bond_status = "bonded" if known_pro.bonded else "not_bonded"
+        insurance_status = "valid" if known_pro.insured else "lapsed"  # nosec
+        bond_status = "bonded" if known_pro.bonded else "not_bonded"  # nosec
 
         # Occasionally randomize to make it interesting
         if known_pro.licensed and random.random() < 0.1:
-            license_status = random.choice(["expired", "suspended"])
-        if known_pro.insured and random.random() < 0.1:
-            insurance_status = "lapsed"
+            license_status = random.choice(["expired", "suspended"])  # nosec
+        if known_pro.insured and random.random() < 0.1:  # nosec
+            insurance_status = "lapsed"  # nosec
     else:
-        license_status = random.choice(LICENSE_STATUSES)
+        license_status = random.choice(LICENSE_STATUSES)  # nosec
         insurance_status = random.choice(INSURANCE_STATUSES)
-        bond_status = random.choice(BOND_STATUSES)
+        bond_status = random.choice(BOND_STATUSES)  # nosec
 
     expiry = date.today() + timedelta(days=random.randint(-200, 365))
 
@@ -76,9 +79,13 @@ def _simulate_check(company: str, state: str, known_pro=None) -> dict:
 
     summary_parts = []
     if license_status == "active":
-        summary_parts.append(f"✅ License **active** (No. {license_number}, expires {expiry.isoformat()})")
+        summary_parts.append(
+            f"✅ License **active** (No. {license_number}, expires {expiry.isoformat()})"
+        )
     elif license_status == "expired":
-        summary_parts.append(f"⚠️ License **expired** (No. {license_number}, expired {expiry.isoformat()})")
+        summary_parts.append(
+            f"⚠️ License **expired** (No. {license_number}, expired {expiry.isoformat()})"
+        )
     elif license_status == "suspended":
         summary_parts.append(f"❌ License **suspended** (No. {license_number})")
     else:

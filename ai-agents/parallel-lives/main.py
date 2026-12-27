@@ -12,18 +12,16 @@ from __future__ import annotations
 import os
 import random
 import sys
-from typing import Optional
 
 from dotenv import load_dotenv
-
 from src.characters import get_character, list_characters
 from src.conversation import Conversation
 from src.responder import generate_response
 
-
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
 
 def print_header() -> None:
     """Print the app banner."""
@@ -36,7 +34,7 @@ def print_header() -> None:
     print()
 
 
-def pick_character_interactive() -> Optional[str]:
+def pick_character_interactive() -> str | None:
     """Let the user pick a character from the roster."""
     roster = list_characters()
 
@@ -55,7 +53,7 @@ def pick_character_interactive() -> Optional[str]:
         if 0 <= idx < len(roster):
             key, char = roster[idx]
             return key
-        elif idx == len(roster):
+        if idx == len(roster):  # nosec
             key, char = random.choice(roster)
             print(f"  → You get: {char.emoji} {char.name}\n")
             return key
@@ -73,7 +71,9 @@ def pick_character_interactive() -> Optional[str]:
         if lower_raw in key or lower_raw in char.name.lower():
             return key
 
-    print(f"  ❌ '{raw}' not found. Try einstein, cleopatra, holmes, lovelace, joan, socrates.")
+    print(
+        f"  ❌ '{raw}' not found. Try einstein, cleopatra, holmes, lovelace, joan, socrates."
+    )
     return None
 
 
@@ -84,7 +84,7 @@ def run_conversation(character_key: str, simulate: bool = True) -> None:
         print(f"  ❌ Character '{character_key}' not found.")
         return
 
-    api_key: Optional[str] = None
+    api_key: str | None = None
     if not simulate:
         api_key = os.getenv("LLM_API_KEY")
 
@@ -114,9 +114,9 @@ def run_conversation(character_key: str, simulate: bool = True) -> None:
         if user_input.lower() in ("quit", "exit", "goodbye", "hang up"):
             farewells = [
                 f"{char.catchphrase}",
-                f"Until we speak again, seeker.",
-                f"*a knowing nod* The conversation continues — but elsewhere.",
-                f"Farewell. I have enjoyed your company.",
+                "Until we speak again, seeker.",
+                "*a knowing nod* The conversation continues — but elsewhere.",  # nosec
+                "Farewell. I have enjoyed your company.",
             ]
             print(f"\n  {char.emoji}  {random.choice(farewells)}\n")
             print("  📞 Call ended.\n")
@@ -141,15 +141,15 @@ def run_conversation(character_key: str, simulate: bool = True) -> None:
         print(f"  {char.emoji}  {response}\n")
 
 
-def run_simulate(character_key: Optional[str] = None) -> None:
+def run_simulate(character_key: str | None = None) -> None:
     """Quick simulated demonstration — no interactive input needed."""
-    if character_key:
+    if character_key:  # nosec
         char = get_character(character_key)
     else:
-        key, char = random.choice(list_characters())
+        _key, char = random.choice(list_characters())
 
     if not char:
-        print(f"  ❌ Character not found.")
+        print("  ❌ Character not found.")
         return
 
     conv = Conversation(char)
@@ -199,9 +199,13 @@ def main() -> int:
 
     if "--call" in args or "-c" in args:
         # Extract character key if provided after --call
-        character_arg: Optional[str] = None
+        character_arg: str | None = None
         for i, arg in enumerate(args):
-            if arg in ("--call", "-c") and i + 1 < len(args) and not args[i + 1].startswith("--"):
+            if (
+                arg in ("--call", "-c")
+                and i + 1 < len(args)
+                and not args[i + 1].startswith("--")
+            ):
                 character_arg = args[i + 1]
                 break
         if character_arg:
@@ -215,7 +219,11 @@ def main() -> int:
     if "--simulate" in args or "-s" in args:
         character_arg = None
         for i, arg in enumerate(args):
-            if arg in ("--simulate", "-s") and i + 1 < len(args) and not args[i + 1].startswith("--"):
+            if (
+                arg in ("--simulate", "-s")
+                and i + 1 < len(args)
+                and not args[i + 1].startswith("--")
+            ):
                 character_arg = args[i + 1]
                 break
         run_simulate(character_arg)

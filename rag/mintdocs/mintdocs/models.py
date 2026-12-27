@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Optional
 
 
 @dataclass
@@ -69,11 +68,11 @@ class QueryResult:
             meta = chunk.metadata
             lines.append(
                 f"\n  {i}. {meta.company_name} {meta.filing_type} "
-                f"({meta.filing_date}), {chunk.section_header}"
+                f"({meta.filing_date}), {chunk.section_header}",
             )
             # Show a preview of the source text
             preview = chunk.section_text[:200].replace("\n", " ")
             if len(chunk.section_text) > 200:
                 preview += "..."
-            lines.append(f"     \"{preview}\"")
+            lines.append(f'     "{preview}"')
         return "\n".join(lines)

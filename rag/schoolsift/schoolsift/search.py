@@ -4,6 +4,7 @@ A 0.65/0.35 blend of cosine similarity over tf-idf vectors and BM25.
 Cosine prefers whole-phrase topical match; BM25 counters the length bias of
 raw tf-idf (short permission slips don't get drowned out).
 """
+
 from __future__ import annotations
 
 import math
@@ -23,8 +24,14 @@ def _cosine(qvec: dict[str, float], cvec: dict[str, float]) -> float:
     return dot / (qnorm * cnorm)
 
 
-def _bm25(qterms: set[str], counts: dict[str, int], doc_len: int,
-          avgdl: float, n: int, df: dict[str, int]) -> float:
+def _bm25(
+    qterms: set[str],
+    counts: dict[str, int],
+    doc_len: int,
+    avgdl: float,
+    n: int,
+    df: dict[str, int],
+) -> float:
     score = 0.0
     for t in qterms:
         tf = counts.get(t, 0)
@@ -55,18 +62,13 @@ def search(store, question: str, k: int = 5) -> list[dict]:
     if n == 0:
         return []
 
-    cosine_scores = [
-        _cosine(qvec, store.vectors[i]) for i in range(n)
-    ]
+    cosine_scores = [_cosine(qvec, store.vectors[i]) for i in range(n)]
     bm25_scores = [
         _bm25(qterms, store.counts[i], store.doc_lens[i], store.avgdl, n, store.df)
         for i in range(n)
     ]
     max_bm25 = max(bm25_scores) if bm25_scores else 0.0
-    if max_bm25 <= 0:
-        bm25_norm = [0.0] * n
-    else:
-        bm25_norm = [s / max_bm25 for s in bm25_scores]
+    bm25_norm = [0.0] * n if max_bm25 <= 0 else [s / max_bm25 for s in bm25_scores]
 
     ranked = [
         (COSINE_WEIGHT * cosine_scores[i] + BM25_WEIGHT * bm25_norm[i], i)
@@ -79,9 +81,11 @@ def search(store, question: str, k: int = 5) -> list[dict]:
         if blend <= 0.0:
             continue
         chunk = store.chunks[i]
-        hits.append({
-            "score": round(blend, 4),
-            "chunk": chunk,
-            "doc": store.docs[chunk["doc_id"]],
-        })
+        hits.append(
+            {
+                "score": round(blend, 4),
+                "chunk": chunk,
+                "doc": store.docs[chunk["doc_id"]],
+            }
+        )
     return hits

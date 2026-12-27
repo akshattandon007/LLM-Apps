@@ -6,8 +6,8 @@ import argparse
 import sys
 
 from . import __version__
+from .core import WMO_CODES, _wind_dir_label, fetch_report
 from .geo import geocode
-from .core import fetch_report, _wind_dir_label, WMO_CODES
 
 
 def _fmt_temp(t: float | None) -> str:
@@ -46,8 +46,12 @@ def main() -> None:
         description="Surf condition forecaster — wave height, swell period, wind data.",
         epilog="Powered by Open-Meteo Marine & Weather APIs (free, no key required).",
     )
-    parser.add_argument("place", nargs="*", help="Place name (e.g. 'Santa Cruz') or lat lon")
-    parser.add_argument("-d", "--days", type=int, default=5, help="Forecast days (default: 5)")
+    parser.add_argument(
+        "place", nargs="*", help="Place name (e.g. 'Santa Cruz') or lat lon"
+    )
+    parser.add_argument(
+        "-d", "--days", type=int, default=5, help="Forecast days (default: 5)"
+    )
     parser.add_argument("--no-weather", action="store_true", help="Skip weather data")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
     args = parser.parse_args()
@@ -72,8 +76,11 @@ def main() -> None:
             lon = float(parts[1])
             # Use a placeholder location
             from .models import Location
+
             location = Location(
-                name=f"{lat:.4f}°N, {lon:.4f}°E" if lon >= 0 else f"{lat:.4f}°N, {abs(lon):.4f}°W",
+                name=f"{lat:.4f}°N, {lon:.4f}°E"
+                if lon >= 0
+                else f"{lat:.4f}°N, {abs(lon):.4f}°W",
                 country="",
                 lat=lat,
                 lon=lon,
@@ -86,12 +93,21 @@ def main() -> None:
         # Geocode by place name
         location = geocode(place_input)
         if location is None:
-            print(f"Error: Could not find location '{place_input}'. Try a different name or use lat/lon.", file=sys.stderr)
+            print(
+                f"Error: Could not find location '{place_input}'. Try a different name or use lat/lon.",
+                file=sys.stderr,
+            )
             sys.exit(1)
 
     print(f"{'─' * 48}")
-    print(f"  SwellCast — {location.name}, {location.admin1}, {location.country}".rstrip(", "))
-    print(f"  {location.lat:.4f}°N, {abs(location.lon):.4f}°{'W' if location.lon < 0 else 'E'}")
+    print(
+        f"  SwellCast — {location.name}, {location.admin1}, {location.country}".rstrip(
+            ", "
+        )
+    )
+    print(
+        f"  {location.lat:.4f}°N, {abs(location.lon):.4f}°{'W' if location.lon < 0 else 'E'}"
+    )
     print(f"{'─' * 48}")
 
     report = fetch_report(location, days=args.days)
@@ -103,12 +119,16 @@ def main() -> None:
     for day in report.days:
         # Date header
         day_str = day.dt.strftime("%a %b %d")
-        print(f"\n  {day_str} — Surf Score {day.score:.0f}/10 {day.score_label.split()[-1]}")
+        print(
+            f"\n  {day_str} — Surf Score {day.score:.0f}/10 {day.score_label.split()[-1]}"
+        )
 
         # Wave info
         wave_info = f"  Waves: {_fmt_wave(day.wave_height_m)}"
         if day.wave_dir_deg is not None:
-            wave_info += f" from {_wind_dir_label(day.wave_dir_deg)} ({day.wave_dir_deg}°)"
+            wave_info += (
+                f" from {_wind_dir_label(day.wave_dir_deg)} ({day.wave_dir_deg}°)"
+            )
         if day.wave_period_s is not None:
             wave_info += f" · Period: {day.wave_period_s:.0f}s"
         print(wave_info)
@@ -117,7 +137,9 @@ def main() -> None:
         if day.swell_height_m is not None and day.swell_height_m > 0:
             swell_info = f"  Swell: {_fmt_wave(day.swell_height_m)}"
             if day.swell_dir_deg is not None:
-                swell_info += f" from {_wind_dir_label(day.swell_dir_deg)} ({day.swell_dir_deg}°)"
+                swell_info += (
+                    f" from {_wind_dir_label(day.swell_dir_deg)} ({day.swell_dir_deg}°)"
+                )
             if day.swell_period_s is not None:
                 swell_info += f" · Period: {day.swell_period_s:.0f}s"
             print(swell_info)
@@ -141,7 +163,7 @@ def main() -> None:
         # Conditions note
         print(f"  Conditions: {day.conditions_note}")
 
-    print("")
+    print()
 
 
 if __name__ == "__main__":

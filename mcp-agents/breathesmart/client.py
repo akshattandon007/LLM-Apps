@@ -1,5 +1,4 @@
-"""
-BreatheSmart CLI — test the MCP server by making direct API calls.
+"""BreatheSmart CLI — test the MCP server by making direct API calls.
 
 Usage:
     python3 client.py air-quality <latitude> <longitude>
@@ -8,8 +7,9 @@ Usage:
     python3 client.py summary <latitude> <longitude> [location_name]
 """
 
-import sys
 import json
+import sys
+
 import requests
 
 AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -31,17 +31,31 @@ def fetch_air_quality(lat, lon, current_params, hourly_params=None, forecast_day
 
 
 def cmd_air_quality(lat, lon):
-    data = fetch_air_quality(lat, lon, [
-        "us_aqi", "european_aqi", "pm2_5", "pm10",
-        "ozone", "nitrogen_dioxide", "sulphur_dioxide", "carbon_monoxide",
-    ])
+    data = fetch_air_quality(
+        lat,
+        lon,
+        [
+            "us_aqi",
+            "european_aqi",
+            "pm2_5",
+            "pm10",
+            "ozone",
+            "nitrogen_dioxide",
+            "sulphur_dioxide",
+            "carbon_monoxide",
+        ],
+    )
     print(json.dumps(data, indent=2))
 
 
 def cmd_pollen(lat, lon, days=1):
     pollen_params = [
-        "alder_pollen", "birch_pollen", "grass_pollen",
-        "mugwort_pollen", "olive_pollen", "ragweed_pollen",
+        "alder_pollen",
+        "birch_pollen",
+        "grass_pollen",
+        "mugwort_pollen",
+        "olive_pollen",
+        "ragweed_pollen",
     ]
     data = fetch_air_quality(lat, lon, pollen_params, pollen_params, days)
     print(json.dumps(data, indent=2))
@@ -53,13 +67,28 @@ def cmd_uv(lat, lon):
 
 
 def cmd_summary(lat, lon):
-    data = fetch_air_quality(lat, lon, [
-        "us_aqi", "european_aqi", "pm2_5", "pm10",
-        "ozone", "nitrogen_dioxide", "sulphur_dioxide", "carbon_monoxide",
-        "uv_index", "uv_index_clear_sky",
-        "grass_pollen", "birch_pollen", "alder_pollen",
-        "olive_pollen", "ragweed_pollen", "mugwort_pollen",
-    ])
+    data = fetch_air_quality(
+        lat,
+        lon,
+        [
+            "us_aqi",
+            "european_aqi",
+            "pm2_5",
+            "pm10",
+            "ozone",
+            "nitrogen_dioxide",
+            "sulphur_dioxide",
+            "carbon_monoxide",
+            "uv_index",
+            "uv_index_clear_sky",
+            "grass_pollen",
+            "birch_pollen",
+            "alder_pollen",
+            "olive_pollen",
+            "ragweed_pollen",
+            "mugwort_pollen",
+        ],
+    )
     current = data.get("current", {})
     print(f"Location: {lat}, {lon}")
     print(f"US AQI: {current.get('us_aqi', 'N/A')}")

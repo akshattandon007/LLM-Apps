@@ -5,12 +5,12 @@ Pull dimensions, colors, fonts, spacing, and effects from Figma's document JSON.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .models import DesignSpec
 
 
-def extract_specs(node: Dict[str, Any]) -> DesignSpec:
+def extract_specs(node: dict[str, Any]) -> DesignSpec:
     """Extract a structured design spec from a single Figma node.
 
     Walks fills, strokes, effects, style (typography), and layout constraints.
@@ -58,14 +58,14 @@ def extract_specs(node: Dict[str, Any]) -> DesignSpec:
 
 
 def extract_component_specs(
-    component: Dict[str, Any],
-) -> List[DesignSpec]:
+    component: dict[str, Any],
+) -> list[DesignSpec]:
     """Extract specs for a component and all of its variant children.
 
     Returns one spec per variant (or just the component itself if it has no
     variant properties).
     """
-    specs: List[DesignSpec] = []
+    specs: list[DesignSpec] = []
 
     # The component node itself
     component_node = component.get("node", component)
@@ -81,69 +81,66 @@ def extract_component_specs(
 
 def spec_to_markdown(spec: DesignSpec) -> str:
     """Render a DesignSpec as readable Markdown."""
-    lines: List[str] = []
-    lines.append(f"## {spec.node_name}")
-    lines.append(f"- **Node ID:** `{spec.node_id}`")
-    lines.append(f"- **Type:** {spec.node_type}")
+    lines: list[str] = []
+    lines.extend(
+        (
+            f"## {spec.node_name}",
+            f"- **Node ID:** `{spec.node_id}`",
+            f"- **Type:** {spec.node_type}",
+        )
+    )
 
     if spec.width is not None and spec.height is not None:
         lines.append(
-            f"- **Dimensions:** {spec.width:.0f} × {spec.height:.0f} px"
+            f"- **Dimensions:** {spec.width:.0f} × {spec.height:.0f} px",
         )
     if spec.opacity < 1.0:
         lines.append(f"- **Opacity:** {spec.opacity * 100:.0f}%")
 
     # Fills
     if spec.fills:
-        lines.append("")
-        lines.append("### Fills")
+        lines.extend(("", "### Fills"))
         for fill in spec.fills:
             color_str = _fill_color_str(fill)
             lines.append(f"- {fill.get('type', 'unknown')} {color_str}")
 
     # Strokes
     if spec.strokes:
-        lines.append("")
-        lines.append("### Strokes")
+        lines.extend(("", "### Strokes"))
         for stroke in spec.strokes:
             color_str = _fill_color_str(stroke)
             weight = stroke.get("weight", {})
             px = weight.get("thickness", "?")
             lines.append(
-                f"- {stroke.get('type', 'unknown')} {color_str}, "
-                f"weight: {px}px"
+                f"- {stroke.get('type', 'unknown')} {color_str}, weight: {px}px",
             )
 
     # Corner radius
     if spec.corner_radius is not None and spec.corner_radius > 0:
-        lines.append("")
-        lines.append(f"- **Corner radius:** {spec.corner_radius:.0f}px")
+        lines.extend(("", f"- **Corner radius:** {spec.corner_radius:.0f}px"))
 
     # Effects
     if spec.effects:
-        lines.append("")
-        lines.append("### Effects")
+        lines.extend(("", "### Effects"))
         for ef in spec.effects:
             lines.append(
                 f"- {ef.get('type', 'unknown')}: "
                 f"offset ({ef.get('offset', {}).get('x', 0)}, "
                 f"{ef.get('offset', {}).get('y', 0)}), "
                 f"radius {ef.get('radius', 0)}, "
-                f"{_fill_color_str(ef)}"
+                f"{_fill_color_str(ef)}",
             )
 
     # Typography
     if spec.typography:
-        lines.append("")
-        lines.append("### Typography")
+        lines.extend(("", "### Typography"))
         for t in spec.typography:
             for k, v in t.items():
                 lines.append(f"- **{k}:** {v}")
 
     # Children
     if spec.children:
-        lines.append("")
-        lines.append(f"### Children ({len(spec.children)})")
+        lines.extend(("", f"### Children ({len(spec.children)})"))
         for c in spec.children:
             vis = "visible" if c.get("visible", True) else "hidden"
             lines.append(f"- `{c['id']}` {c['name']} ({c['type']}, {vis})")
@@ -155,7 +152,7 @@ def spec_to_markdown(spec: DesignSpec) -> str:
 # ----------------------------------------------------------------- internal
 
 
-def _summarize_fills(fills: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _summarize_fills(fills: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Extract visible fill info for the spec summary."""
     result = []
     for f in fills:
@@ -166,14 +163,14 @@ def _summarize_fills(fills: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "type": f.get("type", ""),
                 "opacity": f.get("opacity", 1.0),
                 "color": f.get("color", {}),
-            }
+            },
         )
     return result
 
 
 def _summarize_strokes(
-    strokes: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+    strokes: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Extract visible stroke info for the spec summary."""
     result = []
     for s in strokes:
@@ -185,12 +182,12 @@ def _summarize_strokes(
                 "opacity": s.get("opacity", 1.0),
                 "color": s.get("color", {}),
                 "weight": s.get("weight", {}),
-            }
+            },
         )
     return result
 
 
-def _fill_color_str(fill: Dict[str, Any]) -> str:
+def _fill_color_str(fill: dict[str, Any]) -> str:
     """Return a readable color string from a fill/effect dict."""
     color = fill.get("color", {})
     if color:
@@ -205,8 +202,8 @@ def _fill_color_str(fill: Dict[str, Any]) -> str:
 
 
 def _summarize_effects(
-    effects: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+    effects: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Extract effect info for the spec summary."""
     result = []
     for ef in effects:
@@ -220,12 +217,12 @@ def _summarize_effects(
                 "spread": ef.get("spread", 0),
                 "color": ef.get("color", {}),
                 "opacity": ef.get("opacity", 1.0),
-            }
+            },
         )
     return result
 
 
-def _get_corner_radius(node: Dict[str, Any]) -> Optional[float]:
+def _get_corner_radius(node: dict[str, Any]) -> float | None:
     """Extract corner radius from a node, handling mixed radii."""
     cr = node.get("cornerRadius")
     if cr is not None and isinstance(cr, (int, float)):
@@ -244,8 +241,8 @@ def _get_corner_radius(node: Dict[str, Any]) -> Optional[float]:
 
 
 def _extract_typography(
-    style: Dict[str, Any],
-) -> List[Dict[str, str]]:
+    style: dict[str, Any],
+) -> list[dict[str, str]]:
     """Extract typography properties from a node's style dict."""
     if not style:
         return []
@@ -257,5 +254,5 @@ def _extract_typography(
             "line_height": f"{style.get('lineHeightPx', '?')}px",
             "letter_spacing": f"{style.get('letterSpacing', 0)}px",
             "text_align": style.get("textAlign", "left"),
-        }
+        },
     ]

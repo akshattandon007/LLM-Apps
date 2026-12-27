@@ -5,10 +5,9 @@ A CLI tool that interviews you about your reading habits, tastes, and goals,
 then recommends books you'll actually enjoy using an LLM via OpenRouter.
 """
 
+import json
 import os
 import sys
-import json
-from typing import Optional
 from dataclasses import dataclass, field
 
 import httpx
@@ -20,6 +19,7 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODEL = "openai/gpt-4o-mini"  # fast + cheap
 
 # ── Data types ──────────────────────────────────────────────────────────
+
 
 @dataclass
 class ReaderProfile:
@@ -33,6 +33,7 @@ class ReaderProfile:
     mood: str = ""
     dealbreakers: list[str] = field(default_factory=list)
 
+
 @dataclass
 class BookRec:
     title: str
@@ -42,12 +43,16 @@ class BookRec:
     perfect_for: str
     similar_to: str = ""
 
+
 # ── LLM caller ──────────────────────────────────────────────────────────
+
 
 def call_llm(system: str, user: str, temp: float = 0.7) -> str:
     """Call OpenRouter chat completion, return text."""
     if not OPENROUTER_KEY:
-        return "⚠️  OPENROUTER_API_KEY not set in environment. Please set it and try again."
+        return (
+            "⚠️  OPENROUTER_API_KEY not set in environment. Please set it and try again."
+        )
 
     headers = {
         "Authorization": f"Bearer {OPENROUTER_KEY}",
@@ -68,8 +73,9 @@ def call_llm(system: str, user: str, temp: float = 0.7) -> str:
         resp.raise_for_status()
         data = resp.json()
         return data["choices"][0]["message"]["content"]
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error talking to LLM: {e}"
+
 
 # ── Interview engine ────────────────────────────────────────────────────
 
@@ -111,7 +117,12 @@ QUESTIONS = [
     {
         "key": "preferred_length",
         "ask": "Book length preference?",
-        "choices": ["Quick read (< 300 pages)", "Medium (300–450)", "Epic (450+)", "No preference"],
+        "choices": [
+            "Quick read (< 300 pages)",
+            "Medium (300–450)",
+            "Epic (450+)",
+            "No preference",
+        ],
     },
     {
         "key": "mood",
@@ -131,6 +142,7 @@ QUESTIONS = [
         "hint": "e.g. animal death, sexual violence, slow pacing, unreliable narrator, love triangles",
     },
 ]
+
 
 def run_interview() -> ReaderProfile:
     """Interactive CLI interview. Returns a ReaderProfile."""
@@ -161,7 +173,13 @@ def run_interview() -> ReaderProfile:
         if not answer:
             answer = ""
 
-        if key in ("favorite_books", "disliked_books", "genres_liked", "recently_read", "dealbreakers"):
+        if key in (
+            "favorite_books",
+            "disliked_books",
+            "genres_liked",
+            "recently_read",
+            "dealbreakers",
+        ):
             setattr(profile, key, [s.strip() for s in answer.split(",") if s.strip()])
         else:
             setattr(profile, key, answer)
@@ -175,24 +193,23 @@ def run_interview() -> ReaderProfile:
 
 def build_recommendation_prompt(profile: ReaderProfile) -> tuple[str, str]:
     """Build the LLM system and user prompt from the reader profile."""
-
     favs = ", ".join(profile.favorite_books) or "None specified"
     dislikes = ", ".join(profile.disliked_books) or "None specified"
     genres = ", ".join(profile.genres_liked) or "Various"
     recent = ", ".join(profile.recently_read) or "Not specified"
     deal = ", ".join(profile.dealbreakers) if profile.dealbreakers else "None"
 
-    system = """You are an expert literary matchmaker — a combination of a passionate bookseller, a perceptive reading therapist, and a librarian who has read everything. Your job is to recommend books that feel PERSONALLY tailored to the reader.
+    system = """You are an expert literary matchmaker — a combination of a passionate bookseller, a perceptive reading therapist, and a librarian who has read everything. Your job is to recommend books that feel PERSONALLY tailored to the reader.  # noqa: E501
 
 Rules for recommendations:
 1. Recommend EXACTLY 5 books — no more, no less
 2. Every book must be a real, published book (never hallucinate titles)
 3. Mix reasonably well-known and slightly off-the-beaten-path
-4. Each recommendation MUST include: title, author, genre, a 2-3 sentence WHY this book fits the reader, and a "perfect for when you're in the mood for..." description
+4. Each recommendation MUST include: title, author, genre, a 2-3 sentence WHY this book fits the reader, and a "perfect for when you're in the mood for..." description  # noqa: E501
 5. Avoid books the reader has already read (check their favorites/recent list)
 6. Avoid dealbreakers
 7. Include at least one unexpected/stretch recommendation that still fits
-8. Format your response as a JSON array with these fields: title, author, genre, why, perfect_for, similar_to (a book they mentioned that this is similar to, or empty string)
+8. Format your response as a JSON array with these fields: title, author, genre, why, perfect_for, similar_to (a book they mentioned that this is similar to, or empty string)  # noqa: E501
 """
 
     user = f"""Here's the reader profile:
@@ -227,7 +244,8 @@ def parse_recommendations(raw: str) -> list[BookRec]:
     except json.JSONDecodeError:
         # Try to find a JSON array in the text
         import re
-        match = re.search(r'\[.*?\]', raw, re.DOTALL)
+
+        match = re.search(r"\[.*?\]", raw, re.DOTALL)
         if match:
             try:
                 data = json.loads(match.group())
@@ -239,14 +257,16 @@ def parse_recommendations(raw: str) -> list[BookRec]:
     recs = []
     for item in data:
         if isinstance(item, dict):
-            recs.append(BookRec(
-                title=item.get("title", "Unknown"),
-                author=item.get("author", "Unknown"),
-                why=item.get("why", ""),
-                genre=item.get("genre", ""),
-                perfect_for=item.get("perfect_for", ""),
-                similar_to=item.get("similar_to", ""),
-            ))
+            recs.append(
+                BookRec(
+                    title=item.get("title", "Unknown"),
+                    author=item.get("author", "Unknown"),
+                    why=item.get("why", ""),
+                    genre=item.get("genre", ""),
+                    perfect_for=item.get("perfect_for", ""),
+                    similar_to=item.get("similar_to", ""),
+                )
+            )
     return recs
 
 
@@ -273,11 +293,13 @@ def display_recommendations(recs: list[BookRec], name: str):
     print("  Happy reading! 📚")
 
 
-def save_recommendations(recs: list[BookRec], name: str, filepath: str = "bookmatch-recs.md"):
+def save_recommendations(
+    recs: list[BookRec], name: str, filepath: str = "bookmatch-recs.md"
+):
     """Save recommendations to a markdown file."""
-    with open(filepath, "w") as f:
+    with open(filepath, "w", encoding="utf-8") as f:
         f.write(f"# 📚 Book Recommendations for {name}\n\n")
-        f.write(f"Generated by **bookmatch** — your AI book matchmaker.\n\n")
+        f.write("Generated by **bookmatch** — your AI book matchmaker.\n\n")
         f.write("---\n\n")
         for i, rec in enumerate(recs, 1):
             f.write(f"## {i}. {rec.title}\n\n")
@@ -310,7 +332,7 @@ def main():
     system, user = build_recommendation_prompt(profile)
     raw_result = call_llm(system, user)
 
-    if raw_result.startswith("Error") or raw_result.startswith("⚠️"):
+    if raw_result.startswith(("Error", "⚠️")):
         print(raw_result)
         sys.exit(1)
 
@@ -318,7 +340,9 @@ def main():
     recs = parse_recommendations(raw_result)
 
     if not recs:
-        print("\nHmm, I got an unexpected response. Let me try with a simpler format...")
+        print(
+            "\nHmm, I got an unexpected response. Let me try with a simpler format..."
+        )
         system2 = "You recommend books. Respond with a JSON array of objects with fields: title, author, genre, why, perfect_for, similar_to. Valid JSON only, no extra text."
         raw2 = call_llm(system2, user)
         recs = parse_recommendations(raw2)

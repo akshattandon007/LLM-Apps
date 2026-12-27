@@ -4,16 +4,31 @@ from __future__ import annotations
 
 import datetime as _dt
 from dataclasses import asdict, dataclass, field
-from typing import Optional
 
 from .api import DayFacts, DayItem
 
 MONTH_NAMES = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ]
 WEEKDAY_NAMES = [
-    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
 ]
 
 THEMES = {
@@ -38,13 +53,13 @@ class FrontPage:
     headline: str
     dek: str
     twin_intro: str
-    lead: Optional[DayItem]
+    lead: DayItem | None
     events: list[DayItem] = field(default_factory=list)
     twins: list[DayItem] = field(default_factory=list)
     deaths: list[DayItem] = field(default_factory=list)
     holidays: list[str] = field(default_factory=list)
     source: str = "live"
-    focus_year: Optional[int] = None
+    focus_year: int | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -62,7 +77,7 @@ def _recency_bonus(year: int) -> float:
     return 0.0
 
 
-def _focus_bonus(year: int, focus_year: Optional[int]) -> float:
+def _focus_bonus(year: int, focus_year: int | None) -> float:
     if focus_year is None:
         return 0.0
     gap = abs(year - focus_year)
@@ -78,13 +93,21 @@ def _richness(item: DayItem) -> float:
 
 
 def rank_events(
-    events: list[DayItem], limit: int = 6, focus_year: Optional[int] = None
+    events: list[DayItem],
+    limit: int = 6,
+    focus_year: int | None = None,
 ) -> list[DayItem]:
     """Rank events: era affinity, then recency, then story richness."""
+
     def key(e: DayItem) -> tuple:
         if focus_year is not None:
             # "Front page of your era": events closest to the focus year first.
-            return (-abs(e.year - focus_year), _recency_bonus(e.year), e.year, _richness(e))
+            return (
+                -abs(e.year - focus_year),
+                _recency_bonus(e.year),
+                e.year,
+                _richness(e),
+            )
         return (0, _recency_bonus(e.year), e.year, _richness(e))
 
     scored = sorted(events, key=key, reverse=True)
@@ -93,9 +116,10 @@ def rank_events(
 
 def rank_births(births: list[DayItem], limit: int = 3) -> list[DayItem]:
     """Rank births: prefer relatable modern births, then famous older ones."""
+
     def key(b: DayItem) -> tuple:
         era = 20.0 if 1900 <= b.year <= 2026 else (6.0 if b.year < 1900 else 0.0)
-        return (era, b.year if b.year else 0, _richness(b))
+        return (era, b.year or 0, _richness(b))
 
     scored = sorted(births, key=key, reverse=True)
     return scored[:limit]
@@ -115,16 +139,16 @@ def build_front_page(
     month: int,
     day: int,
     theme: str = "morning",
-    enhancement: Optional[object] = None,
+    enhancement: object | None = None,
     events_limit: int = 6,
-    focus_year: Optional[int] = None,
+    focus_year: int | None = None,
 ) -> FrontPage:
     """Assemble a FrontPage from DayFacts plus optional LLM enhancement."""
     theme = theme if theme in THEMES else "morning"
     selected = facts.selected or []
     ranked = rank_events(facts.events, limit=events_limit, focus_year=focus_year)
 
-    lead: Optional[DayItem] = None
+    lead: DayItem | None = None
     if selected:
         lead = selected[0]
     elif ranked:
@@ -136,7 +160,8 @@ def build_front_page(
     events = [e for e in ranked if (e.year, e.text) != lead_key]
     if len(events) < 4 and len(facts.events) > len(events):
         rest = [
-            e for e in rank_events(facts.events, limit=20, focus_year=focus_year)
+            e
+            for e in rank_events(facts.events, limit=20, focus_year=focus_year)
             if (e.year, e.text) != lead_key and e not in events
         ]
         events.extend(rest[: 6 - len(events)])
@@ -149,9 +174,13 @@ def build_front_page(
     date_label = f"{weekday}, {MONTH_NAMES[month - 1]} {day}"
 
     if enhancement is not None:
-        headline = getattr(enhancement, "headline", "") or _fallback_headline(lead, month, day)
+        headline = getattr(enhancement, "headline", "") or _fallback_headline(
+            lead, month, day
+        )
         dek = getattr(enhancement, "dek", "") or _fallback_dek(month, day)
-        twin_intro = getattr(enhancement, "twin_intro", "") or _fallback_twin_intro(twins)
+        twin_intro = getattr(enhancement, "twin_intro", "") or _fallback_twin_intro(
+            twins
+        )
     else:
         headline = _fallback_headline(lead, month, day)
         dek = _fallback_dek(month, day)
@@ -177,7 +206,7 @@ def build_front_page(
     )
 
 
-def _fallback_headline(lead: Optional[DayItem], month: int, day: int) -> str:
+def _fallback_headline(lead: DayItem | None, month: int, day: int) -> str:
     if lead is None:
         return f"THE DAY THAT WAS: {month}/{day}"
     snippet = lead.text[:52].rstrip().upper()
@@ -202,6 +231,7 @@ def _fallback_twin_intro(twins: list[DayItem]) -> str:
 # ---------------------------------------------------------------------------
 # Rendering
 # ---------------------------------------------------------------------------
+
 
 def _wrap(text: str, width: int) -> list[str]:
     lines: list[str] = []
@@ -252,14 +282,17 @@ def render(page: FrontPage, width: int = 74) -> str:
 
     title = f"THE {accent} THEN {accent} PAPER"
     inner = width - 2
-    out.append("╔" + "═" * inner + "╗")
-    out.append("║" + _center(title, inner) + "║")
-    out.append("║" + _center(TAGLINE, inner) + "║")
-    out.append("║" + _center(f"{page.date_label} · {page.edition}", inner) + "║")
+    out.extend(
+        (
+            "╔" + "═" * inner + "╗",
+            "║" + _center(title, inner) + "║",
+            "║" + _center(TAGLINE, inner) + "║",
+            "║" + _center(f"{page.date_label} · {page.edition}", inner) + "║",
+        )
+    )
     if page.focus_year:
         out.append("║" + _center(f"Focus year: {page.focus_year}", inner) + "║")
-    out.append("╚" + "═" * inner + "╝")
-    out.append("")
+    out.extend(("╚" + "═" * inner + "╝", ""))
 
     # Headline + dek
     headline_lines = _wrap(page.headline.upper(), width - 8)
@@ -268,22 +301,18 @@ def render(page: FrontPage, width: int = 74) -> str:
     out.append("")
     for line in _wrap(page.dek, width - 10):
         out.append(_center(line, width))
-    out.append("")
-    out.append("─" * width)
-    out.append("")
+    out.extend(("", "─" * width, ""))
 
     # Lead story
     if page.lead is not None:
-        out.append(f"★ LEAD STORY — {page.lead.year or 'Year unknown'}")
-        out.append("")
+        out.extend((f"★ LEAD STORY — {page.lead.year or 'Year unknown'}", ""))
         for line in _wrap(page.lead.text, width - 4):
             out.append("   " + line)
         out.append("")
 
     # Born this day / birthday twins
     if page.twins:
-        out.append("★ BORN THIS DAY — your birthday twins")
-        out.append("")
+        out.extend(("★ BORN THIS DAY — your birthday twins", ""))
         for twin in page.twins:
             label = f"{twin.year}: " if twin.year else ""
             out.extend(_bullet(f"{label}{twin.text}", width))
@@ -291,8 +320,7 @@ def render(page: FrontPage, width: int = 74) -> str:
 
     # More events
     if page.events:
-        out.append("★ MORE FROM THE FRONT PAGE")
-        out.append("")
+        out.extend(("★ MORE FROM THE FRONT PAGE", ""))
         for ev in page.events:
             label = f"{ev.year}: " if ev.year else ""
             out.extend(_bullet(f"{label}{ev.text}", width))
@@ -300,8 +328,7 @@ def render(page: FrontPage, width: int = 74) -> str:
 
     # In memoriam
     if page.deaths:
-        out.append("★ IN MEMORIAM")
-        out.append("")
+        out.extend(("★ IN MEMORIAM", ""))
         for d in page.deaths:
             label = f"{d.year}: " if d.year else ""
             out.extend(_bullet(f"{label}{d.text}", width))
@@ -309,12 +336,18 @@ def render(page: FrontPage, width: int = 74) -> str:
 
     # Holidays
     if page.holidays:
-        out.append("★ ON THE CALENDAR")
-        out.append("")
+        out.extend(("★ ON THE CALENDAR", ""))
         for h in page.holidays:
             out.extend(_bullet(h, width))
         out.append("")
 
-    out.append("─" * width)
-    out.append(_center(f"SOURCE: Wikipedia On This Day ({page.source}) · Generated by ThenPaper", width))
+    out.extend(
+        (
+            "─" * width,
+            _center(
+                f"SOURCE: Wikipedia On This Day ({page.source}) · Generated by ThenPaper",
+                width,
+            ),
+        )
+    )
     return "\n".join(out)

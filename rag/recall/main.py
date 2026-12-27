@@ -13,11 +13,11 @@ from __future__ import annotations
 import os
 import shutil
 from pathlib import Path
+from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-
 from src.chunker import chunk_utterances
 from src.document_loader import load_transcript
 from src.embedder import embed_chunks
@@ -84,7 +84,7 @@ def health():
 
 
 @app.post("/api/upload", response_model=UploadResponse)
-async def upload_file(file: UploadFile = File(...)):
+async def upload_file(file: Annotated[UploadFile, File()]):
     """Upload a transcript file. Does NOT ingest it — call /api/ingest next."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="No filename provided")
@@ -105,7 +105,7 @@ async def upload_file(file: UploadFile = File(...)):
         dest = UPLOAD_DIR / f"{stem}_{counter}{dest.suffix}"
         counter += 1
 
-    with open(dest, "wb") as f:
+    with open(dest, "wb") as f:  # noqa: ASYNC230
         shutil.copyfileobj(file.file, f)
 
     pending_uploads.append(str(dest))
@@ -124,16 +124,14 @@ def ingest(file_path: str = ""):
 
     Args:
         file_path: Path to the file. If empty, ingests the oldest pending upload.
-    """
-    global vector_store
 
+    """
     if not file_path:
         if not pending_uploads:
             raise HTTPException(status_code=400, detail="No pending uploads")
         file_path = pending_uploads.pop(0)
-    else:
-        if file_path in pending_uploads:
-            pending_uploads.remove(file_path)
+    elif file_path in pending_uploads:
+        pending_uploads.remove(file_path)
 
     file_path = Path(file_path)
     if not file_path.exists():
@@ -142,7 +140,7 @@ def ingest(file_path: str = ""):
     # Parse
     try:
         utterances = load_transcript(file_path)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"Failed to parse: {e}")
 
     if not utterances:
@@ -163,12 +161,14 @@ def ingest(file_path: str = ""):
 
     vector_store.add_chunks(chunks, embeddings)
 
-    ingested_meetings.append({
-        "title": meeting_title,
-        "file": file_path.name,
-        "chunks": len(chunks),
-        "speakers": speakers,
-    })
+    ingested_meetings.append(
+        {
+            "title": meeting_title,
+            "file": file_path.name,
+            "chunks": len(chunks),
+            "speakers": speakers,
+        }
+    )
 
     _init_rag()
 
@@ -209,7 +209,7 @@ def query(request: QueryRequest):
     try:
         result = rag_components["answer"](request.question, top_k=request.top_k)
         return result
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Query failed: {e}")
 
 
@@ -220,6 +220,7 @@ def list_meetings():
 
 
 # ── Startup ingestion of sample data ──────────────────────────────────────
+
 
 @app.on_event("startup")
 def _ingest_sample_on_startup():
@@ -242,13 +243,15 @@ def _ingest_sample_on_startup():
             texts = [c.text for c in chunks]
             embeddings = embed_chunks(texts)
             vector_store.add_chunks(chunks, embeddings)
-            ingested_meetings.append({
-                "title": meeting_title,
-                "file": sf.name,
-                "chunks": len(chunks),
-                "speakers": speakers,
-            })
-        except Exception as e:
+            ingested_meetings.append(
+                {
+                    "title": meeting_title,
+                    "file": sf.name,
+                    "chunks": len(chunks),
+                    "speakers": speakers,
+                }
+            )
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"Warning: could not ingest {sf}: {e}")
 
     _init_rag()
@@ -260,4 +263,5 @@ def _ingest_sample_on_startup():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)  # nosec

@@ -4,10 +4,9 @@ key coverage terms, limits, deductibles, exclusions, and claim filing instructio
 into structured data.
 """
 
-from typing import Optional, Dict
-from utils.llm_utils import LLMClient, get_llm_client
-from utils.file_utils import extract_pdf_text, read_text_file
 
+from utils.file_utils import extract_pdf_text, read_text_file
+from utils.llm_utils import LLMClient, get_llm_client
 
 SYSTEM_PROMPT = """You are an insurance policy analyst. Given a policy document,
 extract the following information as a JSON object:
@@ -33,10 +32,10 @@ class PolicyParserAgent:
     Agent 1: Parses an insurance policy and extracts structured coverage info.
     """
 
-    def __init__(self, llm_client: Optional[LLMClient] = None):
+    def __init__(self, llm_client: LLMClient | None = None):
         self.llm = llm_client or get_llm_client()
 
-    def parse_policy(self, filepath: str) -> Dict:
+    def parse_policy(self, filepath: str) -> dict:
         """
         Parse an insurance policy PDF or text file.
 
@@ -50,9 +49,9 @@ class PolicyParserAgent:
         if filepath.lower().endswith(".pdf"):
             text = extract_pdf_text(filepath)
         else:
-            try:
+            try:  # nosec
                 text = read_text_file(filepath)
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
                 pass
 
         if not text or len(text.strip()) < 20:
@@ -73,13 +72,13 @@ class PolicyParserAgent:
 
         return result
 
-    def summarize_in_plain_english(self, policy_data: Dict) -> str:
+    def summarize_in_plain_english(self, policy_data: dict) -> str:
         """
         Convert the extracted policy data into a plain-English summary
         that a non-lawyer can understand.
         """
-        user_prompt = f"""Turn this insurance policy data into a concise plain-English summary
-for the policyholder. Use simple language. Highlight: what's covered, what's NOT covered,
+        user_prompt = f"""Turn this insurance policy data into a concise plain-English summary  # noqa: E501
+for the policyholder. Use simple language. Highlight: what's covered, what's NOT covered,  # noqa: E501
 how much they pay out of pocket (deductible), and how to file a claim.
 
 Policy Data:

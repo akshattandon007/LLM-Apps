@@ -4,7 +4,7 @@
 Usage:
     python main.py --pr-url https://github.com/user/repo/pull/42
     python main.py --pr-url https://github.com/user/repo/pull/42 --no-post
-    python main.py --pr-url https://github.com/user/repo/pull/42 --repo-path /path/to/repo
+    python main.py --pr-url https://github.com/user/repo/pull/42 --repo-path /path/to/repo  # noqa: E501
 """
 
 from __future__ import annotations
@@ -18,26 +18,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dotenv import load_dotenv
-
 from src.github_client import (
     fetch_pr_diff,
     fetch_pr_files,
     get_pr_info_from_url,
     parse_diff_to_filediffs,
     post_pr_comment,
-    post_review_comment,
 )
 from src.models import (
-    Issue,
     IssueSeverity,
     Patch,
-    PRInfo,
-    ReviewCategory,
     ReviewReport,
-    TestResult,
 )
 from src.patcher import (
-    apply_issue_fix,
     apply_patches,
     checkout_pr,
     clone_repo,
@@ -98,7 +91,10 @@ def run_pipeline(args: argparse.Namespace) -> ReviewReport:
     # 1. Parse the PR URL
     log(f"Parsing PR URL: {args.pr_url}", args.verbose)
     pr_info = get_pr_info_from_url(args.pr_url)
-    log(f"PR: {pr_info.repo_owner}/{pr_info.repo_name}#{pr_info.pr_number}", args.verbose)
+    log(
+        f"PR: {pr_info.repo_owner}/{pr_info.repo_name}#{pr_info.pr_number}",
+        args.verbose,
+    )
 
     # 2. Fetch the diff
     log("Fetching PR diff...", args.verbose)
@@ -130,7 +126,7 @@ def run_pipeline(args: argparse.Namespace) -> ReviewReport:
             # Checkout the PR branch
             checkout_pr(repo_dir, pr_info.pr_number)
             log(f"Cloned to {repo_dir}", args.verbose)
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             log(f"Failed to clone repo: {e}", args.verbose)
             log("Continuing with diff-only review...", args.verbose)
             repo_dir = ""
@@ -147,9 +143,12 @@ def run_pipeline(args: argparse.Namespace) -> ReviewReport:
             log(f"Iteration {iteration + 1}/{args.max_iterations}...", args.verbose)
 
             # Filter to issues that haven't been patched yet
-            unpatchable = [i for i in issues
-                           if i.severity in (IssueSeverity.critical, IssueSeverity.major)
-                           and i.status.value not in ("patched", "skipped")]
+            unpatchable = [
+                i
+                for i in issues
+                if i.severity in (IssueSeverity.critical, IssueSeverity.major)
+                and i.status.value not in ("patched", "skipped")
+            ]
 
             if not unpatchable:
                 log("No more issues to patch. Stopping iteration loop.", args.verbose)
@@ -175,12 +174,17 @@ def run_pipeline(args: argparse.Namespace) -> ReviewReport:
 
             # Apply patches
             applied_patches = apply_patches(
-                repo_dir, patches, {}
+                repo_dir,
+                patches,
+                {},
             )
             report.patches.extend(applied_patches)
 
             success_count = sum(1 for p in applied_patches if p.applied)
-            log(f"Applied {success_count}/{len(applied_patches)} patch(es)", args.verbose)
+            log(
+                f"Applied {success_count}/{len(applied_patches)} patch(es)",
+                args.verbose,
+            )
 
             if success_count == 0:
                 log("No patches applied. Stopping iteration.", args.verbose)
@@ -196,20 +200,21 @@ def run_pipeline(args: argparse.Namespace) -> ReviewReport:
                 report.test_results = test_result
                 report.iteration_count = iteration + 1
                 break
-            else:
-                log(f"Tests failed: {test_result.failed_count}/{test_result.total} failed ❌",
-                    args.verbose)
-                log(diagnose_test_failures(test_result), args.verbose)
-                report.test_results = test_result
+            log(
+                f"Tests failed: {test_result.failed_count}/{test_result.total} failed ❌",
+                args.verbose,
+            )
+            log(diagnose_test_failures(test_result), args.verbose)
+            report.test_results = test_result
 
-                # Rollback
-                if iteration < args.max_iterations - 1:
-                    log("Rolling back changes...", args.verbose)
-                    rollback_all(repo_dir)
-                    log("Rolled back. Re-analyzing...", args.verbose)
-                else:
-                    log("Max iterations reached. Stopping.", args.verbose)
-                    report.iteration_count = iteration + 1
+            # Rollback
+            if iteration < args.max_iterations - 1:
+                log("Rolling back changes...", args.verbose)
+                rollback_all(repo_dir)
+                log("Rolled back. Re-analyzing...", args.verbose)
+            else:
+                log("Max iterations reached. Stopping.", args.verbose)
+                report.iteration_count = iteration + 1
 
     # 6. Calculate confidence
     confidence = _calculate_confidence(report)
@@ -231,7 +236,8 @@ def _calculate_confidence(report: ReviewReport) -> float:
 
     # Reduce for unaddressed critical/major issues
     unaddressed = sum(
-        1 for i in report.issues
+        1
+        for i in report.issues
         if i.severity in (IssueSeverity.critical, IssueSeverity.major)
         and i.status.value not in ("patched", "skipped")
     )
@@ -256,7 +262,9 @@ def _generate_summary_text(report: ReviewReport) -> str:
     if not parts:
         parts.append(str(len(report.issues)))
 
-    return f"Found {', '.join(parts)} issue(s) across {len(report.files_changed)} file(s)."
+    return (
+        f"Found {', '.join(parts)} issue(s) across {len(report.files_changed)} file(s)."
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -285,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 post_pr_comment(report.pr_info, format_report(report))
                 log("Review posted successfully! ✅", args.verbose)
-            except Exception as e:
+            except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 log(f"Failed to post review: {e} ⚠️", args.verbose)
         elif args.no_post:
             log("Skipping GitHub post (--no-post flag)", args.verbose)
@@ -294,10 +302,11 @@ def main(argv: list[str] | None = None) -> int:
 
         return 0
 
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"Error: {e}", file=sys.stderr)
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return 1
 

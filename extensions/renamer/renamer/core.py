@@ -1,14 +1,10 @@
-"""
-Renamer core — handles renaming logic, pattern application, preview, and undo.
-"""
+"""Renamer core — handles renaming logic, pattern application, preview, and undo."""
 
 import json
 import os
 import re
-import shutil
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 MANIFEST_DIR = Path.home() / ".renamer"
 MANIFEST_FILE = MANIFEST_DIR / "manifest.json"
@@ -20,7 +16,7 @@ def _ensure_manifest() -> None:
         MANIFEST_FILE.write_text("[]")
 
 
-def _load_manifest() -> List[Dict]:
+def _load_manifest() -> list[dict]:
     _ensure_manifest()
     try:
         return json.loads(MANIFEST_FILE.read_text())
@@ -28,7 +24,7 @@ def _load_manifest() -> List[Dict]:
         return []
 
 
-def _save_manifest(entries: List[Dict]) -> None:
+def _save_manifest(entries: list[dict]) -> None:
     _ensure_manifest()
     MANIFEST_FILE.write_text(json.dumps(entries, indent=2))
 
@@ -37,9 +33,12 @@ def _save_manifest(entries: List[Dict]) -> None:
 
 
 def _apply_rename_rule(
-    original: str, pattern: str, replacement: str, counter: int
+    original: str,
+    pattern: str,
+    replacement: str,
+    counter: int,
 ) -> str:
-    """Apply a regex substitution with optional counter token support.
+    r"""Apply a regex substitution with optional counter token support.
 
     Applies substitution to the filename stem only (before the last dot)
     so patterns like ``\\w+`` don't accidentally match the extension.  # noqa: W605
@@ -58,13 +57,12 @@ def _apply_rename_rule(
     return new_stem + ext
 
 
-def _resolve_conflicts(pairs: List[Tuple[Path, str]]) -> List[Tuple[Path, Path]]:
-    """
-    Resolve naming conflicts by appending suffixes.
+def _resolve_conflicts(pairs: list[tuple[Path, str]]) -> list[tuple[Path, Path]]:
+    """Resolve naming conflicts by appending suffixes.
     Returns list of (source, destination) where source always wins.
     """
     resolved = []
-    used_names: Dict[str, int] = {}
+    used_names: dict[str, int] = {}
 
     for src, new_name in pairs:
         dest = src.parent / new_name
@@ -96,11 +94,10 @@ def preview(
     pattern: str,
     replacement: str,
     recursive: bool = False,
-    file_ext: Optional[str] = None,
+    file_ext: str | None = None,
     start_num: int = 1,
-) -> List[Tuple[Path, Path, bool]]:
-    """
-    Preview what would happen. Returns list of (source, destination, ok).
+) -> list[tuple[Path, Path, bool]]:
+    """Preview what would happen. Returns list of (source, destination, ok).
     ok=True means rename would proceed; ok=False means collision.
     """
     base = Path(directory).expanduser().resolve()
@@ -108,10 +105,7 @@ def preview(
         print(f"Error: {directory} is not a directory.", file=sys.stderr)
         sys.exit(1)
 
-    if recursive:
-        paths = sorted(base.rglob("*"))
-    else:
-        paths = sorted(base.iterdir())
+    paths = sorted(base.rglob("*")) if recursive else sorted(base.iterdir())
 
     # Filter to regular files and optionally by extension
     targets = [p for p in paths if p.is_file()]
@@ -119,7 +113,7 @@ def preview(
         ext = file_ext if file_ext.startswith(".") else f".{file_ext}"
         targets = [p for p in targets if p.suffix.lower() == ext.lower()]
 
-    pairs: List[Tuple[Path, str]] = []
+    pairs: list[tuple[Path, str]] = []
     counter = start_num
     for p in targets:
         new_name = _apply_rename_rule(p.name, pattern, replacement, counter)
@@ -130,7 +124,7 @@ def preview(
         counter += 1
 
     resolved = _resolve_conflicts(pairs)
-    results: List[Tuple[Path, Path, bool]] = []
+    results: list[tuple[Path, Path, bool]] = []
     for src, dest in resolved:
         collision = dest.exists() and src != dest
         results.append((src, dest, not collision))
@@ -143,12 +137,11 @@ def rename(
     pattern: str,
     replacement: str,
     recursive: bool = False,
-    file_ext: Optional[str] = None,
+    file_ext: str | None = None,
     start_num: int = 1,
     dry_run: bool = False,
-) -> List[Tuple[Path, Path, bool]]:
-    """
-    Execute renames. In dry_run mode, only show what would happen.
+) -> list[tuple[Path, Path, bool]]:
+    """Execute renames. In dry_run mode, only show what would happen.
     Returns list of (source, destination, success).
     """
     results = preview(directory, pattern, replacement, recursive, file_ext, start_num)
@@ -175,7 +168,7 @@ def rename(
         try:
             src.rename(dest)
             manifest_entry["changes"].append(
-                {"from": str(src), "to": str(dest)}
+                {"from": str(src), "to": str(dest)},
             )
             success_results.append((src, dest, True))
         except OSError as e:
@@ -237,6 +230,6 @@ def history(limit: int = 10) -> None:
         print(
             f"  [{entry['timestamp']}] "
             f"{entry['directory']} : "
-            f"\"{entry['pattern']}\" → \"{entry['replacement']}\" "
-            f"({count} file{'s' if count != 1 else ''})"
+            f'"{entry["pattern"]}" → "{entry["replacement"]}" '
+            f"({count} file{'s' if count != 1 else ''})",
         )

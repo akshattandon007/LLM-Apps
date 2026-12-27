@@ -1,10 +1,12 @@
 """Tests for the Strategy Agent."""
-import sys
+
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from debtslayer.models import Debt
 from debtslayer.agents.strategy_agent import StrategyAgent
+from debtslayer.models import Debt
 
 
 def test_avalanche_order():
@@ -59,7 +61,10 @@ def test_compare_strategies_avalanche_wins():
     ]
     comparison = agent.compare_strategies(debts, monthly_surplus=500)
     assert comparison["recommendation"] == "avalanche"
-    assert comparison["avalanche"]["total_interest"] <= comparison["snowball"]["total_interest"]  # avalanche never worse
+    assert (
+        comparison["avalanche"]["total_interest"]
+        <= comparison["snowball"]["total_interest"]
+    )  # avalanche never worse
 
 
 def test_compare_strategies_small_surplus():

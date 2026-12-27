@@ -1,5 +1,4 @@
-"""
-main.py
+"""main.py
 ───────
 Entry point for the API Documentation RAG Agent.
 
@@ -27,7 +26,6 @@ from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.rule import Rule
-from rich.text import Text
 
 # ── Load .env before importing project modules ────────────────────────────────
 load_dotenv()
@@ -36,16 +34,16 @@ load_dotenv()
 if not os.getenv("ANTHROPIC_API_KEY"):
     print(
         "\n[ERROR] ANTHROPIC_API_KEY is not set.\n"
-        "Copy .env.example → .env and add your key.\n"
+        "Copy .env.example → .env and add your key.\n",
     )
     sys.exit(1)
 
 # Add src/ to path
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from document_loader import load_documents_from_url   # noqa: E402
-from vector_store import build_vector_store, get_retriever  # noqa: E402
-from rag_chain import build_rag_chain                 # noqa: E402
+from document_loader import load_documents_from_url
+from rag_chain import build_rag_chain
+from vector_store import build_vector_store, get_retriever
 
 console = Console()
 
@@ -75,9 +73,10 @@ HELP_TEXT = """
 
 # ─── CLI args ─────────────────────────────────────────────────────────────────
 
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="API Documentation RAG Agent powered by Claude"
+        description="API Documentation RAG Agent powered by Claude",
     )
     p.add_argument(
         "--url",
@@ -112,6 +111,7 @@ def parse_args() -> argparse.Namespace:
 
 # ─── Core pipeline ────────────────────────────────────────────────────────────
 
+
 def load_and_index(
     url: str,
     crawl: bool,
@@ -140,6 +140,7 @@ def load_and_index(
 
 # ─── Interaction loop ─────────────────────────────────────────────────────────
 
+
 def prompt_for_url() -> str:
     """Interactively prompt the user for a documentation URL."""
     console.print(
@@ -148,23 +149,24 @@ def prompt_for_url() -> str:
             "[dim]Example: https://developers.facebook.com/docs/graph-api/[/dim]",
             title="📄 Load Documentation",
             border_style="cyan",
-        )
+        ),
     )
     while True:
         url = console.input("[bold cyan]Documentation URL:[/bold cyan] ").strip()
         if url.startswith(("http://", "https://")):
             return url
-        console.print("[red]Please enter a valid URL starting with http:// or https://[/red]")
+        console.print(
+            "[red]Please enter a valid URL starting with http:// or https://[/red]"
+        )
 
 
 def run_chat_loop(agent, last_sources: list) -> tuple:
-    """
-    Run one iteration of the Q&A loop.
+    """Run one iteration of the Q&A loop.
     Returns (should_reload_url, new_url_or_none).
     """
     console.print(
         f"\n[dim]Turn {agent.turn_count + 1} | "
-        "Type [cyan]/help[/cyan] for commands[/dim]"
+        "Type [cyan]/help[/cyan] for commands[/dim]",
     )
     user_input = console.input("[bold green]You:[/bold green] ").strip()
 
@@ -195,13 +197,13 @@ def run_chat_loop(agent, last_sources: list) -> tuple:
         return False, None
 
     if user_input.lower() == "/url":
-        return True, None   # signal caller to reload
+        return True, None  # signal caller to reload
 
     # ── Ask the RAG agent ──
     console.print("\n[dim]Retrieving context and generating answer…[/dim]")
     try:
         result = agent.ask(user_input)
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         console.print(f"[red]Error: {exc}[/red]")
         return False, None
 
@@ -213,7 +215,7 @@ def run_chat_loop(agent, last_sources: list) -> tuple:
     console.print("\n" + Rule("[bold blue]Claude[/bold blue]"))
     try:
         console.print(Markdown(answer))
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         console.print(answer)
 
     if sources:
@@ -226,6 +228,7 @@ def run_chat_loop(agent, last_sources: list) -> tuple:
 
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
+
 
 def main() -> None:
     args = parse_args()
@@ -240,7 +243,7 @@ def main() -> None:
             title="API RAG Agent",
             border_style="cyan",
             expand=False,
-        )
+        ),
     )
 
     url = args.url or prompt_for_url()
@@ -261,7 +264,7 @@ def main() -> None:
             "Ask any question about this API documentation below.",
             border_style="green",
             expand=False,
-        )
+        ),
     )
 
     while True:

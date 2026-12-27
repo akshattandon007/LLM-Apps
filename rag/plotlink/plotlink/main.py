@@ -1,16 +1,14 @@
 """PlotLink CLI — entry point with click commands."""
 
 import sys
-from typing import Optional
 
 import click
 
-from .models import Show, Episode
-from .fetcher import search_shows, get_episodes, get_show_by_id
+from .fetcher import get_episodes, search_shows
 from .indexer import MovieMemory
 
 # Global indexer instance
-_memory: Optional[MovieMemory] = None
+_memory: MovieMemory | None = None
 
 
 def get_memory() -> MovieMemory:
@@ -32,21 +30,26 @@ def cli():
 
 @cli.command()
 @click.argument("query", nargs=-1, required=True)
-@click.option("--pick", "-p", type=int, default=None,
-              help="Auto-pick the Nth search result (1-indexed) without interactive prompt")
+@click.option(
+    "--pick",
+    "-p",
+    type=int,
+    default=None,
+    help="Auto-pick the Nth search result (1-indexed) without interactive prompt",
+)
 def index(query, pick):
     """Index a TV show by name. Fetches all episodes and embeds them for search.
 
     Examples:
-
         plotlink index "The Office"
 
         plotlink index "Brooklyn Nine-Nine" --pick 1
 
         plotlink index office --pick 1
+
     """
     query_str = " ".join(query)
-    print(f"[*] Searching for \"{query_str}\"...")
+    print(f'[*] Searching for "{query_str}"...')
 
     shows = search_shows(query_str)
     if not shows:
@@ -69,7 +72,7 @@ def index(query, pick):
             print("[!] Invalid selection.")
             sys.exit(1)
 
-    print(f"\n[*] Fetching all episodes for \"{selected.name}\"...")
+    print(f'\n[*] Fetching all episodes for "{selected.name}"...')
     episodes = get_episodes(selected.id, selected.name)
 
     if not episodes:
@@ -80,29 +83,42 @@ def index(query, pick):
     memory = get_memory()
     count = memory.index_episodes(episodes)
 
-    print(f"[✓] Indexed {count} episodes from \"{selected.name}\".")
+    print(f'[✓] Indexed {count} episodes from "{selected.name}".')
     info = memory.show_info()
-    print(f"[i] Vector store now has {info['total_episodes']} episodes across {info['total_shows']} shows.")
+    print(
+        f"[i] Vector store now has {info['total_episodes']} episodes across {info['total_shows']} shows."
+    )
 
 
 @cli.command()
 @click.argument("description", nargs=-1, required=True)
-@click.option("--show", "-s", type=str, default=None,
-              help="Limit search to a specific show name (exact or partial match)")
-@click.option("--top", "-n", type=int, default=10,
-              help="Number of results to show (default: 10)")
-@click.option("--all-shows", "-a", is_flag=True, default=False,
-              help="Search across ALL indexed shows instead of default limited scope")
+@click.option(
+    "--show",
+    "-s",
+    type=str,
+    default=None,
+    help="Limit search to a specific show name (exact or partial match)",
+)
+@click.option(
+    "--top", "-n", type=int, default=10, help="Number of results to show (default: 10)"
+)
+@click.option(
+    "--all-shows",
+    "-a",
+    is_flag=True,
+    default=False,
+    help="Search across ALL indexed shows instead of default limited scope",
+)
 def find(description, show, top, all_shows):
     """Search for episodes by describing a scene.
 
     Examples:
-
         plotlink find "a character gets stuck in a freezer"
 
         plotlink find "wedding where cake gets dropped" -s "The Office"
 
         plotlink find "someone says thats what she said" -a
+
     """
     query = " ".join(description)
     memory = get_memory()
@@ -113,16 +129,22 @@ def find(description, show, top, all_shows):
         shows = memory.list_shows()
         matching = [s for s in shows if show.lower() in s["show_name"].lower()]
         if not matching:
-            print(f"[!] No indexed shows matching \"{show}\". Index it first: plotlink index \"{show}\"")
+            print(
+                f'[!] No indexed shows matching "{show}". Index it first: plotlink index "{show}"'
+            )
             print(f"[i] Indexed shows: {', '.join(s['show_name'] for s in shows)}")
             sys.exit(1)
         if len(matching) > 1:
-            print(f"[i] Multiple matches for \"{show}\", using first: {matching[0]['show_name']}")
+            print(
+                f'[i] Multiple matches for "{show}", using first: {matching[0]["show_name"]}'
+            )
         show_filter = matching[0]["show_id"]
 
-    print(f"[*] Searching for: \"{query}\"")
+    print(f'[*] Searching for: "{query}"')
     if show_filter:
-        show_name = [s["show_name"] for s in memory.list_shows() if s["show_id"] == show_filter][0]
+        show_name = next(
+            s["show_name"] for s in memory.list_shows() if s["show_id"] == show_filter
+        )
         print(f"[*] Within: {show_name}")
 
     results = memory.search(query, n_results=top, show_id=show_filter)
@@ -158,11 +180,13 @@ def list_shows():
     shows = memory.list_shows()
 
     if not shows:
-        print("[i] No shows indexed yet. Index one: plotlink index \"Show Name\"")
+        print('[i] No shows indexed yet. Index one: plotlink index "Show Name"')
         return
 
     info = memory.show_info()
-    print(f"\nIndexed Shows ({info['total_episodes']} episodes across {info['total_shows']} shows):\n")
+    print(
+        f"\nIndexed Shows ({info['total_episodes']} episodes across {info['total_shows']} shows):\n"
+    )
     for s in sorted(shows, key=lambda x: x["show_name"]):
         print(f"  • {s['show_name']} — {s['episode_count']} episodes")
     print()
@@ -178,12 +202,12 @@ def remove(show_name):
 
     matching = [s for s in shows if name.lower() in s["show_name"].lower()]
     if not matching:
-        print(f"[!] No indexed show matching \"{name}\".")
+        print(f'[!] No indexed show matching "{name}".')
         return
 
     for s in matching:
         count = memory.remove_show(s["show_id"])
-        print(f"[✓] Removed \"{s['show_name']}\" ({count} episodes).")
+        print(f'[✓] Removed "{s["show_name"]}" ({count} episodes).')
 
 
 @cli.command()
@@ -193,12 +217,12 @@ def info():
     info = memory.show_info()
     shows = memory.list_shows()
 
-    print(f"\nPlotLink Vector Store")
+    print("\nPlotLink Vector Store")
     print(f"  Episodes indexed: {info['total_episodes']}")
     print(f"  Shows indexed:    {info['total_shows']}")
     print(f"  Storage:          {memory.db_dir}")
     if shows:
-        print(f"\n  Shows:")
+        print("\n  Shows:")
         for s in sorted(shows, key=lambda x: x["show_name"]):
             print(f"    • {s['show_name']}")
     print()
@@ -216,14 +240,14 @@ def refresh():
 
     total = 0
     for s in shows:
-        print(f"[*] Refreshing \"{s['show_name']}\"...")
+        print(f'[*] Refreshing "{s["show_name"]}"...')
         episodes = get_episodes(s["show_id"], s["show_name"])
         if episodes:
             count = memory.index_episodes(episodes)
             total += count
             print(f"[✓] Indexed {count} episodes.")
         else:
-            print(f"[!] No episodes found for \"{s['show_name']}\".")
+            print(f'[!] No episodes found for "{s["show_name"]}".')
 
     print(f"\n[✓] Refresh complete. Indexed {total} episodes total.")
 

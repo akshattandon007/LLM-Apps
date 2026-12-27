@@ -16,7 +16,6 @@ import json
 import os
 import re
 import sys
-import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -35,10 +34,10 @@ def fetch_related_words(word: str, limit: int = 8) -> dict:
             lim = limit if key != "triggers" else 5
             url = f"{DATAMUSE_BASE}?{param}={urllib.parse.quote(word)}&max={lim}"
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:  # nosec
                 data = json.loads(resp.read().decode())
                 result[key] = [{"word": d["word"], "score": d.get("score", 0)} for d in data]
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             result[f"{key}_error"] = str(e)
 
     return result
@@ -60,10 +59,10 @@ def _fetch_sections(word: str) -> list:
     url = f"{WIKTIONARY_API}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec
             data = json.loads(resp.read().decode())
         return data.get("parse", {}).get("sections", [])
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
 
 
@@ -79,7 +78,7 @@ def _fetch_section_text(word: str, section_index: str) -> str:
     url = f"{WIKTIONARY_API}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec
             data = json.loads(resp.read().decode())
         html = data.get("parse", {}).get("text", {}).get("*", "")
         # Strip style/script blocks first (they crowd out real text)
@@ -89,7 +88,7 @@ def _fetch_section_text(word: str, section_index: str) -> str:
         clean = re.sub(r"<[^>]+>", " ", clean)
         clean = re.sub(r"\s+", " ", clean).strip()
         return clean[:2000]
-    except Exception:
+    except Exception:  # noqa: BLE001
         return ""
 
 
@@ -113,7 +112,7 @@ def fetch_etymology(word: str) -> dict:
     rest_url = f"https://en.wiktionary.org/api/rest_v1/page/definition/{urllib.parse.quote(word)}"
     try:
         req = urllib.request.Request(rest_url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec
             data = json.loads(resp.read().decode())
         if "en" in data:
             defs = []
@@ -122,7 +121,7 @@ def fetch_etymology(word: str) -> dict:
                 if d and d != "...":
                     defs.append(d)
             result["definitions"] = defs[:5]
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
 
     return result
@@ -177,10 +176,10 @@ def generate_narrative(word: str, etymology: dict, related: dict) -> str:
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:  # nosec
             data = json.loads(resp.read().decode())
             return data["choices"][0]["message"]["content"].strip()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return _fallback_narrative(word, etymology, related) + (
             f"\n\n[Note: LLM narrative unavailable ({e}). Showing raw data above.]"
         )
@@ -191,9 +190,7 @@ def _fallback_narrative(word: str, etymology: dict, related: dict) -> str:
     lines = [f"📖 Word: {word}", ""]
 
     if etymology.get("etymology"):
-        lines.append("── Origin ──")
-        lines.append(etymology["etymology"][:500])
-        lines.append("")
+        lines.extend(("── Origin ──", etymology["etymology"][:500], ""))
 
     if etymology.get("definitions"):
         lines.append("── Definitions ──")
@@ -202,18 +199,13 @@ def _fallback_narrative(word: str, etymology: dict, related: dict) -> str:
         lines.append("")
 
     if related.get("similar"):
-        lines.append("── Similar Words ──")
-        lines.append(", ".join(w["word"] for w in related["similar"][:8]))
-        lines.append("")
+        lines.extend(("── Similar Words ──", ", ".join(w["word"] for w in related["similar"][:8]), ""))
 
     if related.get("rhymes"):
-        lines.append("── Rhymes ──")
-        lines.append(", ".join(w["word"] for w in related["rhymes"][:8]))
-        lines.append("")
+        lines.extend(("── Rhymes ──", ", ".join(w["word"] for w in related["rhymes"][:8]), ""))
 
     if related.get("triggers"):
-        lines.append("── Associated Words ──")
-        lines.append(", ".join(w["word"] for w in related["triggers"][:5]))
+        lines.extend(("── Associated Words ──", ", ".join(w["word"] for w in related["triggers"][:5])))
 
     return "\n".join(lines)
 
@@ -224,10 +216,10 @@ def format_output(word: str, etymology: dict, related: dict, narrative: str) -> 
     """Format the final output for display."""
     sep = "─" * 48
     lines = [
-        f"  ╔══════════════════════════════════════════════╗",
-        f"  ║           📖  e t y m o l o g                ║",
-        f"  ║     The Word Journey Explorer                ║",
-        f"  ╚══════════════════════════════════════════════╝",
+        "  ╔══════════════════════════════════════════════╗",
+        "  ║           📖  e t y m o l o g                ║",
+        "  ║     The Word Journey Explorer                ║",
+        "  ╚══════════════════════════════════════════════╝",
         "",
         f"  ✦  {word.upper()}",
         sep,

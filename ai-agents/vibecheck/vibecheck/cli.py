@@ -1,12 +1,11 @@
-"""
-VibeCheck — Command-line interface.
+"""VibeCheck — Command-line interface.
 
 Provides interactive and single-shot modes for analyzing text tone.
 """
 
 import argparse
-import sys
 import os
+import sys
 
 from . import __version__
 from .analyzer import analyze_text, compare_texts, setup_config
@@ -27,22 +26,22 @@ def _print_analysis(result, label="Analysis"):
     print(f"  Detected Mood:   {result.detected_mood}")
 
     if result.emotional_subtext:
-        print(f"\n  🎭 Emotional Subtext:")
+        print("\n  🎭 Emotional Subtext:")
         for s in result.emotional_subtext:
             print(f"     • {s}")
 
     if result.key_strengths:
-        print(f"\n  ✅ Key Strengths:")
+        print("\n  ✅ Key Strengths:")
         for s in result.key_strengths:
             print(f"     • {s}")
 
     if result.potential_misinterpretations:
-        print(f"\n  ⚠️  Potential Misinterpretations:")
+        print("\n  ⚠️  Potential Misinterpretations:")
         for m in result.potential_misinterpretations:
             print(f"     • {m}")
 
     if result.rewrite_suggestions:
-        print(f"\n  💡 Rewrite Suggestions:")
+        print("\n  💡 Rewrite Suggestions:")
         for s in result.rewrite_suggestions:
             print(f"     • {s}")
 
@@ -58,12 +57,12 @@ def _print_comparison(result):
     print(f"  Rewritten Tone: {result.rewritten.overall_tone}")
 
     if result.differences:
-        print(f"\n  🔄 Key Differences:")
+        print("\n  🔄 Key Differences:")
         for d in result.differences:
             print(f"     • {d}")
 
     if result.improvement_areas:
-        print(f"\n  📈 Improvement Areas:")
+        print("\n  📈 Improvement Areas:")
         for a in result.improvement_areas:
             print(f"     • {a}")
 
@@ -78,11 +77,11 @@ def _print_comparison(result):
 
 def _interactive_mode(args):
     """Run interactive analysis session."""
-    print(f"\n  ╔══════════════════════════════════════╗")
+    print("\n  ╔══════════════════════════════════════╗")
     print(f"  ║      VibeCheck — Tone Analyzer v{__version__}     ║")
-    print(f"  ╚══════════════════════════════════════╝")
-    print(f"  Paste text to analyze. Type 'quit' to exit.")
-    print(f"  Commands: /compare <text> to compare, /file <path>\n")
+    print("  ╚══════════════════════════════════════╝")
+    print("  Paste text to analyze. Type 'quit' to exit.")
+    print("  Commands: /compare <text> to compare, /file <path>\n")
 
     while True:
         try:
@@ -101,7 +100,7 @@ def _interactive_mode(args):
             if not os.path.exists(filepath):
                 print(f"  ✗ File not found: {filepath}")
                 continue
-            with open(filepath) as f:
+            with open(filepath, encoding="utf-8") as f:
                 text = f.read()
             print(f"  ✓ Read {len(text)} chars from {filepath}")
             result = analyze_text(text)
@@ -136,7 +135,7 @@ def _single_shot_mode(args):
         if not os.path.exists(filepath):
             print(f"✗ File not found: {filepath}", file=sys.stderr)
             sys.exit(1)
-        with open(filepath) as f:
+        with open(filepath, encoding="utf-8") as f:
             text = f.read()
     elif not sys.stdin.isatty():
         text = sys.stdin.read().strip()
@@ -148,7 +147,10 @@ def _single_shot_mode(args):
     if args.compare:
         parts = text.split("|||")
         if len(parts) < 2:
-            print("✗ For comparison, separate original and rewritten with '|||'", file=sys.stderr)
+            print(
+                "✗ For comparison, separate original and rewritten with '|||'",
+                file=sys.stderr,
+            )
             sys.exit(1)
         result = compare_texts(parts[0].strip(), parts[1].strip())
         _print_comparison(result)
@@ -162,13 +164,20 @@ def main():
         prog="vibecheck",
         description="Analyze any text for tone, subtext, and communication style.",
     )
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     parser.add_argument("--text", "-t", help="Text to analyze (inline)")
     parser.add_argument("--file", "-f", help="Path to a file containing text")
-    parser.add_argument("--compare", "-c", action="store_true",
-                        help="Compare original vs rewritten (separate with |||)")
-    parser.add_argument("--interactive", "-i", action="store_true",
-                        help="Start interactive mode")
+    parser.add_argument(
+        "--compare",
+        "-c",
+        action="store_true",
+        help="Compare original vs rewritten (separate with |||)",
+    )
+    parser.add_argument(
+        "--interactive", "-i", action="store_true", help="Start interactive mode"
+    )
     parser.add_argument("--setup", help="Save OpenRouter API key for future use")
 
     args = parser.parse_args()
@@ -178,7 +187,9 @@ def main():
         print(f"✓ API key saved to {path}")
         return
 
-    if args.interactive or not (args.text or args.file or not sys.stdin.isatty() or args.compare):
+    if args.interactive or not (
+        args.text or args.file or not sys.stdin.isatty() or args.compare
+    ):
         _interactive_mode(args)
     else:
         _single_shot_mode(args)

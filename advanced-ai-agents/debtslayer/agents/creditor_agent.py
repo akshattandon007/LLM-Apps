@@ -1,5 +1,7 @@
 """Agent: Creditor Agent — tracks and manages individual debt accounts."""
+
 from __future__ import annotations
+
 from ..models import Debt
 
 
@@ -9,7 +11,9 @@ class CreditorAgent:
     def __init__(self):
         self.debts: list[Debt] = []
 
-    def add_debt(self, label: str, balance: float, apr: float, min_payment: float) -> Debt:
+    def add_debt(
+        self, label: str, balance: float, apr: float, min_payment: float
+    ) -> Debt:
         """Add a single debt account."""
         debt = Debt(label=label, balance=balance, apr=apr, min_payment=min_payment)
         self.debts.append(debt)
@@ -33,7 +37,7 @@ class CreditorAgent:
         for i, d in enumerate(self.debts, 1):
             lines.append(
                 f"{i}. {d.label:15s}  ${d.balance:>8,.2f} @ {d.apr:.2f}%  "
-                f"(min ${d.min_payment:.2f}/mo)"
+                f"(min ${d.min_payment:.2f}/mo)",
             )
         return lines
 

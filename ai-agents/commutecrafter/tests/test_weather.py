@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from commutecrafter.weather import (
     describe_code,
     is_cold,

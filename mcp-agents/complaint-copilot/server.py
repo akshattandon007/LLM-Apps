@@ -19,13 +19,12 @@ if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
 from mcp.server.fastmcp import FastMCP
-
-from src.models import Country, IssueType
 from src.drafter import draft_complaint as _draft
+from src.escalation import escalate_to_regulator as _escalate
+from src.models import Country, IssueType
 from src.ombudsman import find_ombudsman as _find_ombudsman
 from src.rights import get_rights
 from src.tracker import track_complaint as _track
-from src.escalation import escalate_to_regulator as _escalate
 
 # ---------------------------------------------------------------------------
 # Server setup
@@ -65,10 +64,14 @@ def _format_ombudsman_list(company: str, issue_type: IssueType) -> str:
         "",
     ]
     for i, info in enumerate(results, 1):
-        lines.append(f"{i}. {info.name}")
-        lines.append(f"   URL: {info.url}")
-        lines.append(f"   Jurisdiction: {info.jurisdiction}")
-        lines.append(f"   Eligibility: {info.eligibility}")
+        lines.extend(
+            (
+                f"{i}. {info.name}",
+                f"   URL: {info.url}",
+                f"   Jurisdiction: {info.jurisdiction}",
+                f"   Eligibility: {info.eligibility}",
+            )
+        )
         if info.notes:
             lines.append(f"   Notes: {info.notes}")
         lines.append("")
@@ -103,6 +106,7 @@ def draft_complaint(
 
     Returns:
         A complete formal complaint letter as a string.
+
     """
     it = _resolve_issue_type(issue_type)
     ct = _resolve_country(country)
@@ -128,14 +132,12 @@ def find_ombudsman(company: str, issue_type: str) -> str:
 
     Returns:
         Formatted list of ombudsmen/regulators with URLs and eligibility info.
+
     """
     it = _resolve_issue_type(issue_type)
     if it is None:
         supported = ", ".join(m.value for m in IssueType)
-        return (
-            f"Unknown issue type: '{issue_type}'.\n"
-            f"Supported types: {supported}"
-        )
+        return f"Unknown issue type: '{issue_type}'.\nSupported types: {supported}"
     return _format_ombudsman_list(company, it)
 
 
@@ -151,22 +153,17 @@ def statutory_rights(issue_type: str, country: str) -> str:
 
     Returns:
         Consumer rights information including legal references and deadlines.
+
     """
     it = _resolve_issue_type(issue_type)
     ct = _resolve_country(country)
 
     if it is None:
         supported = ", ".join(m.value for m in IssueType)
-        return (
-            f"Unknown issue type: '{issue_type}'.\n"
-            f"Supported types: {supported}"
-        )
+        return f"Unknown issue type: '{issue_type}'.\nSupported types: {supported}"
     if ct is None:
         supported = ", ".join(m.value for m in Country)
-        return (
-            f"Unknown country: '{country}'.\n"
-            f"Supported countries: {supported}"
-        )
+        return f"Unknown country: '{country}'.\nSupported countries: {supported}"
 
     right = get_rights(it, ct)
     if right is None:
@@ -176,7 +173,7 @@ def statutory_rights(issue_type: str, country: str) -> str:
         )
 
     return f"""\
-Statutory Rights — {it.value.replace('_', ' ').title()} ({country.upper()})
+Statutory Rights — {it.value.replace("_", " ").title()} ({country.upper()})
 
 Right: {right.right}
 
@@ -202,6 +199,7 @@ def track_complaint(company: str, reference: str | None = None) -> str:
 
     Returns:
         Current status or tracking template with next steps.
+
     """
     return _track(company=company, reference=reference)
 
@@ -217,6 +215,7 @@ def escalate_to_regulator(company: str, ombudsman: str, case_summary: str) -> st
 
     Returns:
         A formal referral letter as a string.
+
     """
     # Try to find matching ombudsman info for reference details
     results = _find_ombudsman(company, IssueType.CONTRACT_DISPUTE)
@@ -233,6 +232,7 @@ def escalate_to_regulator(company: str, ombudsman: str, case_summary: str) -> st
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     """Run the MCP server via stdio transport (for MCP hosts)."""

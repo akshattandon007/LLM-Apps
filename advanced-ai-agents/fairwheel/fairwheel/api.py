@@ -25,9 +25,13 @@ def set_client(client: httpx.Client | None) -> None:
     _client = client
 
 
-def get_json(url: str, params: dict | None = None, timeout: float = DEFAULT_TIMEOUT) -> dict:
+def get_json(
+    url: str, params: dict | None = None, timeout: float = DEFAULT_TIMEOUT
+) -> dict:
     """GET a URL and return parsed JSON, raising HTTPError on failure."""
-    client = _client or httpx.Client(timeout=timeout, headers={"User-Agent": USER_AGENT})
+    client = _client or httpx.Client(
+        timeout=timeout, headers={"User-Agent": USER_AGENT}
+    )
     try:
         resp = client.get(url, params=params)
         if resp.status_code != 200:
@@ -43,9 +47,13 @@ def get_json(url: str, params: dict | None = None, timeout: float = DEFAULT_TIME
             client.close()
 
 
-def get_text(url: str, params: dict | None = None, timeout: float = DEFAULT_TIMEOUT) -> str:
+def get_text(
+    url: str, params: dict | None = None, timeout: float = DEFAULT_TIMEOUT
+) -> str:
     """GET a URL and return raw text (for XML endpoints), raising HTTPError."""
-    client = _client or httpx.Client(timeout=timeout, headers={"User-Agent": USER_AGENT})
+    client = _client or httpx.Client(
+        timeout=timeout, headers={"User-Agent": USER_AGENT}
+    )
     try:
         resp = client.get(url, params=params)
         if resp.status_code != 200:

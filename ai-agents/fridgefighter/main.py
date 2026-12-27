@@ -30,12 +30,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import sys
 from datetime import date
 
 from src import models
 from src.challenges import generate
-from src.item_db import add, expire_soon, list_items, load, remove
+from src.item_db import expire_soon, list_items, load, remove
 from src.scoring import record_use, summarize
 from src.vision import scan
 
@@ -51,14 +50,16 @@ def cmd_scan(args):
     print(f"\n  Fridge scan complete — {len(items)} items detected.\n")
     for it in items:
         days_left = (it.expiry_date - now).days
-        expiry_str = f"{it.expiry_date} ({days_left} day{'s' if days_left != 1 else ''} left)"
+        expiry_str = (
+            f"{it.expiry_date} ({days_left} day{'s' if days_left != 1 else ''} left)"
+        )
         if days_left <= 0:
             expiry_str = f"{it.expiry_date} (⚠️  EXPIRED!)"
         elif days_left <= 2:
             expiry_str = f"{it.expiry_date} (🔥 expiring soon!)"
         print(
             f"    [{it.id}] {it.name:30s}  {it.quantity:3d} {it.unit:8s}"
-            f"  ({it.category:12s})  {expiry_str}"
+            f"  ({it.category:12s})  {expiry_str}",
         )
 
     if expiring:
@@ -78,7 +79,9 @@ def cmd_challenges(args):
     challenges = generate(seed=args.seed)
     print(f"\n  🎯  Today's Challenges ({len(challenges)})\n")
     for c in challenges:
-        count_str = f" ({c.criteria.get('count', '?')} items)" if "count" in c.criteria else ""
+        count_str = (
+            f" ({c.criteria.get('count', '?')} items)" if "count" in c.criteria else ""
+        )
         print(f"    [{c.id}] {c.title}{count_str}")
         print(f"           {c.description}")
         print(f"           🏅  {c.points} points")
@@ -103,7 +106,9 @@ def cmd_use(args):
             print(f"  ✗  Item '{item_id}' not found in fridge.")
         else:
             used_items.append(it)
-            print(f"  ✓  Used: {it.name} ({it.quantity} {it.unit}) — saved from waste! 🎉")
+            print(
+                f"  ✓  Used: {it.name} ({it.quantity} {it.unit}) — saved from waste! 🎉"
+            )
 
     if not used_items:
         return
@@ -122,7 +127,7 @@ def cmd_use(args):
     print(f"  🔥  Current streak: {updated_profile.current_streak} day(s)")
 
     if new_badges:
-        print(f"\n  🏅  NEW BADGES EARNED:")
+        print("\n  🏅  NEW BADGES EARNED:")
         for badge in new_badges:
             print(f"     {badge.icon}  {badge.name} — {badge.description}")
 
@@ -135,7 +140,7 @@ def cmd_status(_args=None):
     profile = models.UserProfile()
     # In real app, load persisted profile; for now show empty default with message
     items = list_items()
-    print(f"\n  📋  Fridge Status\n")
+    print("\n  📋  Fridge Status\n")
     print(f"  Items in inventory: {len(items)}")
     if items:
         now = date.today()
@@ -166,7 +171,7 @@ def cmd_demo(args):
     # Step 2: Challenges
     print("\n" + "─" * 60)
     print("🎯  2. Generating challenges...")
-    challenges = cmd_challenges(args)
+    cmd_challenges(args)
 
     # Step 3: Use some items
     print("\n" + "─" * 60)
@@ -192,19 +197,24 @@ def cmd_demo(args):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="FridgeFighter — gamified fridge food tracker"
+        description="FridgeFighter — gamified fridge food tracker",
     )
     parser.add_argument(
-        "--simulate", action="store_true",
-        help="Run a full simulation (scan → challenges → use → status)"
+        "--simulate",
+        action="store_true",
+        help="Run a full simulation (scan → challenges → use → status)",
     )
     parser.add_argument(
-        "--seed", type=int, default=None,
-        help="Random seed for reproducible output"
+        "--seed",
+        type=int,
+        default=None,
+        help="Random seed for reproducible output",
     )
     parser.add_argument(
-        "--count", type=int, default=8,
-        help="Number of items to detect during scan (default: 8)"
+        "--count",
+        type=int,
+        default=8,
+        help="Number of items to detect during scan (default: 8)",
     )
 
     subparsers = parser.add_subparsers(dest="command")
@@ -212,11 +222,11 @@ def main():
     scan_parser = subparsers.add_parser("scan", help="Scan fridge and detect items")
     scan_parser.add_argument("--count", type=int, default=8)
 
-    challenges_parser = subparsers.add_parser("challenges", help="Generate daily challenges")
+    subparsers.add_parser("challenges", help="Generate daily challenges")
     use_parser = subparsers.add_parser("use", help="Record used items")
     use_parser.add_argument("item_ids", nargs="+", metavar="item-id")
 
-    status_parser = subparsers.add_parser("status", help="Show profile and fridge status")
+    subparsers.add_parser("status", help="Show profile and fridge status")
 
     args = parser.parse_args()
 

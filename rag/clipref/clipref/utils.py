@@ -2,27 +2,25 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import os
-import re
-import time
-import datetime
 from pathlib import Path
 
 from clipref.models import (
-    _DEFAULT_EMBEDDING_MODEL,
-    _DEFAULT_BASE_URL,
-    _DEFAULT_CHUNK_SIZE,
-    _DEFAULT_CHUNK_OVERLAP,
-    _DEFAULT_TOP_K,
-    _DEFAULT_LLM_MODEL,
     _COLLECTION_NAME,
+    _DEFAULT_BASE_URL,
+    _DEFAULT_CHUNK_OVERLAP,
+    _DEFAULT_CHUNK_SIZE,
+    _DEFAULT_EMBEDDING_MODEL,
+    _DEFAULT_LLM_MODEL,
+    _DEFAULT_TOP_K,
 )
-
 
 # ---------------------------------------------------------------------------
 # Configuration helpers
 # ---------------------------------------------------------------------------
+
 
 def get_env(key: str, default: str = "") -> str:
     """Read an env var, falling back to a .clipref.env file."""
@@ -118,6 +116,7 @@ def get_embedding_model(model_name: str | None = None):
 # File hashing
 # ---------------------------------------------------------------------------
 
+
 def hash_file(path: Path) -> str:
     """SHA-256 of a file's content."""
     h = hashlib.sha256()
@@ -147,17 +146,52 @@ def chunk_id(source_path: Path, chunk_index: int, file_hash: str) -> str:
 # File reading
 # ---------------------------------------------------------------------------
 
-_BINARY_EXTENSIONS = frozenset({
-    ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".svg",
-    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
-    ".zip", ".gz", ".tar", ".7z", ".rar",
-    ".mp3", ".wav", ".ogg", ".flac",
-    ".mp4", ".avi", ".mov", ".mkv",
-    ".exe", ".bin", ".dll", ".so", ".dylib",
-    ".o", ".a", ".lib",
-    ".pyc", ".pyd", ".egg", ".whl",
-    ".db", ".sqlite", ".sqlite3",
-})
+_BINARY_EXTENSIONS = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".bmp",
+        ".ico",
+        ".svg",
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".xls",
+        ".xlsx",
+        ".ppt",
+        ".pptx",
+        ".zip",
+        ".gz",
+        ".tar",
+        ".7z",
+        ".rar",
+        ".mp3",
+        ".wav",
+        ".ogg",
+        ".flac",
+        ".mp4",
+        ".avi",
+        ".mov",
+        ".mkv",
+        ".exe",
+        ".bin",
+        ".dll",
+        ".so",
+        ".dylib",
+        ".o",
+        ".a",
+        ".lib",
+        ".pyc",
+        ".pyd",
+        ".egg",
+        ".whl",
+        ".db",
+        ".sqlite",
+        ".sqlite3",
+    }
+)
 
 
 def is_binary(path: Path) -> bool:
@@ -198,14 +232,16 @@ def _binary_score(text: str) -> float:
 # Timestamp
 # ---------------------------------------------------------------------------
 
+
 def now_iso() -> str:
     """Return current UTC time as ISO-8601 string."""
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return datetime.datetime.now(datetime.UTC).isoformat()
 
 
 # ---------------------------------------------------------------------------
 # Text chunking
 # ---------------------------------------------------------------------------
+
 
 def chunk_text(
     text: str,
@@ -238,10 +274,7 @@ def chunk_text(
                 # Current buffer is full; yield it
                 yield _make_chunk(current, source_path, file_hash, filename, idx, now)
                 idx += 1
-                if ov > 0 and len(current) > ov:
-                    current = current[-ov:]
-                else:
-                    current = ""
+                current = current[-ov:] if ov > 0 and len(current) > ov else ""
                 room = chunk_sz - len(current)
             # Take as much of the line as fits
             if room > 0 and line:

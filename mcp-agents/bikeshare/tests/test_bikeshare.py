@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""
-Tests for the BikeShare MCP server.
-"""
+"""Tests for the BikeShare MCP server."""
 
 import pytest
-import json
-from bikeshare import _haversine_km, _resolve_city, _city_not_found
-
+from bikeshare import _city_not_found, _haversine_km, _resolve_city
 
 # ── Helpers ──────────────────────────────────────────────
 
@@ -14,10 +10,11 @@ from bikeshare import _haversine_km, _resolve_city, _city_not_found
 def _network_available() -> bool:
     """Quick check if external HTTP is reachable."""
     import socket
+
     try:
         socket.create_connection(("8.8.8.8", 53), timeout=2)
         return True
-    except (OSError, socket.timeout):
+    except (TimeoutError, OSError):
         return False
 
 
@@ -83,6 +80,7 @@ class TestSystemsModule:
 
     def test_all_cities_have_required_fields(self):
         from bikeshare.systems import CITIES
+
         for key, info in CITIES.items():
             assert "name" in info, f"{key} missing name"
             assert "country" in info, f"{key} missing country"
@@ -92,10 +90,12 @@ class TestSystemsModule:
 
     def test_cities_count(self):
         from bikeshare.systems import CITIES
+
         assert len(CITIES) >= 30, f"Expected 30+ cities, got {len(CITIES)}"
 
     def test_gbfs_urls_unique(self):
         from bikeshare.systems import CITIES
+
         urls = [info["gbfs_url"] for info in CITIES.values()]
         assert len(urls) == len(set(urls)), "Duplicate GBFS URLs found"
 
@@ -107,8 +107,9 @@ class TestGBFSClient:
     @network
     async def test_fetch_nyc(self):
         from bikeshare.gbfs import fetch_city_stations
+
         stations = await fetch_city_stations(
-            "https://gbfs.citibikenyc.com/gbfs/gbfs.json"
+            "https://gbfs.citibikenyc.com/gbfs/gbfs.json",
         )
         assert len(stations) > 100, f"Expected 100+ NYC stations, got {len(stations)}"
         # Check merged fields
@@ -124,10 +125,13 @@ class TestGBFSClient:
     @network
     async def test_fetch_chicago(self):
         from bikeshare.gbfs import fetch_city_stations
+
         stations = await fetch_city_stations(
-            "https://gbfs.divvybikes.com/gbfs/gbfs.json"
+            "https://gbfs.divvybikes.com/gbfs/gbfs.json",
         )
-        assert len(stations) > 100, f"Expected 100+ Chicago stations, got {len(stations)}"
+        assert len(stations) > 100, (
+            f"Expected 100+ Chicago stations, got {len(stations)}"
+        )
 
     @pytest.mark.asyncio
     @network

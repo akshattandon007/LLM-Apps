@@ -1,19 +1,19 @@
 """Earworm — search and LLM-powered answer synthesis."""
 
 import os
-import requests
-from sentence_transformers import SentenceTransformer
-from models import get_db, get_chunks_by_ids
 
+import requests
+from models import get_chunks_by_ids, get_db
+from sentence_transformers import SentenceTransformer
 
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-SYNTHESIS_PROMPT = """You are Earworm, a helpful podcast search assistant. Based on the following podcast transcript excerpts, answer the user's question with citations.
+SYNTHESIS_PROMPT = """You are Earworm, a helpful podcast search assistant. Based on the following podcast transcript excerpts, answer the user's question with citations.  # noqa: E501
 
 Rules:
 - Synthesize a concise, direct answer using information from the excerpts.
-- For each claim, cite which show, episode, and position in the transcript it comes from (use the [Show: ..., Episode: ..., Position: char ~N] notation from each excerpt).
+- For each claim, cite which show, episode, and position in the transcript it comes from (use the [Show: ..., Episode: ..., Position: char ~N] notation from each excerpt).  # noqa: E501
 - If the excerpts do not contain enough information to answer, say so honestly.
 - Do not make up information that is not in the excerpts.
 
@@ -98,5 +98,5 @@ def synthesize_answer(
         resp.raise_for_status()
         data = resp.json()
         return data["choices"][0]["message"]["content"]
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"(LLM synthesis failed: {e})"

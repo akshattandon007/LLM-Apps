@@ -19,9 +19,8 @@ Entry schema:
 """
 
 import json
-import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import crypto
@@ -32,7 +31,7 @@ VERIFY_PLAINTEXT = "passvault-master-password-verify"
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def vault_exists() -> bool:
@@ -68,7 +67,9 @@ def unlock(master_password: str) -> dict:
     Raises ValueError on wrong password or tampered vault.
     """
     if not vault_exists():
-        raise FileNotFoundError(f"No vault found at {VAULT_PATH}. Run 'passvault init' first.")
+        raise FileNotFoundError(
+            f"No vault found at {VAULT_PATH}. Run 'passvault init' first."
+        )
 
     payload = VAULT_PATH.read_text(encoding="utf-8").strip()
     plaintext = crypto.decrypt(payload, master_password)
@@ -123,7 +124,8 @@ def get_entry(master_password: str, name_or_id: str) -> dict | None:
 
 def list_entries(master_password: str) -> list[dict]:
     """Return all entries (without decrypting individual passwords within the vault -
-    they're already decrypted as part of the vault decrypt)."""
+    they're already decrypted as part of the vault decrypt).
+    """
     data = unlock(master_password)
     return data["entries"]
 
@@ -134,10 +136,12 @@ def search_entries(master_password: str, query: str) -> list[dict]:
     q = query.lower()
     results = []
     for entry in data["entries"]:
-        if (q in entry["name"].lower()
-                or q in entry["url"].lower()
-                or q in entry.get("username", "").lower()
-                or q in entry.get("notes", "").lower()):
+        if (
+            q in entry["name"].lower()
+            or q in entry["url"].lower()
+            or q in entry.get("username", "").lower()
+            or q in entry.get("notes", "").lower()
+        ):
             results.append(entry)
     return results
 
@@ -147,8 +151,7 @@ def delete_entry(master_password: str, name_or_id: str) -> bool:
     data = unlock(master_password)
     original_count = len(data["entries"])
     data["entries"] = [
-        e for e in data["entries"]
-        if e["name"] != name_or_id and e["id"] != name_or_id
+        e for e in data["entries"] if e["name"] != name_or_id and e["id"] != name_or_id
     ]
     if len(data["entries"]) == original_count:
         return False

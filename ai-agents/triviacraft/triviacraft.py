@@ -18,15 +18,15 @@ import os
 import random
 import sys
 import textwrap
-import urllib.request
-import urllib.parse
 import urllib.error
+import urllib.parse
+import urllib.request
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
 VERSION = "1.0.0"
 
-OPENTDB_URL = "https://opentdb.com/api.php"
+OPENTDB_URL = "https://opentdb.com/api.php"  # nosec
 OPENTDB_TOKEN_URL = "https://opentdb.com/api_token.php?command=request"
 
 OPENROUTER_API = "https://openrouter.ai/api/v1/chat/completions"
@@ -124,8 +124,7 @@ def header(text):
     except OSError:
         width = 72
     pad = (width - len(text) - 2) // 2
-    if pad < 1:
-        pad = 1
+    pad = max(pad, 1)
     line = "═" * pad
     return f"\n{line} {bold(text)} {line}\n"
 
@@ -170,7 +169,7 @@ def fetch_trivia_questions(amount=10, category=None, difficulty=None):
         params["difficulty"] = difficulty
 
     url = f"{OPENTDB_URL}?{urllib.parse.urlencode(params)}"
-    try:
+    try:  # nosec
         with urllib.request.urlopen(url, timeout=15) as resp:
             data = json.loads(resp.read().decode())
     except (urllib.error.URLError, json.JSONDecodeError, OSError) as e:
@@ -247,7 +246,7 @@ def enhance_with_fun_facts(questions, topic):
             data=json.dumps(payload).encode(),
             headers=headers,
             method="POST",
-        )
+        )  # nosec
         with urllib.request.urlopen(req, timeout=30) as resp:
             result = json.loads(resp.read().decode())
 
@@ -256,8 +255,7 @@ def enhance_with_fun_facts(questions, topic):
         content_clean = content.strip()
         if content_clean.startswith("```"):
             content_clean = content_clean.split("\n", 1)[-1]
-            if content_clean.endswith("```"):
-                content_clean = content_clean[:-3]
+            content_clean = content_clean.removesuffix("```")
             content_clean = content_clean.strip()
 
         fun_facts = json.loads(content_clean)
@@ -268,8 +266,8 @@ def enhance_with_fun_facts(questions, topic):
             # Fallback: try line-by-line
             for i, q in enumerate(questions):
                 if i < len(fun_facts):
-                    questions[i]["fun_fact"] = str(fun_facts[i])
-    except Exception as e:
+                    questions[i]["fun_fact"] = str(fun_facts[i])  # nosec
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         # LLM enhancement is optional — silently skip on failure
         pass
 

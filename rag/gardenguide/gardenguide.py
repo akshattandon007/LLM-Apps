@@ -13,10 +13,8 @@ Usage:
 
 import os
 import sys
-from typing import Optional
 
 import click
-
 
 # ── Lazy-load the RAG engine ────────────────────────────────────────────
 
@@ -53,9 +51,9 @@ def ingest(filepath: str):
         click.echo(click.style("OK", fg="green"))
         click.echo(
             f"   {result['chunks']} chunks from {result['characters']:,} chars "
-            f"({result['elapsed_seconds']}s)"
+            f"({result['elapsed_seconds']}s)",
         )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         click.echo(click.style("FAILED", fg="red"))
         click.echo(f"   Error: {e}", err=True)
         sys.exit(1)
@@ -65,7 +63,7 @@ def ingest(filepath: str):
 @click.argument("question", nargs=-1, required=True)
 @click.option("-k", "--top-k", default=3, help="Number of context chunks to retrieve")
 @click.option("-m", "--model", help="Override the generation model")
-def ask(question: tuple, top_k: int, model: Optional[str]):
+def ask(question: tuple, top_k: int, model: str | None):
     """Ask a question and get a RAG-grounded answer."""
     question_text = " ".join(question)
     rag = _get_rag()
@@ -83,7 +81,11 @@ def ask(question: tuple, top_k: int, model: Optional[str]):
     if result.get("chunks"):
         click.echo(click.style("📄 Retrieved passages:", dim=True))
         for i, chunk in enumerate(result["chunks"], 1):
-            click.echo(f"   [{i}] {chunk[:120]}..." if len(chunk) > 120 else f"   [{i}] {chunk}")
+            click.echo(
+                f"   [{i}] {chunk[:120]}..."
+                if len(chunk) > 120
+                else f"   [{i}] {chunk}"
+            )
 
 
 @cli.command()

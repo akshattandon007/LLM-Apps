@@ -2,7 +2,6 @@
 
 import json
 import os
-from typing import Optional
 
 
 class DietCheckAgent:
@@ -12,8 +11,10 @@ class DietCheckAgent:
         self._load_toxic_data()
 
     def _load_toxic_data(self):
-        data_path = os.path.join(os.path.dirname(__file__), "..", "data", "toxic_foods.json")
-        with open(data_path) as f:
+        data_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "toxic_foods.json"
+        )
+        with open(data_path, encoding="utf-8") as f:
             self.toxic_db = json.load(f)
 
     def get_supported_species(self) -> list:
@@ -27,33 +28,39 @@ class DietCheckAgent:
                 "food": food_item,
                 "species": species,
                 "status": "unknown",
-                "message": f"No toxicity data available for '{species}'."
+                "message": f"No toxicity data available for '{species}'.",
             }
 
         food_lower = food_item.lower().strip()
 
         # Check highly toxic list
         for item in self.toxic_db[species]["highly_toxic"]:
-            if item["name"].lower().startswith(food_lower) or food_lower in item["name"].lower():
+            if (
+                item["name"].lower().startswith(food_lower)
+                or food_lower in item["name"].lower()
+            ):
                 return {
                     "food": food_item,
                     "species": species,
                     "status": "highly_toxic",
                     "symptoms": item["symptoms"],
                     "action": item["action"],
-                    "message": f"⚠️ {food_item} is HIGHLY TOXIC to {species}s!"
+                    "message": f"⚠️ {food_item} is HIGHLY TOXIC to {species}s!",
                 }
 
         # Check moderate risk list
         for item in self.toxic_db[species]["moderate_risk"]:
-            if item["name"].lower().startswith(food_lower) or food_lower in item["name"].lower():
+            if (
+                item["name"].lower().startswith(food_lower)
+                or food_lower in item["name"].lower()
+            ):
                 return {
                     "food": food_item,
                     "species": species,
                     "status": "moderate_risk",
                     "symptoms": item["symptoms"],
                     "action": item["action"],
-                    "message": f"⚠️ {food_item} carries MODERATE RISK for {species}s."
+                    "message": f"⚠️ {food_item} carries MODERATE RISK for {species}s.",
                 }
 
         # Check safe list
@@ -63,7 +70,7 @@ class DietCheckAgent:
                     "food": food_item,
                     "species": species,
                     "status": "safe",
-                    "message": f"✅ {food_item} is generally SAFE for {species}s in moderation."
+                    "message": f"✅ {food_item} is generally SAFE for {species}s in moderation.",
                 }
 
         # Not found in database — flag as caution
@@ -71,15 +78,18 @@ class DietCheckAgent:
             "food": food_item,
             "species": species,
             "status": "unlisted",
-            "message": f"ℹ️ {food_item} is not in our database for {species}s. When in doubt, consult your veterinarian."
+            "message": f"ℹ️ {food_item} is not in our database for {species}s. When in doubt, consult your veterinarian.",
         }
 
-    def fetch_wikipedia_context(self, food_item: str, species: str) -> Optional[str]:
+    def fetch_wikipedia_context(self, food_item: str, species: str) -> str | None:
         """Optionally enrich with Wikipedia context about the food item."""
-        import sys, os
+        import os
+        import sys
+
         _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         if _root not in sys.path:
             sys.path.insert(0, _root)
         from utils.apis import wikipedia_summary
+
         query = f"{food_item} pet toxicity"
         return wikipedia_summary(query, sentences=2)

@@ -82,7 +82,9 @@ class TVMazeClient:
 
     # ---- Internal ----
 
-    def _get(self, path: str, params: dict[str, str] | None = None) -> list[dict] | dict:
+    def _get(
+        self, path: str, params: dict[str, str] | None = None
+    ) -> list[dict] | dict:
         url = f"{BASE_URL}{path}"
         try:
             resp = self._client.get(url, params=params, timeout=TIMEOUT)
@@ -92,6 +94,6 @@ class TVMazeClient:
             raise TVMazeError("Rate-limited by TVMaze. Wait a moment and retry.")
         if resp.status_code != 200:
             raise TVMazeError(
-                f"TVMaze returned {resp.status_code} for {path}: {resp.text[:200]}"
+                f"TVMaze returned {resp.status_code} for {path}: {resp.text[:200]}",
             )
         return resp.json()

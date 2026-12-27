@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import base64
-import json
 import logging
 import os
 import time
-from typing import Any, Optional
-from urllib.parse import urlencode
+from typing import Any
 
 import httpx
 
@@ -20,14 +18,23 @@ SPOTIFY_API_BASE = "https://api.spotify.com/v1"
 SPOTIFY_ACCOUNTS_BASE = "https://accounts.spotify.com/api"
 
 KEY_NAMES = [
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
 ]
 
 
 class SpotifyAuthError(Exception):
     """Raised when Spotify authentication fails."""
-
-    pass
 
 
 class SpotifyAPIError(Exception):
@@ -65,11 +72,11 @@ class SpotifyClient:
 
         if not self.client_id or not self.client_secret:
             raise SpotifyAuthError(
-                "SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET must be set"
+                "SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET must be set",
             )
 
         encoded = base64.b64encode(
-            f"{self.client_id}:{self.client_secret}".encode()
+            f"{self.client_id}:{self.client_secret}".encode(),
         ).decode()
 
         resp = self._http.post(
@@ -83,7 +90,7 @@ class SpotifyClient:
 
         if resp.status_code != 200:
             raise SpotifyAuthError(
-                f"Token request failed ({resp.status_code}): {resp.text}"
+                f"Token request failed ({resp.status_code}): {resp.text}",
             )
 
         data = resp.json()
@@ -104,7 +111,9 @@ class SpotifyClient:
         return resp.json()
 
     def _post(
-        self, path: str, body: dict[str, Any] | None = None
+        self,
+        path: str,
+        body: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         url = f"{SPOTIFY_API_BASE}{path}"
         resp = self._http.post(url, headers=self._headers(), json=body or {})
@@ -191,7 +200,9 @@ class SpotifyClient:
 
     def _parse_playlist(self, data: dict[str, Any]) -> Playlist:
         tracks_data = data.get("tracks", {})
-        tracks_items = tracks_data.get("items", []) if isinstance(tracks_data, dict) else []
+        tracks_items = (
+            tracks_data.get("items", []) if isinstance(tracks_data, dict) else []
+        )
         tracks = []
         for item in tracks_items:
             track_data = item.get("track")
@@ -199,7 +210,9 @@ class SpotifyClient:
                 tracks.append(self._parse_track(track_data))
 
         owner_data = data.get("owner", {})
-        owner_name = owner_data.get("display_name", "") if isinstance(owner_data, dict) else ""
+        owner_name = (
+            owner_data.get("display_name", "") if isinstance(owner_data, dict) else ""
+        )
 
         return Playlist(
             id=data.get("id", ""),
@@ -219,7 +232,9 @@ class SpotifyClient:
     # ── Search ────────────────────────────────────────────────────────────
 
     def search_tracks(
-        self, query: str, limit: int = 10
+        self,
+        query: str,
+        limit: int = 10,
     ) -> list[dict[str, Any]]:
         """Search Spotify for tracks, artists, and albums."""
         data = self._get(
@@ -231,15 +246,30 @@ class SpotifyClient:
 
         # Tracks
         for item in data.get("tracks", {}).get("items", []):
-            results.append({"type": "track", "data": self._parse_track(item).model_dump(mode="json")})
+            results.append(
+                {
+                    "type": "track",
+                    "data": self._parse_track(item).model_dump(mode="json"),
+                }
+            )
 
         # Artists
         for item in data.get("artists", {}).get("items", []):
-            results.append({"type": "artist", "data": self._parse_artist(item).model_dump(mode="json")})
+            results.append(
+                {
+                    "type": "artist",
+                    "data": self._parse_artist(item).model_dump(mode="json"),
+                }
+            )
 
         # Albums
         for item in data.get("albums", {}).get("items", []):
-            results.append({"type": "album", "data": self._parse_album(item).model_dump(mode="json")})
+            results.append(
+                {
+                    "type": "album",
+                    "data": self._parse_album(item).model_dump(mode="json"),
+                }
+            )
 
         return results[:limit]
 
@@ -283,12 +313,17 @@ class SpotifyClient:
         data = self._get("/recommendations", params=params)
         tracks = data.get("tracks", [])
 
-        return [{"type": "track", "data": self._parse_track(t).model_dump(mode="json")} for t in tracks]
+        return [
+            {"type": "track", "data": self._parse_track(t).model_dump(mode="json")}
+            for t in tracks
+        ]
 
     # ── New Releases ──────────────────────────────────────────────────────
 
     def get_new_releases(
-        self, limit: int = 10, country: str = "US"
+        self,
+        limit: int = 10,
+        country: str = "US",
     ) -> list[dict[str, Any]]:
         """Get the latest album releases."""
         data = self._get(
@@ -304,7 +339,9 @@ class SpotifyClient:
     # ── Artist ────────────────────────────────────────────────────────────
 
     def get_artist_top_tracks(
-        self, artist_id: str, market: str = "US"
+        self,
+        artist_id: str,
+        market: str = "US",
     ) -> list[dict[str, Any]]:
         """Get an artist's top tracks by market."""
         data = self._get(f"/artists/{artist_id}/top-tracks", params={"market": market})
@@ -336,7 +373,9 @@ class SpotifyClient:
         features = self.get_audio_features(track_id)
 
         key_num = features.get("key")
-        key_name = KEY_NAMES[key_num] if key_num is not None and 0 <= key_num < 12 else None
+        key_name = (
+            KEY_NAMES[key_num] if key_num is not None and 0 <= key_num < 12 else None
+        )
         mode = features.get("mode")  # 0 minor, 1 major
         mode_str = "major" if mode == 1 else "minor" if mode == 0 else None
 
@@ -447,7 +486,9 @@ class FakeSpotifyClient:
                     "popularity": 50,
                     "explicit": False,
                     "uri": "spotify:track:fake-track-001",
-                    "external_urls": {"spotify": "https://open.spotify.com/track/fake-track-001"},
+                    "external_urls": {
+                        "spotify": "https://open.spotify.com/track/fake-track-001"
+                    },
                     "preview_url": None,
                     "bpm": None,
                     "key": None,
@@ -456,7 +497,7 @@ class FakeSpotifyClient:
                     "danceability": None,
                     "acousticness": None,
                 },
-            }
+            },
         ]
 
     def get_recommendations(
@@ -472,12 +513,20 @@ class FakeSpotifyClient:
         target_instrumentalness=None,
         limit=20,
     ):
-        self.get_recommendations_called_with.append((
-            seed_tracks, seed_artists, seed_genres,
-            target_energy, target_valence, target_bpm,
-            target_danceability, target_acousticness, target_instrumentalness,
-            limit,
-        ))
+        self.get_recommendations_called_with.append(
+            (
+                seed_tracks,
+                seed_artists,
+                seed_genres,
+                target_energy,
+                target_valence,
+                target_bpm,
+                target_danceability,
+                target_acousticness,
+                target_instrumentalness,
+                limit,
+            )
+        )
         bpm = target_bpm or 120
         return [
             {
@@ -486,12 +535,22 @@ class FakeSpotifyClient:
                     "id": "fake-rec-001",
                     "name": f"Recommended Track ({bpm}BPM)",
                     "artists": [{"id": "art-2", "name": "AI Curator"}],
-                    "album": {"id": "alb-2", "name": "AI Picks", "artists": [{"id": "art-2", "name": "AI Curator"}], "release_date": "2024-06-01", "total_tracks": 1, "images": [], "album_type": "single"},
+                    "album": {
+                        "id": "alb-2",
+                        "name": "AI Picks",
+                        "artists": [{"id": "art-2", "name": "AI Curator"}],
+                        "release_date": "2024-06-01",
+                        "total_tracks": 1,
+                        "images": [],
+                        "album_type": "single",
+                    },
                     "duration_ms": 200000,
                     "popularity": 70,
                     "explicit": False,
                     "uri": "spotify:track:fake-rec-001",
-                    "external_urls": {"spotify": "https://open.spotify.com/track/fake-rec-001"},
+                    "external_urls": {
+                        "spotify": "https://open.spotify.com/track/fake-rec-001"
+                    },
                     "preview_url": None,
                     "bpm": None,
                     "key": None,
@@ -500,7 +559,7 @@ class FakeSpotifyClient:
                     "danceability": None,
                     "acousticness": None,
                 },
-            }
+            },
         ]
 
     def get_new_releases(self, limit=10, country="US"):
@@ -515,11 +574,13 @@ class FakeSpotifyClient:
                     "release_date": "2025-01-15",
                     "total_tracks": 8,
                     "images": [],
-                    "external_urls": {"spotify": "https://open.spotify.com/album/fake-alb-001"},
+                    "external_urls": {
+                        "spotify": "https://open.spotify.com/album/fake-alb-001"
+                    },
                     "album_type": "album",
                     "uri": "spotify:album:fake-alb-001",
                 },
-            }
+            },
         ]
 
     def get_artist_top_tracks(self, artist_id: str, market="US"):
@@ -531,15 +592,25 @@ class FakeSpotifyClient:
                     "id": "fake-artist-track-001",
                     "name": "Artist Top Hit",
                     "artists": [{"id": artist_id, "name": "Famous Artist"}],
-                    "album": {"id": "alb-hit", "name": "Greatest Hits", "artists": [{"id": artist_id, "name": "Famous Artist"}], "release_date": "2023-01-01", "total_tracks": 12, "images": [], "album_type": "album"},
+                    "album": {
+                        "id": "alb-hit",
+                        "name": "Greatest Hits",
+                        "artists": [{"id": artist_id, "name": "Famous Artist"}],
+                        "release_date": "2023-01-01",
+                        "total_tracks": 12,
+                        "images": [],
+                        "album_type": "album",
+                    },
                     "duration_ms": 210000,
                     "popularity": 85,
                     "explicit": False,
-                    "uri": f"spotify:track:fake-artist-track-001",
-                    "external_urls": {"spotify": "https://open.spotify.com/track/fake-artist-track-001"},
+                    "uri": "spotify:track:fake-artist-track-001",
+                    "external_urls": {
+                        "spotify": "https://open.spotify.com/track/fake-artist-track-001"
+                    },
                     "preview_url": None,
                 },
-            }
+            },
         ]
 
     def describe_track(self, track_id: str):
@@ -589,12 +660,22 @@ class FakeSpotifyClient:
                     "id": "fake-pt-1",
                     "name": "Playlist Track 1",
                     "artists": [{"id": "art-5", "name": "Playlist Artist"}],
-                    "album": {"id": "alb-pl", "name": "Playlist Album", "artists": [{"id": "art-5", "name": "Playlist Artist"}], "release_date": "2024-03-01", "total_tracks": 5, "images": [], "album_type": "album"},
+                    "album": {
+                        "id": "alb-pl",
+                        "name": "Playlist Album",
+                        "artists": [{"id": "art-5", "name": "Playlist Artist"}],
+                        "release_date": "2024-03-01",
+                        "total_tracks": 5,
+                        "images": [],
+                        "album_type": "album",
+                    },
                     "duration_ms": 190000,
                     "popularity": 55,
                     "explicit": False,
                     "uri": "spotify:track:fake-pt-1",
-                    "external_urls": {"spotify": "https://open.spotify.com/track/fake-pt-1"},
+                    "external_urls": {
+                        "spotify": "https://open.spotify.com/track/fake-pt-1"
+                    },
                     "preview_url": None,
                     "bpm": None,
                     "key": None,
@@ -602,16 +683,28 @@ class FakeSpotifyClient:
                     "valence": None,
                     "danceability": None,
                     "acousticness": None,
-                }
+                },
             ],
             "tracks_total": 1,
-            "external_urls": {"spotify": f"https://open.spotify.com/playlist/{playlist_id}"},
+            "external_urls": {
+                "spotify": f"https://open.spotify.com/playlist/{playlist_id}"
+            },
             "uri": f"spotify:playlist:{playlist_id}",
             "images": [],
         }
 
     def get_artist(self, artist_id: str):
-        return {"id": artist_id, "name": "Famous Artist", "genres": ["electronic", "ambient"], "popularity": 80, "followers": 1000000, "images": [], "external_urls": {"spotify": f"https://open.spotify.com/artist/{artist_id}"}}
+        return {
+            "id": artist_id,
+            "name": "Famous Artist",
+            "genres": ["electronic", "ambient"],
+            "popularity": 80,
+            "followers": 1000000,
+            "images": [],
+            "external_urls": {
+                "spotify": f"https://open.spotify.com/artist/{artist_id}"
+            },
+        }
 
     def get_track(self, track_id: str):
         return Track(
@@ -620,8 +713,12 @@ class FakeSpotifyClient:
             artists=[Artist(id="art-1", name="Fake Artist")],
         )
 
-    def create_playlist(self, user_id, name, description="", public=True, track_uris=None):
-        self.create_playlist_called_with.append((user_id, name, description, public, track_uris))
+    def create_playlist(
+        self, user_id, name, description="", public=True, track_uris=None
+    ):
+        self.create_playlist_called_with.append(
+            (user_id, name, description, public, track_uris)
+        )
         return {
             "id": "fake-playlist-created",
             "name": name,
@@ -630,7 +727,9 @@ class FakeSpotifyClient:
             "public": public,
             "tracks": [],
             "tracks_total": 0,
-            "external_urls": {"spotify": "https://open.spotify.com/playlist/fake-playlist-created"},
+            "external_urls": {
+                "spotify": "https://open.spotify.com/playlist/fake-playlist-created"
+            },
             "uri": "spotify:playlist:fake-playlist-created",
             "images": [],
         }

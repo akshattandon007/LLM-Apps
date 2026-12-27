@@ -16,7 +16,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="Describe your plant's symptoms and get a diagnosis using RAG over expert plant care guides.",
     )
     parser.add_argument(
-        "--version", "-V",
+        "--version",
+        "-V",
         action="version",
         version=f"greenbuds {__version__}",
     )
@@ -26,18 +27,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Describe your plant's symptoms (e.g., 'my monstera has yellow leaves')",
     )
     parser.add_argument(
-        "--top-k", "-k",
+        "--top-k",
+        "-k",
         type=int,
         default=5,
         help="Number of relevant sources to retrieve (default: 5)",
     )
     parser.add_argument(
-        "--list-plants", "-l",
+        "--list-plants",
+        "-l",
         action="store_true",
         help="List all plants in the knowledge base",
     )
     parser.add_argument(
-        "--interactive", "-i",
+        "--interactive",
+        "-i",
         action="store_true",
         help="Run in interactive mode",
     )

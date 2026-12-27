@@ -5,9 +5,9 @@ doesn't miss the return window. Falls back to printing reminder
 instructions for manual calendar entry.
 """
 
-from datetime import date, timedelta
-from models import Purchase, ReturnStatus, ReturnAction
+from datetime import date
 
+from models import Purchase, ReturnAction, ReturnStatus
 
 # Default reminder windows before deadline (in days)
 REMINDER_WINDOWS = [5, 2, 1]
@@ -34,12 +34,18 @@ def run(purchases: dict[str, Purchase]) -> list[ReturnAction]:
 
     Returns:
         List of calendar reminder actions.
+
     """
     actions = []
     today = date.today()
 
     for pid, purchase in purchases.items():
-        if purchase.status in (ReturnStatus.REFUNDED, ReturnStatus.FAILED, ReturnStatus.RETURN_INITIATED, ReturnStatus.EXPIRED):
+        if purchase.status in (
+            ReturnStatus.REFUNDED,
+            ReturnStatus.FAILED,
+            ReturnStatus.RETURN_INITIATED,
+            ReturnStatus.EXPIRED,
+        ):
             continue
 
         if not purchase.deadline_date:
@@ -55,31 +61,39 @@ def run(purchases: dict[str, Purchase]) -> list[ReturnAction]:
 
         for window_days in REMINDER_WINDOWS:
             if days_until == window_days:
-                actions.append(ReturnAction(
-                    agent_name="calendar_agent",
-                    action_type="reminder",
-                    description=f"⏰ Reminder: Return {purchase.item_name} in {window_days} day{'s' if window_days > 1 else ''}!",
-                    priority=2 if window_days <= 2 else 1,
-                    payload={
-                        "purchase_id": pid,
-                        "reminder_days_before": window_days,
-                        "reminder_text": reminder_text,
-                        "deadline": purchase.deadline_date.isoformat(),
-                    },
-                ))
+                actions.append(
+                    ReturnAction(
+                        agent_name="calendar_agent",
+                        action_type="reminder",
+                        description=f"⏰ Reminder: Return {purchase.item_name} in {window_days} day{'s' if window_days > 1 else ''}!",
+                        priority=2 if window_days <= 2 else 1,
+                        payload={
+                            "purchase_id": pid,
+                            "reminder_days_before": window_days,
+                            "reminder_text": reminder_text,
+                            "deadline": purchase.deadline_date.isoformat(),
+                        },
+                    )
+                )
 
         # If within 5 days and no specific reminder triggered, one general alert
-        if 0 < days_until <= 5 and not any(a.payload.get("reminder_days_before") == days_until for a in actions if a.payload.get("purchase_id") == pid):
-            actions.append(ReturnAction(
-                agent_name="calendar_agent",
-                action_type="deadline_alert",
-                description=f"⏰ {purchase.item_name} return deadline in {days_until} day{'s' if days_until > 1 else ''} ({purchase.deadline_date})",
-                priority=2,
-                payload={
-                    "purchase_id": pid,
-                    "days_remaining": days_until,
-                    "reminder_text": reminder_text,
-                },
-            ))
+        if 0 < days_until <= 5 and not any(
+            a.payload.get("reminder_days_before") == days_until
+            for a in actions
+            if a.payload.get("purchase_id") == pid
+        ):
+            actions.append(
+                ReturnAction(
+                    agent_name="calendar_agent",
+                    action_type="deadline_alert",
+                    description=f"⏰ {purchase.item_name} return deadline in {days_until} day{'s' if days_until > 1 else ''} ({purchase.deadline_date})",
+                    priority=2,
+                    payload={
+                        "purchase_id": pid,
+                        "days_remaining": days_until,
+                        "reminder_text": reminder_text,
+                    },
+                )
+            )
 
     return actions

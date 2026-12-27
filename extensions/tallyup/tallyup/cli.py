@@ -1,6 +1,4 @@
-"""
-Command-line interface for TallyUp.
-"""
+"""Command-line interface for TallyUp."""
 
 from __future__ import annotations
 
@@ -8,9 +6,8 @@ import argparse
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import List
 
-from .core import Expense, settle_debts, format_report, compute_balances
+from .core import Expense, compute_balances, format_report, settle_debts
 from .storage import load_expenses, save_expenses
 
 DEFAULT_DATA_FILE = Path.home() / ".tallyup" / "expenses.json"
@@ -28,18 +25,34 @@ def build_parser() -> argparse.ArgumentParser:
     # Add expense
     add_p = sub.add_parser("add", help="Record a new expense")
     add_p.add_argument("--description", "-d", required=True, help="What was it for?")
-    add_p.add_argument("--amount", "-a", required=True, type=str, help="Total amount paid (e.g. 42.50)")
+    add_p.add_argument(
+        "--amount", "-a", required=True, type=str, help="Total amount paid (e.g. 42.50)"
+    )
     add_p.add_argument("--paid-by", "-p", required=True, help="Who paid?")
-    add_p.add_argument("--split-with", "-s", nargs="+", required=True,
-                       help="Who shares the cost? Include the payer if they split too")
-    add_p.add_argument("--date", default=date.today().isoformat(), help="Date (YYYY-MM-DD, default: today)")
+    add_p.add_argument(
+        "--split-with",
+        "-s",
+        nargs="+",
+        required=True,
+        help="Who shares the cost? Include the payer if they split too",
+    )
+    add_p.add_argument(
+        "--date",
+        default=date.today().isoformat(),
+        help="Date (YYYY-MM-DD, default: today)",
+    )
 
     # List expenses
     sub.add_parser("list", help="Show all recorded expenses")
 
     # Settle
     settle_p = sub.add_parser("settle", help="Calculate who owes whom")
-    settle_p.add_argument("--file", "-f", type=str, help="Data file path (default: ~/.tallyup/expenses.json)")
+    settle_p.add_argument(
+        "--file",
+        "-f",
+        type=str,
+        help="Data file path (default: ~/.tallyup/expenses.json)",
+    )
 
     # Clear
     clear_p = sub.add_parser("clear", help="Clear all expenses")
@@ -84,11 +97,15 @@ def cmd_list(_args: argparse.Namespace) -> None:
         print("  Start: tallyup add -d 'Dinner' -a 42.00 -p Alice -s Alice Bob Carol")
         return
 
-    print(f"{'ID':<10} {'Date':<12} {'Description':<25} {'Amount':<8} {'Paid by':<12} {'Split with'}")
+    print(
+        f"{'ID':<10} {'Date':<12} {'Description':<25} {'Amount':<8} {'Paid by':<12} {'Split with'}"
+    )
     print("-" * 90)
     for e in expenses:
         participants = ", ".join(e.participants) if e.participants else "(none)"
-        print(f"{e.id:<10} {e.date:<12} {e.description:<25} ${e.amount:<6.2f} {e.paid_by:<12} {participants}")
+        print(
+            f"{e.id:<10} {e.date:<12} {e.description:<25} ${e.amount:<6.2f} {e.paid_by:<12} {participants}"
+        )
 
 
 def cmd_settle(args: argparse.Namespace) -> None:
@@ -133,7 +150,7 @@ def cmd_summary(_args: argparse.Namespace) -> None:
     print("Positive = owed money. Negative = owes money.")
 
 
-def main(argv: List[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 

@@ -1,6 +1,5 @@
 """Tests for ClipRef utility functions."""
 
-import pytest
 from pathlib import Path
 
 from clipref import utils
@@ -49,7 +48,9 @@ def test_hash_file(tmp_path):
 def test_chunk_text_basic():
     """Test basic text chunking."""
     text = "Hello world. " * 100
-    chunks = list(utils.chunk_text(text, Path("test.md"), "abc123", chunk_size=128, overlap=16))
+    chunks = list(
+        utils.chunk_text(text, Path("test.md"), "abc123", chunk_size=128, overlap=16)
+    )
     assert len(chunks) > 1
     assert all(c["source_file"] == "test.md" for c in chunks)
     assert all(c["file_hash"] == "abc123" for c in chunks)
@@ -58,14 +59,18 @@ def test_chunk_text_basic():
 def test_chunk_text_small():
     """Test that small text produces exactly one chunk."""
     text = "Short text."
-    chunks = list(utils.chunk_text(text, Path("short.md"), "def456", chunk_size=512, overlap=64))
+    chunks = list(
+        utils.chunk_text(text, Path("short.md"), "def456", chunk_size=512, overlap=64)
+    )
     assert len(chunks) == 1
     assert chunks[0]["text"] == "Short text."
 
 
 def test_chunk_text_empty():
     """Test empty text produces no chunks."""
-    chunks = list(utils.chunk_text("", Path("empty.md"), "aaa", chunk_size=128, overlap=16))
+    chunks = list(
+        utils.chunk_text("", Path("empty.md"), "aaa", chunk_size=128, overlap=16)
+    )
     assert len(chunks) == 0
 
 
@@ -75,12 +80,13 @@ def test_hash_path(tmp_path):
     f.write_text("hello")
     h1 = utils.hash_path(f)
     h2 = utils.hash_path(f)
-    assert h1 == h2
+    assert h1 == h2  # nosec
 
 
 def test_chunk_id():
     """Test chunk ID determinism."""
     from clipref.utils import chunk_id
+
     p = Path("/tmp/test.md")
     cid1 = chunk_id(p, 0, "hash123")
     cid2 = chunk_id(p, 0, "hash123")
@@ -108,4 +114,4 @@ def test_now_iso():
     """Test ISO timestamp format."""
     ts = utils.now_iso()
     assert "T" in ts
-    assert ts.endswith("+00:00") or "+00:00" in ts or ts.endswith("Z")
+    assert ts.endswith(("+00:00", "Z")) or "+00:00" in ts

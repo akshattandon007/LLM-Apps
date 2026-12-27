@@ -4,12 +4,11 @@
 Usage:
     saferide                     # Interactive mode
     saferide "Toyota" "Camry" 2020 "New York, NY" "Los Angeles, CA"
-    saferide "Honda" "Civic" 2019 "Chicago, IL" "Miami, FL" -w "Nashville, TN" "Atlanta, GA"
+    saferide "Honda" "Civic" 2019 "Chicago, IL" "Miami, FL" -w "Nashville, TN" "Atlanta, GA"  # noqa: E501
     saferide --vin 1HGCM82633A004352 "Boston, MA" "Washington, DC"
 """
 
 import argparse
-import sys
 
 from rich.console import Console
 from rich.panel import Panel
@@ -18,7 +17,6 @@ from rich.text import Text
 
 from saferide.coordinator import run_full_check
 
-
 console = Console()
 
 
@@ -26,10 +24,12 @@ def _print_report(report) -> None:
     """Render the trip report to the console."""
     # Verdict
     console.print()
-    console.print(Panel.fit(
-        f"[bold]{report.verdict}[/bold]",
-        border_style="green" if "All clear" in report.verdict else "yellow",
-    ))
+    console.print(
+        Panel.fit(
+            f"[bold]{report.verdict}[/bold]",
+            border_style="green" if "All clear" in report.verdict else "yellow",
+        )
+    )
     console.print()
 
     # Vehicle section
@@ -62,11 +62,13 @@ def _print_report(report) -> None:
             )
         console.print(Panel(table, title=vehicle_title, border_style="red"))
     else:
-        console.print(Panel(
-            f"[green]✅ {v.message}[/green]",
-            title=vehicle_title,
-            border_style="green",
-        ))
+        console.print(
+            Panel(
+                f"[green]✅ {v.message}[/green]",
+                title=vehicle_title,
+                border_style="green",
+            )
+        )
 
     console.print()
 
@@ -94,7 +96,9 @@ def _print_report(report) -> None:
             fc.condition.title(),
             f"{fc.wind_speed_kmh:.0f} km/h (gust {fc.wind_gust_kmh:.0f})",
             f"{fc.visibility_km:.1f} km",
-            "⚠️ " + fc.hazard_note[:60] + ("…" if len(fc.hazard_note) > 60 else "") if fc.hazard else "✅ Clear",
+            "⚠️ " + fc.hazard_note[:60] + ("…" if len(fc.hazard_note) > 60 else "")
+            if fc.hazard
+            else "✅ Clear",
         ]
 
     table.add_row(*_row(w.origin_forecast))
@@ -111,7 +115,12 @@ def _print_report(report) -> None:
     console.print()
 
     # Final verdict again
-    console.print(Panel.fit(report.verdict, border_style="green" if "All clear" in report.verdict else "yellow"))
+    console.print(
+        Panel.fit(
+            report.verdict,
+            border_style="green" if "All clear" in report.verdict else "yellow",
+        )
+    )
 
 
 def main() -> None:
@@ -131,18 +140,31 @@ def main() -> None:
     parser.add_argument("year", nargs="?", type=int, help="Vehicle year (e.g. 2020)")
     parser.add_argument("origin", nargs="?", help="Trip origin location")
     parser.add_argument("destination", nargs="?", help="Trip destination location")
-    parser.add_argument("--vin", help="Vehicle VIN (17 characters) — overrides make/model/year")
-    parser.add_argument("-w", "--waypoints", nargs="*", default=None, help="Optional waypoints")
-    parser.add_argument("--demo", action="store_true", help="Run with simulated/demo data")
+    parser.add_argument(
+        "--vin", help="Vehicle VIN (17 characters) — overrides make/model/year"
+    )
+    parser.add_argument(
+        "-w", "--waypoints", nargs="*", default=None, help="Optional waypoints"
+    )
+    parser.add_argument(
+        "--demo", action="store_true", help="Run with simulated/demo data"
+    )
 
     args = parser.parse_args()
 
     # Interactive mode if not enough args
-    interactive = not all([args.make, args.model, args.year, args.origin, args.destination]) and not args.vin
+    interactive = (
+        not all([args.make, args.model, args.year, args.origin, args.destination])
+        and not args.vin
+    )
 
     if interactive:
-        console.print(Panel.fit("[bold]🚗 SafeRide — Pre-Trip Safety Check[/bold]\n"
-                                "Let's check your vehicle and route before you go."))
+        console.print(
+            Panel.fit(
+                "[bold]🚗 SafeRide — Pre-Trip Safety Check[/bold]\n"
+                "Let's check your vehicle and route before you go."
+            )
+        )
         console.print()
 
         has_vin = console.input("Do you have a VIN? (y/n): ").strip().lower() == "y"
@@ -154,8 +176,12 @@ def main() -> None:
             args.year = int(console.input("Vehicle year (e.g. 2020): ").strip())
 
         args.origin = console.input("Trip origin (e.g. 'New York, NY'): ").strip()
-        args.destination = console.input("Trip destination (e.g. 'Los Angeles, CA'): ").strip()
-        wp_input = console.input("Waypoints (comma-separated, or Enter for none): ").strip()
+        args.destination = console.input(
+            "Trip destination (e.g. 'Los Angeles, CA'): "
+        ).strip()
+        wp_input = console.input(
+            "Waypoints (comma-separated, or Enter for none): "
+        ).strip()
         args.waypoints = [w.strip() for w in wp_input.split(",")] if wp_input else None
 
     console.print("[dim]Running SafeRide multi-agent check...[/dim]")

@@ -25,7 +25,7 @@ def _build_prompt(
     rhyme_words = [r.get("word", "") for r in rhymes if "word" in r]
     rhymes_str = ", ".join(rhyme_words[:10]) if rhyme_words else "(none found)"
 
-    return f"""You are a name-analytics expert. Given data about the name "{name}", write a concise,
+    return f"""You are a name-analytics expert. Given data about the name "{name}", write a concise,  # noqa: E501
 engaging profile (3-5 paragraphs) covering:
 
 1. **Era vibes** — what decade(s) the name feels like and why
@@ -79,7 +79,10 @@ async def generate_profile(
     try:
         async with httpx.AsyncClient() as client:
             resp = await client.post(
-                OPENROUTER_URL, headers=headers, json=payload, timeout=TIMEOUT
+                OPENROUTER_URL,
+                headers=headers,
+                json=payload,
+                timeout=TIMEOUT,
             )
             resp.raise_for_status()
             data = resp.json()

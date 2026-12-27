@@ -2,7 +2,7 @@
 
 Usage:
   python main.py check --drugs aspirin ibuprofen
-  python main.py check --drugs warfarin aspirin ibuprofen --symptoms "chest pain" headache
+  python main.py check --drugs warfarin aspirin ibuprofen --symptoms "chest pain" headache  # noqa: E501
   python main.py symptom headache fever
   python main.py condition hypertension
   python main.py info --drugs lisinopril
@@ -10,19 +10,19 @@ Usage:
 """
 
 import sys
-import typer
-from typing import Optional as Opt
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
-from rich.markdown import Markdown
 
-from agents.drug_checker import (
-    check_all_interactions, get_drug_info,
-)
-from agents.symptom_triage import assess_multiple_symptoms
+import typer
 from agents.condition_researcher import search_multiple_conditions
+from agents.drug_checker import (
+    check_all_interactions,
+    get_drug_info,
+)
 from agents.report_compiler import compile_report, format_report
+from agents.symptom_triage import assess_multiple_symptoms
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.table import Table
 
 app = typer.Typer(help="HealthGuard — Your multi-agent health information system")
 console = Console()
@@ -30,12 +30,24 @@ console = Console()
 
 @app.command()
 def check(
-    drugs: Opt[list[str]] = typer.Option(None, "--drugs", "-d",
-        help="Medications to check for interactions"),
-    symptoms: Opt[list[str]] = typer.Option(None, "--symptoms", "-s",
-        help="Symptoms to assess"),
-    conditions: Opt[list[str]] = typer.Option(None, "--conditions", "-c",
-        help="Conditions to research"),
+    drugs: list[str] | None = typer.Option(  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
+        None,
+        "--drugs",
+        "-d",
+        help="Medications to check for interactions",
+    ),
+    symptoms: list[str] | None = typer.Option(  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
+        None,
+        "--symptoms",
+        "-s",
+        help="Symptoms to assess",
+    ),
+    conditions: list[str] | None = typer.Option(  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
+        None,
+        "--conditions",
+        "-c",
+        help="Conditions to research",
+    ),
 ):
     """Run the full multi-agent health check pipeline."""
     interactions = []
@@ -55,15 +67,12 @@ def check(
         _show_symptoms(symptom_results)
 
     # Agent 3: Condition Researcher
-    if conditions or any(
-        s.possible_conditions for s in symptom_results
-    ):
+    if conditions or any(s.possible_conditions for s in symptom_results):
         all_conditions = list(conditions or [])
         # Collect conditions from symptom assessments
         cond_names = set()
         for s in symptom_results:
-            for c in s.possible_conditions:
-                cond_names.add(c)
+            cond_names.update(s.possible_conditions)
         all_conditions.extend(sorted(cond_names)[:5])
 
         if all_conditions:
@@ -81,7 +90,7 @@ def check(
 
 @app.command()
 def symptom(
-    symptoms: list[str] = typer.Argument(..., help="Symptoms to assess"),
+    symptoms: list[str] = typer.Argument(..., help="Symptoms to assess"),  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
 ):
     """Assess symptoms and get triage recommendations (Agent 2 only)."""
     with console.status("[bold yellow]Agent 2: Triaging symptoms..."):
@@ -93,7 +102,7 @@ def symptom(
 
 @app.command()
 def condition(
-    conditions: list[str] = typer.Argument(..., help="Conditions to research"),
+    conditions: list[str] = typer.Argument(..., help="Conditions to research"),  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
 ):
     """Research medical conditions from MedlinePlus and local DB (Agent 3 only)."""
     with console.status("[bold blue]Agent 3: Researching conditions..."):
@@ -105,8 +114,12 @@ def condition(
 
 @app.command()
 def info(
-    drugs: list[str] = typer.Option(..., "--drugs", "-d",
-        help="Drug names to look up"),
+    drugs: list[str] = typer.Option(  # ruff: ignore[function-call-in-parameter-default]  # noqa: B008
+        ...,
+        "--drugs",
+        "-d",
+        help="Drug names to look up",
+    ),
 ):
     """Look up drug information (Agent 1 data only)."""
     for drug in drugs:
@@ -143,9 +156,21 @@ def interactive():
         symptoms = []
 
         # Simple heuristic: words > 3 chars that aren't symptom keywords → drug
-        symptom_keywords = {"pain", "ache", "hurt", "fever", "rash", "swelling",
-                           "dizziness", "nausea", "vomiting", "bleeding",
-                           "chest", "breath", "headache"}
+        symptom_keywords = {
+            "pain",
+            "ache",
+            "hurt",
+            "fever",
+            "rash",
+            "swelling",
+            "dizziness",
+            "nausea",
+            "vomiting",
+            "bleeding",
+            "chest",
+            "breath",
+            "headache",
+        }
         for w in words:
             if any(k in w.lower() for k in symptom_keywords):
                 symptoms.append(w)
@@ -155,7 +180,9 @@ def interactive():
         if drugs or symptoms:
             check(drugs=drugs or None, symptoms=symptoms or None)
         else:
-            console.print("[yellow]No drugs or symptoms detected. Try: aspirin, ibuprofen[/yellow]")
+            console.print(
+                "[yellow]No drugs or symptoms detected. Try: aspirin, ibuprofen[/yellow]"
+            )
 
 
 def _show_interactions(drugs: list[str], interactions: list) -> None:

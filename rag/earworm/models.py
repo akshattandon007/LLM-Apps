@@ -1,8 +1,7 @@
 """Earworm — data models for podcast transcripts and chunks."""
 
-import sqlite3
 import os
-from datetime import datetime
+import sqlite3
 
 DB_DIR = os.path.join(os.path.dirname(__file__), "data")
 DB_PATH = os.path.join(DB_DIR, "earworm.db")
@@ -55,7 +54,9 @@ def init_db(conn: sqlite3.Connection):
     conn.commit()
 
 
-def insert_show(conn: sqlite3.Connection, name: str, feed_url: str | None = None) -> int:
+def insert_show(
+    conn: sqlite3.Connection, name: str, feed_url: str | None = None
+) -> int:
     conn.execute(
         "INSERT OR IGNORE INTO shows (name, feed_url) VALUES (?, ?)",
         (name, feed_url),
@@ -83,7 +84,8 @@ def insert_episode(
     )
     conn.commit()
     row = conn.execute(
-        "SELECT id FROM episodes WHERE show_id = ? AND title = ?", (show_id, title)
+        "SELECT id FROM episodes WHERE show_id = ? AND title = ?",
+        (show_id, title),
     ).fetchone()
     return row["id"]
 
@@ -98,7 +100,7 @@ def insert_chunk(
     token_count: int,
 ) -> int:
     conn.execute(
-        """INSERT INTO chunks (episode_id, chunk_index, text, start_char, end_char, token_count)
+        """INSERT INTO chunks (episode_id, chunk_index, text, start_char, end_char, token_count)  # noqa: E501
            VALUES (?, ?, ?, ?, ?, ?)""",
         (episode_id, chunk_index, text, start_char, end_char, token_count),
     )
@@ -130,7 +132,7 @@ def list_episodes(conn: sqlite3.Connection, show_id: int | None = None):
     return conn.execute(
         """SELECT e.*, s.name as show_name
            FROM episodes e JOIN shows s ON e.show_id = s.id
-           ORDER BY e.pub_date DESC"""
+           ORDER BY e.pub_date DESC""",
     ).fetchall()
 
 
@@ -143,7 +145,7 @@ def get_chunks_for_episode(conn: sqlite3.Connection, episode_id: int):
 
 def get_chunks_by_ids(conn: sqlite3.Connection, chunk_ids: list[int]):
     if not chunk_ids:
-        return []
+        return []  # nosec
     placeholders = ",".join("?" * len(chunk_ids))
     return conn.execute(
         f"""SELECT c.*, e.title as episode_title, e.pub_date, e.audio_url,

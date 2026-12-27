@@ -1,20 +1,23 @@
-"""
-Fetch course data from MIT OpenCourseWare API.
-"""
+"""Fetch course data from MIT OpenCourseWare API."""
+
 import logging
 import time
-from typing import List, Optional
 
 import requests
-
-from config import OCW_COURSES_URL, OCW_COURSE_DETAIL_URL, OCW_PAGE_URL
-from config import FETCH_BATCH_SIZE, FETCH_TIMEOUT, MAX_COURSES
+from config import (
+    FETCH_BATCH_SIZE,
+    FETCH_TIMEOUT,
+    MAX_COURSES,
+    OCW_COURSE_DETAIL_URL,
+    OCW_COURSES_URL,
+    OCW_PAGE_URL,
+)
 from models import Course
 
 logger = logging.getLogger(__name__)
 
 
-def fetch_course_list() -> List[dict]:
+def fetch_course_list() -> list[dict]:
     """Fetch all available courses from the MIT OCW API."""
     courses = []
     offset = 0
@@ -44,7 +47,7 @@ def fetch_course_list() -> List[dict]:
     return courses
 
 
-def fetch_course_detail(course_id: str) -> Optional[dict]:
+def fetch_course_detail(course_id: str) -> dict | None:
     """Fetch detailed info for a single course."""
     url = OCW_COURSE_DETAIL_URL.format(course_id=course_id)
     try:
@@ -113,7 +116,7 @@ def parse_course(raw: dict) -> Course:
     )
 
 
-def fetch_all_courses() -> List[Course]:
+def fetch_all_courses() -> list[Course]:
     """Fetch and parse all available courses."""
     raw_list = fetch_course_list()
     courses = []

@@ -17,9 +17,11 @@ from .base import BaseSource, SourceError
 API = "https://en.wikipedia.org/w/api.php"
 
 
-def parse_wikipedia(payload: dict[str, Any], category: str = "culture") -> list[ContentItem]:
+def parse_wikipedia(
+    payload: dict[str, Any], category: str = "culture"
+) -> list[ContentItem]:
     """Turn a MediaWiki ``query.pages`` payload into content items."""
-    pages = (((payload or {}).get("query") or {}).get("pages") or {})
+    pages = ((payload or {}).get("query") or {}).get("pages") or {}
     if not isinstance(pages, dict):
         raise SourceError("wikipedia: unexpected payload shape")
 
@@ -40,14 +42,14 @@ def parse_wikipedia(payload: dict[str, Any], category: str = "culture") -> list[
                 words=words,
                 summary=extract[:280],
                 category=category,
-            )
+            ),
         )
     return items
 
 
 def parse_full_extract(payload: dict[str, Any]) -> tuple[int, str]:
     """Return ``(word_count, excerpt)`` for a single-page full extract."""
-    pages = (((payload or {}).get("query") or {}).get("pages") or {})
+    pages = ((payload or {}).get("query") or {}).get("pages") or {}
     for page in pages.values():
         if isinstance(page, dict):
             text = " ".join((page.get("extract") or "").split())
@@ -59,7 +61,9 @@ class WikipediaSource(BaseSource):
     name = "wikipedia"
     category = "culture"
 
-    def __init__(self, *args, full_text: bool = True, workers: int = 4, **kwargs) -> None:
+    def __init__(
+        self, *args, full_text: bool = True, workers: int = 4, **kwargs
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.full_text = full_text
         self.workers = workers
@@ -97,10 +101,12 @@ class WikipediaSource(BaseSource):
         try:
             resp = self._get(API, params=params)
             return parse_full_extract(resp.json())
-        except Exception:  # noqa: BLE001 - intro length is an acceptable fallback
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - intro length is an acceptable fallback  # noqa: BLE001
             return 0, ""
 
-    def fetch(self, topic: str, limit: int = 6, sentences: int = 4) -> list[ContentItem]:
+    def fetch(
+        self, topic: str, limit: int = 6, sentences: int = 4
+    ) -> list[ContentItem]:
         items = self._search(topic, limit, sentences)[:limit]
         if not self.full_text or not items:
             return items

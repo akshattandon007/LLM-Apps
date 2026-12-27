@@ -7,6 +7,7 @@ Usage:
     python3 -m schoolsift list [--store PATH]
     python3 -m schoolsift clear [--store PATH]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,12 +15,9 @@ import os
 import sys
 from pathlib import Path
 
-from . import __version__
-from . import ingest
-from . import index as index_mod
-from . import search
-from . import answer
+from . import __version__, answer, ingest, search
 from . import dates as dates_mod
+from . import index as index_mod
 
 DEFAULT_STORE = Path.home() / ".schoolsift" / "index.json"
 
@@ -33,7 +31,7 @@ def _load_store(args):
     if not path.exists():
         sys.stderr.write(
             f"No index found at {path}.\n"
-            "Run first: python3 -m schoolsift index <folder>\n"
+            "Run first: python3 -m schoolsift index <folder>\n",
         )
         raise SystemExit(1)
     return index_mod.Store.load(path)
@@ -86,12 +84,11 @@ def cmd_list(args) -> None:
         return
     print(
         f"{len(store.docs)} document(s), {len(store.chunks)} chunk(s), "
-        f"built {store.built_at or 'unknown'}:"
+        f"built {store.built_at or 'unknown'}:",
     )
     for d in store.docs:
         print(
-            f"- {d['title']} ({d['pages']} page(s), "
-            f"{d['chunk_count']} chunk(s))"
+            f"- {d['title']} ({d['pages']} page(s), {d['chunk_count']} chunk(s))",
         )
 
 
@@ -129,34 +126,46 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
 
     p_index = sub.add_parser(
-        "index", parents=[common],
+        "index",
+        parents=[common],
         help="Index a folder of school documents (.pdf/.txt/.md)",
     )
     p_index.add_argument("folder", help="Folder containing school documents")
     p_index.set_defaults(func=cmd_index)
 
     p_ask = sub.add_parser(
-        "ask", parents=[common], help="Ask a plain-language question"
+        "ask",
+        parents=[common],
+        help="Ask a plain-language question",
     )
     p_ask.add_argument("question", help="e.g. 'when is the science fair?'")
-    p_ask.add_argument("--top", type=int, default=5, help="Passages to retrieve (default 5)")
+    p_ask.add_argument(
+        "--top", type=int, default=5, help="Passages to retrieve (default 5)"
+    )
     p_ask.set_defaults(func=cmd_ask)
 
     p_dates = sub.add_parser(
-        "dates", parents=[common],
+        "dates",
+        parents=[common],
         help="List dates/deadlines in the most relevant passages",
     )
     p_dates.add_argument("question", help="e.g. 'permission slip'")
-    p_dates.add_argument("--top", type=int, default=5, help="Passages to retrieve (default 5)")
+    p_dates.add_argument(
+        "--top", type=int, default=5, help="Passages to retrieve (default 5)"
+    )
     p_dates.set_defaults(func=cmd_dates)
 
     p_list = sub.add_parser(
-        "list", parents=[common], help="List indexed documents"
+        "list",
+        parents=[common],
+        help="List indexed documents",
     )
     p_list.set_defaults(func=cmd_list)
 
     p_clear = sub.add_parser(
-        "clear", parents=[common], help="Delete the local index"
+        "clear",
+        parents=[common],
+        help="Delete the local index",
     )
     p_clear.set_defaults(func=cmd_clear)
 

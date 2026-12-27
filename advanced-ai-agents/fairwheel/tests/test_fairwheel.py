@@ -2,7 +2,6 @@
 
 import httpx
 import pytest
-
 from fairwheel import api
 from fairwheel.agents import (
     cost_analyst,
@@ -15,7 +14,6 @@ from fairwheel.models import (
     ComplaintCluster,
     ComplaintReport,
     CostReport,
-    DealVerdict,
     RecallItem,
     RecallReport,
     SafetyReport,
@@ -47,7 +45,9 @@ def reset_client():
     api.set_client(None)
 
 
-SAMPLE_VEHICLE = VehicleQuery(year=2021, make="Honda", model="Accord", budget=25000, annual_miles=12000)
+SAMPLE_VEHICLE = VehicleQuery(
+    year=2021, make="Honda", model="Accord", budget=25000, annual_miles=12000
+)
 
 
 def test_safety_scorer_live():
@@ -55,13 +55,24 @@ def test_safety_scorer_live():
         {
             "https://api.nhtsa.gov/SafetyRatings/modelyear": {
                 "Count": 1,
-                "Results": [{"VehicleDescription": "2021 Honda ACCORD 4 DR FWD", "VehicleId": 15895}],
+                "Results": [
+                    {
+                        "VehicleDescription": "2021 Honda ACCORD 4 DR FWD",
+                        "VehicleId": 15895,
+                    }
+                ],
             },
             "https://api.nhtsa.gov/SafetyRatings/VehicleId/15895": {
                 "Count": 1,
-                "Results": [{"OverallRating": "5", "OverallFrontCrashRating": "5", "OverallSideCrashRating": "5"}],
+                "Results": [
+                    {
+                        "OverallRating": "5",
+                        "OverallFrontCrashRating": "5",
+                        "OverallSideCrashRating": "5",
+                    }
+                ],
             },
-        }
+        },
     )
     api.set_client(client)
     report = safety_scorer.run(SAMPLE_VEHICLE)
@@ -72,7 +83,9 @@ def test_safety_scorer_live():
 
 
 def test_safety_scorer_fallback_on_error():
-    client = make_client({"https://api.nhtsa.gov/SafetyRatings/modelyear": Exception("down")})
+    client = make_client(
+        {"https://api.nhtsa.gov/SafetyRatings/modelyear": Exception("down")}
+    )
     api.set_client(client)
     report = safety_scorer.run(SAMPLE_VEHICLE)
     assert report.source == "simulated"
@@ -86,12 +99,15 @@ def test_grievance_scout_live_clusters():
             "https://api.nhtsa.gov/complaints/complaintsByVehicle": {
                 "count": 3,
                 "results": [
-                    {"components": "ENGINE,ELECTRICAL SYSTEM", "summary": "Engine stalls at speed."},
+                    {
+                        "components": "ENGINE,ELECTRICAL SYSTEM",
+                        "summary": "Engine stalls at speed.",
+                    },
                     {"components": "ENGINE", "summary": "Check engine light."},
                     {"components": "AIR BAGS", "summary": "Airbag light on."},
                 ],
-            }
-        }
+            },
+        },
     )
     api.set_client(client)
     report = grievance_scout.run(SAMPLE_VEHICLE)
@@ -116,10 +132,10 @@ def test_recall_auditor_live():
                         "Summary": "Retractor may deactivate.",
                         "Consequence": "Injury risk.",
                         "Remedy": "Dealer replaces free.",
-                    }
+                    },
                 ],
-            }
-        }
+            },
+        },
     )
     api.set_client(client)
     report = recall_auditor.run(SAMPLE_VEHICLE)
@@ -159,9 +175,13 @@ def test_cost_analyst_fallback_on_bad_xml():
 
 def test_deal_reviewer_worth_it():
     safety = SafetyReport(overall_rating=5.0, front_rating=5.0, side_rating=5.0)
-    complaints = ComplaintReport(total_complaints=2, clusters=[ComplaintCluster("INFOTAINMENT", 2)])
+    complaints = ComplaintReport(
+        total_complaints=2, clusters=[ComplaintCluster("INFOTAINMENT", 2)]
+    )
     recalls = RecallReport(recalls=[])
-    cost = CostReport(combined_mpg=40.0, annual_fuel_cost=1050.0, five_year_fuel_cost=5250.0)
+    cost = CostReport(
+        combined_mpg=40.0, annual_fuel_cost=1050.0, five_year_fuel_cost=5250.0
+    )
     verdict = deal_reviewer.run(SAMPLE_VEHICLE, safety, complaints, recalls, cost)
     assert verdict.verdict == "WORTH IT"
     assert verdict.score >= 80
@@ -172,7 +192,9 @@ def test_deal_reviewer_hard_gate_avoid():
     safety = SafetyReport(overall_rating=2.0, front_rating=2.0, side_rating=2.0)
     complaints = ComplaintReport(total_complaints=0, clusters=[])
     recalls = RecallReport(recalls=[])
-    cost = CostReport(combined_mpg=30.0, annual_fuel_cost=1400.0, five_year_fuel_cost=7000.0)
+    cost = CostReport(
+        combined_mpg=30.0, annual_fuel_cost=1400.0, five_year_fuel_cost=7000.0
+    )
     verdict = deal_reviewer.run(SAMPLE_VEHICLE, safety, complaints, recalls, cost)
     assert verdict.verdict == "AVOID"
     assert any("below 3 stars" in r for r in verdict.reasons)
@@ -180,9 +202,23 @@ def test_deal_reviewer_hard_gate_avoid():
 
 def test_deal_reviewer_recall_leverage():
     safety = SafetyReport(overall_rating=4.0)
-    complaints = ComplaintReport(total_complaints=200, clusters=[ComplaintCluster("ENGINE", 120)])
-    recalls = RecallReport(recalls=[RecallItem("24V064000", "AIR BAGS:SENSOR", "Sensor cracks.", "Airbag fails.", "Replace free.")])
-    cost = CostReport(combined_mpg=25.0, annual_fuel_cost=1680.0, five_year_fuel_cost=8400.0)
+    complaints = ComplaintReport(
+        total_complaints=200, clusters=[ComplaintCluster("ENGINE", 120)]
+    )
+    recalls = RecallReport(
+        recalls=[
+            RecallItem(
+                "24V064000",
+                "AIR BAGS:SENSOR",
+                "Sensor cracks.",
+                "Airbag fails.",
+                "Replace free.",
+            )
+        ]
+    )
+    cost = CostReport(
+        combined_mpg=25.0, annual_fuel_cost=1680.0, five_year_fuel_cost=8400.0
+    )
     verdict = deal_reviewer.run(SAMPLE_VEHICLE, safety, complaints, recalls, cost)
     assert any("24V064000" in p for p in verdict.talking_points)
     assert verdict.verdict in {"WAIT", "AVOID"}
@@ -202,13 +238,24 @@ def test_pipeline_demo_produces_full_report():
 
 
 def test_pipeline_live_with_mock_routes():
-    client = make_client(
+    make_client(
         {
             "https://api.nhtsa.gov/SafetyRatings/modelyear": {
-                "Results": [{"VehicleDescription": "2021 Honda ACCORD 4 DR FWD", "VehicleId": 15895}],
+                "Results": [
+                    {
+                        "VehicleDescription": "2021 Honda ACCORD 4 DR FWD",
+                        "VehicleId": 15895,
+                    }
+                ],
             },
             "https://api.nhtsa.gov/SafetyRatings/VehicleId/15895": {
-                "Results": [{"OverallRating": "5", "OverallFrontCrashRating": "5", "OverallSideCrashRating": "5"}],
+                "Results": [
+                    {
+                        "OverallRating": "5",
+                        "OverallFrontCrashRating": "5",
+                        "OverallSideCrashRating": "5",
+                    }
+                ],
             },
             "https://api.nhtsa.gov/complaints/complaintsByVehicle": {
                 "count": 1,
@@ -216,23 +263,66 @@ def test_pipeline_live_with_mock_routes():
             },
             "https://api.nhtsa.gov/recalls/recallsByVehicle": {
                 "Count": 1,
-                "results": [{"NHTSACampaignNumber": "21V111", "Component": "STEERING", "Summary": "Loss of assist.", "Consequence": "Crash risk.", "Remedy": "Free fix."}],
+                "results": [
+                    {
+                        "NHTSACampaignNumber": "21V111",
+                        "Component": "STEERING",
+                        "Summary": "Loss of assist.",
+                        "Consequence": "Crash risk.",
+                        "Remedy": "Free fix.",
+                    }
+                ],
             },
-        }
+        },
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
         if "menu/options" in url:
-            return httpx.Response(200, text='<?xml version="1.0"?><menuItems><menuItem><text>Auto</text><value>43361</value></menuItem></menuItems>')
+            return httpx.Response(
+                200,
+                text='<?xml version="1.0"?><menuItems><menuItem><text>Auto</text><value>43361</value></menuItem></menuItems>',
+            )
         if "vehicle/43361" in url:
-            return httpx.Response(200, text='<?xml version="1.0"?><vehicle><city08>30</city08><highway08>38</highway08><comb08>33</comb08></vehicle>')
+            return httpx.Response(
+                200,
+                text='<?xml version="1.0"?><vehicle><city08>30</city08><highway08>38</highway08><comb08>33</comb08></vehicle>',
+            )
         # fall back to JSON routes
         for prefix, payload in {
-            "https://api.nhtsa.gov/SafetyRatings/modelyear": {"Results": [{"VehicleDescription": "2021 Honda ACCORD 4 DR FWD", "VehicleId": 15895}]},
-            "https://api.nhtsa.gov/SafetyRatings/VehicleId/15895": {"Results": [{"OverallRating": "5", "OverallFrontCrashRating": "5", "OverallSideCrashRating": "5"}]},
-            "https://api.nhtsa.gov/complaints/complaintsByVehicle": {"count": 1, "results": [{"components": "ENGINE", "summary": "Stall."}]},
-            "https://api.nhtsa.gov/recalls/recallsByVehicle": {"Count": 1, "results": [{"NHTSACampaignNumber": "21V111", "Component": "STEERING", "Summary": "Loss of assist.", "Consequence": "Crash risk.", "Remedy": "Free fix."}]},
+            "https://api.nhtsa.gov/SafetyRatings/modelyear": {
+                "Results": [
+                    {
+                        "VehicleDescription": "2021 Honda ACCORD 4 DR FWD",
+                        "VehicleId": 15895,
+                    }
+                ]
+            },
+            "https://api.nhtsa.gov/SafetyRatings/VehicleId/15895": {
+                "Results": [
+                    {
+                        "OverallRating": "5",
+                        "OverallFrontCrashRating": "5",
+                        "OverallSideCrashRating": "5",
+                    }
+                ]
+            },
+            "https://api.nhtsa.gov/complaints/complaintsByVehicle": {
+                "count": 1,
+                "results": [{"components": "ENGINE", "summary": "Stall."}],
+            },
+            "https://api.nhtsa.gov/recalls/recallsByVehicle": {
+                "Count": 1,
+                "results": [
+                    {
+                        "NHTSACampaignNumber": "21V111",
+                        "Component": "STEERING",
+                        "Summary": "Loss of assist.",
+                        "Consequence": "Crash risk.",
+                        "Remedy": "Free fix.",
+                    }
+                ],
+            },
         }.items():
             if url.startswith(prefix):
                 return httpx.Response(200, json=payload)
@@ -251,7 +341,19 @@ def test_cli_demo_writes_output(tmp_path):
     from fairwheel.cli import main
 
     out = tmp_path / "report.md"
-    rc = main(["--year", "2021", "--make", "Honda", "--model", "Accord", "--demo", "--output", str(out)])
+    rc = main(
+        [
+            "--year",
+            "2021",
+            "--make",
+            "Honda",
+            "--model",
+            "Accord",
+            "--demo",
+            "--output",
+            str(out),
+        ]
+    )
     assert rc == 0
     assert out.exists()
     content = out.read_text(encoding="utf-8")

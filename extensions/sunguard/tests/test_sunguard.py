@@ -6,14 +6,10 @@ simulated fallback path by temporarily disabling the mock.
 
 from __future__ import annotations
 
-import json
-from typing import Generator
-from unittest.mock import patch
+from collections.abc import Generator
 
 import httpx
 import pytest
-import pytest_httpx
-
 from sunguard.models import RiskLevel, SkinType
 from sunguard.server import (
     air_quality_check,
@@ -38,16 +34,16 @@ from sunguard.weather import (
     uv_risk_level,
 )
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def mock_client() -> Generator[httpx.Client, None, None]:
     """Create a mock httpx client that returns canned responses."""
     client = httpx.Client(
-        transport=httpx.MockTransport(lambda req: _mock_handler(req))
+        transport=httpx.MockTransport(_mock_handler),
     )
     set_client(client)
     yield client
@@ -70,8 +66,8 @@ def _mock_handler(request: httpx.Request) -> httpx.Response:
                         "longitude": -122.6784,
                         "country": "US",
                         "admin1": "Oregon",
-                    }
-                ]
+                    },
+                ],
             },
         )
 
@@ -81,7 +77,10 @@ def _mock_handler(request: httpx.Request) -> httpx.Response:
             json={
                 "hourly": {
                     "time": [f"2025-07-15T{h:02d}:00" for h in range(24)],
-                    "uv_index": [round(0.5 + (6.5 * max(0, 1 - abs(h - 13) / 6)), 1) for h in range(24)],
+                    "uv_index": [
+                        round(0.5 + (6.5 * max(0, 1 - abs(h - 13) / 6)), 1)
+                        for h in range(24)
+                    ],
                 },
                 "daily": {
                     "uv_index_max": [6.5],
@@ -97,7 +96,7 @@ def _mock_handler(request: httpx.Request) -> httpx.Response:
                 "hourly": {
                     "time": [f"2025-07-15T{h:02d}:00" for h in range(24)],
                     "european_aqi": [50 + 10 * (h % 5) for h in range(24)],
-                }
+                },
             },
         )
 
@@ -111,9 +110,9 @@ def _mock_handler(request: httpx.Request) -> httpx.Response:
                             "headline": "Heat Advisory issued July 15 until 8pm PDT",
                             "severity": "Moderate",
                             "description": "Heat advisory in effect...",
-                        }
-                    }
-                ]
+                        },
+                    },
+                ],
             },
         )
 
@@ -123,6 +122,7 @@ def _mock_handler(request: httpx.Request) -> httpx.Response:
 # ---------------------------------------------------------------------------
 # Unit tests — weather.py
 # ---------------------------------------------------------------------------
+
 
 class TestGeocode:
     def test_geocode_city(self, mock_client):
@@ -193,11 +193,11 @@ class TestBurnTime:
         assert "never" in desc.lower()
 
     def test_invalid_type_defaults_to_3(self):
-        minutes, desc = calculate_burn_time("X", 3.0)
+        minutes, _desc = calculate_burn_time("X", 3.0)
         assert minutes > 0
 
     def test_zero_uv(self):
-        minutes, desc = calculate_burn_time("I", 0)
+        minutes, _desc = calculate_burn_time("I", 0)
         assert minutes > 0
 
 
@@ -241,6 +241,7 @@ class TestRiskLevels:
 # Integration tests — server.py tools
 # ---------------------------------------------------------------------------
 
+
 class TestSunSafety:
     def test_basic(self, mock_client):
         result = sun_safety("Portland")
@@ -252,7 +253,9 @@ class TestSunSafety:
 
     def test_fallback(self):
         # Force failure by injecting a client that always errors
-        fail_client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+        fail_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: httpx.Response(500))
+        )
         set_client(fail_client)
         result = sun_safety("Failsville")
         assert result.location
@@ -297,7 +300,9 @@ class TestHeatSafety:
         assert result.source == "live"
 
     def test_fallback(self):
-        fail_client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+        fail_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: httpx.Response(500))
+        )
         set_client(fail_client)
         result = heat_safety("Failsville")
         assert result.location
@@ -314,7 +319,9 @@ class TestAirQualityCheck:
         assert result.source == "live"
 
     def test_fallback(self):
-        fail_client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+        fail_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: httpx.Response(500))
+        )
         set_client(fail_client)
         result = air_quality_check("Failsville")
         assert result.location
@@ -336,7 +343,9 @@ class TestOutdoorPlan:
         assert result.uv_index > 0
 
     def test_fallback(self):
-        fail_client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+        fail_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: httpx.Response(500))
+        )
         set_client(fail_client)
         result = outdoor_plan("Failsville", "hiking", "12:00")
         assert result.location

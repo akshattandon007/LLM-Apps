@@ -1,10 +1,9 @@
-"""
-Open-Meteo Geo API — geocode a city name to lat/lon for location-based search.
+"""Open-Meteo Geo API — geocode a city name to lat/lon for location-based search.
 Free, no auth, no rate limit.
 """
+
 from __future__ import annotations
 
-from typing import Optional
 from urllib.parse import quote
 
 import requests
@@ -13,7 +12,7 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 _USER_AGENT = "triallight/1.0"
 
 
-def geocode_city(city_name: str) -> Optional[dict]:
+def geocode_city(city_name: str) -> dict | None:
     """Geocode a city name to {'lat', 'lon', 'name', 'country', 'admin1'}."""
     resp = requests.get(
         GEOCODING_URL,

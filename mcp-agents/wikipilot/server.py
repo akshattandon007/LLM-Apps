@@ -11,20 +11,17 @@ Run:
 
 from __future__ import annotations
 
-from typing import Optional
-
 from mcp.server.fastmcp import FastMCP
-
 from wikipilot_client import (
     ArticleNotFound,
     WikipediaError,
-    search_articles,
-    get_summary,
     get_article,
-    get_random_article,
-    on_this_day,
-    get_related_articles,
     get_article_categories,
+    get_random_article,
+    get_related_articles,
+    get_summary,
+    on_this_day,
+    search_articles,
 )
 
 mcp = FastMCP(
@@ -42,11 +39,12 @@ mcp = FastMCP(
 
 @mcp.tool()
 def search_wikipedia(query: str, limit: int = 10) -> str:
-    """Search Wikipedia articles by keyword. Returns matching titles, snippets, and URLs.
+    """Search Wikipedia articles by keyword. Returns matching titles, snippets, and URLs.  # noqa: E501
 
     Args:
         query: Search query (free text, e.g. 'quantum physics' or 'Eiffel Tower').
         limit: Maximum results to return (1-50, default 10).
+
     """
     try:
         results = search_articles(query, limit=limit)
@@ -59,9 +57,9 @@ def search_wikipedia(query: str, limit: int = 10) -> str:
     lines = [f"📚 Search results for **{query}**"]
     for i, r in enumerate(results, 1):
         snippet = r["snippet"][:200]
-        lines.append(f"\n{i}. **{r['title']}**")
-        lines.append(f"   _{snippet}..._")
-        lines.append(f"   🔗 {r['url']}")
+        lines.extend(
+            (f"\n{i}. **{r['title']}**", f"   _{snippet}..._", f"   🔗 {r['url']}")
+        )
     return "\n".join(lines)
 
 
@@ -71,6 +69,7 @@ def summarize_article(title: str) -> str:
 
     Args:
         title: Article title (case-sensitive, e.g. 'Python (programming language)').
+
     """
     try:
         info = get_summary(title)
@@ -83,17 +82,17 @@ def summarize_article(title: str) -> str:
     if info["thumbnail_url"]:
         lines.append(f"![]({info['thumbnail_url']})")
     extract = info["extract"][:2000]
-    lines.append(f"\n{extract}")
-    lines.append(f"\n🔗 [Read on Wikipedia]({info['url']})")
+    lines.extend((f"\n{extract}", f"\n🔗 [Read on Wikipedia]({info['url']})"))
     return "\n".join(lines)
 
 
 @mcp.tool()
 def read_article(title: str) -> str:
-    """Get the full text content of a Wikipedia article. Use when the summary isn't enough.
+    """Get the full text content of a Wikipedia article. Use when the summary isn't enough.  # noqa: E501
 
     Args:
         title: Article title (case-sensitive).
+
     """
     try:
         info = get_article(title)
@@ -123,18 +122,18 @@ def random_article() -> str:
     if info["thumbnail_url"]:
         lines.append(f"![]({info['thumbnail_url']})")
     extract = info["extract"][:2000]
-    lines.append(f"\n{extract}")
-    lines.append(f"\n🔗 [Read on Wikipedia]({info['url']})")
+    lines.extend((f"\n{extract}", f"\n🔗 [Read on Wikipedia]({info['url']})"))
     return "\n".join(lines)
 
 
 @mcp.tool()
-def today_in_history(month: Optional[int] = None, day: Optional[int] = None) -> str:
+def today_in_history(month: int | None = None, day: int | None = None) -> str:
     """Get historical events that happened on a specific date. Defaults to today (UTC).
 
     Args:
         month: Month number (1-12). Leave blank for today.
         day: Day of month (1-31). Leave blank for today.
+
     """
     try:
         events = on_this_day(month=month, day=day)
@@ -149,7 +148,7 @@ def today_in_history(month: Optional[int] = None, day: Optional[int] = None) -> 
     lines = [f"## 📜 On this day ({month or 'today'}/{day or 'today'})"]
     for i, ev in enumerate(events[:20], 1):
         lines.append(f"\n{i}. **{ev['year']}** — {ev['description'][:300]}")
-        if ev['url']:
+        if ev["url"]:
             lines.append(f"   🔗 {ev['url']}")
     if len(events) > 20:
         lines.append(f"\n... and {len(events) - 20} more events.")
@@ -163,6 +162,7 @@ def related_articles(title: str, limit: int = 5) -> str:
     Args:
         title: Article title to find related pages for.
         limit: Maximum related articles to return (default 5).
+
     """
     try:
         items = get_related_articles(title, limit=limit)
@@ -176,8 +176,7 @@ def related_articles(title: str, limit: int = 5) -> str:
 
     lines = [f"## 🔗 Related to **{title}**"]
     for i, item in enumerate(items, 1):
-        lines.append(f"\n{i}. **{item['title']}**")
-        lines.append(f"   🔗 {item['url']}")
+        lines.extend((f"\n{i}. **{item['title']}**", f"   🔗 {item['url']}"))
     return "\n".join(lines)
 
 
@@ -187,6 +186,7 @@ def article_categories(title: str) -> str:
 
     Args:
         title: Article title.
+
     """
     try:
         cats = get_article_categories(title)

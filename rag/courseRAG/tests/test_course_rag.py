@@ -1,17 +1,13 @@
-"""
-Tests for courseRAG.
-"""
-import json
+"""Tests for courseRAG."""
+
 import sys
-import tempfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 # Add parent to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np
-from models import Course, Chunk, SearchResult
+from models import Chunk, Course, SearchResult
 
 
 class TestModels:
@@ -157,18 +153,34 @@ class TestVectorStore:
 
     def test_build_and_search(self, tmp_path):
         """Test building an index and searching it."""
-        import faiss
-        from vector_store import build_index, load_index, search
-
         # Create test data
         chunks = [
-            Chunk("c1_0", "c1", "Course 1", "This course is about machine learning and AI.", "https://ocw.mit.edu/courses/c1/"),
-            Chunk("c2_0", "c2", "Course 2", "This course covers thermodynamics and heat transfer.", "https://ocw.mit.edu/courses/c2/"),
-            Chunk("c3_0", "c3", "Course 3", "This course is about renaissance art and sculpture.", "https://ocw.mit.edu/courses/c3/"),
+            Chunk(
+                "c1_0",
+                "c1",
+                "Course 1",
+                "This course is about machine learning and AI.",
+                "https://ocw.mit.edu/courses/c1/",
+            ),
+            Chunk(
+                "c2_0",
+                "c2",
+                "Course 2",
+                "This course covers thermodynamics and heat transfer.",
+                "https://ocw.mit.edu/courses/c2/",
+            ),
+            Chunk(
+                "c3_0",
+                "c3",
+                "Course 3",
+                "This course is about renaissance art and sculpture.",
+                "https://ocw.mit.edu/courses/c3/",
+            ),
         ]
 
         # Manually set INDEX_PATH and META_PATH to tmp
         import config
+
         old_index = config.INDEX_PATH
         old_meta = config.META_PATH
         config.INDEX_PATH = tmp_path / "test.index"
@@ -176,7 +188,9 @@ class TestVectorStore:
 
         # Reload vector_store with new paths
         import importlib
+
         import vector_store
+
         importlib.reload(vector_store)
         vector_store.INDEX_PATH = config.INDEX_PATH
         vector_store.META_PATH = config.META_PATH

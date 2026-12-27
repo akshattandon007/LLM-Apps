@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import pytest
-
 from src.models import College
 
 
@@ -32,7 +30,11 @@ def sample_college() -> College:
         enrollment_size=18500,
         sat_average=1180,
         act_midpoint=24.5,
-        programs=["Computer Science", "Electrical Engineering", "Mechanical Engineering"],
+        programs=[
+            "Computer Science",
+            "Electrical Engineering",
+            "Mechanical Engineering",
+        ],
     )
 
 

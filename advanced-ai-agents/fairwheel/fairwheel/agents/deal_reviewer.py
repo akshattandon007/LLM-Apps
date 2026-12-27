@@ -19,7 +19,15 @@ from ..models import (
 WEIGHTS = {"safety": 0.40, "complaints": 0.30, "recalls": 0.20, "cost": 0.10}
 
 # Components that make a complaint cluster a hard-safety red flag.
-CRITICAL_COMPONENTS = {"AIR BAGS", "BRAKES", "ENGINE", "FUEL SYSTEM", "STEERING", "SUSPENSION", "POWER TRAIN"}
+CRITICAL_COMPONENTS = {
+    "AIR BAGS",
+    "BRAKES",
+    "ENGINE",
+    "FUEL SYSTEM",
+    "STEERING",
+    "SUSPENSION",
+    "POWER TRAIN",
+}
 
 
 def _safety_score(safety: SafetyReport) -> float:
@@ -33,7 +41,9 @@ def _complaint_score(complaints: ComplaintReport) -> float:
         return 100.0
     # Every complaint costs points; critical-component clusters cost more.
     score = max(0.0, 100 - complaints.total_complaints * 0.15)
-    critical_hits = sum(1 for c in complaints.clusters if c.component in CRITICAL_COMPONENTS)
+    critical_hits = sum(
+        1 for c in complaints.clusters if c.component in CRITICAL_COMPONENTS
+    )
     score = max(0.0, score - critical_hits * 5)
     return round(score, 1)
 
@@ -52,7 +62,9 @@ def _cost_score(cost: CostReport, query: VehicleQuery) -> float:
     baseline = 8400.0
     if cost.five_year_fuel_cost <= baseline:
         return 100.0
-    return round(max(0.0, 100 - (cost.five_year_fuel_cost - baseline) / baseline * 100), 1)
+    return round(
+        max(0.0, 100 - (cost.five_year_fuel_cost - baseline) / baseline * 100), 1
+    )
 
 
 def run(
@@ -77,11 +89,15 @@ def run(
         reasons.append(f"NHTSA overall crash rating: {safety.overall_rating}/5 stars.")
     if complaints.clusters:
         top = complaints.clusters[0]
-        reasons.append(f"Top complaint theme: {top.component.title()} ({top.count} complaints in NHTSA database).")
+        reasons.append(
+            f"Top complaint theme: {top.component.title()} ({top.count} complaints in NHTSA database)."
+        )
     if recalls.count:
         reasons.append(f"{recalls.count} open NHTSA recall campaign(s) on record.")
     if cost.five_year_fuel_cost is not None:
-        reasons.append(f"Estimated 5-year fuel cost: ${cost.five_year_fuel_cost:,.0f} ({cost.combined_mpg} mpg combined).")
+        reasons.append(
+            f"Estimated 5-year fuel cost: ${cost.five_year_fuel_cost:,.0f} ({cost.combined_mpg} mpg combined)."
+        )
     if query.budget and cost.five_year_fuel_cost is not None:
         total_5yr = query.budget + cost.five_year_fuel_cost
         reasons.append(f"5-year total (purchase + fuel): ${total_5yr:,.0f}.")
@@ -100,21 +116,29 @@ def run(
     # Negotiation talking points
     if recalls.count:
         talking_points.append(
-            f"Open recall {recalls.recalls[0].campaign_number} must be fixed FREE by the dealer before you sign — use it as a closing lever."
+            f"Open recall {recalls.recalls[0].campaign_number} must be fixed FREE by the dealer before you sign — use it as a closing lever.",
         )
     if complaints.clusters:
         top = complaints.clusters[0]
         talking_points.append(
-            f"Ask the dealer what they know about '{top.component.title()}' complaints — {top.count} owners filed complaints on NHTSA."
+            f"Ask the dealer what they know about '{top.component.title()}' complaints — {top.count} owners filed complaints on NHTSA.",
         )
     if cost.five_year_fuel_cost is not None and cost.five_year_fuel_cost > 8400:
         talking_points.append(
-            f"Fuel costs ${cost.five_year_fuel_cost:,.0f} over 5 years — negotiate the price down or shop the higher-MPG trim."
+            f"Fuel costs ${cost.five_year_fuel_cost:,.0f} over 5 years — negotiate the price down or shop the higher-MPG trim.",
         )
-    if query.budget and cost.five_year_fuel_cost is not None and query.budget + cost.five_year_fuel_cost > query.budget * 1.3:
-        talking_points.append("Purchase + fuel blows past budget by more than 30% over 5 years — hard price anchor for negotiation.")
+    if (
+        query.budget
+        and cost.five_year_fuel_cost is not None
+        and query.budget + cost.five_year_fuel_cost > query.budget * 1.3
+    ):
+        talking_points.append(
+            "Purchase + fuel blows past budget by more than 30% over 5 years — hard price anchor for negotiation."
+        )
     if not talking_points:
-        talking_points.append("No major red flags found — verify the vehicle's VIN on the free NHTSA recall site before closing.")
+        talking_points.append(
+            "No major red flags found — verify the vehicle's VIN on the free NHTSA recall site before closing."
+        )
 
     return DealVerdict(
         verdict=verdict,

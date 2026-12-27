@@ -5,19 +5,18 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-
+from tabcalc.cli import format_json, format_settlement, parse_expense_line
 from tabcalc.core import (
     Expense,
     compute_balances,
     compute_minimum_transfers,
     compute_settlement,
 )
-from tabcalc.cli import parse_expense_line, format_settlement, format_json
-
 
 # ---------------------------------------------------------------------------
 # Core: compute_balances
 # ---------------------------------------------------------------------------
+
 
 class TestComputeBalances:
     def test_single_expense_equal_split(self):
@@ -25,9 +24,9 @@ class TestComputeBalances:
             Expense(
                 description="Dinner",
                 paid_by="Alice",
-                amount=Decimal("60"),
+                amount=Decimal(60),
                 split_among=["Alice", "Bob", "Charlie"],
-            )
+            ),
         ]
         balances = compute_balances(expenses)
         bal = {p.name: p.net_balance for p in balances}
@@ -39,9 +38,9 @@ class TestComputeBalances:
 
     def test_multiple_expenses_across_people(self):
         expenses = [
-            Expense("Dinner", "Alice", Decimal("45"), ["Alice", "Bob", "Charlie"]),
-            Expense("Drinks", "Bob", Decimal("30"), ["Alice", "Bob", "Charlie"]),
-            Expense("Taxi", "Charlie", Decimal("15"), ["Alice", "Bob", "Charlie"]),
+            Expense("Dinner", "Alice", Decimal(45), ["Alice", "Bob", "Charlie"]),
+            Expense("Drinks", "Bob", Decimal(30), ["Alice", "Bob", "Charlie"]),
+            Expense("Taxi", "Charlie", Decimal(15), ["Alice", "Bob", "Charlie"]),
         ]
         balances = compute_balances(expenses)
         bal = {p.name: p.net_balance for p in balances}
@@ -57,8 +56,8 @@ class TestComputeBalances:
     def test_uneven_splits(self):
         """Some expenses split among a subset of the group."""
         expenses = [
-            Expense("Dinner", "Alice", Decimal("30"), ["Alice", "Bob"]),
-            Expense("Movie", "Bob", Decimal("20"), ["Bob", "Charlie"]),
+            Expense("Dinner", "Alice", Decimal(30), ["Alice", "Bob"]),
+            Expense("Movie", "Bob", Decimal(20), ["Bob", "Charlie"]),
         ]
         balances = compute_balances(expenses)
         bal = {p.name: p.net_balance for p in balances}
@@ -77,11 +76,14 @@ class TestComputeBalances:
 # Core: compute_minimum_transfers
 # ---------------------------------------------------------------------------
 
+
 class TestComputeMinimumTransfers:
     def test_simple_two_person(self):
-        balances = compute_balances([
-            Expense("Coffee", "Alice", Decimal("10"), ["Alice", "Bob"]),
-        ])
+        balances = compute_balances(
+            [
+                Expense("Coffee", "Alice", Decimal(10), ["Alice", "Bob"]),
+            ]
+        )
         transfers = compute_minimum_transfers(balances)
         assert len(transfers) == 1
         assert transfers[0].from_person == "Bob"
@@ -89,9 +91,11 @@ class TestComputeMinimumTransfers:
         assert transfers[0].amount == Decimal("5.00")
 
     def test_three_person_chain(self):
-        balances = compute_balances([
-            Expense("Dinner", "Alice", Decimal("90"), ["Alice", "Bob", "Charlie"]),
-        ])
+        balances = compute_balances(
+            [
+                Expense("Dinner", "Alice", Decimal(90), ["Alice", "Bob", "Charlie"]),
+            ]
+        )
         transfers = compute_minimum_transfers(balances)
         # Each owes 30. Alice paid 90 → is owed 60
         # Should have 2 transfers: Bob→Alice 30, Charlie→Alice 30
@@ -99,18 +103,22 @@ class TestComputeMinimumTransfers:
         assert sum(t.amount for t in transfers) == Decimal("60.00")
 
     def test_balanced_expenses_no_transfers(self):
-        balances = compute_balances([
-            Expense("Dinner", "Alice", Decimal("30"), ["Alice", "Bob"]),
-            Expense("Drinks", "Bob", Decimal("30"), ["Alice", "Bob"]),
-        ])
+        balances = compute_balances(
+            [
+                Expense("Dinner", "Alice", Decimal(30), ["Alice", "Bob"]),
+                Expense("Drinks", "Bob", Decimal(30), ["Alice", "Bob"]),
+            ]
+        )
         transfers = compute_minimum_transfers(balances)
         assert len(transfers) == 0
 
     def test_rounding_edge_case(self):
         """Amounts that don't divide evenly ($10 split 3 ways)."""
-        balances = compute_balances([
-            Expense("Pizza", "Alice", Decimal("10"), ["Alice", "Bob", "Charlie"]),
-        ])
+        balances = compute_balances(
+            [
+                Expense("Pizza", "Alice", Decimal(10), ["Alice", "Bob", "Charlie"]),
+            ]
+        )
         transfers = compute_minimum_transfers(balances)
         # Each share = 3.33 (rounded). 3 * 3.33 = 9.99, so there's a 0.01 remainder
         assert len(transfers) == 2
@@ -123,12 +131,13 @@ class TestComputeMinimumTransfers:
 # Core: compute_settlement (integration)
 # ---------------------------------------------------------------------------
 
+
 class TestComputeSettlement:
     def test_full_pipeline(self):
         expenses = [
-            Expense("Hotel", "Alice", Decimal("200"), ["Alice", "Bob", "Charlie"]),
-            Expense("Gas", "Bob", Decimal("60"), ["Alice", "Bob"]),
-            Expense("Food", "Charlie", Decimal("90"), ["Alice", "Bob", "Charlie"]),
+            Expense("Hotel", "Alice", Decimal(200), ["Alice", "Bob", "Charlie"]),
+            Expense("Gas", "Bob", Decimal(60), ["Alice", "Bob"]),
+            Expense("Food", "Charlie", Decimal(90), ["Alice", "Bob", "Charlie"]),
         ]
         plan = compute_settlement(expenses)
         assert plan.total_spent == Decimal("350.00")
@@ -139,6 +148,7 @@ class TestComputeSettlement:
 # ---------------------------------------------------------------------------
 # CLI: parse_expense_line
 # ---------------------------------------------------------------------------
+
 
 class TestParseExpenseLine:
     def test_basic_line(self):
@@ -168,10 +178,11 @@ class TestParseExpenseLine:
 # CLI: formatting
 # ---------------------------------------------------------------------------
 
+
 class TestFormatting:
     def test_format_settlement_contains_names(self):
         expenses = [
-            Expense("Dinner", "Alice", Decimal("45"), ["Alice", "Bob"]),
+            Expense("Dinner", "Alice", Decimal(45), ["Alice", "Bob"]),
         ]
         plan = compute_settlement(expenses)
         text = format_settlement(plan)
@@ -182,11 +193,12 @@ class TestFormatting:
 
     def test_format_json_valid(self):
         expenses = [
-            Expense("Dinner", "Alice", Decimal("45"), ["Alice", "Bob"]),
+            Expense("Dinner", "Alice", Decimal(45), ["Alice", "Bob"]),
         ]
         plan = compute_settlement(expenses)
         data = format_json(plan)
         import json
+
         parsed = json.loads(data)
         assert "transfers" in parsed
         assert "balances" in parsed

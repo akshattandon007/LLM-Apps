@@ -6,19 +6,13 @@ Module-level singleton pattern for testability.
 from __future__ import annotations
 
 import os
-import re
-from typing import Optional
 
 import httpx
 
-from src.models import PRInfo, FileDiff
+from src.models import FileDiff, PRInfo
 
-DIFF_URL_TEMPLATE = (
-    "https://api.github.com/repos/{owner}/{repo}/pulls/{number}"
-)
-FILES_URL_TEMPLATE = (
-    "https://api.github.com/repos/{owner}/{repo}/pulls/{number}/files"
-)
+DIFF_URL_TEMPLATE = "https://api.github.com/repos/{owner}/{repo}/pulls/{number}"
+FILES_URL_TEMPLATE = "https://api.github.com/repos/{owner}/{repo}/pulls/{number}/files"
 COMMENTS_URL_TEMPLATE = (
     "https://api.github.com/repos/{owner}/{repo}/pulls/{number}/comments"
 )
@@ -26,7 +20,7 @@ PR_COMMENTS_URL_TEMPLATE = (
     "https://api.github.com/repos/{owner}/{repo}/issues/{number}/comments"
 )
 
-_client: Optional[httpx.Client] = None
+_client: httpx.Client | None = None
 
 
 def _get_client() -> httpx.Client:
@@ -44,7 +38,7 @@ def _get_client() -> httpx.Client:
     return _client
 
 
-def set_client(client: Optional[httpx.Client]) -> None:
+def set_client(client: httpx.Client | None) -> None:
     """Inject a test double. Pass None to reset."""
     global _client
     _client = client
@@ -53,21 +47,27 @@ def set_client(client: Optional[httpx.Client]) -> None:
 def get_diff_url(pr: PRInfo) -> str:
     """Return the API URL that returns the raw diff."""
     return DIFF_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
 
 
 def get_files_url(pr: PRInfo) -> str:
     """Return the API URL that returns file metadata."""
     return FILES_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
 
 
 def fetch_pr_diff(pr: PRInfo) -> str:
     """Fetch the raw unified diff for a PR. Returns the diff text."""
     url = DIFF_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
     client = _get_client()
     resp = client.get(url)
@@ -78,7 +78,9 @@ def fetch_pr_diff(pr: PRInfo) -> str:
 def fetch_pr_files(pr: PRInfo) -> list[FileDiff]:
     """Fetch metadata about each changed file in the PR."""
     url = FILES_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
     client = _get_client()
     # Need JSON response for file metadata
@@ -98,7 +100,7 @@ def fetch_pr_files(pr: PRInfo) -> list[FileDiff]:
                 additions=f.get("additions", 0),
                 deletions=f.get("deletions", 0),
                 sha=f.get("sha", ""),
-            )
+            ),
         )
     return files
 
@@ -116,7 +118,7 @@ def parse_diff_to_filediffs(diff_text: str) -> list[FileDiff]:
          ...
     """
     files: list[FileDiff] = []
-    current: Optional[FileDiff] = None
+    current: FileDiff | None = None
     current_patch: list[str] = []
     adds = 0
     deletes = 0
@@ -132,7 +134,7 @@ def parse_diff_to_filediffs(diff_text: str) -> list[FileDiff]:
             # Start new file
             parts = line.split()
             b_path = parts[-1]  # b/path
-            filename = b_path[2:] if b_path.startswith("b/") else b_path
+            filename = b_path.removeprefix("b/")
             current = FileDiff(filename=filename)
             current_patch = [line]
             adds = 0
@@ -157,7 +159,9 @@ def post_pr_comment(pr: PRInfo, body: str) -> dict:
     """Post a general comment on a PR (issue-style comment)."""
     client = _get_client()
     url = PR_COMMENTS_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
     json_headers = dict(client.headers)
     json_headers["Accept"] = "application/vnd.github.v3+json"
@@ -167,11 +171,15 @@ def post_pr_comment(pr: PRInfo, body: str) -> dict:
     return resp.json()
 
 
-def post_review_comment(pr: PRInfo, body: str, commit_id: str, path: str, line: int) -> dict:
+def post_review_comment(
+    pr: PRInfo, body: str, commit_id: str, path: str, line: int
+) -> dict:
     """Post a review comment on a specific line."""
     client = _get_client()
     url = COMMENTS_URL_TEMPLATE.format(
-        owner=pr.repo_owner, repo=pr.repo_name, number=pr.pr_number
+        owner=pr.repo_owner,
+        repo=pr.repo_name,
+        number=pr.pr_number,
     )
     json_headers = dict(client.headers)
     json_headers["Accept"] = "application/vnd.github.v3+json"
@@ -191,9 +199,7 @@ def get_pr_info_from_url(url: str) -> PRInfo:
     """Parse PR URL and fetch additional metadata (default branch)."""
     pr = PRInfo.from_url(url)
     try:
-        api_url = (
-            f"https://api.github.com/repos/{pr.repo_owner}/{pr.repo_name}"
-        )
+        api_url = f"https://api.github.com/repos/{pr.repo_owner}/{pr.repo_name}"
         client = _get_client()
         json_headers = dict(client.headers)
         json_headers["Accept"] = "application/vnd.github.v3+json"
@@ -201,6 +207,6 @@ def get_pr_info_from_url(url: str) -> PRInfo:
         resp.raise_for_status()
         data = resp.json()
         pr.default_branch = data.get("default_branch", "main")
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         pr.default_branch = "main"
     return pr

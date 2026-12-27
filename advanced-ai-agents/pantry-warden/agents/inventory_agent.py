@@ -3,13 +3,13 @@
 import json
 import os
 from datetime import datetime, timedelta
-from typing import Dict, List
 
 from pydantic import BaseModel
 
 
 class PantryItem(BaseModel):
     """A single item in the pantry."""
+
     name: str
     quantity: float
     unit: str
@@ -31,17 +31,25 @@ class InventoryAgent:
     """
 
     def __init__(self, data_path: str = ""):
-        self.items: Dict[str, PantryItem] = {}
+        self.items: dict[str, PantryItem] = {}
         self.data_path = data_path or os.path.join(
-            os.path.dirname(__file__), "..", "data", "pantry_data.json"
+            os.path.dirname(__file__),
+            "..",
+            "data",
+            "pantry_data.json",
         )
         self._load()
 
     # ── CRUD ──────────────────────────────────────────────────────────────────
 
-    def add_item(self, name: str, quantity: float, unit: str = "unit",
-                 category: str = "other",
-                 expiry_days: int = 0) -> PantryItem:
+    def add_item(
+        self,
+        name: str,
+        quantity: float,
+        unit: str = "unit",
+        category: str = "other",
+        expiry_days: int = 0,
+    ) -> PantryItem:
         """Add a new item or increase quantity of existing item."""
         name = name.lower().strip()
         now = datetime.now().strftime("%Y-%m-%d")
@@ -56,9 +64,13 @@ class InventoryAgent:
                 item.expiry_date = expiry
         else:
             item = PantryItem(
-                name=name, quantity=quantity, unit=unit,
-                category=category, added_date=now, expiry_date=expiry,
-                min_quantity=0.5
+                name=name,
+                quantity=quantity,
+                unit=unit,
+                category=category,
+                added_date=now,
+                expiry_date=expiry,
+                min_quantity=0.5,
             )
             self.items[name] = item
         self._save()
@@ -81,17 +93,20 @@ class InventoryAgent:
     def get_item(self, name: str) -> PantryItem | None:
         return self.items.get(name.lower().strip())
 
-    def list_items(self) -> List[PantryItem]:
+    def list_items(self) -> list[PantryItem]:
         return sorted(self.items.values(), key=lambda x: x.name)
 
     # ── Smart queries ─────────────────────────────────────────────────────────
 
-    def get_low_stock_items(self) -> List[PantryItem]:
+    def get_low_stock_items(self) -> list[PantryItem]:
         """Items below their reorder threshold."""
-        return [i for i in self.items.values()
-                if i.quantity <= i.min_quantity and i.min_quantity > 0]
+        return [
+            i
+            for i in self.items.values()
+            if i.quantity <= i.min_quantity and i.min_quantity > 0
+        ]
 
-    def get_expiring_items(self, within_days: int = 7) -> List[PantryItem]:
+    def get_expiring_items(self, within_days: int = 7) -> list[PantryItem]:
         """Items expiring within N days."""
         if not within_days:
             return []
@@ -108,7 +123,7 @@ class InventoryAgent:
                     pass
         return results
 
-    def available_ingredients(self, needed: List[str]) -> Dict[str, float]:
+    def available_ingredients(self, needed: list[str]) -> dict[str, float]:
         """Check which needed ingredients are available and their quantity."""
         found = {}
         for ing in needed:
@@ -117,19 +132,20 @@ class InventoryAgent:
                 found[ing] = self.items[ing_lower].quantity
         return found
 
-    def get_category_summary(self) -> Dict[str, int]:
+    def get_category_summary(self) -> dict[str, int]:
         """Count of items per category."""
-        summary: Dict[str, int] = {}
+        summary: dict[str, int] = {}
         for item in self.items.values():
             summary[item.category] = summary.get(item.category, 0) + 1
         return summary
 
-    def estimate_meal_coverage(self, recipe_ingredients: List[str]) -> float:
+    def estimate_meal_coverage(self, recipe_ingredients: list[str]) -> float:
         """What fraction of recipe ingredients are in stock (0.0–1.0)."""
         if not recipe_ingredients:
             return 0.0
-        matched = sum(1 for ing in recipe_ingredients
-                      if ing.lower().strip() in self.items)
+        matched = sum(
+            1 for ing in recipe_ingredients if ing.lower().strip() in self.items
+        )
         return matched / len(recipe_ingredients)
 
     # ── Persistence ───────────────────────────────────────────────────────────
@@ -137,7 +153,7 @@ class InventoryAgent:
     def _load(self):
         if os.path.exists(self.data_path):
             try:
-                with open(self.data_path) as f:
+                with open(self.data_path, encoding="utf-8") as f:
                     data = json.load(f)
                 self.items = {k: PantryItem(**v) for k, v in data.items()}
             except (json.JSONDecodeError, KeyError):
@@ -145,6 +161,6 @@ class InventoryAgent:
 
     def _save(self):
         os.makedirs(os.path.dirname(self.data_path), exist_ok=True)
-        with open(self.data_path, "w") as f:
+        with open(self.data_path, "w", encoding="utf-8") as f:
             data = {k: v.model_dump() for k, v in self.items.items()}
             json.dump(data, f, indent=2)

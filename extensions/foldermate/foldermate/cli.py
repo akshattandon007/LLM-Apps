@@ -1,14 +1,13 @@
 """CLI entry point for FolderMate."""
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, __app_name__
+from . import __app_name__, __version__
 from .config import FolderMateConfig
+from .organizer import execute_moves, plan_moves
 from .scanner import scan_directory
-from .organizer import plan_moves, execute_moves
 from .undo import UndoLog
 
 
@@ -33,11 +32,11 @@ def _print_summary(moves, config):
         by_category[cat].append((f, target))
         total_size += f.size_bytes
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  {__app_name__} v{__version__}")
     print(f"  Mode: {config.mode.upper()}  |  Strategy: {config.strategy}")
     print(f"  Source: {config.source_dir.resolve()}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
     total_files = len(moves)
     print(f"\n  📦 {total_files} file{'s' if total_files != 1 else ''} to organize")
@@ -55,12 +54,14 @@ def _print_summary(moves, config):
                 print(f"      {f.name}  →  {rel_target}")
         print()
 
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
 
 def _run_undo(log_path_str):
     """Run the undo subcommand."""
-    log_path = Path(log_path_str) if log_path_str else Path.home() / ".foldermate" / "undo.log"
+    log_path = (
+        Path(log_path_str) if log_path_str else Path.home() / ".foldermate" / "undo.log"
+    )
     undo = UndoLog(log_path)
     count = undo.undo()
     if count > 0:
@@ -129,7 +130,8 @@ def main():
         help="Only process top-level files, don't recurse into subdirs",
     )
     parser.add_argument(
-        "--verbose", "-v",
+        "--verbose",
+        "-v",
         action="store_true",
         help="Show individual file moves",
     )
@@ -157,7 +159,9 @@ def main():
         include_hidden=args.include_hidden,
         recursive=args.recursive if hasattr(args, "recursive") else True,
         verbose=args.verbose,
-        undo_log=Path(args.log) if args.log else Path.home() / ".foldermate" / "undo.log",
+        undo_log=Path(args.log)
+        if args.log
+        else Path.home() / ".foldermate" / "undo.log",
     )
 
     # Scan
@@ -188,7 +192,7 @@ def main():
         print(f"\n✅ Moved {count} file{'s' if count != 1 else ''}.")
         print(f"📝 Undo log: {config.undo_log}")
     else:
-        print(f"\n💡 Run with --mode execute to apply these changes.")
+        print("\n💡 Run with --mode execute to apply these changes.")
         print(f"   Or: {__app_name__.lower()} {config.source_dir} --mode execute")
 
 

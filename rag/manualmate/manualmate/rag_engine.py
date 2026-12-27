@@ -2,13 +2,12 @@
 
 import os
 import time
-from typing import List, Optional
 
 import openai
 from dotenv import load_dotenv
 
-from manualmate.models import Chunk, IngestResult, QueryResult, SearchResult
-from manualmate.doc_loader import load_document, chunk_document
+from manualmate.doc_loader import chunk_document, load_document
+from manualmate.models import IngestResult, QueryResult, SearchResult
 from manualmate.vector_store import VectorStore
 
 # Load .env from multiple locations
@@ -26,7 +25,7 @@ class ManualMateRAG:
 
     def __init__(
         self,
-        store_dir: Optional[str] = None,
+        store_dir: str | None = None,
         embed_model: str = DEFAULT_EMBED_MODEL,
         chat_model: str = DEFAULT_CHAT_MODEL,
         temperature: float = DEFAULT_TEMPERATURE,
@@ -39,13 +38,13 @@ class ManualMateRAG:
         api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
             raise ValueError(
-                "OPENAI_API_KEY not found. Set it in your environment or .env file."
+                "OPENAI_API_KEY not found. Set it in your environment or .env file.",
             )
         self.client = openai.OpenAI(api_key=api_key)
 
     # ─── Embedding ───────────────────────────────────────────────────────
 
-    def _embed(self, texts: List[str]) -> List[List[float]]:
+    def _embed(self, texts: list[str]) -> list[list[float]]:
         """Get embeddings for a list of texts via OpenAI API."""
         # Batch in groups of 20
         all_embeddings = []
@@ -59,7 +58,7 @@ class ManualMateRAG:
             all_embeddings.extend([d.embedding for d in resp.data])
         return all_embeddings
 
-    def _embed_single(self, text: str) -> List[float]:
+    def _embed_single(self, text: str) -> list[float]:
         """Get embedding for a single text."""
         return self._embed([text])[0]
 
@@ -83,6 +82,7 @@ class ManualMateRAG:
         embeddings = self._embed(chunk_texts)
 
         import numpy as np
+
         emb_array = np.array(embeddings, dtype=np.float32)
 
         # Store
@@ -99,18 +99,19 @@ class ManualMateRAG:
 
     # ─── Query ───────────────────────────────────────────────────────────
 
-    def query(self, question: str, top_k: int = 5) -> List[SearchResult]:
+    def query(self, question: str, top_k: int = 5) -> list[SearchResult]:
         """Search for the most relevant chunks for a question."""
         if not self.store.chunks:
             return []
         q_emb = self._embed_single(question)
         import numpy as np
+
         results = self.store.search(np.array(q_emb, dtype=np.float32), top_k=top_k)
         return results
 
     def ask(self, question: str, top_k: int = 5) -> QueryResult:
         """Ask a question and get a grounded answer with sources."""
-        t0 = time.time()
+        time.time()
 
         # Quick empty-check before hitting the API
         if not self.store.chunks:
@@ -175,14 +176,14 @@ Answer based only on the context above:"""
 
         return QueryResult(
             answer=answer,
-            sources=sorted(list(source_files)),
+            sources=sorted(source_files),
             chunks=chunk_texts,
             scores=scores,
         )
 
     # ─── Management ───────────────────────────────────────────────────────
 
-    def list_docs(self) -> List[tuple]:
+    def list_docs(self) -> list[tuple]:
         """List ingested documents with chunk counts."""
         docs = self.store.list_docs()
         return sorted(docs.items(), key=lambda x: x[1], reverse=True)

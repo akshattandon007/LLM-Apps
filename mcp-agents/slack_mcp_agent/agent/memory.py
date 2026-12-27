@@ -6,16 +6,17 @@ Four tables:
 - seen_dms:    DM tracking for the 24h-unreplied watcher
 - rotas:       named rotations for ops reminders
 """
+
 from __future__ import annotations
 
 import json
 import sqlite3
 import threading
+from collections.abc import Generator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
-
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS approvals (
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS approvals (
     scheduled_send  TEXT NOT NULL,       -- ISO8601 UTC
     notified_at     TEXT,                -- when we pinged the principal
     status          TEXT NOT NULL DEFAULT 'pending',
-                                         -- pending|approved|edited|cancelled|sent|expired
+                                         -- pending|approved|edited|cancelled|sent|expired  # noqa: E501
     created_at      TEXT NOT NULL
 );
 
@@ -72,7 +73,7 @@ class Store:
             c.executescript(SCHEMA)
 
     @contextmanager
-    def _conn(self) -> Iterator[sqlite3.Connection]:
+    def _conn(self) -> Generator[sqlite3.Connection, None, None]:
         with self._lock:
             conn = sqlite3.connect(self.path, isolation_level=None)
             conn.row_factory = sqlite3.Row
@@ -96,8 +97,14 @@ class Store:
                 """INSERT INTO approvals
                    (channel, thread_ts, draft_text, reason, scheduled_send, created_at)
                    VALUES (?, ?, ?, ?, ?, ?)""",
-                (channel, thread_ts, draft_text, reason,
-                 scheduled_send.isoformat(), datetime.utcnow().isoformat()),
+                (
+                    channel,
+                    thread_ts,
+                    draft_text,
+                    reason,
+                    scheduled_send.isoformat(),
+                    datetime.now(tz=UTC).isoformat(),
+                ),
             )
             return cur.lastrowid  # type: ignore[return-value]
 
@@ -113,13 +120,15 @@ class Store:
 
     def get_approval(self, approval_id: int) -> dict[str, Any] | None:
         with self._conn() as c:
-            row = c.execute("SELECT * FROM approvals WHERE id = ?", (approval_id,)).fetchone()
+            row = c.execute(
+                "SELECT * FROM approvals WHERE id = ?", (approval_id,)
+            ).fetchone()
             return dict(row) if row else None
 
     def list_pending_approvals(self) -> list[dict[str, Any]]:
         with self._conn() as c:
             rows = c.execute(
-                "SELECT * FROM approvals WHERE status = 'pending' ORDER BY scheduled_send"
+                "SELECT * FROM approvals WHERE status = 'pending' ORDER BY scheduled_send",
             ).fetchall()
             return [dict(r) for r in rows]
 
@@ -141,8 +150,14 @@ class Store:
                        kind=excluded.kind, spec=excluded.spec,
                        action=excluded.action, payload=excluded.payload,
                        enabled=1""",
-                (name, kind, json.dumps(spec), action,
-                 json.dumps(payload or {}), datetime.utcnow().isoformat()),
+                (
+                    name,
+                    kind,
+                    json.dumps(spec),
+                    action,
+                    json.dumps(payload or {}),
+                    datetime.now(tz=UTC).isoformat(),
+                ),
             )
 
     def list_cadences(self, enabled_only: bool = True) -> list[dict[str, Any]]:
@@ -164,7 +179,7 @@ class Store:
                 """INSERT OR IGNORE INTO seen_dms
                    (dm_channel, message_ts, sender, first_seen)
                    VALUES (?, ?, ?, ?)""",
-                (dm_channel, message_ts, sender, datetime.utcnow().isoformat()),
+                (dm_channel, message_ts, sender, datetime.now(tz=UTC).isoformat()),
             )
             return cur.rowcount > 0
 
@@ -199,7 +214,7 @@ class Store:
                    VALUES (?, ?, ?, ?)
                    ON CONFLICT(name) DO UPDATE SET members=excluded.members,
                                                    channel=excluded.channel""",
-                (name, json.dumps(members), channel, datetime.utcnow().isoformat()),
+                (name, json.dumps(members), channel, datetime.now(tz=UTC).isoformat()),
             )
 
     def next_rota(self, name: str) -> tuple[str, str] | None:

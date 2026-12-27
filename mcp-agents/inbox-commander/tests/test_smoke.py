@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import drafter, summarizer, tools  # noqa: E402
+from src import drafter, summarizer, tools
 
 CANONICAL_THREAD = {
     "thread_id": "thread-1",
@@ -71,7 +71,7 @@ class FakeGmailClient:
 
     def send_message(self, thread_id, body, subject, to):
         self.sent.append(
-            {"thread_id": thread_id, "body": body, "subject": subject, "to": to}
+            {"thread_id": thread_id, "body": body, "subject": subject, "to": to},
         )
         return {"message_id": f"sent-{len(self.sent)}", "thread_id": thread_id}
 
@@ -161,7 +161,7 @@ def test_draft_reply_uses_llm_when_configured():
 
 def test_send_draft_gated_without_approval():
     try:
-        tools.send_draft("thread-1", "Hi, no renewal this quarter.", approval_token="")
+        tools.send_draft("thread-1", "Hi, no renewal this quarter.", approval_token="")  # nosec
         raise AssertionError("expected ValueError for missing approval")
     except ValueError as exc:
         assert "SEND GATED" in str(exc)
@@ -248,7 +248,7 @@ def main() -> int:
         except AssertionError as exc:
             failed += 1
             print(f"FAIL  {fn.__name__}: {exc}")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             failed += 1
             print(f"ERROR {fn.__name__}: {type(exc).__name__}: {exc}")
     print(f"\n{len(TESTS) - failed}/{len(TESTS)} smoke tests passed")

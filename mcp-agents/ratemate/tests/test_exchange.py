@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import pytest
-import pytest_asyncio
-
-from src.exchange import convert, latest_rates, list_currencies, historical_range
+from src.exchange import convert, historical_range, latest_rates, list_currencies
 
 
 @pytest.mark.asyncio

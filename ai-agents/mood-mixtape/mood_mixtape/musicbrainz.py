@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 import time
-from typing import Optional
 
 import httpx
 
@@ -17,10 +15,10 @@ USER_AGENT = "MoodMixtape/0.1.0 (akshattandon4@gmail.com)"
 _MINIMUM_INTERVAL = 1.0  # seconds
 _last_request_time: float = 0.0
 
-_client: Optional[httpx.Client] = None
+_client: httpx.Client | None = None
 
 
-def set_client(client: Optional[httpx.Client]) -> None:
+def set_client(client: httpx.Client | None) -> None:
     """Inject a test client. Pass None to reset to real HTTP."""
     global _client
     _client = client
@@ -131,7 +129,7 @@ def search_by_mood_keywords(keywords: list[str], limit: int = 30) -> list[Track]
                     if key not in seen:
                         seen.add(key)
                         all_tracks.append(track)
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-continue]  # noqa: S112, BLE001
                 continue
 
     return all_tracks[:limit]

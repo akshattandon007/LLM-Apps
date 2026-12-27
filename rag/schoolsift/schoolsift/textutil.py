@@ -1,4 +1,5 @@
 """Small shared text helpers: sentence splitting and whitespace cleanup."""
+
 from __future__ import annotations
 
 import re

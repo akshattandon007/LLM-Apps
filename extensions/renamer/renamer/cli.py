@@ -2,8 +2,6 @@
 """Renamer CLI — batch file renaming from the terminal."""
 
 import argparse
-import sys
-from pathlib import Path
 
 from renamer import __version__
 from renamer.core import history, preview, rename, undo
@@ -25,7 +23,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Batch file renamer — regex patterns, number sequences, dry-run preview.",
     )
     parser.add_argument(
-        "--version", action="version", version=f"renamer {__version__}"
+        "--version",
+        action="version",
+        version=f"renamer {__version__}",
     )
 
     sub = parser.add_subparsers(dest="command", required=True)
@@ -39,13 +39,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Replacement string. Use {n} for counter, {n:3} for zero-padded.",
     )
     rp.add_argument(
-        "-r", "--recursive", action="store_true", help="Search subdirectories"
+        "-r",
+        "--recursive",
+        action="store_true",
+        help="Search subdirectories",
     )
     rp.add_argument(
-        "-e", "--ext", metavar="EXT", help="Only rename files with this extension"
+        "-e",
+        "--ext",
+        metavar="EXT",
+        help="Only rename files with this extension",
     )
     rp.add_argument(
-        "--start", type=positive_int, default=1, help="Starting counter value (default: 1)"
+        "--start",
+        type=positive_int,
+        default=1,
+        help="Starting counter value (default: 1)",
     )
     rp.add_argument(
         "--dry-run",

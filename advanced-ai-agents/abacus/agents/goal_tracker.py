@@ -9,8 +9,9 @@ class GoalTracker:
     def __init__(self):
         self.name = "GoalTracker"
 
-    def process(self, profile: FinancialProfile, goal: Goal,
-                projected_surplus: float) -> dict:
+    def process(
+        self, profile: FinancialProfile, goal: Goal, projected_surplus: float
+    ) -> dict:
         """Analyze goal feasibility given current financial reality."""
         monthly_needed = goal.amount_needed() / (goal.target_date_years * 12)
         feasible = projected_surplus >= monthly_needed
@@ -26,8 +27,10 @@ class GoalTracker:
         }
 
         status = "ON TRACK" if feasible else "NEEDS ADJUSTMENT"
-        print(f"  [GoalTracker] '{goal.name}': {status} "
-              f"(${projected_surplus:,.0f}/mo surplus vs ${monthly_needed:,.0f}/mo needed)")
+        print(
+            f"  [GoalTracker] '{goal.name}': {status} "
+            f"(${projected_surplus:,.0f}/mo surplus vs ${monthly_needed:,.0f}/mo needed)"
+        )
         return result
 
     def suggest_contribution(self, goal: Goal, surplus: float) -> dict:
@@ -35,11 +38,15 @@ class GoalTracker:
         months = goal.target_date_years * 12
         needed_per_month = goal.amount_needed() / months
         suggested = min(surplus * 0.7, needed_per_month * 1.1)  # leave 30% buffer
-        years_to_goal = months / 12 if suggested > 0 else float('inf')
+        years_to_goal = months / 12 if suggested > 0 else float("inf")
 
         return {
             "goal": goal.name,
             "suggested_monthly": round(suggested, 2),
-            "estimated_years": round(years_to_goal, 1) if years_to_goal != float('inf') else None,
-            "surplus_used_pct": round((suggested / surplus) * 100, 0) if surplus > 0 else 0,
+            "estimated_years": round(years_to_goal, 1)
+            if years_to_goal != float("inf")
+            else None,
+            "surplus_used_pct": round((suggested / surplus) * 100, 0)
+            if surplus > 0
+            else 0,
         }

@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
 from pathlib import Path
 
 from teamscribe.agent_base import BaseAgent
 from teamscribe.models import MeetingRecord
-
 
 DEFAULT_ARCHIVE_PATH = Path.home() / ".teamscribe" / "archive.json"
 
@@ -27,7 +25,9 @@ class Archivist(BaseAgent):
             role="an institutional memory keeper who tracks decisions, recurring themes, and progress across all meetings",
             **kwargs,
         )
-        self.archive_path = Path(archive_path or os.getenv("TEAMSCRIBE_ARCHIVE", str(DEFAULT_ARCHIVE_PATH)))
+        self.archive_path = Path(
+            archive_path or os.getenv("TEAMSCRIBE_ARCHIVE", str(DEFAULT_ARCHIVE_PATH))
+        )
 
     def load_archive(self) -> dict:
         """Load historical meeting archive."""
@@ -46,20 +46,24 @@ class Archivist(BaseAgent):
 
         # Add this meeting's decisions to history
         for decision in record.decisions:
-            archive["decisions"].append({
-                "meeting": record.title,
-                "date": record.date,
-                "topic": decision.topic,
-                "outcome": decision.outcome,
-            })
+            archive["decisions"].append(
+                {
+                    "meeting": record.title,
+                    "date": record.date,
+                    "topic": decision.topic,
+                    "outcome": decision.outcome,
+                }
+            )
 
         # Add meeting metadata
-        archive["meetings"].append({
-            "title": record.title,
-            "date": record.date,
-            "participants": record.participants,
-            "summary": record.summary,
-        })
+        archive["meetings"].append(
+            {
+                "title": record.title,
+                "date": record.date,
+                "participants": record.participants,
+                "summary": record.summary,
+            }
+        )
 
         # Generate trend analysis if more than 1 meeting archived
         if len(archive["meetings"]) > 1:
@@ -79,10 +83,13 @@ class Archivist(BaseAgent):
         )
         meetings_text = json.dumps(archive["meetings"][-5:], indent=1)  # last 5
         decisions_text = json.dumps(archive["decisions"][-10:], indent=1)
-        user = f"Recent meetings:\n{meetings_text}\n\nRecent decisions:\n{decisions_text}"
+        user = (
+            f"Recent meetings:\n{meetings_text}\n\nRecent decisions:\n{decisions_text}"
+        )
         raw = self.call_llm(system, user, temperature=0.2)
 
         import re
+
         json_str = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.DOTALL)
         try:
             return json.loads(json_str)

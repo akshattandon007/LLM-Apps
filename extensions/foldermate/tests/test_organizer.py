@@ -1,13 +1,12 @@
 """Tests for FolderMate organizer."""
 
-import pytest
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
 from foldermate.config import FolderMateConfig
-from foldermate.scanner import FileInfo
 from foldermate.organizer import plan_moves
+from foldermate.scanner import FileInfo
 from foldermate.undo import UndoLog
-from foldermate.organizer import execute_moves
 
 
 def _make_fileinfo(path: Path, category: str = "Others") -> FileInfo:

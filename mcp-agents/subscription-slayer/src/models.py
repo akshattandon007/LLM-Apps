@@ -1,8 +1,7 @@
 """Pydantic models for Subscription Slayer."""
 
-from datetime import date, datetime
-from enum import Enum
-from typing import Optional
+from datetime import date
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -10,15 +9,19 @@ from pydantic import BaseModel, Field
 class Charge(BaseModel):
     """A single transaction from a bank statement or CSV."""
 
-    transaction_date: date = Field(..., alias="date", description="Date of the transaction")
+    transaction_date: date = Field(
+        ..., alias="date", description="Date of the transaction"
+    )
     description: str = Field(..., description="Transaction description / merchant name")
-    amount: float = Field(..., gt=-1e6, lt=1e6, description="Transaction amount in dollars")
-    merchant: Optional[str] = Field(None, description="Normalized merchant name")
+    amount: float = Field(
+        ..., gt=-1e6, lt=1e6, description="Transaction amount in dollars"
+    )
+    merchant: str | None = Field(None, description="Normalized merchant name")
 
     model_config = {"populate_by_name": True}
 
 
-class Frequency(str, Enum):
+class Frequency(StrEnum):
     MONTHLY = "monthly"
     YEARLY = "yearly"
     WEEKLY = "weekly"
@@ -31,13 +34,19 @@ class Subscription(BaseModel):
 
     merchant: str = Field(..., description="Merchant / service name")
     amount: float = Field(..., gt=0, description="Charge amount per billing cycle")
-    frequency: Frequency = Field(default=Frequency.UNKNOWN, description="Billing frequency")
-    first_seen: Optional[date] = Field(None, description="First occurrence date")
-    last_seen: date = Field(default_factory=date.today, description="Most recent occurrence date")
-    occurrences: int = Field(default=1, ge=1, description="Number of occurrences detected")
+    frequency: Frequency = Field(
+        default=Frequency.UNKNOWN, description="Billing frequency"
+    )
+    first_seen: date | None = Field(None, description="First occurrence date")
+    last_seen: date = Field(
+        default_factory=date.today, description="Most recent occurrence date"
+    )
+    occurrences: int = Field(
+        default=1, ge=1, description="Number of occurrences detected"
+    )
 
 
-class Category(str, Enum):
+class Category(StrEnum):
     STREAMING = "streaming"
     CLOUD = "cloud_storage"
     FITNESS = "fitness_wellness"
@@ -57,11 +66,15 @@ class CategorizedSub(BaseModel):
     amount: float
     frequency: Frequency = Frequency.UNKNOWN
     category: Category = Field(default=Category.OTHER)
-    annual_cost: float = Field(default=0.0, description="Estimated annual cost in dollars")
+    annual_cost: float = Field(
+        default=0.0, description="Estimated annual cost in dollars"
+    )
     is_trial: bool = Field(default=False, description="Currently in free trial period")
-    trial_end: Optional[date] = Field(None, description="Trial conversion date, if known")
-    first_seen: Optional[date] = None
-    last_seen: date = Field(default_factory=date.today, description="Most recent occurrence date")
+    trial_end: date | None = Field(None, description="Trial conversion date, if known")
+    first_seen: date | None = None
+    last_seen: date = Field(
+        default_factory=date.today, description="Most recent occurrence date"
+    )
     occurrences: int = 1
 
 

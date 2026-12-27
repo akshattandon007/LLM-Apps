@@ -34,7 +34,7 @@ def main() -> None:
     load_dotenv()
 
     parser = argparse.ArgumentParser(
-        description="GradPath — find affordable US colleges with real outcome data."
+        description="GradPath — find affordable US colleges with real outcome data.",
     )
     parser.add_argument(
         "--http",
@@ -42,10 +42,16 @@ def main() -> None:
         help="Run as HTTP SSE server instead of stdio.",
     )
     parser.add_argument(
-        "--port", type=int, default=8080, help="Port for HTTP server (default: 8080)."
+        "--port",
+        type=int,
+        default=8080,
+        help="Port for HTTP server (default: 8080).",
     )
     parser.add_argument(
-        "--host", type=str, default="127.0.0.1", help="Host for HTTP server."
+        "--host",
+        type=str,
+        default="127.0.0.1",
+        help="Host for HTTP server.",
     )
     parser.add_argument(
         "--simulate",
@@ -85,7 +91,6 @@ def main() -> None:
 
     if args.simulate:
         os.environ["COLLEGE_SCORECARD_API_KEY"] = ""
-        from src.scorecard import _is_simulated
 
     if args.list_colleges:
         from src.scorecard import _SAMPLE_COLLEGES, _row_to_college
@@ -93,7 +98,11 @@ def main() -> None:
         print("Simulated colleges:")
         for row in _SAMPLE_COLLEGES:
             c = _row_to_college(row)
-            print(f"  {c.name:<35} {c.city:<20} {c.state}  net: ${c.net_price:,}" if c.net_price else "")
+            print(
+                f"  {c.name:<35} {c.city:<20} {c.state}  net: ${c.net_price:,}"
+                if c.net_price
+                else ""
+            )
         return
 
     if args.command is None and not args.http:

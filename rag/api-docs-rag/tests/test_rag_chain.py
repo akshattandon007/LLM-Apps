@@ -1,5 +1,4 @@
-"""
-tests/test_rag_chain.py
+"""tests/test_rag_chain.py
 ────────────────────────
 Tests for the RAGAgent stateful wrapper — conversation history,
 source extraction, and turn counting.
@@ -7,9 +6,7 @@ source extraction, and turn counting.
 
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import MagicMock
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -23,9 +20,17 @@ def _make_agent():
     mock_chain.invoke.return_value = {
         "answer": "The Graph API lets you read/write Facebook data via HTTP.",
         "context": [
-            MagicMock(metadata={"source": "https://developers.facebook.com/docs/graph-api/"}),
-            MagicMock(metadata={"source": "https://developers.facebook.com/docs/graph-api/"}),
-            MagicMock(metadata={"source": "https://developers.facebook.com/docs/graph-api/overview/"}),
+            MagicMock(
+                metadata={"source": "https://developers.facebook.com/docs/graph-api/"}
+            ),
+            MagicMock(
+                metadata={"source": "https://developers.facebook.com/docs/graph-api/"}
+            ),
+            MagicMock(
+                metadata={
+                    "source": "https://developers.facebook.com/docs/graph-api/overview/"
+                }
+            ),
         ],
     }
     return RAGAgent(chain=mock_chain, llm_name="claude-sonnet-4-5")

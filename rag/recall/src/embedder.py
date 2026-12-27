@@ -11,7 +11,6 @@ from functools import lru_cache
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-
 MODEL_NAME = "all-MiniLM-L6-v2"
 
 

@@ -1,11 +1,12 @@
 """Tests for BillSageOrchestrator."""
 
-import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import sys
 
-from billsage.orchestrator import BillSageOrchestrator
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from billsage.models import ServiceType
+from billsage.orchestrator import BillSageOrchestrator
 
 
 class TestBillSageOrchestrator:
@@ -14,7 +15,9 @@ class TestBillSageOrchestrator:
 
     def test_full_pipeline_verizon(self):
         """Full pipeline should produce a complete report for Verizon mobile."""
-        report = self.orchestrator.analyze("I pay Verizon $85/month for 5G Play More with 50GB data")
+        report = self.orchestrator.analyze(
+            "I pay Verizon $85/month for 5G Play More with 50GB data"
+        )
 
         assert report.bill.provider == "Verizon"
         assert report.bill.service_type == ServiceType.MOBILE
@@ -31,7 +34,9 @@ class TestBillSageOrchestrator:
 
     def test_full_pipeline_comcast(self):
         """Full pipeline for Comcast internet."""
-        report = self.orchestrator.analyze("My Comcast internet bill is $69.99 for 300Mbps")
+        report = self.orchestrator.analyze(
+            "My Comcast internet bill is $69.99 for 300Mbps"
+        )
 
         assert "Comcast" in report.bill.provider
         assert report.bill.service_type == ServiceType.INTERNET
@@ -53,12 +58,12 @@ class TestBillSageOrchestrator:
         """Should handle empty input gracefully."""
         report = self.orchestrator.analyze("")
         assert report.bill is not None
-        assert report.summary is not None
+        assert report.summary is not None  # nosec
 
     def test_orchestrator_saves_report(self):
         """Should save report to file when output_path provided."""
         output_path = "/tmp/billsage_test_report.json"
-        report = self.orchestrator.analyze(
+        self.orchestrator.analyze(
             "I pay Verizon $85/month for 5G Play More",
             output_path=output_path,
         )
@@ -70,8 +75,8 @@ class TestBillSageOrchestrator:
         """Report should have bill, savings, script, tips."""
         report = self.orchestrator.analyze("AT&T $55/month for internet")
 
-        assert hasattr(report, 'bill')
-        assert hasattr(report, 'savings')
-        assert hasattr(report, 'script')
-        assert hasattr(report, 'tips')
-        assert hasattr(report, 'summary')
+        assert hasattr(report, "bill")
+        assert hasattr(report, "savings")
+        assert hasattr(report, "script")
+        assert hasattr(report, "tips")
+        assert hasattr(report, "summary")

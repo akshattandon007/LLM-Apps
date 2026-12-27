@@ -6,8 +6,6 @@ setup() pattern with _client injection.
 
 from __future__ import annotations
 
-import json
-import os
 import sys
 from pathlib import Path
 
@@ -22,9 +20,7 @@ from src.alert_ingest import (
     parse_cloudwatch_alert,
     parse_pagerduty_alert,
     parse_prometheus_alert,
-    set_client as alert_set_client,
     simulate_alert,
-    simulate_alert_payload,
 )
 from src.models import (
     Alert,
@@ -34,40 +30,29 @@ from src.models import (
     Incident,
     LogEntry,
     RemediationActionStatus,
-    RemediationActionType,
     RootCause,
 )
 from src.monitor import find_similar, load_incidents, record_incident
 from src.postmortem import draft_postmortem, render_markdown
-from src.rca import correlate_events, run_rca, set_client as rca_set_client
+from src.rca import correlate_events, run_rca
 from src.remediate import (
     approve_action,
     execute_action,
     propose_remediation,
-    set_executor,
 )
 from src.triage import (
     fetch_deployments,
     fetch_logs,
     fetch_metrics,
     gather_evidence,
-    set_client as triage_set_client,
 )
 
 from tests.conftest import (
-    FakeAlertIngest,
-    FakeRCA,
-    FakeTriage,
-    make_mock_alert,
-    make_mock_deployments,
-    make_mock_evidence,
-    make_mock_logs,
-    make_mock_metrics,
     MOCK_ALERT_ID,
-    MOCK_ANCHOR,
     MOCK_SERVICE,
+    make_mock_alert,
+    make_mock_evidence,
 )
-
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Alert Ingest
@@ -86,10 +71,13 @@ class TestAlertIngest:
                     "title": "High error rate on checkout-service",
                     "description": "5xx rate above threshold",
                     "urgency": "high",
-                    "service": {"name": "checkout-service", "summary": "checkout-service"},
+                    "service": {
+                        "name": "checkout-service",
+                        "summary": "checkout-service",
+                    },
                     "created_at": "2026-08-17T14:30:00+00:00",
                 },
-            }
+            },
         }
         alert = parse_pagerduty_alert(payload)
         assert alert.id == "PD-ABC123"
@@ -106,8 +94,8 @@ class TestAlertIngest:
                     "title": "Minor warning",
                     "urgency": "low",
                     "service": {"name": "test"},
-                }
-            }
+                },
+            },
         }
         alert = parse_pagerduty_alert(payload)
         assert alert.severity == AlertSeverity.warning
@@ -127,7 +115,7 @@ class TestAlertIngest:
                         "description": "Error rate > 5% for 10min",
                     },
                     "startsAt": "2026-08-17T14:30:00+00:00",
-                }
+                },
             ],
         }
         alert = parse_prometheus_alert(payload)
@@ -173,7 +161,9 @@ class TestAlertIngest:
         assert alert.severity == AlertSeverity.critical
 
     def test_simulate_alert_payload_and_parse(self):
-        alert = simulate_alert(source="pagerduty", service="payments", severity="warning")
+        alert = simulate_alert(
+            source="pagerduty", service="payments", severity="warning"
+        )
         assert alert.source == AlertSource.pagerduty
         assert alert.service == "payments"
         assert alert.severity == AlertSeverity.warning
@@ -422,7 +412,10 @@ class TestMonitor:
         incident = Incident(id="inc-roundtrip", alert=alert, severity=alert.severity)
         rc = run_rca(alert, make_mock_evidence(alert))
         pm = draft_postmortem(
-            incident, rc, propose_remediation(rc, make_mock_evidence(alert)), make_mock_evidence(alert)
+            incident,
+            rc,
+            propose_remediation(rc, make_mock_evidence(alert)),
+            make_mock_evidence(alert),
         )
         record_incident(incident, rc, pm, db_path=db)
         records = load_incidents(db_path=db)
@@ -438,7 +431,10 @@ class TestMonitor:
         incident = Incident(id="inc-sim", alert=alert, severity=alert.severity)
         rc = run_rca(alert, make_mock_evidence(alert))
         pm = draft_postmortem(
-            incident, rc, propose_remediation(rc, make_mock_evidence(alert)), make_mock_evidence(alert)
+            incident,
+            rc,
+            propose_remediation(rc, make_mock_evidence(alert)),
+            make_mock_evidence(alert),
         )
         record_incident(incident, rc, pm, db_path=db)
 
@@ -453,11 +449,16 @@ class TestMonitor:
         incident = Incident(id="inc-other", alert=alert, severity=alert.severity)
         rc = run_rca(alert, make_mock_evidence(alert))
         pm = draft_postmortem(
-            incident, rc, propose_remediation(rc, make_mock_evidence(alert)), make_mock_evidence(alert)
+            incident,
+            rc,
+            propose_remediation(rc, make_mock_evidence(alert)),
+            make_mock_evidence(alert),
         )
         record_incident(incident, rc, pm, db_path=db)
 
-        query = make_mock_alert(alert_id="DIFF", service="unrelated-service", severity="info")
+        query = make_mock_alert(
+            alert_id="DIFF", service="unrelated-service", severity="info"
+        )
         similar = find_similar(query, db_path=db)
         assert similar == []
 
@@ -475,7 +476,8 @@ class TestMonitor:
 class TestPipeline:
     def test_simulate_full_pipeline(self):
         """End-to-end: simulate alert -> triage -> rca -> remediate -> post-mortem.
-        No network, no failure."""
+        No network, no failure.
+        """
         alert = simulate_alert("pagerduty", "api-service", "critical")
         incident = Incident(id=f"inc-{alert.id}", alert=alert, severity=alert.severity)
 
@@ -500,7 +502,7 @@ class TestPipeline:
     def test_execute_blocked_without_approval(self):
         """Destructive actions remain unexecuted when skipped."""
         alert = simulate_alert("pagerduty", "api-service", "critical")
-        incident = Incident(id=f"inc-{alert.id}", alert=alert, severity=alert.severity)
+        Incident(id=f"inc-{alert.id}", alert=alert, severity=alert.severity)
         evidence = gather_evidence(alert)
         rc = run_rca(alert, evidence)
         plan = propose_remediation(rc, evidence)
@@ -540,7 +542,10 @@ class TestPipeline:
         assert len(restored.logs) == len(evidence.logs)
 
         rc = RootCause(
-            incident_id="test", summary="test", hypothesis="test", confidence=0.5
+            incident_id="test",
+            summary="test",
+            hypothesis="test",
+            confidence=0.5,
         )
         data = rc.model_dump(mode="json")
         restored = RootCause.model_validate(data)

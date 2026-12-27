@@ -1,12 +1,14 @@
 """Tests for the Refund Tracker Agent."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date, timedelta
-from models import Purchase, ReturnStatus
+
 from agents.refund_tracker import run
+from models import Purchase, ReturnStatus
 
 
 def _make_purchase(overrides=None) -> Purchase:

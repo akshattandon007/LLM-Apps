@@ -27,9 +27,15 @@ def main() -> None:
 
     # find-recipes
     fr = sub.add_parser("find-recipes", help="Find recipes by ingredients")
-    fr.add_argument("--ingredients", "-i", required=True, help="Comma-separated ingredients")
-    fr.add_argument("--diet", "-d", default="", help="Diet filter (Vegetarian, Vegan, etc.)")
-    fr.add_argument("--cuisine", "-c", default="", help="Cuisine filter (Italian, etc.)")
+    fr.add_argument(
+        "--ingredients", "-i", required=True, help="Comma-separated ingredients"
+    )
+    fr.add_argument(
+        "--diet", "-d", default="", help="Diet filter (Vegetarian, Vegan, etc.)"
+    )
+    fr.add_argument(
+        "--cuisine", "-c", default="", help="Cuisine filter (Italian, etc.)"
+    )
 
     # get-recipe
     gr = sub.add_parser("get-recipe", help="Get full recipe details")
@@ -59,6 +65,7 @@ def main() -> None:
 
     if args.command == "find-recipes":
         from src.recipes import find_recipes, format_recipes
+
         ing_list = [x.strip() for x in args.ingredients.split(",") if x.strip()]
         recipes = find_recipes(ing_list, diet=args.diet, cuisine=args.cuisine)
         print(format_recipes(recipes, ing_list))
@@ -66,6 +73,7 @@ def main() -> None:
     elif args.command == "get-recipe":
         from src.mealdb import MealDBClient
         from src.recipes import format_recipe_detail
+
         client = MealDBClient()
         try:
             recipe = client.lookup_by_id(args.id)
@@ -77,17 +85,22 @@ def main() -> None:
             client.close()
 
     elif args.command == "substitute":
-        from src.substitutes import get_substitutes, format_substitutes
+        from src.substitutes import format_substitutes, get_substitutes
+
         sub = get_substitutes(args.ingredient)
         print(format_substitutes(sub))
 
     elif args.command == "meal-plan":
-        from src.mealplanner import generate_plan, format_plan
-        plan = generate_plan(days=args.days, preferences=args.preferences, restrictions=args.restrictions)
+        from src.mealplanner import format_plan, generate_plan
+
+        plan = generate_plan(
+            days=args.days, preferences=args.preferences, restrictions=args.restrictions
+        )
         print(format_plan(plan))
 
     elif args.command == "whats-in-season":
-        from src.season import get_seasonal, format_seasonal
+        from src.season import format_seasonal, get_seasonal
+
         try:
             sp = get_seasonal(args.month, args.region)
             print(format_seasonal(sp))
@@ -96,7 +109,8 @@ def main() -> None:
 
     elif args.command == "scale-recipe":
         from src.mealdb import MealDBClient
-        from src.scaler import scale_recipe, format_scaled
+        from src.scaler import format_scaled, scale_recipe
+
         client = MealDBClient()
         try:
             recipe = client.lookup_by_id(args.id)

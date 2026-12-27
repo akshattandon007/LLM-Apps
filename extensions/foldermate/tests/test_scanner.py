@@ -1,10 +1,10 @@
 """Tests for FolderMate scanner."""
 
-import pytest
 from pathlib import Path
-from datetime import datetime
+
+import pytest
 from foldermate.config import FolderMateConfig
-from foldermate.scanner import scan_directory, _get_category
+from foldermate.scanner import _get_category, scan_directory
 
 
 class TestGetCategory:

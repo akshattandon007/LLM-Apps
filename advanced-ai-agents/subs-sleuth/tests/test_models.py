@@ -1,12 +1,12 @@
 """Tests for SubsSleuth data models."""
 
 from subs_sleuth.models import (
-    Subscription,
     CancellationGuide,
-    StatementLine,
-    VerificationReport,
-    ScanReport,
     FullReport,
+    ScanReport,
+    StatementLine,
+    Subscription,
+    VerificationReport,
 )
 
 

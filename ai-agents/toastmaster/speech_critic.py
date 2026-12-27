@@ -1,16 +1,14 @@
-"""
-speech_critic.py — Core LLM logic for ToastMaster speech critique.
+"""speech_critic.py — Core LLM logic for ToastMaster speech critique.
 
 Uses an OpenAI-compatible API endpoint to analyze and rewrite speech drafts.
 Supports any OpenAI-compatible provider (OpenAI, OpenRouter, local Ollama, etc.)
 """
 
 import json
-import re
 import os
-import requests
-from typing import Optional
+import re
 
+import requests
 
 # ── Configuration ──────────────────────────────────────────────────────────
 
@@ -24,11 +22,11 @@ MODEL = os.environ.get("TOASTMASTER_MODEL", "gpt-4o-mini")
 
 # ── Prompt templates ───────────────────────────────────────────────────────
 
-CRITIQUE_SYSTEM_PROMPT = """You are ToastMaster, an expert speech and toast-writing coach.
+CRITIQUE_SYSTEM_PROMPT = """You are ToastMaster, an expert speech and toast-writing coach.  # noqa: E501
 You have helped thousands of people write wedding toasts, eulogies, best-man speeches,
 retirement send-offs, award acceptances, and graduation addresses.
 
-Your job is to analyse a speech draft and return a JSON critique with this exact structure:
+Your job is to analyse a speech draft and return a JSON critique with this exact structure:  # noqa: E501
 
 {
   "overall_score": <int 1-10>,
@@ -81,9 +79,9 @@ Rules:
 
 # ── Core functions ─────────────────────────────────────────────────────────
 
-def critique_speech(speech_text: str, occasion: Optional[str] = None) -> dict:
-    """
-    Send a speech draft to the LLM and return a structured critique.
+
+def critique_speech(speech_text: str, occasion: str | None = None) -> dict:
+    """Send a speech draft to the LLM and return a structured critique.
 
     Args:
         speech_text: The full speech draft text.
@@ -91,8 +89,11 @@ def critique_speech(speech_text: str, occasion: Optional[str] = None) -> dict:
 
     Returns:
         Parsed critique dict, or error dict on failure.
+
     """
-    user_prompt = f"Occasion: {occasion or 'Not specified'}\n\nSpeech draft:\n\n{speech_text}"
+    user_prompt = (
+        f"Occasion: {occasion or 'Not specified'}\n\nSpeech draft:\n\n{speech_text}"
+    )
 
     payload = {
         "model": MODEL,
@@ -119,20 +120,29 @@ def critique_speech(speech_text: str, occasion: Optional[str] = None) -> dict:
         return _extract_json(content)
 
     except requests.exceptions.ConnectionError:
-        return _fallback_critique(speech_text, occasion,
-                                  error="Could not connect to API. Check your network and API URL.")
+        return _fallback_critique(
+            speech_text,
+            occasion,
+            error="Could not connect to API. Check your network and API URL.",
+        )
     except requests.exceptions.Timeout:
-        return _fallback_critique(speech_text, occasion,
-                                  error="API request timed out. Try a shorter speech or check your connection.")
+        return _fallback_critique(
+            speech_text,
+            occasion,
+            error="API request timed out. Try a shorter speech or check your connection.",
+        )
     except requests.exceptions.HTTPError as e:
-        return _fallback_critique(speech_text, occasion,
-                                  error=f"API returned {e.response.status_code}: {e.response.text[:200]}")
+        return _fallback_critique(
+            speech_text,
+            occasion,
+            error=f"API returned {e.response.status_code}: {e.response.text[:200]}",
+        )
     except (KeyError, IndexError, json.JSONDecodeError) as e:
-        return _fallback_critique(speech_text, occasion,
-                                  error=f"Failed to parse API response: {e}")
-    except Exception as e:
-        return _fallback_critique(speech_text, occasion,
-                                  error=f"Unexpected error: {e}")
+        return _fallback_critique(
+            speech_text, occasion, error=f"Failed to parse API response: {e}"
+        )
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+        return _fallback_critique(speech_text, occasion, error=f"Unexpected error: {e}")
 
 
 def _extract_json(text: str) -> dict:
@@ -155,10 +165,10 @@ def _extract_json(text: str) -> dict:
     raise json.JSONDecodeError("No JSON found in response", text, 0)
 
 
-def _fallback_critique(speech_text: str, occasion: Optional[str] = None,
-                       error: str = "API unavailable") -> dict:
-    """
-    Fallback critique when API is unreachable.
+def _fallback_critique(
+    speech_text: str, occasion: str | None = None, error: str = "API unavailable"
+) -> dict:
+    """Fallback critique when API is unreachable.
     Provides basic metrics based on text analysis.
     """
     words = speech_text.split()
@@ -166,17 +176,26 @@ def _fallback_critique(speech_text: str, occasion: Optional[str] = None,
     estimated_minutes = round(word_count / 140, 1)
 
     # Basic text analysis
-    sentences = re.split(r'[.!?]+', speech_text)
+    sentences = re.split(r"[.!?]+", speech_text)
     sentences = [s.strip() for s in sentences if s.strip()]
     avg_sentence_length = round(word_count / max(len(sentences), 1), 1)
 
     # Detect clichés
     cliches = [
-        "love is a journey", "dictionary definition", "when i met",
-        "i knew from the moment", "you complete me", "soulmate",
-        "better half", "tie the knot", "ball and chain",
-        "happily ever after", "the one", "meant to be",
-        "i can't believe", "today i stand before you",
+        "love is a journey",
+        "dictionary definition",
+        "when i met",
+        "i knew from the moment",
+        "you complete me",
+        "soulmate",
+        "better half",
+        "tie the knot",
+        "ball and chain",
+        "happily ever after",
+        "the one",
+        "meant to be",
+        "i can't believe",
+        "today i stand before you",
     ]
     found_cliches = [c for c in cliches if c.lower() in speech_text.lower()]
 
@@ -184,48 +203,54 @@ def _fallback_critique(speech_text: str, occasion: Optional[str] = None,
         "overall_score": 5,
         "tone": {
             "label": "Unknown",
-            "detail": f"API unavailable ({error}). Automated analysis only."
+            "detail": f"API unavailable ({error}). Automated analysis only.",
         },
         "length": {
             "estimated_minutes": estimated_minutes,
             "words": word_count,
-            "assessment": "Just Right" if 2 < estimated_minutes < 7 else "Too Short" if estimated_minutes <= 2 else "Too Long"
+            "assessment": "Just Right"
+            if 2 < estimated_minutes < 7
+            else "Too Short"
+            if estimated_minutes <= 2
+            else "Too Long",
         },
         "authenticity": {
             "score": 5,
-            "detail": f"Unable to assess authenticity without AI. Avg sentence length: {avg_sentence_length} words."
+            "detail": f"Unable to assess authenticity without AI. Avg sentence length: {avg_sentence_length} words.",
         },
         "audience_fit": {
             "score": 5,
-            "detail": "Unable to assess audience fit without AI."
+            "detail": "Unable to assess audience fit without AI.",
         },
         "flagged_lines": [
             {
                 "line": cliche,
                 "issue": "Common cliché — consider a more personal or original phrase.",
                 "severity": "minor",
-                "suggestion": "Replace with a specific memory or observation."
+                "suggestion": "Replace with a specific memory or observation.",
             }
             for cliche in found_cliches
-        ] if found_cliches else [
+        ]
+        if found_cliches
+        else [
             {
                 "line": "(no automated flags)",
                 "issue": "Connect to an AI API for full critique with line-level analysis.",
                 "severity": "minor",
-                "suggestion": "Set TOASTMASTER_API_KEY and TOASTMASTER_API_URL environment variables."
-            }
+                "suggestion": "Set TOASTMASTER_API_KEY and TOASTMASTER_API_URL environment variables.",
+            },
         ],
         "rewrites": [
             {
                 "original": "(no AI rewrites available)",
                 "rewritten": "Set up an OpenAI-compatible API to get intelligent rewrites.",
-                "reason": "The fallback mode does not generate rewrites."
-            }
+                "reason": "The fallback mode does not generate rewrites.",
+            },
         ],
         "strengths": [
             f"Speech is {word_count} words (~{estimated_minutes} min)",
-            f"Contains {len(sentences)} sentences (avg {avg_sentence_length} words each)"
+            f"Contains {len(sentences)} sentences (avg {avg_sentence_length} words each)",
         ],
         "overall_verdict": f"⚠️ Running in offline mode. Connect an LLM API for full critique with tone analysis, "
-                           f"flagged lines, and intelligent rewrites. Estimated speaking time: {estimated_minutes} min."
+        f"flagged lines, and intelligent rewrites. Estimated speaking time: {estimated_minutes} min.",
     }

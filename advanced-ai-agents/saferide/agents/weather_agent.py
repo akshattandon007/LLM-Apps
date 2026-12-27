@@ -1,13 +1,10 @@
 """Weather Agent — forecasts for trip origin, destination, and waypoints."""
 
 import urllib.parse
-from dataclasses import dataclass
-from typing import Optional
 
 import httpx
 
 from saferide.models import SegmentForecast, Waypoint
-
 
 _client: httpx.Client | None = None
 
@@ -25,7 +22,7 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 
 
-def geocode(location: str) -> Optional[Waypoint]:
+def geocode(location: str) -> Waypoint | None:
     """Resolve a location name to coordinates via Open-Meteo Geocoding."""
     url = f"{GEOCODING_URL}?name={urllib.parse.quote(location)}&count=1&language=en&format=json"
     try:
@@ -36,7 +33,7 @@ def geocode(location: str) -> Optional[Waypoint]:
         if results:
             r = results[0]
             return Waypoint(name=r.get("name", location), lat=r["latitude"], lon=r["longitude"])
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return None
 
@@ -55,7 +52,7 @@ def get_forecast(lat: float, lon: float, name: str = "") -> SegmentForecast:
         resp.raise_for_status()
         data = resp.json()
         current = data.get("current", {})
-    except Exception:
+    except Exception:  # noqa: BLE001
         return _simulate_forecast(lat, lon, name)
 
     temp = current.get("temperature_2m", 20.0)
@@ -118,7 +115,7 @@ def _assess_hazard(precip: float, wind: float, gust: float, vis: float, cond: st
 
 
 def get_route_forecast(
-    origin: str, destination: str, waypoints: Optional[list[str]] = None
+    origin: str, destination: str, waypoints: list[str] | None = None
 ) -> tuple[SegmentForecast, SegmentForecast, list[SegmentForecast]]:
     """Get forecasts for origin, destination, and all waypoints."""
     origin_wp = geocode(origin)

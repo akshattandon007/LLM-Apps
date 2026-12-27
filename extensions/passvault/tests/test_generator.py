@@ -1,13 +1,13 @@
 """Tests for passvault password/passphrase generator."""
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from passvault.generator import (
-    generate_password,
     generate_passphrase,
+    generate_password,
     password_strength,
 )
 

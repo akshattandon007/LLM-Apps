@@ -1,24 +1,22 @@
 """Tests for TriviaCraft."""
 
 import json
-import sys
 import os
-import tempfile
+import sys
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add parent to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from triviacraft import (
-    resolve_category,
     decode_question,
-    fetch_trivia_questions,
     enhance_with_fun_facts,
-    parse_args,
+    fetch_trivia_questions,
     list_topics,
     llm_available,
-    CATEGORY_MAP,
+    parse_args,
+    resolve_category,
 )
 
 
@@ -91,18 +89,20 @@ class TestFetchTrivia(unittest.TestCase):
     @patch("triviacraft.urllib.request.urlopen")
     def test_success(self, mock_urlopen):
         mock_response = MagicMock()
-        mock_response.read.return_value = json.dumps({
-            "response_code": 0,
-            "results": [
-                {
-                    "question": "Test Q?",
-                    "correct_answer": "Correct",
-                    "incorrect_answers": ["Wrong1", "Wrong2", "Wrong3"],
-                    "category": "Test",
-                    "difficulty": "easy",
-                }
-            ],
-        }).encode()
+        mock_response.read.return_value = json.dumps(
+            {
+                "response_code": 0,
+                "results": [
+                    {
+                        "question": "Test Q?",
+                        "correct_answer": "Correct",
+                        "incorrect_answers": ["Wrong1", "Wrong2", "Wrong3"],
+                        "category": "Test",
+                        "difficulty": "easy",
+                    },
+                ],
+            }
+        ).encode()
         mock_urlopen.return_value.__enter__.return_value = mock_response
 
         results = fetch_trivia_questions(amount=1)
@@ -112,10 +112,12 @@ class TestFetchTrivia(unittest.TestCase):
     @patch("triviacraft.urllib.request.urlopen")
     def test_empty_response(self, mock_urlopen):
         mock_response = MagicMock()
-        mock_response.read.return_value = json.dumps({
-            "response_code": 1,
-            "results": [],
-        }).encode()
+        mock_response.read.return_value = json.dumps(
+            {
+                "response_code": 1,
+                "results": [],
+            }
+        ).encode()
         mock_urlopen.return_value.__enter__.return_value = mock_response
 
         with self.assertRaises(SystemExit):
@@ -125,7 +127,15 @@ class TestFetchTrivia(unittest.TestCase):
 class TestLLMEnhancement(unittest.TestCase):
     def test_no_key_returns_unchanged(self):
         with patch.dict(os.environ, {}, clear=True):
-            questions = [{"question": "Q?", "correct": "A", "incorrect": [], "category": "T", "difficulty": "easy"}]
+            questions = [
+                {
+                    "question": "Q?",
+                    "correct": "A",
+                    "incorrect": [],
+                    "category": "T",
+                    "difficulty": "easy",
+                }
+            ]
             result = enhance_with_fun_facts(questions, "test")
             self.assertEqual(result, questions)
             self.assertNotIn("fun_fact", result[0])
@@ -133,13 +143,23 @@ class TestLLMEnhancement(unittest.TestCase):
     @patch("triviacraft.urllib.request.urlopen")
     def test_successful_enhancement(self, mock_urlopen):
         mock_response = MagicMock()
-        mock_response.read.return_value = json.dumps({
-            "choices": [{"message": {"content": '["A fun fact about A."]'}}]
-        }).encode()
+        mock_response.read.return_value = json.dumps(
+            {
+                "choices": [{"message": {"content": '["A fun fact about A."]'}}],
+            }
+        ).encode()
         mock_urlopen.return_value.__enter__.return_value = mock_response
 
         with patch.dict(os.environ, {"OPENROUTER_API_KEY": "sk-test"}):
-            questions = [{"question": "Q?", "correct": "A", "incorrect": ["B", "C", "D"], "category": "T", "difficulty": "easy"}]
+            questions = [
+                {
+                    "question": "Q?",
+                    "correct": "A",
+                    "incorrect": ["B", "C", "D"],
+                    "category": "T",
+                    "difficulty": "easy",
+                }
+            ]
             result = enhance_with_fun_facts(questions, "test")
             self.assertEqual(result[0].get("fun_fact"), "A fun fact about A.")
 
@@ -148,7 +168,15 @@ class TestLLMEnhancement(unittest.TestCase):
         mock_urlopen.side_effect = OSError("Connection failed")
 
         with patch.dict(os.environ, {"OPENROUTER_API_KEY": "sk-test"}):
-            questions = [{"question": "Q?", "correct": "A", "incorrect": ["B", "C", "D"], "category": "T", "difficulty": "easy"}]
+            questions = [
+                {
+                    "question": "Q?",
+                    "correct": "A",
+                    "incorrect": ["B", "C", "D"],
+                    "category": "T",
+                    "difficulty": "easy",
+                }
+            ]
             result = enhance_with_fun_facts(questions, "test")
             self.assertEqual(result, questions)
             self.assertNotIn("fun_fact", result[0])
@@ -191,6 +219,7 @@ class TestListTopics(unittest.TestCase):
     def test_all_categories_present(self):
         """list_topics output should mention at least some categories."""
         import io
+
         captured = io.StringIO()
         with patch("sys.stdout", captured):
             list_topics()

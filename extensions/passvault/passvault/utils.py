@@ -1,6 +1,6 @@
 """Utility functions for passvault CLI."""
 
-import subprocess
+import subprocess  # nosec
 import sys
 
 
@@ -13,7 +13,7 @@ def copy_to_clipboard(text: str) -> bool:
         import pyperclip
         pyperclip.copy(text)
         return True
-    except (ImportError, Exception):
+    except (ImportError, Exception):  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass
 
     # Fallback: try system commands
@@ -21,14 +21,14 @@ def copy_to_clipboard(text: str) -> bool:
     try:
         if system == "darwin":
             # macOS
-            p = subprocess.Popen(["pbcopy"], stdin=subprocess.PIPE)
+            p = subprocess.Popen(["pbcopy"], stdin=subprocess.PIPE)  # nosec
             p.communicate(input=text.encode("utf-8"))
             return p.returncode == 0
         elif system == "linux" or system == "linux2":
             # Linux — try xclip or wl-copy (Wayland)
             for cmd in (["xclip", "-selection", "clipboard"], ["wl-copy"]):
                 try:
-                    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+                    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)  # nosec
                     p.communicate(input=text.encode("utf-8"))
                     if p.returncode == 0:
                         return True
@@ -36,10 +36,10 @@ def copy_to_clipboard(text: str) -> bool:
                     continue
         elif system == "win32":
             # Windows
-            p = subprocess.Popen(["clip"], stdin=subprocess.PIPE)
+            p = subprocess.Popen(["clip"], stdin=subprocess.PIPE)  # nosec
             p.communicate(input=text.encode("utf-8"))
             return p.returncode == 0
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return False
 

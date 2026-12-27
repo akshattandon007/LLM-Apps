@@ -1,12 +1,14 @@
 """Tests for the Policy Lookup Agent."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date, timedelta
-from models import Purchase, ReturnPolicy, ReturnStatus, LabelType
-from agents.policy_lookup import run, calculate_deadline
+
+from agents.policy_lookup import run
+from models import LabelType, Purchase, ReturnPolicy, ReturnStatus
 
 
 def _make_purchase(overrides=None) -> Purchase:
@@ -38,7 +40,7 @@ def _make_policy(retailer="amazon") -> ReturnPolicy:
 def test_within_window():
     purchases = {"test-001": _make_purchase()}
     policies = {"amazon": _make_policy()}
-    actions = run(purchases, policies)
+    run(purchases, policies)
 
     assert purchases["test-001"].status == ReturnStatus.WITHIN_WINDOW
     assert purchases["test-001"].deadline_date is not None
@@ -52,7 +54,7 @@ def test_deadline_soon():
     policies = {"amazon": _make_policy()}
     # Set delivery to 26 days ago so 4 days remain
     purchases["test-001"].delivery_date = date.today() - timedelta(days=26)
-    actions = run(purchases, policies)
+    run(purchases, policies)
 
     assert purchases["test-001"].status == ReturnStatus.DEADLINE_SOON
     assert purchases["test-001"].deadline_date == date.today() + timedelta(days=4)
@@ -62,7 +64,7 @@ def test_expired():
     purchases = {"test-001": _make_purchase()}
     policies = {"amazon": _make_policy()}
     purchases["test-001"].delivery_date = date.today() - timedelta(days=31)
-    actions = run(purchases, policies)
+    run(purchases, policies)
 
     assert purchases["test-001"].status == ReturnStatus.EXPIRED
 

@@ -1,20 +1,23 @@
 """Tests for HealthGuard multi-agent system."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-import httpx
-from agents.drug_checker import (
-    check_interaction, check_all_interactions, get_drug_info,
-    normalize_drug_name, set_client as set_drug_client,
-    KNOWN_INTERACTIONS,
-)
-from agents.symptom_triage import assess_symptom, assess_multiple_symptoms
 from agents.condition_researcher import (
-    search_condition, search_multiple_conditions, set_client as set_condition_client,
+    search_condition,
+    search_multiple_conditions,
+)
+from agents.drug_checker import (
+    KNOWN_INTERACTIONS,
+    check_all_interactions,
+    check_interaction,
+    get_drug_info,
+    normalize_drug_name,
 )
 from agents.report_compiler import compile_report, format_report
+from agents.symptom_triage import assess_multiple_symptoms, assess_symptom
 
 
 class TestDrugChecker:
@@ -44,8 +47,11 @@ class TestDrugChecker:
         results = check_all_interactions(["warfarin", "aspirin", "vitamin c"])
         assert len(results) == 3  # 3 pairs: w+a, w+v, a+v
         # warfarin+aspirin should be found
-        w_a = [r for r in results
-               if {r.drug_a.lower(), r.drug_b.lower()} == {"warfarin", "aspirin"}]
+        w_a = [
+            r
+            for r in results
+            if {r.drug_a.lower(), r.drug_b.lower()} == {"warfarin", "aspirin"}
+        ]
         assert len(w_a) == 1
         assert w_a[0].interaction_found is True
         assert w_a[0].severity.value == "high"
@@ -131,9 +137,16 @@ class TestReportCompiler:
 
     def test_report_with_interaction(self):
         from models import InteractionResult, Severity
+
         interactions = [
-            InteractionResult("warfarin", "aspirin", Severity.HIGH,
-                              "Risk of bleeding", "Monitor carefully", True)
+            InteractionResult(
+                "warfarin",
+                "aspirin",
+                Severity.HIGH,
+                "Risk of bleeding",
+                "Monitor carefully",
+                True,
+            ),
         ]
         report = compile_report(interactions=interactions)
         assert len(report.drug_interactions) == 1
@@ -148,6 +161,7 @@ class TestReportCompiler:
 
     def test_severity_warning_threshold(self):
         from models import InteractionResult, Severity
+
         low = InteractionResult("a", "b", Severity.LOW, "none", "", False)
         high = InteractionResult("x", "y", Severity.HIGH, "danger", "call doctor", True)
         report = compile_report(interactions=[low, high])
@@ -187,8 +201,7 @@ class TestEndToEnd:
         # Collect conditions from symptoms
         cond_names = set()
         for s in symptom_results:
-            for c in s.possible_conditions:
-                cond_names.add(c)
+            cond_names.update(s.possible_conditions)
         condition_results = search_multiple_conditions(list(cond_names)[:3])
 
         report = compile_report(interactions, symptom_results, condition_results)

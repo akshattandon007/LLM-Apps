@@ -2,12 +2,7 @@
 
 from __future__ import annotations
 
-import json
-import os
-import tempfile
 import unittest
-from pathlib import Path
-from unittest import mock
 
 from src.models import DreamEntry, DreamInterpretation, DreamStats
 
@@ -25,7 +20,9 @@ class TestDreamEntry(unittest.TestCase):
             mood="peaceful",
             themes=["freedom"],
         )
-        entry = DreamEntry(dream_text="I flew over mountains", interpretation=interp, tags=["fun"])
+        entry = DreamEntry(
+            dream_text="I flew over mountains", interpretation=interp, tags=["fun"]
+        )
         d = entry.to_dict()
         restored = DreamEntry.from_dict(d)
         self.assertEqual(restored.dream_text, entry.dream_text)

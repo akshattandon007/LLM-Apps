@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Any
 
 import pytest
-
 from src.models import Badge, FridgeItem, UserProfile
 
 TODAY = date.today()
@@ -163,10 +161,10 @@ def veteran_profile() -> UserProfile:
 @pytest.fixture(autouse=True)
 def reset_clients():
     """Reset all module-level _client singletons between tests."""
-    import src.vision
-    import src.item_db
     import src.challenges
+    import src.item_db
     import src.scoring
+    import src.vision
 
     src.vision._client = None
     src.item_db._client = None

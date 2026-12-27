@@ -60,9 +60,9 @@ def walk_directory(
                 continue
 
             try:
-                with open(full_path, "r", encoding="utf-8", errors="replace") as fh:
+                with open(full_path, encoding="utf-8", errors="replace") as fh:
                     content = fh.read()
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-continue]  # noqa: S112, BLE001  # nosec
                 continue
 
             relative_path = os.path.relpath(full_path, base)

@@ -18,30 +18,46 @@ def main(argv: list[str] | None = None) -> NoReturn:
         description="arXiv Research Paper RAG — search, ingest, and query academic papers.",
     )
     parser.add_argument(
-        "--version", action="version", version=f"%(prog)s {__version__}"
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     # ── search ───────────────────────────────────────────────────────────
     search_p = sub.add_parser("search", help="Search arXiv and ingest papers")
-    search_p.add_argument("query", help="Search query (e.g. 'transformer attention' or 'cat:cs.LG')")
-    search_p.add_argument("-n", "--max-results", type=int, default=10, help="Max results (default: 10)")
-    search_p.add_argument("--sort", choices=["relevance", "date"], default="relevance",
-                         help="Sort order (default: relevance)")
+    search_p.add_argument(
+        "query", help="Search query (e.g. 'transformer attention' or 'cat:cs.LG')"
+    )
+    search_p.add_argument(
+        "-n", "--max-results", type=int, default=10, help="Max results (default: 10)"
+    )
+    search_p.add_argument(
+        "--sort",
+        choices=["relevance", "date"],
+        default="relevance",
+        help="Sort order (default: relevance)",
+    )
 
     # ── query ────────────────────────────────────────────────────────────
     query_p = sub.add_parser("query", help="Ask a question against your indexed papers")
     query_p.add_argument("question", nargs="?", help="Your question")
-    query_p.add_argument("-i", "--interactive", action="store_true", help="Interactive Q&A session")
-    query_p.add_argument("-k", type=int, default=5, help="Number of context chunks (default: 5)")
+    query_p.add_argument(
+        "-i", "--interactive", action="store_true", help="Interactive Q&A session"
+    )
+    query_p.add_argument(
+        "-k", type=int, default=5, help="Number of context chunks (default: 5)"
+    )
 
     # ── list ─────────────────────────────────────────────────────────────
     sub.add_parser("list", help="List indexed papers")
 
     # ── summary ──────────────────────────────────────────────────────────
     summary_p = sub.add_parser("summary", help="Summarize all indexed papers")
-    summary_p.add_argument("--query", help="Search and summarize in one step (experimental)")
+    summary_p.add_argument(
+        "--query", help="Search and summarize in one step (experimental)"
+    )
 
     args = parser.parse_args(argv[1:] if argv else None)
 
@@ -66,7 +82,7 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     try:
         papers = search_arxiv(args.query, max_results=args.max_results, sort_by=sort_by)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"❌ Search failed: {e}")
         return
 
@@ -79,7 +95,7 @@ def cmd_search(args: argparse.Namespace) -> None:
     for i, p in enumerate(papers, 1):
         authors = ", ".join(p.authors[:3])
         if len(p.authors) > 3:
-            authors += f" et al."
+            authors += " et al."
         print(f"  {i:2d}. {p.title}")
         print(f"      {authors}  ({p.published[:10]})  [{', '.join(p.categories[:2])}]")
         print(f"      arXiv:{p.arxiv_id}")
@@ -96,7 +112,7 @@ def cmd_search(args: argparse.Namespace) -> None:
     print(f"✅ Added {added} chunks from {len(papers)} papers to index.")
     print(f"   Total: {index.paper_count} papers, {index.chunk_count} chunks in index.")
     print()
-    print(f"Now try: paperpilot query \"your question about these papers\"")
+    print('Now try: paperpilot query "your question about these papers"')
 
 
 def cmd_query(args: argparse.Namespace) -> None:

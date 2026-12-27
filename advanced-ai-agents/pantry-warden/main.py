@@ -13,21 +13,24 @@ A weekly meal planning system where specialized agents collaborate:
 import argparse
 import json
 import sys
-from typing import Dict, List, Optional
 
+from agents.budget_agent import BudgetAgent
 from agents.inventory_agent import InventoryAgent
-from agents.recipe_agent import RecipeAgent
-from agents.nutrition_agent import NutritionAgent, DietaryProfile
-from agents.budget_agent import BudgetAgent, WeeklyBudget
-from agents.schedule_agent import ScheduleAgent
+from agents.nutrition_agent import NutritionAgent
 from agents.orchestrator import Orchestrator
+from agents.recipe_agent import RecipeAgent
+from agents.schedule_agent import ScheduleAgent
 
 
 def add_item(args):
     inventory = InventoryAgent()
-    inventory.add_item(args.name, float(args.quantity), args.unit,
-                       category=args.category or "other",
-                       expiry_days=int(args.expiry_days) if args.expiry_days else 0)
+    inventory.add_item(
+        args.name,
+        float(args.quantity),
+        args.unit,
+        category=args.category or "other",
+        expiry_days=int(args.expiry_days) if args.expiry_days else 0,
+    )
     print(f"✅ Added {args.quantity} {args.unit} of '{args.name}' to pantry.")
     sys.exit(0)
 
@@ -37,7 +40,9 @@ def remove_item(args):
     if inventory.remove_item(args.name, float(args.quantity)):
         print(f"✅ Removed {args.quantity} of '{args.name}' from pantry.")
     else:
-        print(f"❌ Could not remove {args.quantity} of '{args.name}' — insufficient stock.")
+        print(
+            f"❌ Could not remove {args.quantity} of '{args.name}' — insufficient stock."
+        )
     sys.exit(0)
 
 
@@ -103,20 +108,22 @@ def weekly_plan(args):
         print("  Everything is in stock!")
 
     budget = result["budget"]
-    print(f"\n💰 BUDGET: ${budget['planned_spend']:.2f} / ${budget['budget_limit']:.2f} "
-          f"planned ({'✅ within budget' if budget['within_budget'] else '⚠️ over budget'})")
+    print(
+        f"\n💰 BUDGET: ${budget['planned_spend']:.2f} / ${budget['budget_limit']:.2f} "
+        f"planned ({'✅ within budget' if budget['within_budget'] else '⚠️ over budget'})"
+    )
 
     inv = result["inventory_summary"]
     print(f"\n🧺 PANTRY: {inv['total_items']} items")
-    if inv['low_stock']:
+    if inv["low_stock"]:
         print(f"  ⚠️  Low stock: {', '.join(inv['low_stock'])}")
-    if inv['expiring_soon']:
+    if inv["expiring_soon"]:
         print(f"  ⏰ Expiring soon: {', '.join(inv['expiring_soon'])}")
 
     print(f"\n📊 {result['meals_planned']} meals planned for the week.")
 
     if args.output:
-        with open(args.output, "w") as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2)
         print(f"\n📄 Plan saved to {args.output}")
     sys.exit(0)
@@ -142,7 +149,9 @@ def recommend(args):
     print("-" * 50)
     for r in recs:
         print(f"\n  {r['name']}")
-        print(f"    Cook time: {r['cook_time_min']} min | Cost: ${r['cost_per_serving']:.2f}")
+        print(
+            f"    Cook time: {r['cook_time_min']} min | Cost: ${r['cost_per_serving']:.2f}"
+        )
         print(f"    Ingredients needed: {', '.join(r['ingredients'])}")
     sys.exit(0)
 
@@ -174,21 +183,21 @@ def main():
 
     # weekly-plan
     p_wp = sub.add_parser("weekly-plan", help="Generate weekly meal plan")
-    p_wp.add_argument("--restrictions",
-                      help="Comma-separated: vegan,gluten_free,low_carb,dairy_free,keto")
+    p_wp.add_argument(
+        "--restrictions",
+        help="Comma-separated: vegan,gluten_free,low_carb,dairy_free,keto",
+    )
     p_wp.add_argument("--max-calories", help="Max calories per meal")
     p_wp.add_argument("--min-protein", help="Min protein (g) per meal")
     p_wp.add_argument("--budget-per-meal", help="Max $ per meal")
     p_wp.add_argument("--dinners", default="5", help="Dinners per week")
-    p_wp.add_argument("--weekends", action="store_true",
-                      help="Include weekend slots")
+    p_wp.add_argument("--weekends", action="store_true", help="Include weekend slots")
     p_wp.add_argument("--output", help="Save plan to JSON file")
     p_wp.set_defaults(func=weekly_plan)
 
     # recommend
     p_rec = sub.add_parser("recommend", help="Get recipe recommendations")
-    p_rec.add_argument("--ingredients",
-                       help="Comma-separated ingredient list")
+    p_rec.add_argument("--ingredients", help="Comma-separated ingredient list")
     p_rec.set_defaults(func=recommend)
 
     args = parser.parse_args()

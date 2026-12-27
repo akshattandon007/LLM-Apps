@@ -2,20 +2,37 @@
 
 from __future__ import annotations
 
-from recipebox.models import Recipe, RecipeCollection
 from recipebox.indexer import RecipeIndex
+from recipebox.models import Recipe, RecipeCollection
 from recipebox.search import RecipeSearch
 
 
 def _make_collection():
-    return RecipeCollection(recipes=[
-        Recipe(title="Pasta Carbonara", ingredients=["spaghetti", "eggs", "parmesan", "bacon", "pepper"],
-               instructions="Cook pasta, mix eggs and cheese, combine with bacon.", cuisine="Italian", meal_type="dinner"),
-        Recipe(title="Chicken Curry", ingredients=["chicken", "coconut milk", "curry paste", "rice"],
-               instructions="Cook curry paste, add coconut milk and chicken, serve with rice.", cuisine="Thai", meal_type="dinner"),
-        Recipe(title="Oatmeal", ingredients=["oats", "milk", "honey", "banana"],
-               instructions="Cook oats with milk, top with banana and honey.", cuisine="American", meal_type="breakfast"),
-    ])
+    return RecipeCollection(
+        recipes=[
+            Recipe(
+                title="Pasta Carbonara",
+                ingredients=["spaghetti", "eggs", "parmesan", "bacon", "pepper"],
+                instructions="Cook pasta, mix eggs and cheese, combine with bacon.",
+                cuisine="Italian",
+                meal_type="dinner",
+            ),
+            Recipe(
+                title="Chicken Curry",
+                ingredients=["chicken", "coconut milk", "curry paste", "rice"],
+                instructions="Cook curry paste, add coconut milk and chicken, serve with rice.",
+                cuisine="Thai",
+                meal_type="dinner",
+            ),
+            Recipe(
+                title="Oatmeal",
+                ingredients=["oats", "milk", "honey", "banana"],
+                instructions="Cook oats with milk, top with banana and honey.",
+                cuisine="American",
+                meal_type="breakfast",
+            ),
+        ]
+    )
 
 
 def test_search_by_ingredient_keyword():
@@ -84,4 +101,4 @@ def test_search_result_ordering():
     assert len(results) > 0
     # scores should be descending
     scores = [r.score for r in results]
-    assert all(scores[i] >= scores[i+1] for i in range(len(scores)-1))
+    assert all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))

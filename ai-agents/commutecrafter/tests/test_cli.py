@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from commutecrafter.cli import main
 
 
@@ -18,8 +17,17 @@ def run(capsys, argv):
 def test_plan_offline_json_fits(capsys):
     code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "18", "--interests", "history,philosophy",
-         "--offline", "--json", "--no-cache", "--no-explain"],
+        [
+            "plan",
+            "--minutes",
+            "18",
+            "--interests",
+            "history,philosophy",
+            "--offline",
+            "--json",
+            "--no-cache",
+            "--no-explain",
+        ],
     )
     assert code == 0
     payload = json.loads(out)
@@ -35,8 +43,16 @@ def test_plan_offline_json_fits(capsys):
 def test_plan_offline_renders_tables(capsys):
     code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "22", "--interests", "history", "--offline",
-         "--no-cache", "--no-explain"],
+        [
+            "plan",
+            "--minutes",
+            "22",
+            "--interests",
+            "history",
+            "--offline",
+            "--no-cache",
+            "--no-explain",
+        ],
     )
     assert code == 0
     assert "CommuteCrafter" in out
@@ -46,8 +62,19 @@ def test_plan_offline_renders_tables(capsys):
 def test_plan_respects_explicit_mode(capsys):
     code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "14", "--interests", "history", "--offline",
-         "--json", "--no-cache", "--no-explain", "--mode", "listen"],
+        [
+            "plan",
+            "--minutes",
+            "14",
+            "--interests",
+            "history",
+            "--offline",
+            "--json",
+            "--no-cache",
+            "--no-explain",
+            "--mode",
+            "listen",
+        ],
     )
     assert code == 0
     assert json.loads(out)["mode"] == "listen"
@@ -56,32 +83,70 @@ def test_plan_respects_explicit_mode(capsys):
 def test_plan_transport_implies_mode(capsys):
     code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "14", "--interests", "history", "--offline",
-         "--json", "--no-cache", "--no-explain", "--transport", "drive"],
+        [
+            "plan",
+            "--minutes",
+            "14",
+            "--interests",
+            "history",
+            "--offline",
+            "--json",
+            "--no-cache",
+            "--no-explain",
+            "--transport",
+            "drive",
+        ],
     )
     assert code == 0
     assert json.loads(out)["mode"] == "listen"
 
 
 def test_plan_records_history(capsys):
-    run(capsys, ["plan", "--minutes", "12", "--interests", "history",
-                 "--offline", "--json", "--no-explain"])
+    run(
+        capsys,
+        [
+            "plan",
+            "--minutes",
+            "12",
+            "--interests",
+            "history",
+            "--offline",
+            "--json",
+            "--no-explain",
+        ],
+    )
     code, out, _ = run(capsys, ["history"])
     assert code == 0
     assert "Recent plans" in out
 
 
 def test_plan_writes_served_memory(capsys):
-    code, out, _ = run(
+    _code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "20", "--interests", "history", "--offline",
-         "--json", "--no-explain"],
+        [
+            "plan",
+            "--minutes",
+            "20",
+            "--interests",
+            "history",
+            "--offline",
+            "--json",
+            "--no-explain",
+        ],
     )
     first = json.loads(out)
-    code, out, _ = run(
+    _code, out, _ = run(
         capsys,
-        ["plan", "--minutes", "20", "--interests", "history", "--offline",
-         "--json", "--no-explain"],
+        [
+            "plan",
+            "--minutes",
+            "20",
+            "--interests",
+            "history",
+            "--offline",
+            "--json",
+            "--no-explain",
+        ],
     )
     second = json.loads(out)
     first_urls = {i["url"] for s in first["segments"] for i in s["items"]}
@@ -98,7 +163,9 @@ def test_search_offline_json(capsys):
 
 
 def test_search_source_filter(capsys):
-    code, out, _ = run(capsys, ["search", "history", "--offline", "--json", "--source", "arxiv"])
+    code, out, _ = run(
+        capsys, ["search", "history", "--offline", "--json", "--source", "arxiv"]
+    )
     assert code == 0
     items = json.loads(out)
     assert all(i["source"] == "arxiv" for i in items)
@@ -112,7 +179,10 @@ def test_sources_command(capsys):
 
 
 def test_stats_and_clear(capsys):
-    run(capsys, ["plan", "--minutes", "10", "--interests", "history", "--offline", "--json"])
+    run(
+        capsys,
+        ["plan", "--minutes", "10", "--interests", "history", "--offline", "--json"],
+    )
     code, out, _ = run(capsys, ["stats"])
     assert code == 0
     assert "Saved plans" in out

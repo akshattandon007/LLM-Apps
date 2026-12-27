@@ -1,21 +1,28 @@
 """Tests for TripTome embedder (vector store) module."""
 
-import tempfile
-from pathlib import Path
+from triptome.embedder import get_stats, index_documents, reset, search
 from triptome.models import Document
-from triptome.embedder import index_documents, search, get_stats, reset
 
 
 def test_index_and_search():
     """Test basic index → search round trip."""
     reset()
     docs = [
-        Document(text="Paris is the capital of France. It has the Eiffel Tower.",
-                 source="france.txt", chunk_id=0),
-        Document(text="Tokyo is the capital of Japan. It has Shibuya crossing.",
-                 source="japan.txt", chunk_id=1),
-        Document(text="Sydney is a city in Australia with the Opera House.",
-                 source="australia.txt", chunk_id=2),
+        Document(
+            text="Paris is the capital of France. It has the Eiffel Tower.",
+            source="france.txt",
+            chunk_id=0,
+        ),
+        Document(
+            text="Tokyo is the capital of Japan. It has Shibuya crossing.",
+            source="japan.txt",
+            chunk_id=1,
+        ),
+        Document(
+            text="Sydney is a city in Australia with the Opera House.",
+            source="australia.txt",
+            chunk_id=2,
+        ),
     ]
     count = index_documents(docs)
     assert count == 3, "Should have indexed 3 documents"

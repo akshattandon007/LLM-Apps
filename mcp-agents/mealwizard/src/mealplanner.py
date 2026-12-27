@@ -14,7 +14,6 @@ from __future__ import annotations
 from src.mealdb import MealDBClient
 from src.models import MealPlan, MealPlanDay
 
-
 # Simple category->diet mapping (same as recipes.py)
 _DIET_CATEGORIES = {
     "vegetarian": "Vegetarian",
@@ -24,11 +23,32 @@ _DIET_CATEGORIES = {
 
 # Popular cuisines to filter by
 _VALID_CUISINES = [
-    "american", "british", "canadian", "chinese", "croatian", "dutch",
-    "egyptian", "french", "greek", "indian", "irish", "italian",
-    "jamaican", "japanese", "kenyan", "malaysian", "mexican", "moroccan",
-    "polish", "portuguese", "russian", "spanish", "thai", "tunisian",
-    "turkish", "vietnamese",
+    "american",
+    "british",
+    "canadian",
+    "chinese",
+    "croatian",
+    "dutch",
+    "egyptian",
+    "french",
+    "greek",
+    "indian",
+    "irish",
+    "italian",
+    "jamaican",
+    "japanese",
+    "kenyan",
+    "malaysian",
+    "mexican",
+    "moroccan",
+    "polish",
+    "portuguese",
+    "russian",
+    "spanish",
+    "thai",
+    "tunisian",
+    "turkish",
+    "vietnamese",
 ]
 
 
@@ -46,16 +66,16 @@ def generate_plan(
 
     Returns:
         MealPlan with one meal per day.
+
     """
     if days < 1:
         raise ValueError("Days must be at least 1.")
-    if days > 14:
-        days = 14  # Sanity cap
+    days = min(days, 14)  # Sanity cap
 
     client = MealDBClient()
     try:
         pref_lower = preferences.strip().lower()
-        rest_lower = restrictions.strip().lower()
+        restrictions.strip().lower()
         meals: list[MealPlanDay] = []
 
         # Check if preference is a cuisine or a diet category
@@ -90,12 +110,14 @@ def generate_plan(
             if any(m.recipe_name == recipe.name for m in meals):
                 continue
 
-            meals.append(MealPlanDay(
-                day=len(meals) + 1,
-                meal="Main meal",
-                recipe_id=recipe.id,
-                recipe_name=recipe.name,
-            ))
+            meals.append(
+                MealPlanDay(
+                    day=len(meals) + 1,
+                    meal="Main meal",
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                )
+            )
 
         return MealPlan(
             days=days,
@@ -120,14 +142,20 @@ def format_plan(plan: MealPlan) -> str:
     lines.append("")
 
     if not plan.meals:
-        lines.append("Could not generate a plan. Try fewer days or broader preferences.")
+        lines.append(
+            "Could not generate a plan. Try fewer days or broader preferences."
+        )
         return "\n".join(lines)
 
     for m in plan.meals:
-        lines.append(f"Day {m.day} — {m.meal}")
-        lines.append(f"  {m.recipe_name}")
-        lines.append(f"  ID: {m.recipe_id}")
-        lines.append("")
+        lines.extend(
+            (
+                f"Day {m.day} — {m.meal}",
+                f"  {m.recipe_name}",
+                f"  ID: {m.recipe_id}",
+                "",
+            )
+        )
 
     lines.append("Use get_recipe(id) to view full details for any recipe.")
     return "\n".join(lines)

@@ -1,8 +1,7 @@
 """Fixtures for Artifact Explorer smoke tests."""
 
 import pytest
-
-from src.models import Artifact, IdentificationResult, ArtifactCard
+from src.models import Artifact, ArtifactCard, IdentificationResult
 
 
 @pytest.fixture
@@ -25,8 +24,10 @@ def mock_artifact() -> Artifact:
         history="Used by Sumerians, Egyptians, and Greeks for medicinal purposes.",
         cultural_significance="The only plant-based treatment recommended by the American Academy of Dermatology for sunburn.",
         practical_uses="Snap off a leaf and apply gel to minor burns.",
-        fun_facts=["Over 500 species exist but only one has significant medicinal properties.",
-                    "The gel is 99% water."],
+        fun_facts=[
+            "Over 500 species exist but only one has significant medicinal properties.",
+            "The gel is 99% water.",
+        ],
     )
 
 

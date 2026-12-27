@@ -3,8 +3,10 @@
 A dark rounded-square with a pencil/sketch mark. Rendered with PIL at high
 resolution then downsampled for crisp edges at small sizes.
 """
-from PIL import Image, ImageDraw
+
 import os
+
+from PIL import Image, ImageDraw
 
 OUT = os.path.join(os.path.dirname(__file__), "icons")
 os.makedirs(OUT, exist_ok=True)
@@ -13,6 +15,7 @@ SIZES = [16, 32, 48, 128]
 
 # Supersample for clean anti-aliasing
 SS = 8
+
 
 def make_icon(size: int) -> Image.Image:
     s = size * SS

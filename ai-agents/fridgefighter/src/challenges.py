@@ -7,12 +7,10 @@ prioritising items that are expiring soon.
 from __future__ import annotations
 
 import random
-from datetime import date, timedelta
-from typing import Optional
+from datetime import date
 
 from .item_db import expire_soon, list_items
 from .models import Challenge, FridgeItem
-
 
 _client = None
 
@@ -85,7 +83,7 @@ _CHALLENGE_TEMPLATES = [
 ]
 
 
-def generate(seed: Optional[int] = None) -> list[Challenge]:
+def generate(seed: int | None = None) -> list[Challenge]:
     """Generate a set of challenges based on current fridge inventory.
 
     Returns a list of 1–3 challenges. At least one will target
@@ -95,11 +93,12 @@ def generate(seed: Optional[int] = None) -> list[Challenge]:
     ----------
     seed : int or None
         Seed for deterministic generation (testing).
+
     """
     if _client is not None:
         return _client(seed=seed)
 
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec
     today = date.today()
 
     expiring = expire_soon(hours=48)
@@ -127,10 +126,10 @@ def generate(seed: Optional[int] = None) -> list[Challenge]:
         # Fill template variables
         if tpl.get("uses_count", False):
             count = min(len(target_items), max(1, len(target_items)))
-            description = description.replace("{count}", str(count))
-            title = title  # keep as-is
+            description = description.replace(f"{count}", str(count))
+            title = title  # keep as-is  # noqa: PLW0127
         else:
-            description = description.replace("{count}", str(max(1, len(expiring))))
+            description = description.replace(f"{count}", str(max(1, len(expiring))))
 
         # Fill category if template uses it
         if tpl.get("category"):
@@ -152,7 +151,7 @@ def generate(seed: Optional[int] = None) -> list[Challenge]:
                 },
                 points=tpl["points"],
                 date_assigned=today,
-            )
+            ),
         )
 
     return challenges

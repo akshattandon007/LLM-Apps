@@ -12,19 +12,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.fastmcp import FastMCP
-
-from src.exchange import (
-    convert as _convert_fiat,
-    latest_rates,
-    list_currencies as _list_currencies,
-    historical_range as _historical_range,
-)
-from src.crypto import (
-    get_price as _crypto_price,
-    get_top_coins as _top_coins,
-    coin_info as _coin_info,
-    POPULAR_COINS,
-)
+from src.crypto import POPULAR_COINS
+from src.crypto import coin_info as _coin_info
+from src.crypto import get_price as _crypto_price
+from src.crypto import get_top_coins as _top_coins
+from src.exchange import convert as _convert_fiat
+from src.exchange import historical_range as _historical_range
+from src.exchange import latest_rates
+from src.exchange import list_currencies as _list_currencies
 
 mcp = FastMCP(
     "RateMate",
@@ -49,8 +44,11 @@ async def convert_currency(
         from_currency: Three-letter currency code to convert FROM (default USD).
         to_currency: Three-letter currency code to convert TO (default EUR).
         date: Optional historical rate date in YYYY-MM-DD format.
+
     """
-    result = await _convert_fiat(amount, from_currency.upper(), to_currency.upper(), date)
+    result = await _convert_fiat(
+        amount, from_currency.upper(), to_currency.upper(), date
+    )
     if result is None:
         return f"Could not convert {amount} {from_currency} → {to_currency}. Check the currency codes (e.g. EUR, GBP, JPY)."
     label = f"on {result['date']}" if result["date"] != "latest" else "(latest rate)"
@@ -81,6 +79,7 @@ async def latest_exchange_rates(base_currency: str = "USD") -> str:
 
     Args:
         base_currency: Three-letter currency code (default USD).
+
     """
     rates = await latest_rates(base_currency.upper())
     if rates is None:
@@ -105,10 +104,13 @@ async def historical_rates(
         to_currency: Target currency code (default EUR).
         from_date: Start date in YYYY-MM-DD format (required).
         to_date: End date in YYYY-MM-DD format (required).
+
     """
     if not from_date or not to_date:
         return "Both from_date and to_date are required (YYYY-MM-DD format)."
-    data = await _historical_range(from_currency.upper(), to_currency.upper(), from_date, to_date)
+    data = await _historical_range(
+        from_currency.upper(), to_currency.upper(), from_date, to_date
+    )
     if data is None:
         return f"Could not fetch historical rates from {from_date} to {to_date}."
     rates = data.get("rates", {})
@@ -132,6 +134,7 @@ async def crypto_price(coin_id: str = "bitcoin", vs_currency: str = "usd") -> st
     Args:
         coin_id: CoinGecko coin ID (e.g. 'bitcoin', 'ethereum', 'solana').
         vs_currency: Three-letter currency code (default 'usd').
+
     """
     result = await _crypto_price(coin_id.lower(), vs_currency.lower())
     if result is None:
@@ -147,6 +150,7 @@ async def top_cryptocurrencies(limit: int = 10, vs_currency: str = "usd") -> str
     Args:
         limit: How many to show (max 50, default 10).
         vs_currency: Currency to show prices in (default 'usd').
+
     """
     coins = await _top_coins(limit, vs_currency.lower())
     if coins is None:
@@ -158,9 +162,13 @@ async def top_cryptocurrencies(limit: int = 10, vs_currency: str = "usd") -> str
         "|---|------|-------|-------|------------|",
     ]
     for c in coins:
-        change = f"{c['change_24h']:+.2f}%" if c.get("change_24h") is not None else "N/A"
+        change = (
+            f"{c['change_24h']:+.2f}%" if c.get("change_24h") is not None else "N/A"
+        )
         cap = f"${c['market_cap']:,.0f}" if c.get("market_cap") else "N/A"
-        lines.append(f"| {c['rank']} | {c['name']:>6s} | ${c['price']:>8,.2f} | {change:>8s} | {cap} |")
+        lines.append(
+            f"| {c['rank']} | {c['name']:>6s} | ${c['price']:>8,.2f} | {change:>8s} | {cap} |"
+        )
     return "\n".join(lines)
 
 
@@ -170,6 +178,7 @@ async def crypto_details(coin_id: str = "bitcoin") -> str:
 
     Args:
         coin_id: CoinGecko coin ID (e.g. 'bitcoin', 'ethereum', 'solana').
+
     """
     info = await _coin_info(coin_id.lower())
     if info is None:
@@ -177,13 +186,25 @@ async def crypto_details(coin_id: str = "bitcoin") -> str:
     lines = [
         f"## {info['name']} ({info['symbol']})",
         "",
-        f"**Current Price:** ${info['current_price_usd']:,.2f}" if info.get("current_price_usd") else "",
-        f"**Market Cap Rank:** #{info['market_cap_rank']}" if info.get("market_cap_rank") else "",
-        f"**24h Price Change:** {info['price_change_24h_pct']:+.2f}%" if info.get("price_change_24h_pct") is not None else "",
-        f"**24h High:** ${info['high_24h_usd']:,.2f}" if info.get("high_24h_usd") else "",
+        f"**Current Price:** ${info['current_price_usd']:,.2f}"
+        if info.get("current_price_usd")
+        else "",
+        f"**Market Cap Rank:** #{info['market_cap_rank']}"
+        if info.get("market_cap_rank")
+        else "",
+        f"**24h Price Change:** {info['price_change_24h_pct']:+.2f}%"
+        if info.get("price_change_24h_pct") is not None
+        else "",
+        f"**24h High:** ${info['high_24h_usd']:,.2f}"
+        if info.get("high_24h_usd")
+        else "",
         f"**24h Low:** ${info['low_24h_usd']:,.2f}" if info.get("low_24h_usd") else "",
-        f"**24h Volume:** ${info['total_volume_usd']:,.0f}" if info.get("total_volume_usd") else "",
-        f"**All-Time High:** ${info['all_time_high_usd']:,.2f}" if info.get("all_time_high_usd") else "",
+        f"**24h Volume:** ${info['total_volume_usd']:,.0f}"
+        if info.get("total_volume_usd")
+        else "",
+        f"**All-Time High:** ${info['all_time_high_usd']:,.2f}"
+        if info.get("all_time_high_usd")
+        else "",
         "",
     ]
     if info.get("description"):

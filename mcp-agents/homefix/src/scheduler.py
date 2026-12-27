@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timedelta
+
 from src.service_db import get_pro_by_name
 
 # Track booked appointments in memory
@@ -39,12 +40,14 @@ def _generate_time_slots(pro_name: str, date_str: str | None = None) -> list[dic
             slot_time = base_date.replace(hour=hour, minute=minute)
             if slot_time < datetime.now():
                 continue
-            slots.append({
-                "date": slot_time.strftime("%Y-%m-%d"),
-                "time": slot_time.strftime("%I:%M %p").lstrip("0").lower(),
-                "datetime": slot_time.isoformat(),
-                "available": True,
-            })
+            slots.append(
+                {
+                    "date": slot_time.strftime("%Y-%m-%d"),
+                    "time": slot_time.strftime("%I:%M %p").lstrip("0").lower(),
+                    "datetime": slot_time.isoformat(),
+                    "available": True,
+                }
+            )
 
     # After-hours for emergency pros
     if pro.available_now:
@@ -52,13 +55,15 @@ def _generate_time_slots(pro_name: str, date_str: str | None = None) -> list[dic
             slot_time = base_date.replace(hour=hour, minute=0)
             if slot_time < datetime.now():
                 continue
-            slots.append({
-                "date": slot_time.strftime("%Y-%m-%d"),
-                "time": slot_time.strftime("%I:%M %p").lstrip("0").lower(),
-                "datetime": slot_time.isoformat(),
-                "available": True,
-                "emergency": True,
-            })
+            slots.append(
+                {
+                    "date": slot_time.strftime("%Y-%m-%d"),
+                    "time": slot_time.strftime("%I:%M %p").lstrip("0").lower(),
+                    "datetime": slot_time.isoformat(),
+                    "available": True,
+                    "emergency": True,
+                }
+            )
 
     return slots
 
@@ -68,7 +73,9 @@ def get_available_slots(pro_name: str, date_str: str | None = None) -> list[dict
     return _generate_time_slots(pro_name, date_str)
 
 
-def book_appointment(pro_name: str, time_slot: str, date_str: str | None = None) -> dict:
+def book_appointment(
+    pro_name: str, time_slot: str, date_str: str | None = None
+) -> dict:
     """Book an appointment with a professional at a given time.
 
     Args:
@@ -78,6 +85,7 @@ def book_appointment(pro_name: str, time_slot: str, date_str: str | None = None)
 
     Returns:
         Booking confirmation dict.
+
     """
     pro = get_pro_by_name(pro_name)
     if pro is None:

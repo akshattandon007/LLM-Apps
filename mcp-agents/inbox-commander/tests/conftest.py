@@ -1,4 +1,5 @@
 """Pytest fixture: run setup() before each test so the fake Gmail client is installed."""
+
 import pytest
 
 from tests.test_smoke import setup

@@ -3,12 +3,11 @@
 import os
 import re
 from pathlib import Path
-from typing import List
 
 
 def load_text(filepath: str) -> str:
     """Load a plain .txt file and return its content."""
-    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
+    with open(filepath, encoding="utf-8", errors="replace") as f:
         return f.read()
 
 
@@ -34,20 +33,21 @@ def try_load_pdf(filepath: str) -> str | None:
         pass
 
     # Try pdftotext CLI
-    import subprocess, tempfile
+    import subprocess  # nosec
+    import tempfile
 
     try:
         with tempfile.NamedTemporaryFile(suffix=".txt", delete=False) as tmp:
             tmp_name = tmp.name
-        subprocess.run(
+        subprocess.run(  # nosec
             ["pdftotext", filepath, tmp_name],
-            capture_output=True, timeout=30,
+            check=False, capture_output=True, timeout=30,
         )
-        with open(tmp_name, "r", encoding="utf-8", errors="replace") as f:
+        with open(tmp_name, encoding="utf-8", errors="replace") as f:
             text = f.read()
         os.unlink(tmp_name)
         return text.strip() or None
-    except (FileNotFoundError, subprocess.TimeoutExpired, Exception):
+    except (FileNotFoundError, subprocess.TimeoutExpired, Exception):  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass
 
     return None
@@ -96,7 +96,7 @@ def load_document(filepath: str) -> str:
     return text
 
 
-def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> List[str]:
+def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
     """Split text into overlapping chunks at sentence boundaries.
 
     Args:
@@ -142,4 +142,4 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> List[str]
     if current_chunk:
         chunks.append(" ".join(current_chunk))
 
-    return chunks if chunks else [text]
+    return chunks or [text]

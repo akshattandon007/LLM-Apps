@@ -51,7 +51,7 @@ def print_profile(name: str, data: dict[str, Any]) -> None:
         age = age_data["age"]
         count = age_data.get("count", 0)
         age_text = Text()
-        age_text.append(f"Predicted age: ", style="bold")
+        age_text.append("Predicted age: ", style="bold")
         age_text.append(f"{age}", style="bold green")
         age_text.append(f"  (based on {count:,} records)" if count else "")
         console.print(Panel(age_text, title="⏳ Age"))
@@ -66,7 +66,7 @@ def print_profile(name: str, data: dict[str, Any]) -> None:
         probability = gender_data.get("probability", 0)
         pct = probability * 100
         gender_text = Text()
-        gender_text.append(f"Gender: ", style="bold")
+        gender_text.append("Gender: ", style="bold")
         gender_text.append(f"{gender.capitalize()}", style="bold green")
         gender_text.append(f"\nProbability: {pct:.1f}%")
         console.print(Panel(gender_text, title="⚧ Gender"))
@@ -91,12 +91,16 @@ def print_profile(name: str, data: dict[str, Any]) -> None:
         console.print(Panel("No nationality data available.", title="🌍 Nationality"))
 
     # Rhymes
-    rhyme_words = [r.get("word", "") for r in rhymes if "word" in r and "error" not in r]
+    rhyme_words = [
+        r.get("word", "") for r in rhymes if "word" in r and "error" not in r
+    ]
     if rhyme_words:
-        console.print(Panel(
-            ", ".join(rhyme_words[:15]),
-            title="🎵 Rhyming Words",
-        ))
+        console.print(
+            Panel(
+                ", ".join(rhyme_words[:15]),
+                title="🎵 Rhyming Words",
+            )
+        )
 
     # LLM Profile
     if llm_profile:

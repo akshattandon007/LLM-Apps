@@ -2,24 +2,22 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import List, Optional, Tuple
-
 
 # ---------------------------------------------------------------------------
 # Data models
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Expense:
     """A single expense paid by one person on behalf of the group."""
 
     description: str
-    paid_by: str              # who fronted the money
-    amount: Decimal           # total amount paid
-    split_among: List[str]    # people who share this expense (incl. payer)
+    paid_by: str  # who fronted the money
+    amount: Decimal  # total amount paid
+    split_among: list[str]  # people who share this expense (incl. payer)
 
 
 @dataclass
@@ -34,24 +32,25 @@ class Settlement:
 @dataclass
 class ParticipantBalance:
     name: str
-    net_balance: Decimal      # positive = owed money, negative = owes money
+    net_balance: Decimal  # positive = owed money, negative = owes money
 
 
 @dataclass
 class SettlementPlan:
     """Complete settlement plan for a group."""
 
-    participants: List[ParticipantBalance] = field(default_factory=list)
-    transfers: List[Settlement] = field(default_factory=list)
-    total_spent: Decimal = Decimal("0")
-    per_person: Decimal = Decimal("0")
+    participants: list[ParticipantBalance] = field(default_factory=list)
+    transfers: list[Settlement] = field(default_factory=list)
+    total_spent: Decimal = Decimal(0)
+    per_person: Decimal = Decimal(0)
 
 
 # ---------------------------------------------------------------------------
 # Core logic
 # ---------------------------------------------------------------------------
 
-def compute_balances(expenses: List[Expense]) -> List[ParticipantBalance]:
+
+def compute_balances(expenses: list[Expense]) -> list[ParticipantBalance]:
     """Compute each person's net balance from a list of expenses.
 
     Positive balance = they are owed money (paid more than their share).
@@ -63,11 +62,11 @@ def compute_balances(expenses: List[Expense]) -> List[ParticipantBalance]:
         share = expense.amount / len(expense.split_among)
         # The payer gets credit for the full amount they paid
         balances[expense.paid_by] = (
-            balances.get(expense.paid_by, Decimal("0")) + expense.amount
+            balances.get(expense.paid_by, Decimal(0)) + expense.amount
         )
         for person in expense.split_among:
             # Everyone (including the payer) gets debited their share
-            balances[person] = balances.get(person, Decimal("0")) - share
+            balances[person] = balances.get(person, Decimal(0)) - share
 
     return [
         ParticipantBalance(name=name, net_balance=bal.quantize(Decimal("0.01")))
@@ -75,15 +74,15 @@ def compute_balances(expenses: List[Expense]) -> List[ParticipantBalance]:
     ]
 
 
-def compute_minimum_transfers(balances: List[ParticipantBalance]) -> List[Settlement]:
+def compute_minimum_transfers(balances: list[ParticipantBalance]) -> list[Settlement]:
     """Compute the minimum number of transfers to settle all debts.
 
     Uses the standard greedy algorithm: sort by balance, match the
     biggest creditor with the biggest debtor iteratively.
     """
     # Separate creditors (positive) and debtors (negative)
-    creditors: list[Tuple[str, Decimal]] = []
-    debtors: list[Tuple[str, Decimal]] = []
+    creditors: list[tuple[str, Decimal]] = []
+    debtors: list[tuple[str, Decimal]] = []
 
     for p in balances:
         if p.net_balance > 0:
@@ -95,7 +94,7 @@ def compute_minimum_transfers(balances: List[ParticipantBalance]) -> List[Settle
     creditors.sort(key=lambda x: x[1], reverse=True)
     debtors.sort(key=lambda x: x[1], reverse=True)
 
-    transfers: List[Settlement] = []
+    transfers: list[Settlement] = []
     ci = di = 0
 
     while ci < len(creditors) and di < len(debtors):
@@ -111,7 +110,7 @@ def compute_minimum_transfers(balances: List[ParticipantBalance]) -> List[Settle
                     from_person=name_d,
                     to_person=name_c,
                     amount=transfer_amount,
-                )
+                ),
             )
 
         # Reduce balances
@@ -126,18 +125,22 @@ def compute_minimum_transfers(balances: List[ParticipantBalance]) -> List[Settle
     return transfers
 
 
-def compute_settlement(expenses: List[Expense]) -> SettlementPlan:
+def compute_settlement(expenses: list[Expense]) -> SettlementPlan:
     """Full pipeline: compute balances → minimum transfers."""
     balances = compute_balances(expenses)
     transfers = compute_minimum_transfers(balances)
 
-    total_spent = sum(e.amount for e in expenses) if expenses else Decimal("0")
+    total_spent = sum(e.amount for e in expenses) if expenses else Decimal(0)
     total_spent = total_spent.quantize(Decimal("0.01"))
 
     # Per-person share (if everyone splits everything equally — simplified)
     # For heterogeneous splits, per_person will vary; use the average as a guide
     all_names = sorted({p.name for p in balances})
-    per_person = (total_spent / len(all_names)).quantize(Decimal("0.01")) if all_names else Decimal("0")
+    per_person = (
+        (total_spent / len(all_names)).quantize(Decimal("0.01"))
+        if all_names
+        else Decimal(0)
+    )
 
     return SettlementPlan(
         participants=balances,

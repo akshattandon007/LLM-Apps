@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """Tests for ShelfLife — food storage and shelf-life lookup."""
 
-import sys
 import os
-import json
-import tempfile
+import sys
 from datetime import date, timedelta
-from unittest.mock import patch
-from io import StringIO
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from food_data import search_food, list_categories, list_foods_by_category, FOOD_DATABASE
-from shelflife import lookup_food, expired_check, tip_food, list_foods, show_categories, parse_date
+from food_data import (
+    FOOD_DATABASE,
+    list_categories,
+    list_foods_by_category,
+    search_food,
+)
+from shelflife import (
+    expired_check,
+    list_foods,
+    lookup_food,
+    parse_date,
+    show_categories,
+    tip_food,
+)
 
 
 def test_search_food_exact():
@@ -54,18 +62,32 @@ def test_search_food_case_insensitive():
 def test_database_has_required_fields():
     """Every food entry has all required fields."""
     required = {"name", "category", "pantry", "fridge", "freezer", "tips"}
-    optional = {"aliases", "opened_fridge"}
     for food in FOOD_DATABASE:
         for field in required:
             assert field in food, f"Food '{food['name']}' missing field '{field}'"
-        assert isinstance(food["tips"], list), f"Food '{food['name']}' tips is not a list"
+        assert isinstance(food["tips"], list), (
+            f"Food '{food['name']}' tips is not a list"
+        )
 
 
 def test_database_all_categories_valid():
     """Categories are sensible."""
-    valid_categories = {"dairy", "meat", "seafood", "fruit", "vegetable", "grains", "canned", "condiment", "spices", "frozen"}
+    valid_categories = {
+        "dairy",
+        "meat",
+        "seafood",
+        "fruit",
+        "vegetable",
+        "grains",
+        "canned",
+        "condiment",
+        "spices",
+        "frozen",
+    }
     for food in FOOD_DATABASE:
-        assert food["category"] in valid_categories, f"Food '{food['name']}' has invalid category '{food['category']}'"
+        assert food["category"] in valid_categories, (
+            f"Food '{food['name']}' has invalid category '{food['category']}'"
+        )
 
 
 def test_list_categories():
@@ -196,7 +218,9 @@ def test_all_storage_times_reasonable():
     """Storage times should be positive or zero, not negative."""
     for food in FOOD_DATABASE:
         for zone in ["pantry", "fridge", "freezer"]:
-            assert food[zone]["days"] >= 0, f"Food '{food['name']}' has negative {zone} days"
+            assert food[zone]["days"] >= 0, (
+                f"Food '{food['name']}' has negative {zone} days"
+            )
 
 
 def test_opened_fridge_if_exists_positive():
@@ -208,4 +232,5 @@ def test_opened_fridge_if_exists_positive():
 
 if __name__ == "__main__":
     import pytest
+
     sys.exit(pytest.main([__file__, "-v"]))

@@ -8,7 +8,6 @@ the built-in occupation database is used.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 import httpx
 
@@ -18,7 +17,7 @@ from .models import SalaryResult
 BLS_API_URL = "https://api.bls.gov/publicAPI/v2/series/data/"
 
 
-def _fetch_bls_wage(series_id: str, api_key: str) -> Optional[dict]:
+def _fetch_bls_wage(series_id: str, api_key: str) -> dict | None:
     """Fetch a single BLS wage series and return the latest annual value."""
     try:
         resp = httpx.post(
@@ -32,7 +31,7 @@ def _fetch_bls_wage(series_id: str, api_key: str) -> Optional[dict]:
             series = data["Results"]["series"][0]
             if series.get("data"):
                 return series["data"][0]  # most recent year
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return None
 

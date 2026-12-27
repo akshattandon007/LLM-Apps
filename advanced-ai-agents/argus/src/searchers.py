@@ -50,9 +50,9 @@ def search_web(query: str, max_results: int = 5) -> list[SearchResult]:
                         source_name=r.get("source", "web"),
                         published=None,
                         relevance_score=1.0 - (i * 0.1) if i < 10 else 0.0,
-                    )
+                    ),
                 )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.warning("Web search failed: %s", e)
     return results
 
@@ -96,9 +96,9 @@ def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
                     source_name="arXiv",
                     published=entry.get("published", ""),
                     relevance_score=1.0 - (i * 0.1) if i < 10 else 0.0,
-                )
+                ),
             )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.warning("arXiv search failed: %s", e)
     return results
 
@@ -138,15 +138,18 @@ def search_hn(query: str, max_results: int = 5) -> list[SearchResult]:
             results.append(
                 SearchResult(
                     title=hit.get("title", ""),
-                    url=hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}",
-                    snippet=hit.get("story_text", "") or hit.get("comment_text", "") or "",
+                    url=hit.get("url")
+                    or f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}",
+                    snippet=hit.get("story_text", "")
+                    or hit.get("comment_text", "")
+                    or "",
                     source=SourceType.HN,
                     source_name="Hacker News",
                     published=hit.get("created_at", ""),
                     relevance_score=1.0 - (i * 0.1) if i < 10 else 0.0,
-                )
+                ),
             )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.warning("HN search failed: %s", e)
     return results
 
@@ -194,9 +197,9 @@ def search_blogs(query: str, max_results: int = 5) -> list[SearchResult]:
                         source_name="blog",
                         published=None,
                         relevance_score=1.0 - (i * 0.1) if i < 10 else 0.0,
-                    )
+                    ),
                 )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.warning("Blog search failed: %s", e)
     return results
 
@@ -205,7 +208,10 @@ def search_blogs(query: str, max_results: int = 5) -> list[SearchResult]:
 # Orchestrator — run all searchers in parallel
 # ---------------------------------------------------------------------------
 
-def search_all(query: str, max_per_source: int = 5) -> dict[SourceType, list[SearchResult]]:
+
+def search_all(
+    query: str, max_per_source: int = 5
+) -> dict[SourceType, list[SearchResult]]:
     """Run all searchers in parallel and return a dict keyed by source type."""
     searchers = {
         SourceType.WEB: search_web,
@@ -224,7 +230,7 @@ def search_all(query: str, max_per_source: int = 5) -> dict[SourceType, list[Sea
             st = future_map[future]
             try:
                 results[st] = future.result()
-            except Exception as e:
+            except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.error("Search %s failed: %s", st.value, e)
                 results[st] = []
 

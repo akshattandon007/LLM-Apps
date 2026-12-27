@@ -1,42 +1,43 @@
-"""
-Tests for isbnscan lookup module.
+"""Tests for isbnscan lookup module.
 
 Uses httpx MockTransport to avoid hitting the real Open Library API.
 """
 
-import json
-import pytest
 import httpx
 from httpx import MockTransport
-
 from isbnscan.lookup import (
+    BookResult,
+    batch_lookup,
     clean_isbn,
     is_valid_isbn,
-    normalize_isbn,
     lookup_isbn,
-    batch_lookup,
+    normalize_isbn,
     results_to_csv,
-    BookResult,
 )
-
 
 # ── Helpers ──────────────────────────────────────────────────────────
 
+
 def _mock_success(book_data: dict):
     """Return a MockTransport handler that returns a successful Open Library response."""
+
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=book_data)
+
     return MockTransport(handler)
 
 
 def _mock_error(status: int = 404):
     """Return a MockTransport handler that returns an error."""
+
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status, text="Not Found")
+
     return MockTransport(handler)
 
 
 # ── clean_isbn ───────────────────────────────────────────────────────
+
 
 class TestCleanIsbn:
     def test_strips_dashes(self):
@@ -53,6 +54,7 @@ class TestCleanIsbn:
 
 
 # ── is_valid_isbn ────────────────────────────────────────────────────
+
 
 class TestIsValidIsbn:
     def test_valid_isbn13(self):
@@ -73,12 +75,14 @@ class TestIsValidIsbn:
 
 # ── normalize_isbn ───────────────────────────────────────────────────
 
+
 class TestNormalizeIsbn:
     def test_returns_cleaned(self):
         assert normalize_isbn("978-0-14-103614-4") == "9780141036144"
 
 
 # ── lookup_isbn ──────────────────────────────────────────────────────
+
 
 class TestLookupIsbn:
     def test_successful_lookup(self):
@@ -91,7 +95,7 @@ class TestLookupIsbn:
                 "number_of_pages": 336,
                 "subjects": [{"name": "Dystopian fiction"}],
                 "cover": {"large": "https://covers.openlibrary.org/b/id/123-L.jpg"},
-            }
+            },
         }
         transport = _mock_success(mock_data)
         client = httpx.Client(transport=transport)
@@ -127,7 +131,7 @@ class TestLookupIsbn:
         mock_data = {
             "ISBN:9780141036144": {
                 "title": "Minimal Book",
-            }
+            },
         }
         transport = _mock_success(mock_data)
         client = httpx.Client(transport=transport)
@@ -144,6 +148,7 @@ class TestLookupIsbn:
 
 
 # ── batch_lookup ─────────────────────────────────────────────────────
+
 
 class TestBatchLookup:
     def test_multiple_isbns(self):
@@ -174,19 +179,31 @@ class TestBatchLookup:
 
 # ── results_to_csv ───────────────────────────────────────────────────
 
+
 class TestResultsToCsv:
     def test_writes_csv(self, tmp_path):
         results = [
             BookResult(
-                isbn="9780141036144", title="1984", authors="George Orwell",
-                publisher="Penguin", publish_year="2008", page_count="336",
-                subjects="Dystopian fiction", cover_url="https://example.com/cover.jpg",
+                isbn="9780141036144",
+                title="1984",
+                authors="George Orwell",
+                publisher="Penguin",
+                publish_year="2008",
+                page_count="336",
+                subjects="Dystopian fiction",
+                cover_url="https://example.com/cover.jpg",
                 found=True,
             ),
             BookResult(
-                isbn="9780000000000", title="[NOT FOUND]", authors="",
-                publisher="", publish_year="", page_count="",
-                subjects="", cover_url="", found=False,
+                isbn="9780000000000",
+                title="[NOT FOUND]",
+                authors="",
+                publisher="",
+                publish_year="",
+                page_count="",
+                subjects="",
+                cover_url="",
+                found=False,
             ),
         ]
         csv_path = tmp_path / "results.csv"

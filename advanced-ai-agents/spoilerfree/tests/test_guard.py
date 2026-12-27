@@ -1,4 +1,5 @@
 """Tests for SpoilerGuardAgent."""
+
 import os
 import sys
 
@@ -11,8 +12,13 @@ def test_classify_escalates_character_death():
     """Character mentions near death keywords get escalated to major."""
     guard = SpoilerGuardAgent()
     findings = [
-        {"show": "GoT", "type": "character", "match": "Ned", "severity": "mild",
-         "context": "Ned dies in the first season!"},
+        {
+            "show": "GoT",
+            "type": "character",
+            "match": "Ned",
+            "severity": "mild",
+            "context": "Ned dies in the first season!",
+        },
     ]
     classified = guard.classify(findings)
     assert classified[0]["severity"] == "major"
@@ -22,8 +28,13 @@ def test_classify_keeps_mild_no_death():
     """Character mentions without death context stay mild."""
     guard = SpoilerGuardAgent()
     findings = [
-        {"show": "GoT", "type": "character", "match": "Tyrion", "severity": "mild",
-         "context": "Tyrion is such a witty character."},
+        {
+            "show": "GoT",
+            "type": "character",
+            "match": "Tyrion",
+            "severity": "mild",
+            "context": "Tyrion is such a witty character.",
+        },
     ]
     classified = guard.classify(findings)
     assert classified[0]["severity"] == "mild"
@@ -33,8 +44,13 @@ def test_classify_relaxed_skips_mild():
     """Relaxed mode removes mild findings."""
     guard = SpoilerGuardAgent(strictness="relaxed")
     findings = [
-        {"show": "Show", "type": "character", "match": "Char", "severity": "mild",
-         "context": "Char is cool."},
+        {
+            "show": "Show",
+            "type": "character",
+            "match": "Char",
+            "severity": "mild",
+            "context": "Char is cool.",
+        },
     ]
     classified = guard.classify(findings)
     assert len(classified) == 0
@@ -44,8 +60,13 @@ def test_classify_strict_upgrades():
     """Strict mode upgrades mild to major."""
     guard = SpoilerGuardAgent(strictness="strict")
     findings = [
-        {"show": "Show", "type": "character", "match": "Char", "severity": "mild",
-         "context": "Char is cool."},
+        {
+            "show": "Show",
+            "type": "character",
+            "match": "Char",
+            "severity": "mild",
+            "context": "Char is cool.",
+        },
     ]
     classified = guard.classify(findings)
     assert classified[0]["severity"] == "major"
@@ -56,8 +77,13 @@ def test_redact_major():
     guard = SpoilerGuardAgent()
     text = "I can't believe Ned dies in the first episode. The show is great though."
     findings = [
-        {"show": "Game of Thrones", "type": "character", "match": "Ned",
-         "severity": "major", "context": "Ned dies in the first episode."},
+        {
+            "show": "Game of Thrones",
+            "type": "character",
+            "match": "Ned",
+            "severity": "major",
+            "context": "Ned dies in the first episode.",
+        },
     ]
     redacted, report = guard.redact(text, findings)
     assert "Ned dies" not in redacted
@@ -71,8 +97,13 @@ def test_redact_mild():
     guard = SpoilerGuardAgent()
     text = "Tyrion is a great character in the show."
     findings = [
-        {"show": "Game of Thrones", "type": "character", "match": "Tyrion",
-         "severity": "mild", "context": "Tyrion is a great character in the show."},
+        {
+            "show": "Game of Thrones",
+            "type": "character",
+            "match": "Tyrion",
+            "severity": "mild",
+            "context": "Tyrion is a great character in the show.",
+        },
     ]
     redacted, report = guard.redact(text, findings)
     assert "SPOILER WARNING" in redacted
@@ -100,8 +131,20 @@ def test_generate_report_with_findings():
     """Report includes redaction details."""
     guard = SpoilerGuardAgent()
     report_data = [
-        {"show": "GoT", "type": "character", "match": "Ned Stark", "severity": "major", "removed": "Ned Stark dies"},
-        {"show": "BB", "type": "character", "match": "Walter", "severity": "mild", "removed": None},
+        {
+            "show": "GoT",
+            "type": "character",
+            "match": "Ned Stark",
+            "severity": "major",
+            "removed": "Ned Stark dies",
+        },
+        {
+            "show": "BB",
+            "type": "character",
+            "match": "Walter",
+            "severity": "mild",
+            "removed": None,
+        },
     ]
     report_text = guard.generate_report_text(report_data)
     assert "Major" in report_text

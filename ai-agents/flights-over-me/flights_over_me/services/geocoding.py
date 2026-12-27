@@ -20,7 +20,7 @@ from ..models import Location
 logger = logging.getLogger(__name__)
 
 _COORD_RE = re.compile(
-    r"^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$"
+    r"^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$",
 )
 
 

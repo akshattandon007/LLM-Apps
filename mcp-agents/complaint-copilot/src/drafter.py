@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import string
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from src.models import Country, IssueType
 from src.rights import get_rights
@@ -24,14 +24,14 @@ from src.rights import get_rights
 def _generate_reference() -> str:
     """Generate a random complaint reference number."""
     prefix = "CC"
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    suffix = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    timestamp = datetime.now(UTC).strftime("%Y%m%d")
+    suffix = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))  # nosec
     return f"{prefix}-{timestamp}-{suffix}"
 
 
 def _format_date(days_from_now: int = 14) -> str:
     """Return a formatted date N days from now."""
-    return (datetime.now(timezone.utc) + timedelta(days=days_from_now)).strftime("%B %d, %Y")
+    return (datetime.now(UTC) + timedelta(days=days_from_now)).strftime("%B %d, %Y")
 
 
 def _deadline_text(deadline_str: str | None) -> str:
@@ -61,9 +61,10 @@ def draft_complaint(
 
     Returns:
         Formatted complaint letter as a string.
+
     """
     ref = _generate_reference()
-    today = datetime.now(timezone.utc).strftime("%B %d, %Y")
+    today = datetime.now(UTC).strftime("%B %d, %Y")
     response_date = _format_date(14)
 
     # Try to get statutory right info for context

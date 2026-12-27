@@ -56,7 +56,7 @@ def _wrap(text: str, width: int = 56) -> str:
 def _wrap_facts(facts: list[str], width: int = 54) -> str:
     """Format fun facts as bullet points."""
     blocks: list[str] = []
-    for i, fact in enumerate(facts, 1):
+    for fact in facts:
         lines: list[str] = []
         current = ""
         words = fact.split()
@@ -69,7 +69,10 @@ def _wrap_facts(facts: list[str], width: int = 54) -> str:
                 current = w
         if current:
             lines.append(current)
-        block = "\n".join(f"  •  {line:<{width}}" if j == 0 else f"     {line:<{width}}" for j, line in enumerate(lines))
+        block = "\n".join(
+            f"  •  {line:<{width}}" if j == 0 else f"     {line:<{width}}"
+            for j, line in enumerate(lines)
+        )
         blocks.append(block)
     return "\n".join(blocks)
 

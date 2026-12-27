@@ -2,10 +2,10 @@
 
 Each mock class is injected via the module-level set_client() functions.
 """
+
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -13,7 +13,13 @@ import pandas as pd
 
 def inject_mocks() -> None:
     """Inject all mock clients at once.  Called by --simulate mode."""
-    from src import portfolio_agent, technical_agent, fundamental_agent, sentiment_agent, risk_agent
+    from src import (
+        fundamental_agent,
+        portfolio_agent,
+        risk_agent,
+        sentiment_agent,
+        technical_agent,
+    )
 
     mf = FakeYFinance()
     portfolio_agent.set_client(mf)
@@ -29,21 +35,33 @@ def inject_mocks() -> None:
 # ---------------------------------------------------------------------------
 
 _MOCK_PRICES = {
-    "AAPL": 198.50, "MSFT": 425.30, "GOOGL": 175.80,
-    "AMZN": 178.20, "NVDA": 880.00, "SPY": 525.00,
-    "TSLA": 245.60, "META": 510.20,
+    "AAPL": 198.50,
+    "MSFT": 425.30,
+    "GOOGL": 175.80,
+    "AMZN": 178.20,
+    "NVDA": 880.00,
+    "SPY": 525.00,
+    "TSLA": 245.60,
+    "META": 510.20,
 }
 
 
-def _make_mock_hist(num_days: int = 252, base_price: float = 100.0,
-                    ticker: str = "DUMMY") -> pd.DataFrame:
+def _make_mock_hist(
+    num_days: int = 252, base_price: float = 100.0, ticker: str = "DUMMY"
+) -> pd.DataFrame:
     """Generate a synthetic price series with realistic-ish movement."""
     np.random.seed(hash(ticker) % 2**31)
     returns = np.random.normal(0.0002, 0.015, num_days)
     prices = base_price * np.cumprod(1 + returns)
     dates = [date(2024, 1, 1) + timedelta(days=i) for i in range(num_days)]
     return pd.DataFrame(
-        {"Close": prices, "Open": prices * 0.998, "High": prices * 1.015, "Low": prices * 0.985, "Volume": 10_000_000},
+        {
+            "Close": prices,
+            "Open": prices * 0.998,
+            "High": prices * 1.015,
+            "Low": prices * 0.985,
+            "Volume": 10_000_000,
+        },
         index=pd.DatetimeIndex(dates),
     )
 
@@ -51,15 +69,20 @@ def _make_mock_hist(num_days: int = 252, base_price: float = 100.0,
 class FakeYFinance:
     """Mock for yfinance.Ticker.history() and price lookups."""
 
-    _hist_cache: dict[str, pd.DataFrame] = {}
+    _hist_cache: dict[str, pd.DataFrame] = {}  # ruff: ignore[mutable-class-default] — mutable cache, intentionally shared  # noqa: RUF012
 
     def get_prices(self, tickers: list[str]) -> dict[str, float]:
         return {t: _MOCK_PRICES.get(t, 100.0) for t in tickers}
 
     def get_day_changes(self, tickers: list[str]) -> dict[str, float]:
         changes = {
-            "AAPL": 1.2, "MSFT": -0.5, "GOOGL": 0.8,
-            "AMZN": -0.3, "NVDA": 2.5, "TSLA": -1.1, "META": 0.4,
+            "AAPL": 1.2,
+            "MSFT": -0.5,
+            "GOOGL": 0.8,
+            "AMZN": -0.3,
+            "NVDA": 2.5,
+            "TSLA": -1.1,
+            "META": 0.4,
         }
         return {t: changes.get(t, 0.0) for t in tickers}
 
@@ -78,37 +101,58 @@ class FakeYFinance:
 # ---------------------------------------------------------------------------
 
 _CIK_MAP = {
-    "AAPL": "0000320193", "MSFT": "0000789019", "GOOGL": "0001652044",
-    "AMZN": "0001018724", "NVDA": "0001045810",
+    "AAPL": "0000320193",
+    "MSFT": "0000789019",
+    "GOOGL": "0001652044",
+    "AMZN": "0001018724",
+    "NVDA": "0001045810",
 }
 
 
 class FakeSEC:
     """Mock for SEC EDGAR filings."""
 
-    def get_cik(self, ticker: str) -> Optional[str]:
+    def get_cik(self, ticker: str) -> str | None:
         return _CIK_MAP.get(ticker.upper())
 
-    def get_filings(self, cik: str, filing_types: Optional[list[str]] = None) -> list[dict]:
+    def get_filings(
+        self, cik: str, filing_types: list[str] | None = None
+    ) -> list[dict]:
         filing_types = filing_types or ["10-K", "10-Q", "8-K"]
         all_filings = {
             "10-K": [
-                {"form": "10-K", "date": "2025-02-20", "primary_doc": "aapl-20240928.htm",
-                 "description": "Annual report for fiscal year 2024",
-                 "url": "https://sec.gov/archives/edgar/data/320193/aapl-20240928.htm"},
+                {
+                    "form": "10-K",
+                    "date": "2025-02-20",
+                    "primary_doc": "aapl-20240928.htm",
+                    "description": "Annual report for fiscal year 2024",
+                    "url": "https://sec.gov/archives/edgar/data/320193/aapl-20240928.htm",
+                },
             ],
             "10-Q": [
-                {"form": "10-Q", "date": "2025-05-10", "primary_doc": "aapl-20250329.htm",
-                 "description": "Quarterly report Q2 2025",
-                 "url": "https://sec.gov/archives/edgar/data/320193/aapl-20250329.htm"},
+                {
+                    "form": "10-Q",
+                    "date": "2025-05-10",
+                    "primary_doc": "aapl-20250329.htm",
+                    "description": "Quarterly report Q2 2025",
+                    "url": "https://sec.gov/archives/edgar/data/320193/aapl-20250329.htm",
+                },
             ],
             "8-K": [
-                {"form": "8-K", "date": "2025-06-01", "primary_doc": "aapl-8k-20250601.htm",
-                 "description": "Current report — earnings release",
-                 "url": "https://sec.gov/archives/edgar/data/320193/aapl-8k-20250601.htm"},
-                {"form": "8-K", "date": "2025-06-15", "primary_doc": "aapl-8k-20250615.htm",
-                 "description": "Current report — dividend declared",
-                 "url": "https://sec.gov/archives/edgar/data/320193/aapl-8k-20250615.htm"},
+                {
+                    "form": "8-K",
+                    "date": "2025-06-01",
+                    "primary_doc": "aapl-8k-20250601.htm",
+                    "description": "Current report — earnings release",
+                    "url": "https://sec.gov/archives/edgar/data/320193/aapl-8k-20250601.htm",
+                },
+                {
+                    "form": "8-K",
+                    "date": "2025-06-15",
+                    "primary_doc": "aapl-8k-20250615.htm",
+                    "description": "Current report — dividend declared",
+                    "url": "https://sec.gov/archives/edgar/data/320193/aapl-8k-20250615.htm",
+                },
             ],
         }
         results: list[dict] = []
@@ -121,10 +165,11 @@ class FakeSEC:
 # Mock News data
 # ---------------------------------------------------------------------------
 
+
 class FakeNews:
     """Mock for news headline fetcher."""
 
-    _headlines: dict[str, list[str]] = {
+    _headlines: dict[str, list[str]] = {  # ruff: ignore[mutable-class-default] — mock data, intentionally mutable  # noqa: RUF012
         "AAPL": [
             "Apple Reports Record Q2 Earnings, Revenue Beats Estimates",
             "Apple Announces New AI Features at WWDC 2025",

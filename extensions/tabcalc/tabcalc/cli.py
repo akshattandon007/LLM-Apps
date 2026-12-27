@@ -7,7 +7,6 @@ import json
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import List
 
 from .core import (
     Expense,
@@ -23,12 +22,13 @@ def parse_expense_line(line: str) -> Expense:
 
     Example:
         Dinner | Alice | 45.00 | Alice,Bob,Charlie
+
     """
     parts = [p.strip() for p in line.split("|")]
     if len(parts) < 4:
         raise ValueError(
             f"Invalid expense line: {line!r}. "
-            f"Expected: description | paid_by | amount | person1,person2,..."
+            f"Expected: description | paid_by | amount | person1,person2,...",
         )
 
     description = parts[0]
@@ -50,18 +50,18 @@ def parse_expense_line(line: str) -> Expense:
     )
 
 
-def parse_expense_file(path: Path) -> List[Expense]:
+def parse_expense_file(path: Path) -> list[Expense]:
     """Read expenses from a file (one line per expense)."""
     text = path.read_text(encoding="utf-8")
     return parse_expense_text(text)
 
 
-def parse_expense_text(text: str) -> List[Expense]:
+def parse_expense_text(text: str) -> list[Expense]:
     """Parse multiple expense lines from a string."""
-    expenses: List[Expense] = []
+    expenses: list[Expense] = []
     for line in text.strip().splitlines():
         line = line.strip()
-        if not line or line.startswith("#") or line.startswith("//"):
+        if not line or line.startswith(("#", "//")):
             continue
         expenses.append(parse_expense_line(line))
     return expenses
@@ -69,7 +69,7 @@ def parse_expense_text(text: str) -> List[Expense]:
 
 def format_settlement(plan: SettlementPlan) -> str:
     """Format the settlement plan as a human-readable string."""
-    lines: List[str] = []
+    lines: list[str] = []
     lines.append("=" * 50)
     lines.append("  TAB CALC — SETTLEMENT PLAN")
     lines.append("=" * 50)
@@ -95,11 +95,12 @@ def format_settlement(plan: SettlementPlan) -> str:
     if plan.transfers:
         lines.append("  Transfers (minimum):")
         for t in plan.transfers:
-            lines.append(f"    {t.from_person:>12}  pays ${t.amount:.2f}  →  {t.to_person}")
+            lines.append(
+                f"    {t.from_person:>12}  pays ${t.amount:.2f}  →  {t.to_person}"
+            )
     else:
         lines.append("  No transfers needed — everyone is settled.")
-    lines.append("")
-    lines.append("=" * 50)
+    lines.extend(("", "=" * 50))
 
     return "\n".join(lines)
 
@@ -110,9 +111,7 @@ def format_json(plan: SettlementPlan) -> str:
         {
             "total_spent": float(plan.total_spent),
             "per_person": float(plan.per_person),
-            "balances": {
-                p.name: float(p.net_balance) for p in plan.participants
-            },
+            "balances": {p.name: float(p.net_balance) for p in plan.participants},
             "transfers": [
                 {
                     "from": t.from_person,
@@ -126,7 +125,7 @@ def format_json(plan: SettlementPlan) -> str:
     )
 
 
-def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Build and parse the argument parser."""
     parser = argparse.ArgumentParser(
         prog="tabcalc",
@@ -136,16 +135,18 @@ def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
     # Input sources (mutually exclusive)
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
-        "-f", "--file",
+        "-f",
+        "--file",
         type=Path,
         help="Read expenses from a file (one line per expense)",
     )
     source.add_argument(
-        "-e", "--expense",
+        "-e",
+        "--expense",
         action="append",
         dest="inline_expenses",
-        help="Add an expense inline: \"Dinner|Alice|45|Alice,Bob,Charlie\" "
-             "(can be used multiple times)",
+        help='Add an expense inline: "Dinner|Alice|45|Alice,Bob,Charlie" '
+        "(can be used multiple times)",
     )
 
     parser.add_argument(
@@ -157,11 +158,11 @@ def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: List[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """CLI entry point. Returns exit code."""
     args = parse_args(argv)
 
-    expenses: List[Expense] = []
+    expenses: list[Expense] = []
 
     if args.file:
         expenses = parse_expense_file(args.file)

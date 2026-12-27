@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-PDF → Podcast Script
+"""PDF → Podcast Script
 Reads a PDF, summarises it as a podcast monologue (with selectable speaker tone),
 then converts that to an MP3 audio file using gTTS.
 
@@ -19,14 +18,15 @@ Tone options:
 
 Example:
     python pdf_to_podcast.py report.pdf --tone energetic --output my_podcast.mp3
+
 """
 
 import argparse
-import sys
 import os
+
 import anthropic
-from pypdf import PdfReader
 from gtts import gTTS
+from pypdf import PdfReader
 
 # ── Tone definitions ──────────────────────────────────────────────────────────
 
@@ -79,6 +79,7 @@ TONES = {
 
 # ── PDF extraction ────────────────────────────────────────────────────────────
 
+
 def extract_text_from_pdf(pdf_path: str) -> str:
     """Extract all text from a PDF file."""
     if not os.path.exists(pdf_path):
@@ -95,20 +96,24 @@ def extract_text_from_pdf(pdf_path: str) -> str:
         raise ValueError("No extractable text found in the PDF.")
 
     full_text = "\n\n".join(pages_text)
-    print(f"✅ Extracted text from {len(reader.pages)} page(s) ({len(full_text):,} characters).")
+    print(
+        f"✅ Extracted text from {len(reader.pages)} page(s) ({len(full_text):,} characters)."
+    )
     return full_text
 
+
 # ── LLM summarisation → podcast script ───────────────────────────────────────
+
 
 def generate_podcast_script(pdf_text: str, tone_key: str) -> str:
     """Send PDF text to Claude and get back a podcast-style script."""
     tone = TONES[tone_key]
     client = anthropic.Anthropic()
 
-    system_prompt = f"""You convert document content into engaging podcast monologue scripts.
+    system_prompt = f"""You convert document content into engaging podcast monologue scripts.  # noqa: E501
 
 TONE INSTRUCTION:
-{tone['description']}
+{tone["description"]}
 
 FORMAT RULES:
 - Write as a spoken monologue — no headers, no bullet points, no markdown.
@@ -140,17 +145,21 @@ Write the podcast monologue script now."""
     print(f"✅ Script generated ({len(script.split()):,} words).")
     return script
 
+
 # ── Text-to-speech ────────────────────────────────────────────────────────────
+
 
 def text_to_audio(script: str, output_path: str, lang: str = "en") -> None:
     """Convert the podcast script to an MP3 audio file using gTTS."""
-    print(f"🎙️  Converting script to audio …")
+    print("🎙️  Converting script to audio …")
     tts = gTTS(text=script, lang=lang, slow=False)
     tts.save(output_path)
     size_kb = os.path.getsize(output_path) / 1024
     print(f"✅ Audio saved → {output_path}  ({size_kb:.1f} KB)")
 
+
 # ── CLI ───────────────────────────────────────────────────────────────────────
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -191,7 +200,7 @@ Example:
 def main():
     args = parse_args()
 
-    print(f"\n📄 PDF Podcast Generator")
+    print("\n📄 PDF Podcast Generator")
     print(f"   PDF    : {args.pdf}")
     print(f"   Tone   : {TONES[args.tone]['label']}")
     print(f"   Output : {args.output}\n")

@@ -1,6 +1,5 @@
-"""
-LabelLens — Configuration
-"""
+"""LabelLens — Configuration"""
+
 import os
 
 
@@ -9,7 +8,9 @@ class Config:
     EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
     # ChromaDB persistence
-    CHROMA_DB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "chroma_db")
+    CHROMA_DB_DIR = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "data", "chroma_db"
+    )
 
     # Open Food Facts API (free, no auth required)
     OFF_API_BASE = "https://world.openfoodfacts.org/api/v2"
@@ -20,10 +21,17 @@ class Config:
 
     # LLM generation (OpenAI-compatible endpoint)
     # Tries in order: LABELLENS_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY
-    _key = os.environ.get("LABELLENS_API_KEY") or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
+    _key = (
+        os.environ.get("LABELLENS_API_KEY")
+        or os.environ.get("OPENROUTER_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or ""
+    )
     LLM_API_KEY = _key
     # If using OpenRouter key, auto-detect the base URL
-    _base = os.environ.get("LABELLENS_API_BASE") or os.environ.get("OPENAI_BASE_URL") or ""
+    _base = (
+        os.environ.get("LABELLENS_API_BASE") or os.environ.get("OPENAI_BASE_URL") or ""
+    )
     if not _base and _key and ("sk-or" in _key or "nexos-team" in _key):
         _base = "https://openrouter.ai/api/v1"
     LLM_API_BASE = _base or "https://api.openai.com/v1"

@@ -29,14 +29,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     sub = parser.add_subparsers(
-        dest="command", required=True, help="Available commands"
+        dest="command",
+        required=True,
+        help="Available commands",
     )
 
     check = sub.add_parser("check", help="Run diagnostics on a host")
     check.add_argument("host", help="Hostname or IP address to check")
     check.add_argument("--json", action="store_true", help="Output as JSON")
     check.add_argument(
-        "--watch", action="store_true", help="Re-check every 30 seconds"
+        "--watch",
+        action="store_true",
+        help="Re-check every 30 seconds",
     )
 
     return parser
@@ -49,10 +53,10 @@ async def run_check(host: str, json_mode: bool, watch: bool) -> None:
     """Execute the *check* command, optionally in watch mode."""
     if watch:
         while True:
-            os.system("cls" if sys.platform == "win32" else "clear")
+            os.system("cls" if sys.platform == "win32" else "clear")  # noqa: ASYNC221  # nosec  # screen clear only
             results = await probes.run_all_probes(host)
             print_output(results, host, json_mode=False)
-            print(f"\n[Ctrl+C to stop] Next check in 30 s ...")
+            print("\n[Ctrl+C to stop] Next check in 30 s ...")
             await asyncio.sleep(30)
     else:
         results = await probes.run_all_probes(host)

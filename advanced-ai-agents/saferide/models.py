@@ -1,10 +1,9 @@
 """Shared data models for SafeRide agents."""
 
 from dataclasses import dataclass, field
-from typing import Optional
-
 
 # ── Vehicle Safety ─────────────────────────────────────────────────────────────
+
 
 @dataclass
 class Recall:
@@ -20,7 +19,7 @@ class Recall:
 
 @dataclass
 class VehicleCheck:
-    vin: Optional[str]
+    vin: str | None
     make: str
     model: str
     year: int
@@ -32,6 +31,7 @@ class VehicleCheck:
 
 
 # ── Weather / Route ────────────────────────────────────────────────────────────
+
 
 @dataclass
 class Waypoint:
@@ -70,6 +70,7 @@ class RouteWeather:
 
 
 # ── Trip Advisor ───────────────────────────────────────────────────────────────
+
 
 @dataclass
 class RestStop:

@@ -6,12 +6,13 @@ We don't hit Anthropic or Slack here — these are pure-logic checks of:
   3. Fail-closed: dispatch of an un-approved message expires it, never sends.
   4. ROTA advances correctly.
 """
+
 from __future__ import annotations
 
 import asyncio
 import sys
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock
 
@@ -36,7 +37,10 @@ def test_write_guard() -> None:
 
     # And safe_call_from_model returns a BLOCKED string for write tools
     async def probe():
-        return await client.safe_call_from_model("slack_post_message", {"channel": "C1"})
+        return await client.safe_call_from_model(
+            "slack_post_message", {"channel": "C1"}
+        )
+
     result = asyncio.run(probe())
     assert result.startswith("BLOCKED"), f"Expected BLOCKED, got: {result}"
     print("✓ write_guard: write tools are blocked from model path")
@@ -47,21 +51,28 @@ def test_lead_time_enforcement() -> None:
     with tempfile.TemporaryDirectory() as td:
         store = Store(Path(td) / "test.sqlite")
 
-        async def noop(*_a, **_k): pass
+        async def noop(*_a, **_k):
+            pass
+
         aq = ApprovalQueue(
-            store=store, lead_minutes=15, owner_slack_id="U_OWNER",
-            notify_owner=noop, slack_send=noop,
+            store=store,
+            lead_minutes=15,
+            owner_slack_id="U_OWNER",
+            notify_owner=noop,
+            slack_send=noop,
         )
 
         # Ask to send in 2 minutes — should be pushed to at least 16 min out.
-        too_soon = datetime.now(timezone.utc) + timedelta(minutes=2)
+        too_soon = datetime.now(UTC) + timedelta(minutes=2)
         aid = aq.enqueue(
-            channel="C_TEST", draft_text="hi",
-            scheduled_send=too_soon, reason="test",
+            channel="C_TEST",
+            draft_text="hi",
+            scheduled_send=too_soon,
+            reason="test",
         )
         row = store.get_approval(aid)
         actual = datetime.fromisoformat(row["scheduled_send"])
-        min_expected = datetime.now(timezone.utc) + timedelta(minutes=15)
+        min_expected = datetime.now(UTC) + timedelta(minutes=15)
         assert actual > min_expected, f"Send time {actual} not pushed past lead"
         print(f"✓ lead_time: send pushed from +2min to {actual.isoformat()}")
 
@@ -73,13 +84,17 @@ def test_fail_closed_on_unapproved() -> None:
         notify = AsyncMock()
         send = AsyncMock()
         aq = ApprovalQueue(
-            store=store, lead_minutes=15, owner_slack_id="U_OWNER",
-            notify_owner=notify, slack_send=send,
+            store=store,
+            lead_minutes=15,
+            owner_slack_id="U_OWNER",
+            notify_owner=notify,
+            slack_send=send,
         )
 
         aid = aq.enqueue(
-            channel="C_TEST", draft_text="should never go",
-            scheduled_send=datetime.now(timezone.utc) + timedelta(minutes=20),
+            channel="C_TEST",
+            draft_text="should never go",
+            scheduled_send=datetime.now(UTC) + timedelta(minutes=20),
             reason="test",
         )
         # Simulate scheduler firing the dispatch without an approval call
@@ -106,18 +121,22 @@ def test_rota_advances() -> None:
 
 
 def test_approval_lifecycle() -> None:
-    """approve → dispatch sends; cancel → dispatch does nothing."""
+    """Approve → dispatch sends; cancel → dispatch does nothing."""
     with tempfile.TemporaryDirectory() as td:
         store = Store(Path(td) / "test.sqlite")
         notify = AsyncMock()
         send = AsyncMock()
         aq = ApprovalQueue(
-            store=store, lead_minutes=15, owner_slack_id="U",
-            notify_owner=notify, slack_send=send,
+            store=store,
+            lead_minutes=15,
+            owner_slack_id="U",
+            notify_owner=notify,
+            slack_send=send,
         )
         aid = aq.enqueue(
-            channel="C", draft_text="hello",
-            scheduled_send=datetime.now(timezone.utc) + timedelta(minutes=20),
+            channel="C",
+            draft_text="hello",
+            scheduled_send=datetime.now(UTC) + timedelta(minutes=20),
             reason="t",
         )
         msg = aq.approve(aid)
@@ -130,8 +149,9 @@ def test_approval_lifecycle() -> None:
         # Now test cancel path
         send.reset_mock()
         aid2 = aq.enqueue(
-            channel="C", draft_text="bye",
-            scheduled_send=datetime.now(timezone.utc) + timedelta(minutes=20),
+            channel="C",
+            draft_text="bye",
+            scheduled_send=datetime.now(UTC) + timedelta(minutes=20),
             reason="t",
         )
         aq.cancel(aid2)

@@ -1,17 +1,17 @@
 """Tests for sugarcoat — AI Message Diplomat."""
 
 import json
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
+import pytest
 from sugarcoat_engine import (
-    rephrase_message,
-    get_supported_tones,
-    get_supported_styles,
+    STYLE_INSTRUCTIONS,
+    TONE_INSTRUCTIONS,
     _make_system_prompt,
     _make_user_prompt,
-    TONE_INSTRUCTIONS,
-    STYLE_INSTRUCTIONS,
+    get_supported_styles,
+    get_supported_tones,
+    rephrase_message,
 )
 
 
@@ -59,15 +59,22 @@ class TestRephraseMessage:
         """Test that a valid API response is parsed correctly."""
         mock_response = MagicMock()
         mock_response.json.return_value = {
-            "choices": [{
-                "message": {
-                    "content": json.dumps({
-                        "rephrased": "I'm so sorry, but I won't be able to make it to your party.",
-                        "explanation": "Softer opening, acknowledges regret upfront.",
-                        "alternatives": ["Sadly I can't make it.", "Wish I could be there!"],
-                    })
+            "choices": [
+                {
+                    "message": {
+                        "content": json.dumps(
+                            {
+                                "rephrased": "I'm so sorry, but I won't be able to make it to your party.",
+                                "explanation": "Softer opening, acknowledges regret upfront.",
+                                "alternatives": [
+                                    "Sadly I can't make it.",
+                                    "Wish I could be there!",
+                                ],
+                            }
+                        ),
+                    },
                 }
-            }]
+            ],
         }
         mock_response.raise_for_status = MagicMock()
 
@@ -79,7 +86,10 @@ class TestRephraseMessage:
                 api_key="test-key",
             )
 
-        assert result["rephrased"] == "I'm so sorry, but I won't be able to make it to your party."
+        assert (
+            result["rephrased"]
+            == "I'm so sorry, but I won't be able to make it to your party."
+        )
         assert result["explanation"] is not None
         assert len(result["alternatives"]) == 2
 
@@ -91,11 +101,13 @@ class TestRephraseMessage:
         """If the model returns plain text instead of JSON, wrap it."""
         mock_response = MagicMock()
         mock_response.json.return_value = {
-            "choices": [{
-                "message": {
-                    "content": "Here's a better way to say that: I'm sorry I can't come."
+            "choices": [
+                {
+                    "message": {
+                        "content": "Here's a better way to say that: I'm sorry I can't come.",
+                    },
                 }
-            }]
+            ],
         }
         mock_response.raise_for_status = MagicMock()
 
@@ -112,7 +124,7 @@ class TestRephraseMessage:
         mock_response.raise_for_status.side_effect = Exception("HTTP 429")
         mock_response.json.return_value = {}
 
-        with patch("httpx.post", return_value=mock_response):
+        with patch("httpx.post", return_value=mock_response):  # noqa: SIM117
             with pytest.raises(Exception, match="HTTP 429"):
                 rephrase_message("hello", api_key="test-key")
 
@@ -120,11 +132,13 @@ class TestRephraseMessage:
         """Model sometimes wraps JSON in ``` fences."""
         mock_response = MagicMock()
         mock_response.json.return_value = {
-            "choices": [{
-                "message": {
-                    "content": "```json\n{\"rephrased\": \"Clean version.\", \"explanation\": null}\n```"
+            "choices": [
+                {
+                    "message": {
+                        "content": '```json\n{"rephrased": "Clean version.", "explanation": null}\n```',
+                    },
                 }
-            }]
+            ],
         }
         mock_response.raise_for_status = MagicMock()
 
@@ -147,5 +161,7 @@ class TestToneStyleDefinitions:
 
     def test_all_styles_have_instructions(self):
         for style in get_supported_styles():
-            assert style in STYLE_INSTRUCTIONS, f"Missing instruction for style: {style}"
+            assert style in STYLE_INSTRUCTIONS, (
+                f"Missing instruction for style: {style}"
+            )
             assert len(STYLE_INSTRUCTIONS[style]) > 10

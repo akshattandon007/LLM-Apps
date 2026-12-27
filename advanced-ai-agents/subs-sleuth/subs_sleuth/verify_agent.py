@@ -4,12 +4,8 @@ from __future__ import annotations
 
 import csv
 import io
-import json
-import re
-from typing import Optional
 
 from .models import StatementLine, Subscription, VerificationReport
-from .utils import llm_complete
 
 
 def verify_subscriptions(
@@ -39,7 +35,11 @@ def verify_subscriptions(
                     found_on_statement=found,
                     statement_amount=line.amount,
                     statement_date=line.date,
-                    match_confidence="high" if score >= 0.8 else "medium" if score >= 0.5 else "low",
+                    match_confidence="high"
+                    if score >= 0.8
+                    else "medium"
+                    if score >= 0.5
+                    else "low",
                     notes=_generate_notes(sub, line, score),
                 )
 
@@ -51,7 +51,7 @@ def verify_subscriptions(
                     found_on_statement=False,
                     match_confidence="low",
                     notes=f"No matching charge found for {sub.merchant} in the provided statement period.",
-                )
+                ),
             )
         else:
             reports.append(best_match)
@@ -59,13 +59,17 @@ def verify_subscriptions(
     return reports
 
 
-def verify_demo(subscriptions: list[Subscription] | None = None) -> list[VerificationReport]:
+def verify_demo(
+    subscriptions: list[Subscription] | None = None,
+) -> list[VerificationReport]:
     """Run a demo verification with simulated statement data."""
     import datetime
+
     today = datetime.date.today()
 
     if subscriptions is None:
         from .scanner_agent import scan_demo
+
         report = scan_demo()
         subscriptions = report.subscriptions
 
@@ -141,7 +145,14 @@ def parse_statement_csv(csv_text: str) -> list[StatementLine]:
             amount_str = row.get(header_map.get("amount", "") or "", "").strip()
             cat = row.get(header_map.get("category", "") or "", "")
             amount = float(amount_str.replace("$", "").replace(",", ""))
-            lines.append(StatementLine(date=date, description=desc, amount=abs(amount), category=cat or None))
+            lines.append(
+                StatementLine(
+                    date=date,
+                    description=desc,
+                    amount=abs(amount),
+                    category=cat or None,
+                )
+            )
         except (ValueError, KeyError):
             continue
 
@@ -152,7 +163,14 @@ def _normalize_columns(columns: list[str]) -> dict[str, str]:
     """Map common column names to our canonical keys."""
     mapping: dict[str, list[str]] = {
         "date": ["date", "transaction date", "posting date", "trans date"],
-        "description": ["description", "merchant", "transaction", "name", "payee", "details"],
+        "description": [
+            "description",
+            "merchant",
+            "transaction",
+            "name",
+            "payee",
+            "details",
+        ],
         "amount": ["amount", "charges", "debit", "value", "sum"],
         "category": ["category", "type", "transaction type", "class"],
     }
@@ -205,7 +223,6 @@ def _generate_notes(sub: Subscription, line: StatementLine, score: float) -> str
     """Generate human-readable notes about the match."""
     if score >= 0.8:
         return f"Strong match: {line.description} for ${abs(line.amount):.2f} on {line.date}"
-    elif score >= 0.5:
+    if score >= 0.5:
         return f"Partial match: {line.description} for ${abs(line.amount):.2f} on {line.date} — verify amount"
-    else:
-        return f"Weak match: {line.description} but amount/name don't align perfectly"
+    return f"Weak match: {line.description} but amount/name don't align perfectly"

@@ -3,33 +3,33 @@
 from __future__ import annotations
 
 import enum
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 # ── Enums ──────────────────────────────────────────────────────────────────
 
 
-class AlertSeverity(str, enum.Enum):
+class AlertSeverity(enum.StrEnum):
     critical = "critical"
     warning = "warning"
     info = "info"
 
 
-class AlertSource(str, enum.Enum):
+class AlertSource(enum.StrEnum):
     pagerduty = "pagerduty"
     prometheus = "prometheus"
     cloudwatch = "cloudwatch"
     manual = "manual"
 
 
-class RemediationActionType(str, enum.Enum):
+class RemediationActionType(enum.StrEnum):
     rollback = "rollback"
     restart = "restart"
     scale_up = "scale_up"
@@ -37,7 +37,7 @@ class RemediationActionType(str, enum.Enum):
     other = "other"
 
 
-class RemediationActionStatus(str, enum.Enum):
+class RemediationActionStatus(enum.StrEnum):
     proposed = "proposed"
     approved = "approved"
     executed = "executed"

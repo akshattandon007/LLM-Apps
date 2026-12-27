@@ -2,12 +2,12 @@
 
 Module-level _client singleton pattern for injectable test mocks.
 """
+
 from __future__ import annotations
 
 import logging
-import re
-from datetime import date, datetime
-from typing import Optional
+from datetime import date
+from typing import Any
 
 import httpx
 
@@ -15,8 +15,8 @@ from .models import FundamentalChange, FundamentalReport
 
 logger = logging.getLogger(__name__)
 
-_client: Optional["FakeSECish"] = None
-_httpx_client: Optional[httpx.Client] = None
+_client: Any | None = None
+_httpx_client: httpx.Client | None = None
 
 
 def set_client(client) -> None:
@@ -48,7 +48,7 @@ class FundamentalAgent:
     def __init__(self, tickers: list[str]) -> None:
         self.tickers = tickers
 
-    def _get_cik(self, ticker: str) -> Optional[str]:
+    def _get_cik(self, ticker: str) -> str | None:
         """Look up SEC CIK number for a ticker via the EDGAR ticker map."""
         if _client is not None:
             return _client.get_cik(ticker)
@@ -60,11 +60,13 @@ class FundamentalAgent:
             for entry in data.values():
                 if entry.get("ticker", "").upper() == ticker.upper():
                     return str(entry["cik_str"]).zfill(10)
-        except Exception as exc:
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             logger.warning("CIK lookup failed for %s: %s", ticker, exc)
         return None
 
-    def _fetch_filings(self, cik: str, filing_types: Optional[list[str]] = None) -> list[dict]:
+    def _fetch_filings(
+        self, cik: str, filing_types: list[str] | None = None
+    ) -> list[dict]:
         """Fetch recent SEC filings for a CIK via EDGAR RSS/submissions."""
         if _client is not None:
             return _client.get_filings(cik, filing_types)
@@ -85,15 +87,19 @@ class FundamentalAgent:
             descs = recent.get("primaryDocDescription", [])
             for i, form in enumerate(forms):
                 if form in filing_types:
-                    results.append({
-                        "form": form,
-                        "date": dates[i] if i < len(dates) else "",
-                        "primary_doc": primaries[i] if i < len(primaries) else "",
-                        "description": descs[i] if i < len(descs) else "",
-                        "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{primaries[i].replace('.txt', '')}/{primaries[i]}" if i < len(primaries) else "",
-                    })
+                    results.append(
+                        {
+                            "form": form,
+                            "date": dates[i] if i < len(dates) else "",
+                            "primary_doc": primaries[i] if i < len(primaries) else "",
+                            "description": descs[i] if i < len(descs) else "",
+                            "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{primaries[i].replace('.txt', '')}/{primaries[i]}"
+                            if i < len(primaries)
+                            else "",
+                        }
+                    )
             return results[:10]  # limit to 10 most recent
-        except Exception as exc:
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             logger.warning("EDGAR filing fetch failed for CIK %s: %s", cik, exc)
         return []
 
@@ -102,7 +108,9 @@ class FundamentalAgent:
         filing_type = filing.get("form", "")
         filing_date_str = filing.get("date", "")
         try:
-            fd = date.fromisoformat(filing_date_str) if filing_date_str else date.today()
+            fd = (
+                date.fromisoformat(filing_date_str) if filing_date_str else date.today()
+            )
         except ValueError:
             fd = date.today()
         description = filing.get("description", filing_type)
@@ -130,14 +138,21 @@ class FundamentalAgent:
                     risk_factors.append("Solvency risk")
         elif filing_type in ("10-Q", "10-K"):
             period = "annual" if filing_type == "10-K" else "quarterly"
-            key_changes.append(f"{period} financial report filed")
-            key_changes.append(f"Review for material changes in {period} results")
+            key_changes.extend(
+                (
+                    f"{period} financial report filed",
+                    f"Review for material changes in {period} results",
+                )
+            )
             risk_factors.append(f"Financial performance risk ({period} variance)")
 
         return FundamentalChange(
-            ticker=ticker, filing_type=filing_type, filing_date=fd,
+            ticker=ticker,
+            filing_type=filing_type,
+            filing_date=fd,
             summary=description or f"{filing_type} filing on {filing_date_str}",
-            key_changes=key_changes, risk_factors=risk_factors,
+            key_changes=key_changes,
+            risk_factors=risk_factors,
         )
 
     def run(self) -> FundamentalReport:
@@ -147,7 +162,9 @@ class FundamentalAgent:
             try:
                 cik = self._get_cik(ticker)
                 if not cik:
-                    alerts.append(f"[{ticker}] Could not find SEC CIK — skipping fundamental analysis")
+                    alerts.append(
+                        f"[{ticker}] Could not find SEC CIK — skipping fundamental analysis"
+                    )
                     continue
                 raw_filings = self._fetch_filings(cik)
                 for rf in raw_filings:
@@ -157,7 +174,7 @@ class FundamentalAgent:
                     if fc.key_changes:
                         parts.append("; ".join(fc.key_changes[:3]))
                     alerts.append(": ".join(parts))
-            except Exception as exc:
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.warning("Fundamental analysis failed for %s: %s", ticker, exc)
                 alerts.append(f"[{ticker}] Fundamental analysis error: {exc}")
         return FundamentalReport(filings=filings, alerts=alerts)

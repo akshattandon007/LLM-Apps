@@ -1,11 +1,17 @@
 """FairWheel agents package."""
 
-from . import safety_scorer, grievance_scout, recall_auditor, cost_analyst, deal_reviewer
+from . import (
+    cost_analyst,
+    deal_reviewer,
+    grievance_scout,
+    recall_auditor,
+    safety_scorer,
+)
 
 __all__ = [
-    "safety_scorer",
-    "grievance_scout",
-    "recall_auditor",
     "cost_analyst",
     "deal_reviewer",
+    "grievance_scout",
+    "recall_auditor",
+    "safety_scorer",
 ]

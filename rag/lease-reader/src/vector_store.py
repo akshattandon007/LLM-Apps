@@ -5,17 +5,15 @@ The index is persisted to disk so it survives a server restart.
 """
 
 import json
-import os
 from pathlib import Path
-from typing import Optional
 
 import faiss
 import numpy as np
 
-from src.embedder import embed_texts, embed_query
-from src.models import Chunk
 from src.chunker import chunk_and_tag
 from src.document_loader import load_lease
+from src.embedder import embed_query, embed_texts
+from src.models import Chunk
 
 # Default paths — relative to the project root.
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -32,7 +30,7 @@ class LeaseVectorStore:
         self.index_path = self.data_dir / "lease_index.faiss"
         self.meta_path = self.data_dir / "lease_meta.json"
 
-        self.index: Optional[faiss.Index] = None
+        self.index: faiss.Index | None = None
         self.chunks: list[Chunk] = []
         self._domain_map: dict[str, list[int]] = {}  # domain -> chunk indices
 
@@ -59,7 +57,9 @@ class LeaseVectorStore:
         self._persist()
         return len(self.chunks)
 
-    def search(self, query: str, domain: str = "GENERAL", top_k: int = 5) -> list[Chunk]:
+    def search(
+        self, query: str, domain: str = "GENERAL", top_k: int = 5
+    ) -> list[Chunk]:
         """Retrieve top-k chunks for a query, filtered by legal domain."""
         if self.index is None or not self.chunks:
             return []
@@ -68,7 +68,9 @@ class LeaseVectorStore:
         domain_indices = self._domain_map.get(domain, [])
         if not domain_indices:
             # Fallback to GENERAL or all chunks
-            domain_indices = self._domain_map.get("GENERAL", list(range(len(self.chunks))))
+            domain_indices = self._domain_map.get(
+                "GENERAL", list(range(len(self.chunks)))
+            )
         if not domain_indices:
             return []
 
@@ -78,7 +80,7 @@ class LeaseVectorStore:
         sub_index.add(domain_vecs)
 
         query_vec = embed_query(query)
-        distances, idxs = sub_index.search(query_vec, min(top_k, len(domain_indices)))
+        _distances, idxs = sub_index.search(query_vec, min(top_k, len(domain_indices)))
 
         results = []
         for idx in idxs[0]:
@@ -106,7 +108,7 @@ class LeaseVectorStore:
             }
             for c in self.chunks
         ]
-        with open(self.meta_path, "w") as f:
+        with open(self.meta_path, "w", encoding="utf-8") as f:
             json.dump(meta, f)
 
     def load(self) -> bool:
@@ -114,7 +116,7 @@ class LeaseVectorStore:
         if not self.index_path.exists() or not self.meta_path.exists():
             return False
         self.index = faiss.read_index(str(self.index_path))
-        with open(self.meta_path) as f:
+        with open(self.meta_path, encoding="utf-8") as f:
             meta = json.load(f)
         self.chunks = [Chunk(**m) for m in meta]
         self._domain_map.clear()
@@ -124,7 +126,7 @@ class LeaseVectorStore:
 
 
 # Module-level singleton for convenience
-_store: Optional[LeaseVectorStore] = None
+_store: LeaseVectorStore | None = None
 
 
 def get_store() -> LeaseVectorStore:

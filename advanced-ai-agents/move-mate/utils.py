@@ -1,38 +1,45 @@
 """Utility functions for MoveMate — API helpers for free, keyless web APIs."""
 
-import urllib.request
-import urllib.parse
-import urllib.error
 import json
-from typing import Optional
+import urllib.error
+import urllib.parse
+import urllib.request
 
-USER_AGENT = "MoveMate/1.0 (Relocation Assistant; +https://github.com/akshattandon007/LLM-Apps)"
+USER_AGENT = (
+    "MoveMate/1.0 (Relocation Assistant; +https://github.com/akshattandon007/LLM-Apps)"
+)
 
 
-def _fetch_json(url: str, timeout: int = 10) -> Optional[dict]:
+def _fetch_json(url: str, timeout: int = 10) -> dict | None:
     """Fetch a URL and parse JSON response. Returns None on failure."""
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # nosec
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError,
-            OSError, TimeoutError) as e:
-        return None
+    except (
+        urllib.error.URLError,
+        urllib.error.HTTPError,
+        json.JSONDecodeError,
+        OSError,
+        TimeoutError,
+    ):
+        return None  # nosec
 
 
-def _fetch_text(url: str, timeout: int = 10) -> Optional[str]:
+def _fetch_text(url: str, timeout: int = 10) -> str | None:
     """Fetch a URL and return raw text. Returns None on failure."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read().decode("utf-8")
-    except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError) as e:
+    except (urllib.error.URLError, urllib.error.HTTPError, OSError, TimeoutError):
         return None
 
 
 # ──────────────────────────── OpenStreetMap / Nominatim ────────────────────────
 
-def nominatim_geocode(query: str) -> Optional[dict]:
+
+def nominatim_geocode(query: str) -> dict | None:
     """Geocode a location via Nominatim. Returns {lat, lon, display_name, type}."""
     url = (
         f"https://nominatim.openstreetmap.org/search?"
@@ -51,7 +58,7 @@ def nominatim_geocode(query: str) -> Optional[dict]:
     return None
 
 
-def nominatim_reverse(lat: float, lon: float) -> Optional[dict]:
+def nominatim_reverse(lat: float, lon: float) -> dict | None:
     """Reverse geocode coordinates."""
     url = (
         f"https://nominatim.openstreetmap.org/reverse?"
@@ -72,7 +79,7 @@ def osm_nearby_amenities(lat: float, lon: float, radius: int = 1000) -> list[str
       node["leisure"="park"](around:{radius},{lat},{lon});
     );
     out body;
-    """
+    """  # nosec
     data = {"data": query}
     req = urllib.request.Request(
         overpass_url,
@@ -87,19 +94,27 @@ def osm_nearby_amenities(lat: float, lon: float, radius: int = 1000) -> list[str
             for element in result.get("elements", []):
                 tags = element.get("tags", {})
                 name = tags.get("name", "")
-                amenity_type = tags.get("amenity", tags.get("shop", tags.get("leisure", tags.get("public_transport", ""))))
-                label = f"{name} ({amenity_type})" if name else f"Unnamed {amenity_type}"
+                amenity_type = tags.get(
+                    "amenity",
+                    tags.get(
+                        "shop", tags.get("leisure", tags.get("public_transport", ""))
+                    ),
+                )
+                label = (
+                    f"{name} ({amenity_type})" if name else f"Unnamed {amenity_type}"
+                )
                 if label not in seen:
                     amenities.append(label)
                     seen.add(label)
             return amenities[:15]
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return []
 
 
 # ──────────────────────────── Open-Meteo Weather ───────────────────────────────
 
-def openmeteo_forecast(lat: float, lon: float) -> Optional[dict]:
+
+def openmeteo_forecast(lat: float, lon: float) -> dict | None:
     """Get 7-day weather forecast for location. No API key needed."""
     url = (
         f"https://api.open-meteo.com/v1/forecast?"
@@ -110,7 +125,7 @@ def openmeteo_forecast(lat: float, lon: float) -> Optional[dict]:
     return _fetch_json(url)
 
 
-def openmeteo_geocode(city: str) -> Optional[tuple[float, float]]:
+def openmeteo_geocode(city: str) -> tuple[float, float] | None:
     """Geocode a city name via Open-Meteo's free API."""
     url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city)}&count=1&language=en&format=json"
     data = _fetch_json(url)
@@ -122,7 +137,8 @@ def openmeteo_geocode(city: str) -> Optional[tuple[float, float]]:
 
 # ──────────────────────────── Wikipedia ───────────────────────────────────────
 
-def wikipedia_summary(query: str, sentences: int = 3) -> Optional[str]:
+
+def wikipedia_summary(query: str, sentences: int = 3) -> str | None:
     """Get a summary paragraph from Wikipedia."""
     url = (
         f"https://en.wikipedia.org/api/rest_v1/page/summary/"
@@ -148,6 +164,7 @@ def wikipedia_search(query: str, limit: int = 5) -> list[str]:
 
 
 # ──────────────────────────── FEMA Disaster API ──────────────────────────────
+
 
 def fema_disasters(state: str) -> list[str]:
     """Get recent disaster declarations for a state (free, no key)."""

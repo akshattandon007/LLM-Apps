@@ -1,16 +1,12 @@
-"""
-Tests for ToastMaster — AI Speech Critique & Rewrite Tool
-"""
+"""Tests for ToastMaster — AI Speech Critique & Rewrite Tool"""
 
-import json
-import sys
 import os
+import sys
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from speech_critic import (
-    critique_speech,
     _extract_json,
     _fallback_critique,
 )
@@ -75,7 +71,9 @@ class TestFallbackCritique:
         speech = "Uncle Bob once told me that marriage is like assembling IKEA furniture without the instructions."
         result = _fallback_critique(speech)
         # Should have the default "no flags" entry, not a cliché flag
-        cliche_flags = [f for f in result["flagged_lines"] if "cliché" in f["issue"].lower()]
+        cliche_flags = [
+            f for f in result["flagged_lines"] if "cliché" in f["issue"].lower()
+        ]
         assert len(cliche_flags) == 0
 
 
@@ -85,6 +83,7 @@ class TestAppModule:
     def test_app_imports(self):
         """Verify app module can be imported without errors."""
         import importlib
+
         spec = importlib.util.find_spec("app")
         assert spec is not None, "app.py should be importable"
 
@@ -94,7 +93,7 @@ class TestAppModule:
 
     def test_requirements(self):
         """Verify requirements.txt has expected packages."""
-        with open("requirements.txt") as f:
+        with open("requirements.txt", encoding="utf-8") as f:
             content = f.read()
         assert "flask" in content.lower()
         assert "requests" in content.lower()
@@ -107,6 +106,7 @@ class TestFlaskRoutes:
     def setup_method(self):
         """Import and configure Flask app for testing."""
         from app import app
+
         app.config["TESTING"] = True
         self.client = app.test_client()
 
@@ -129,21 +129,31 @@ class TestFlaskRoutes:
 
     def test_critique_returns_fallback(self):
         """Without API configured, should return fallback critique."""
-        resp = self.client.post("/critique", json={
-            "speech": "Thank you all for coming to celebrate with us today. This is a wonderful occasion.",
-            "occasion": "Wedding toast"
-        })
+        resp = self.client.post(
+            "/critique",
+            json={
+                "speech": "Thank you all for coming to celebrate with us today. This is a wonderful occasion.",
+                "occasion": "Wedding toast",
+            },
+        )
         assert resp.status_code == 200
         data = resp.get_json()
         assert "overall_score" in data
         assert "overall_verdict" in data
-        assert "fallback" in data.get("overall_verdict", "").lower() or \
-               "offline" in data.get("overall_verdict", "").lower() or \
-               data["overall_score"] == 5  # fallback score
+        assert (
+            "fallback" in data.get("overall_verdict", "").lower()
+            or "offline" in data.get("overall_verdict", "").lower()
+            or data["overall_score"] == 5
+        )  # fallback score
 
     def test_critique_invalid_json(self):
-        resp = self.client.post("/critique", data="not-json", content_type="application/json")
-        assert resp.status_code in (400, 200)  # Flask may handle parse errors differently
+        resp = self.client.post(
+            "/critique", data="not-json", content_type="application/json"
+        )
+        assert resp.status_code in (
+            400,
+            200,
+        )  # Flask may handle parse errors differently
 
 
 if __name__ == "__main__":
@@ -173,11 +183,11 @@ if __name__ == "__main__":
                 method()
                 print(f"  ✅ {cls.__name__}.{method_name}")
                 passed += 1
-            except Exception as e:
+            except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 print(f"  ❌ {cls.__name__}.{method_name}: {e}")
                 failed += 1
 
-    print(f"\n{'='*50}")
+    print(f"\n{'=' * 50}")
     print(f"Results: {passed} passed, {failed} failed")
     if failed > 0:
         sys.exit(1)

@@ -5,10 +5,9 @@ extracts structured fields: provider, service type, monthly cost, plan details.
 """
 
 import re
-from typing import Optional
 
-from .models import BillDetails, ServiceType
-from .utils import guess_service_type, parse_cost
+from .models import BillDetails
+from .utils import guess_service_type
 
 
 class BillScannerAgent:
@@ -48,17 +47,49 @@ class BillScannerAgent:
         )
         return bill
 
-    def _extract_provider(self, text: str) -> Optional[str]:
+    def _extract_provider(self, text: str) -> str | None:
         """Extract provider/company name from bill description."""
         # Known provider patterns
         providers = [
-            "verizon", "t-mobile", "at&t", "sprint", "comcast", "xfinity",
-            "spectrum", "cox", "optimum", "centurylink", "frontier",
-            "duke energy", "dominion", "edison", "nrg", "constellation",
-            "geico", "progressive", "allstate", "state farm", "liberty mutual",
-            "netflix", "hulu", "disney", "hbo", "max", "peacock", "paramount",
-            "spotify", "apple", "google", "amazon", "wow", "mediacom",
-            "cricket", "boost", "mint", "visible", "metropcs",
+            "verizon",
+            "t-mobile",
+            "at&t",
+            "sprint",
+            "comcast",
+            "xfinity",
+            "spectrum",
+            "cox",
+            "optimum",
+            "centurylink",
+            "frontier",
+            "duke energy",
+            "dominion",
+            "edison",
+            "nrg",
+            "constellation",
+            "geico",
+            "progressive",
+            "allstate",
+            "state farm",
+            "liberty mutual",
+            "netflix",
+            "hulu",
+            "disney",
+            "hbo",
+            "max",
+            "peacock",
+            "paramount",
+            "spotify",
+            "apple",
+            "google",
+            "amazon",
+            "wow",
+            "mediacom",
+            "cricket",
+            "boost",
+            "mint",
+            "visible",
+            "metropcs",
         ]
 
         text_lower = text.lower()
@@ -69,10 +100,10 @@ class BillScannerAgent:
 
         # Try to extract company name pattern: "I pay [Provider]..."
         patterns = [
-            r'i pay\s+(\w+(?:\s+\w+)?)',
-            r'my\s+(\w+(?:\s+\w+)?)\s+bill',
-            r'from\s+(\w+(?:\s+\w+)?)',
-            r'with\s+(\w+(?:\s+\w+)?)',
+            r"i pay\s+(\w+(?:\s+\w+)?)",
+            r"my\s+(\w+(?:\s+\w+)?)\s+bill",
+            r"from\s+(\w+(?:\s+\w+)?)",
+            r"with\s+(\w+(?:\s+\w+)?)",
         ]
         for pattern in patterns:
             match = re.search(pattern, text_lower)
@@ -83,21 +114,21 @@ class BillScannerAgent:
 
         return None
 
-    def _extract_monthly_cost(self, text: str) -> Optional[float]:
+    def _extract_monthly_cost(self, text: str) -> float | None:
         """Extract the monthly cost from bill text."""
         # Order matters: patterns that REQUIRE $ sign before the number
         # must come first to avoid matching "12 month" in "12 month contract"
         patterns = [
             # Must have $ prefix — highest confidence
-            r'\$(\d+\.?\d{0,2})\s*(?:per\s+)?month(?:ly)?',
-            r'\$(\d+\.?\d{0,2})\s*/\s*mo(?:nth)?',
-            r'\$(\d+\.?\d{0,2})\s*a\s+month',
-            r'monthly\s+(?:cost|payment|bill|fee|rate|price)\s+(?:is\s+)?\$?(\d+\.?\d{0,2})',
-            r'\$(\d+\.?\d{0,2})(?:\s+(?:per\s+)?month)?',
+            r"\$(\d+\.?\d{0,2})\s*(?:per\s+)?month(?:ly)?",
+            r"\$(\d+\.?\d{0,2})\s*/\s*mo(?:nth)?",
+            r"\$(\d+\.?\d{0,2})\s*a\s+month",
+            r"monthly\s+(?:cost|payment|bill|fee|rate|price)\s+(?:is\s+)?\$?(\d+\.?\d{0,2})",
+            r"\$(\d+\.?\d{0,2})(?:\s+(?:per\s+)?month)?",
             # Dollar amounts with context (no $ sign but clearly a cost)
-            r'cost(?:s|ed)?\s+me\s+\$?(\d+\.?\d{0,2})',
-            r'pay\s+\$?(\d+\.?\d{0,2})\s*(?:per\s+)?month',
-            r'bill\s+(?:is|of)\s+\$?(\d+\.?\d{0,2})',
+            r"cost(?:s|ed)?\s+me\s+\$?(\d+\.?\d{0,2})",
+            r"pay\s+\$?(\d+\.?\d{0,2})\s*(?:per\s+)?month",
+            r"bill\s+(?:is|of)\s+\$?(\d+\.?\d{0,2})",
         ]
         for pattern in patterns:
             match = re.search(pattern, text, re.IGNORECASE)
@@ -108,13 +139,13 @@ class BillScannerAgent:
                     pass
 
         # Fallback: look for any dollar amount
-        amounts = re.findall(r'\$(\d+\.?\d{0,2})', text)
+        amounts = re.findall(r"\$(\d+\.?\d{0,2})", text)
         if amounts:
             return float(amounts[0])
 
         return None
 
-    def _extract_plan_name(self, text: str) -> Optional[str]:
+    def _extract_plan_name(self, text: str) -> str | None:
         """Extract the plan name from bill text."""
         # Note: patterns do NOT use re.IGNORECASE because [A-Z0-9] must only
         # match uppercase-starting words (plan names are proper nouns).
@@ -123,9 +154,9 @@ class BillScannerAgent:
             # "plan: Name", "plan is Name", "plan called Name"
             r'(?:plan|package)\s*(?::|is|called)?\s*["\']?([A-Za-z0-9][A-Za-z0-9\s\+]+?)(?:["\']|plan|\s+with|\s+for|\s+at|\s+\$)',
             # "Name plan", "Name package"
-            r'([A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){1,4})\s+(?:plan|package)',
+            r"([A-Za-z0-9]+(?:\s+[A-Za-z0-9]+){1,4})\s+(?:plan|package)",
             # "for [Plan Name]" — words starting with uppercase letter or digit
-            r'for\s+((?:[A-Z0-9][A-Za-z0-9]*\s?){1,5}?)(?:\s+with|\s+at|\s+\$|,\s|\s+for\s|\s*\d+\s*(?:gb|mbps)|\s*$|\.)',
+            r"for\s+((?:[A-Z0-9][A-Za-z0-9]*\s?){1,5}?)(?:\s+with|\s+at|\s+\$|,\s|\s+for\s|\s*\d+\s*(?:gb|mbps)|\s*$|\.)",
         ]
         for pattern in patterns:
             match = re.search(pattern, text)
@@ -137,23 +168,27 @@ class BillScannerAgent:
                 return name
         return None
 
-    def _extract_speed(self, text: str) -> Optional[float]:
+    def _extract_speed(self, text: str) -> float | None:
         """Extract internet speed in Mbps."""
-        match = re.search(r'(\d+)\s*(?:mbps|mb/s|mbit)', text, re.IGNORECASE)
+        match = re.search(r"(\d+)\s*(?:mbps|mb/s|mbit)", text, re.IGNORECASE)
         if match:
             return float(match.group(1))
         return None
 
-    def _extract_data_allowance(self, text: str) -> Optional[float]:
+    def _extract_data_allowance(self, text: str) -> float | None:
         """Extract data allowance in GB."""
-        match = re.search(r'(\d+)\s*(?:gb|gig)\b', text, re.IGNORECASE)
+        match = re.search(r"(\d+)\s*(?:gb|gig)\b", text, re.IGNORECASE)
         if match:
             return float(match.group(1))
         return None
 
-    def _extract_contract_term(self, text: str) -> Optional[int]:
+    def _extract_contract_term(self, text: str) -> int | None:
         """Extract contract term in months."""
-        match = re.search(r'(\d+)\s*(?:-|\s)?(?:year|month)(?:\s+contract|\s+term)?', text, re.IGNORECASE)
+        match = re.search(
+            r"(\d+)\s*(?:-|\s)?(?:year|month)(?:\s+contract|\s+term)?",
+            text,
+            re.IGNORECASE,
+        )
         if match:
             val = int(match.group(1))
             if "year" in match.group(0).lower():

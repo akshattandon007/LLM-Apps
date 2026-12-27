@@ -2,6 +2,7 @@
 
 Keeps secrets out of source and gives us a single place to tune defaults.
 """
+
 from __future__ import annotations
 
 import os
@@ -47,21 +48,21 @@ class Settings:
     index_dir: Path = Path.home() / ".notion_agent" / "index"
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         anthropic_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
         notion_token = os.getenv("NOTION_TOKEN", "").strip()
 
         if not anthropic_key:
             raise RuntimeError(
-                "ANTHROPIC_API_KEY is not set. Add it to your environment or a .env file."
+                "ANTHROPIC_API_KEY is not set. Add it to your environment or a .env file.",
             )
         if not notion_token:
             raise RuntimeError(
-                "NOTION_TOKEN is not set. Create a Notion integration and export its token."
+                "NOTION_TOKEN is not set. Create a Notion integration and export its token.",
             )
 
         index_dir = Path(
-            os.getenv("NOTION_AGENT_INDEX_DIR", str(Path.home() / ".notion_agent" / "index"))
+            os.getenv("NOTION_AGENT_INDEX_DIR", str(Path.home() / ".notion_agent" / "index")),
         )
         index_dir.mkdir(parents=True, exist_ok=True)
 

@@ -1,5 +1,4 @@
-"""
-Tests for the Promo Code Agent system.
+"""Tests for the Promo Code Agent system.
 Uses mocking to avoid real API calls during testing.
 """
 
@@ -109,7 +108,7 @@ class TestPriceComparison(unittest.TestCase):
                     "price_numeric": 259.00,
                     "delivery": "Free",
                     "total_numeric": 259.00,
-                }
+                },
             ],
             "savings_vs_original": "£30 cheaper",
             "notes": "",
@@ -143,10 +142,14 @@ class TestOrchestrator(unittest.TestCase):
     @patch("agents.orchestrator.PriceComparisonAgent")
     @patch("agents.orchestrator.ProductExtractorAgent")
     def test_orchestrator_calls_all_agents(
-        self, MockExtractor, MockPricer, MockPromo
+        self,
+        MockExtractor,
+        MockPricer,
+        MockPromo,
     ):
         """Test that the orchestrator calls all three sub-agents in order."""
         import asyncio
+
         from agents.orchestrator import OrchestratorAgent
 
         mock_product = {
@@ -181,11 +184,12 @@ class TestOrchestrator(unittest.TestCase):
         asyncio.run(orchestrator.run("https://example.com/product"))
 
         MockExtractor.return_value.extract.assert_called_once_with(
-            "https://example.com/product"
+            "https://example.com/product",
         )
         MockPricer.return_value.find_best_price.assert_called_once_with(mock_product)
         MockPromo.return_value.find_promos.assert_called_once_with(
-            mock_product, mock_price
+            mock_product,
+            mock_price,
         )
 
 

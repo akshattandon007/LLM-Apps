@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import httpx
 
 from .models import (
@@ -18,7 +16,7 @@ from .models import (
 BASE_URL = "https://www.usdalocalfoodportal.com/api"
 
 # Module-level client — swapped via set_client() for testability.
-_client: Optional[httpx.Client] = None
+_client: httpx.Client | None = None
 
 
 def get_client() -> httpx.Client:
@@ -29,7 +27,7 @@ def get_client() -> httpx.Client:
     return _client
 
 
-def set_client(client: Optional[httpx.Client]) -> None:
+def set_client(client: httpx.Client | None) -> None:
     """Inject a test client (or reset to None for real calls)."""
     global _client
     _client = client
@@ -50,9 +48,12 @@ def search_by_zip(zip_code: str, radius_miles: int = 10) -> MarketSearchResult:
         data = resp.json()
         markets = [_parse_market(item) for item in data.get("data", [])]
         return MarketSearchResult(
-            count=len(markets), zip=zip_code, radius_miles=radius_miles, markets=markets
+            count=len(markets),
+            zip=zip_code,
+            radius_miles=radius_miles,
+            markets=markets,
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_markets(zip_code, radius_miles)
 
 
@@ -67,7 +68,7 @@ def get_market_details(market_id: str) -> MarketDetails:
         if items:
             return _parse_market_details(items[0])
         raise ValueError(f"Market {market_id} not found")
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_market_details(market_id)
 
 
@@ -82,8 +83,10 @@ def search_csa(zip_code: str, radius_miles: int = 10) -> CSASearchResult:
         resp.raise_for_status()
         data = resp.json()
         locations = [_parse_csa(item) for item in data.get("data", [])]
-        return CSASearchResult(count=len(locations), zip=zip_code, csa_locations=locations)
-    except Exception:
+        return CSASearchResult(
+            count=len(locations), zip=zip_code, csa_locations=locations
+        )
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_csa(zip_code, radius_miles)
 
 
@@ -173,7 +176,7 @@ def _parse_csa(item: dict) -> CSALocation:
     )
 
 
-def _parse_float(val: object) -> Optional[float]:
+def _parse_float(val: object) -> float | None:
     if val is None:
         return None
     try:
@@ -340,7 +343,10 @@ def _simulate_markets(zip_code: str, radius_miles: int) -> MarketSearchResult:
     """Return Portland-area mock data when the real API is unreachable."""
     markets = [_parse_market(m) for m in SIMULATED_MARKETS]
     return MarketSearchResult(
-        count=len(markets), zip=zip_code, radius_miles=radius_miles, markets=markets
+        count=len(markets),
+        zip=zip_code,
+        radius_miles=radius_miles,
+        markets=markets,
     )
 
 

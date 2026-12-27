@@ -1,4 +1,5 @@
 """Section-aware chunking with medical metadata tags."""
+
 from __future__ import annotations
 
 import re
@@ -21,15 +22,32 @@ _SECTION_HEADERS = [
 ]
 
 _SECTION_LABELS: list[tuple[re.Pattern, str]] = [
-    (re.compile(r"(?im)^(?:#+\s*)?(?:lab\s*)?(?:results?|findings?|tests?|lipid\s*panel|metabolic\s*panel|complete\s*blood|blood\s*work):?\s*$"), "lab_results"),
-    (re.compile(r"(?im)^(?:#+\s*)?(?:assessment|impression|diagnosis):?\s*$"), "assessment"),
+    (
+        re.compile(
+            r"(?im)^(?:#+\s*)?(?:lab\s*)?(?:results?|findings?|tests?|lipid\s*panel|metabolic\s*panel|complete\s*blood|blood\s*work):?\s*$"
+        ),
+        "lab_results",
+    ),
+    (
+        re.compile(r"(?im)^(?:#+\s*)?(?:assessment|impression|diagnosis):?\s*$"),
+        "assessment",
+    ),
     (re.compile(r"(?im)^(?:#+\s*)?plan:?\s*$"), "plan"),
-    (re.compile(r"(?im)^(?:#+\s*)?(?:medications?|prescriptions?):?\s*$"), "medications"),
+    (
+        re.compile(r"(?im)^(?:#+\s*)?(?:medications?|prescriptions?):?\s*$"),
+        "medications",
+    ),
     (re.compile(r"(?im)^(?:#+\s*)?history"), "history"),
-    (re.compile(r"(?im)^(?:#+\s*)?(?:immunizations?|vaccinations?|vaccines?):?\s*$"), "immunizations"),
+    (
+        re.compile(r"(?im)^(?:#+\s*)?(?:immunizations?|vaccinations?|vaccines?):?\s*$"),
+        "immunizations",
+    ),
     (re.compile(r"(?im)^(?:#+\s*)?(?:physical\s*exam|vitals?):?\s*$"), "physical_exam"),
     (re.compile(r"(?im)^(?:#+\s*)?(?:allergies?):?\s*$"), "allergies"),
-    (re.compile(r"(?im)^(?:#+\s*)?(?:summary|discharge|hospital\s*course):?\s*$"), "summary"),
+    (
+        re.compile(r"(?im)^(?:#+\s*)?(?:summary|discharge|hospital\s*course):?\s*$"),
+        "summary",
+    ),
 ]
 
 
@@ -144,5 +162,5 @@ def chunk_document(
             labs=labs,
             values=values,
             section="header",
-        )
+        ),
     ]

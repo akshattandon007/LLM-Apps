@@ -1,27 +1,23 @@
 #!/usr/bin/env python3
-"""
-courseRAG — Semantic search over MIT OpenCourseWare.
+"""courseRAG — Semantic search over MIT OpenCourseWare.
 
 Usage:
     python3 main.py index       # Fetch courses and build the search index
     python3 main.py search <query>  # Search indexed courses
     python3 main.py info        # Show index stats
 """
+
 import logging
 import sys
-import json
-from pathlib import Path
 
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
-from rich.markdown import Markdown
-
-from config import APP_NAME, APP_DESC, DATA_DIR, INDEX_PATH, META_PATH
-from fetcher import fetch_all_courses
+from config import APP_DESC, APP_NAME, DATA_DIR, INDEX_PATH, META_PATH
 from embedder import chunk_courses, embed_chunks
-from vector_store import build_index, load_index
+from fetcher import fetch_all_courses
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 from searcher import search_courses
+from vector_store import build_index, load_index
 
 console = Console()
 logging.basicConfig(
@@ -50,7 +46,9 @@ def cmd_index():
     console.print(f"[green]✓[/] Index saved to [bold]{INDEX_PATH}[/]")
     console.print(f"[green]✓[/] Metadata saved to [bold]{META_PATH}[/]")
 
-    console.print("\n[bold green]Done![/] Run [bold]python3 main.py search \"your query\"[/] to search.")
+    console.print(
+        '\n[bold green]Done![/] Run [bold]python3 main.py search "your query"[/] to search.'
+    )
 
 
 def cmd_search(query: str):
@@ -65,7 +63,7 @@ def cmd_search(query: str):
         console.print("[yellow]No matching courses found. Try a different query.[/]")
         return
 
-    table = Table(title=f"Top {len(results)} Results for: \"{query}\"")
+    table = Table(title=f'Top {len(results)} Results for: "{query}"')
     table.add_column("Score", style="cyan", width=8)
     table.add_column("Course", style="green")
     table.add_column("Snippet", style="white", max_width=60)
@@ -85,7 +83,7 @@ def cmd_search(query: str):
 
     console.print(table)
     console.print(
-        f"\n[dim]Showing {len(results)} result(s). Use -k N to change result count.[/]"
+        f"\n[dim]Showing {len(results)} result(s). Use -k N to change result count.[/]",
     )
 
 
@@ -102,7 +100,9 @@ def cmd_info():
     console.print(f"  • Metadata path: [bold]{META_PATH}[/]")
     console.print(f"  • Vector count: [bold]{index.ntotal}[/]")
     console.print(f"  • Vector dimension: [bold]{index.d}[/]")
-    console.print(f"  • Data directory size: {sum(f.stat().st_size for f in DATA_DIR.iterdir() if f.is_file()) / 1024:.1f} KB")
+    console.print(
+        f"  • Data directory size: {sum(f.stat().st_size for f in DATA_DIR.iterdir() if f.is_file()) / 1024:.1f} KB"
+    )
 
     # Show sample courses
     sample = meta[:5]
@@ -126,7 +126,9 @@ def main():
         cmd_index()
     elif command == "search":
         if len(sys.argv) < 3:
-            console.print("[red]Error:[/] Provide a search query.\n  Usage: python3 main.py search \"your query\"")
+            console.print(
+                '[red]Error:[/] Provide a search query.\n  Usage: python3 main.py search "your query"'
+            )
             sys.exit(1)
         query = " ".join(sys.argv[2:])
         cmd_search(query)

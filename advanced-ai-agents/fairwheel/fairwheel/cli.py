@@ -18,13 +18,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--year", type=int, default=None, help="Model year, e.g. 2021")
     parser.add_argument("--make", type=str, default=None, help="Make, e.g. Honda")
     parser.add_argument("--model", type=str, default=None, help="Model, e.g. Accord")
-    parser.add_argument("--budget", type=float, default=None, help="Purchase budget in USD (optional)")
-    parser.add_argument("--annual-miles", type=int, default=12_000, help="Miles driven per year (default 12000)")
-    parser.add_argument("--fuel-price", type=float, default=3.50, help="USD per gallon (default 3.50)")
-    parser.add_argument("--family-size", type=int, default=1, help="Household size (default 1)")
-    parser.add_argument("--commute-miles", type=int, default=None, help="Daily one-way commute miles (optional)")
-    parser.add_argument("--demo", action="store_true", help="Force simulated data (no network)")
-    parser.add_argument("--output", type=str, default=None, help="Write the report to this markdown file")
+    parser.add_argument(
+        "--budget", type=float, default=None, help="Purchase budget in USD (optional)"
+    )
+    parser.add_argument(
+        "--annual-miles",
+        type=int,
+        default=12_000,
+        help="Miles driven per year (default 12000)",
+    )
+    parser.add_argument(
+        "--fuel-price", type=float, default=3.50, help="USD per gallon (default 3.50)"
+    )
+    parser.add_argument(
+        "--family-size", type=int, default=1, help="Household size (default 1)"
+    )
+    parser.add_argument(
+        "--commute-miles",
+        type=int,
+        default=None,
+        help="Daily one-way commute miles (optional)",
+    )
+    parser.add_argument(
+        "--demo", action="store_true", help="Force simulated data (no network)"
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default=None,
+        help="Write the report to this markdown file",
+    )
     return parser.parse_args(argv)
 
 
@@ -45,7 +68,9 @@ def main(argv: list[str] | None = None) -> int:
             if not model:
                 model = input("  Model: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\nNo input provided. Use: python -m fairwheel --year 2021 --make Honda --model Accord")
+            print(
+                "\nNo input provided. Use: python -m fairwheel --year 2021 --make Honda --model Accord"
+            )
             return 1
 
     query = VehicleQuery(

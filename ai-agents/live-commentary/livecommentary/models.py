@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     """A sport-agnostic taxonomy of match events."""
 
     KICKOFF = "kickoff"
@@ -60,12 +59,12 @@ class MatchEvent:
     id: str
     type: EventType
     text: str
-    minute: Optional[int] = None
+    minute: int | None = None
     clock: str = ""
-    team_id: Optional[str] = None
-    player: Optional[str] = None
-    home_score: Optional[int] = None
-    away_score: Optional[int] = None
+    team_id: str | None = None
+    player: str | None = None
+    home_score: int | None = None
+    away_score: int | None = None
     timestamp: float = field(default_factory=time.time)
 
     def is_scoring(self) -> bool:
@@ -83,7 +82,7 @@ class MatchState:
     away: Team
     home_score: int = 0
     away_score: int = 0
-    status: str = "scheduled"   # "scheduled" | "in" | "final"
+    status: str = "scheduled"  # "scheduled" | "in" | "final"
     clock: str = ""
     period: str = ""
     venue: str = ""

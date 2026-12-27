@@ -7,7 +7,6 @@ No real Spotify credentials required.
 from __future__ import annotations
 
 import pytest
-
 from src.spotify_client import FakeSpotifyClient
 from src.tools import _get_client, setup
 
@@ -26,6 +25,7 @@ def test_setup_without_arg_creates_real_client(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setenv("SPOTIFY_CLIENT_SECRET", "test-secret")
     setup()
     from src.spotify_client import SpotifyClient
+
     assert isinstance(_get_client(), SpotifyClient)
 
 
@@ -33,6 +33,7 @@ def test_get_client_raises_if_not_setup() -> None:
     """_get_client() raises RuntimeError if setup() was not called."""
     # Unset any previously set client
     from src import tools
+
     tools._client = None
     with pytest.raises(RuntimeError, match="not initialized"):
         _get_client()
@@ -47,8 +48,8 @@ class TestSearchTracks:
         setup(client=fake)
 
         # Import the tool function directly
-        from src.tools import register_tools
         from mcp.server.mcpserver import MCPServer
+        from src.tools import register_tools
 
         server = MCPServer(name="test-server")
         register_tools(server)
@@ -104,7 +105,7 @@ class TestGetRecommendations:
         args = fake.get_recommendations_called_with[0]
         assert args[3] == 0.3  # target_energy
         assert args[4] == 0.2  # target_valence
-        assert args[5] == 90   # target_bpm
+        assert args[5] == 90  # target_bpm
 
 
 class TestGetNewReleases:
@@ -221,7 +222,10 @@ class TestCreatePlaylist:
             name="Curated List",
             track_uris=["spotify:track:abc", "spotify:track:def"],
         )
-        assert fake.create_playlist_called_with[0][4] == ["spotify:track:abc", "spotify:track:def"]
+        assert fake.create_playlist_called_with[0][4] == [
+            "spotify:track:abc",
+            "spotify:track:def",
+        ]
 
 
 class TestFormatting:
@@ -230,24 +234,28 @@ class TestFormatting:
     def test_search_results_empty(self) -> None:
         """Empty results produce a 'no results' message."""
         from src.tools import _format_search_results
+
         msg = _format_search_results([])
         assert "No results found" in msg
 
     def test_recommendations_empty(self) -> None:
         """Empty recommendations produce a helpful message."""
         from src.tools import _format_recommendations
+
         msg = _format_recommendations([])
         assert "No recommendations" in msg
 
     def test_new_releases_empty(self) -> None:
         """Empty new releases produce a 'no results' message."""
         from src.tools import _format_new_releases
+
         msg = _format_new_releases([])
         assert "No new releases" in msg
 
     def test_search_results_single(self) -> None:
         """Single result is formatted correctly."""
         from src.tools import _format_search_results
+
         results = [
             {
                 "type": "track",
@@ -257,7 +265,7 @@ class TestFormatting:
                     "artists": [{"id": "a1", "name": "Test Artist"}],
                     "album": {"id": "al1", "name": "Test Album"},
                 },
-            }
+            },
         ]
         msg = _format_search_results(results)
         assert "Test Song" in msg
@@ -267,6 +275,7 @@ class TestFormatting:
     def test_track_description_format(self) -> None:
         """Track description includes all audio feature fields."""
         from src.tools import _format_track_description
+
         result = {
             "id": "t1",
             "name": "Analysis Track",

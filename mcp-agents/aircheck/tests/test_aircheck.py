@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-"""
-Tests for the AirCheck MCP server.
-"""
+"""Tests for the AirCheck MCP server."""
 
 import pytest
 from aircheck import (
+    _activity_recommendation,
     _aqi_category,
     _eu_aqi_category,
-    _pm25_level,
-    _pm10_level,
-    _health_advisory,
-    _activity_recommendation,
     _format_day,
+    _health_advisory,
+    _pm10_level,
+    _pm25_level,
 )
-
 
 # ── Helpers ──────────────────────────────────────────────
 
@@ -21,10 +18,11 @@ from aircheck import (
 def _network_available() -> bool:
     """Quick check if external HTTP is reachable."""
     import socket
+
     try:
         socket.create_connection(("8.8.8.8", 53), timeout=2)
         return True
-    except (OSError, socket.timeout):
+    except (TimeoutError, OSError):
         return False
 
 
@@ -187,12 +185,14 @@ class TestDayFormatting:
     """Date formatting."""
 
     def test_today(self):
-        from datetime import datetime, timedelta
+        from datetime import datetime
+
         today = datetime.now().strftime("%Y-%m-%d")
         assert _format_day(today) == "Today"
 
     def test_tomorrow(self):
         from datetime import datetime, timedelta
+
         tomorrow = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
         assert _format_day(tomorrow) == "Tomorrow"
 
@@ -206,8 +206,14 @@ class TestHourlyAggregation:
 
     def test_single_day_aggregation(self):
         from aircheck import _aggregate_hourly_to_daily
+
         hourly = {
-            "time": ["2026-12-11T00:00", "2026-12-11T06:00", "2026-12-11T12:00", "2026-12-11T18:00"],
+            "time": [
+                "2026-12-11T00:00",
+                "2026-12-11T06:00",
+                "2026-12-11T12:00",
+                "2026-12-11T18:00",
+            ],
             "us_aqi": [30, 50, 80, 45],
             "european_aqi": [20, 35, 55, 30],
             "pm2_5": [5.0, 8.0, 12.0, 6.0],
@@ -222,8 +228,14 @@ class TestHourlyAggregation:
 
     def test_multi_day_aggregation(self):
         from aircheck import _aggregate_hourly_to_daily
+
         hourly = {
-            "time": ["2026-12-11T00:00", "2026-12-11T12:00", "2026-12-12T00:00", "2026-12-12T12:00"],
+            "time": [
+                "2026-12-11T00:00",
+                "2026-12-11T12:00",
+                "2026-12-12T00:00",
+                "2026-12-12T12:00",
+            ],
             "us_aqi": [30, 80, 20, 60],
             "european_aqi": [20, 55, 15, 40],
             "pm2_5": [5.0, 12.0, 3.0, 8.0],
@@ -236,11 +248,13 @@ class TestHourlyAggregation:
 
     def test_empty_hourly(self):
         from aircheck import _aggregate_hourly_to_daily
+
         assert _aggregate_hourly_to_daily({}) == []
         assert _aggregate_hourly_to_daily({"time": []}) == []
 
     def test_none_values_skipped(self):
         from aircheck import _aggregate_hourly_to_daily
+
         hourly = {
             "time": ["2026-12-11T00:00", "2026-12-11T06:00"],
             "us_aqi": [50, None],
@@ -261,16 +275,19 @@ class TestClientModule:
 
     def test_client_imports(self):
         from aircheck.client import fetch_air_quality, fetch_air_quality_forecast
+
         assert callable(fetch_air_quality)
         assert callable(fetch_air_quality_forecast)
 
     def test_base_url(self):
         from aircheck.client import BASE_URL
+
         assert "open-meteo.com" in BASE_URL
         assert "air-quality" in BASE_URL
 
 
 # ── Integration Tests ────────────────────────────────────
+
 
 class TestRealAPI:
     """Real API integration tests (skip if offline)."""
@@ -279,6 +296,7 @@ class TestRealAPI:
     @network
     async def test_fetch_current_nyc(self):
         from aircheck.client import fetch_air_quality
+
         data = await fetch_air_quality(40.71, -74.01)
         assert "current" in data
         current = data["current"]
@@ -290,6 +308,7 @@ class TestRealAPI:
     @network
     async def test_fetch_current_london(self):
         from aircheck.client import fetch_air_quality
+
         data = await fetch_air_quality(51.51, -0.13)
         assert "current" in data
         assert data["current"].get("us_aqi") is not None
@@ -298,6 +317,7 @@ class TestRealAPI:
     @network
     async def test_fetch_forecast_nyc(self):
         from aircheck.client import fetch_air_quality_forecast
+
         data = await fetch_air_quality_forecast(40.71, -74.01)
         assert "hourly" in data
         hourly = data["hourly"]
@@ -309,6 +329,7 @@ class TestRealAPI:
     @network
     async def test_fetch_current_tokyo(self):
         from aircheck.client import fetch_air_quality
+
         data = await fetch_air_quality(35.68, 139.69)
         assert "current" in data
         assert data["current"].get("us_aqi") is not None

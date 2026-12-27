@@ -93,14 +93,19 @@ free:
 from livecommentary.providers.base import MatchProvider
 from livecommentary.models import MatchState, MatchEvent, Team, EventType
 
+
 class MyProvider(MatchProvider):
     name = "myfeed"
 
-    def get_state(self, match_id) -> MatchState:
-        ...  # return current score / clock / status
+    def get_state(
+        self, match_id
+    ) -> MatchState: ...  # return current score / clock / status
 
-    def get_events(self, match_id) -> list[MatchEvent]:
-        ...  # return all events so far, each with a STABLE id for dedup
+    def get_events(
+        self, match_id
+    ) -> list[
+        MatchEvent
+    ]: ...  # return all events so far, each with a STABLE id for dedup
 ```
 
 Register it in `livecommentary/providers/__init__.py` and it's available as
@@ -110,7 +115,7 @@ Register it in `livecommentary/providers/__init__.py` and it's available as
 
 ```python
 from livecommentary.providers.simulated import SimulatedProvider
-from livecommentary.engine import TemplateEngine   # or ClaudeEngine
+from livecommentary.engine import TemplateEngine  # or ClaudeEngine
 from livecommentary.runner import Runner
 
 Runner(SimulatedProvider(speed=8), TemplateEngine("French")).run("sim-1")

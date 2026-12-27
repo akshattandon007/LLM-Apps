@@ -8,9 +8,23 @@ from flights_over_me.services.opensky import OpenSkyClient
 
 # A realistic OpenSky state vector (Lufthansa near Cologne, from the docs).
 SAMPLE_STATE = [
-    "3c6444", "DLH9LF  ", "Germany", 1458564120, 1458564120,
-    6.1546, 50.1964, 9639.3, False, 232.88, 98.26, 4.55,
-    None, 9547.86, "1000", False, 0,
+    "3c6444",
+    "DLH9LF  ",
+    "Germany",
+    1458564120,
+    1458564120,
+    6.1546,
+    50.1964,
+    9639.3,
+    False,
+    232.88,
+    98.26,
+    4.55,
+    None,
+    9547.86,
+    "1000",
+    False,
+    0,
 ]
 
 
@@ -43,7 +57,7 @@ async def test_flights_near_filters_to_circle():
     near[5], near[6] = -0.12, 51.50  # central London
     far = list(SAMPLE_STATE)
     far[0] = "ffffff"
-    far[5], far[6] = -2.0, 53.0       # ~250km north-west
+    far[5], far[6] = -2.0, 53.0  # ~250km north-west
 
     payload = {"time": 1, "states": [near, far]}
 

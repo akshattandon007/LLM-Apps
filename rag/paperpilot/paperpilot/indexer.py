@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import pickle
 import re
 from pathlib import Path
 from typing import Any
@@ -51,7 +50,7 @@ class PaperIndex:
                 for c in self.chunks
             ],
         }
-        with open(index_dir / "index.json", "w") as f:
+        with open(index_dir / "index.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
 
         if self.embeddings is not None:
@@ -66,12 +65,10 @@ class PaperIndex:
         if not json_path.exists():
             return False
 
-        with open(json_path) as f:
+        with open(json_path, encoding="utf-8") as f:
             data = json.load(f)
 
-        self.chunks = [
-            Chunk(**c) for c in data["chunks"]
-        ]
+        self.chunks = [Chunk(**c) for c in data["chunks"]]
 
         if npy_path.exists():
             self.embeddings = np.load(npy_path)
@@ -111,10 +108,7 @@ class PaperIndex:
         for c in self.chunks:
             if c.paper_id not in seen:
                 seen[c.paper_id] = c.title
-        return [
-            {"id": pid, "title": title}
-            for pid, title in seen.items()
-        ]
+        return [{"id": pid, "title": title} for pid, title in seen.items()]
 
     @property
     def paper_count(self) -> int:
@@ -145,10 +139,12 @@ class PaperIndex:
 
         results: list[SearchHit] = []
         for idx in top_indices:
-            results.append(SearchHit(
-                chunk=self.chunks[idx],
-                score=float(scores[idx]),
-            ))
+            results.append(
+                SearchHit(
+                    chunk=self.chunks[idx],
+                    score=float(scores[idx]),
+                )
+            )
 
         return results
 
@@ -170,24 +166,28 @@ class PaperIndex:
         # Group into chunks of 3-4 sentences
         chunk_size = 3
         for i in range(0, len(sentences), chunk_size):
-            group = sentences[i:i + chunk_size]
+            group = sentences[i : i + chunk_size]
             chunk_text = " ".join(group)
             if len(chunk_text) > 30:
-                chunks.append(Chunk(
-                    text=chunk_text,
-                    paper_id=paper.arxiv_id,
-                    title=paper.title,
-                    chunk_index=len(chunks),
-                ))
+                chunks.append(
+                    Chunk(
+                        text=chunk_text,
+                        paper_id=paper.arxiv_id,
+                        title=paper.title,
+                        chunk_index=len(chunks),
+                    )
+                )
 
         # If abstract is very short, use it as one chunk
         if not chunks and paper.abstract.strip():
-            chunks.append(Chunk(
-                text=paper.abstract.strip(),
-                paper_id=paper.arxiv_id,
-                title=paper.title,
-                chunk_index=0,
-            ))
+            chunks.append(
+                Chunk(
+                    text=paper.abstract.strip(),
+                    paper_id=paper.arxiv_id,
+                    title=paper.title,
+                    chunk_index=0,
+                )
+            )
 
         return chunks
 
@@ -195,5 +195,6 @@ class PaperIndex:
         """Lazy-load the sentence transformer model."""
         if self._encoder is None:
             from sentence_transformers import SentenceTransformer
+
             self._encoder = SentenceTransformer("all-MiniLM-L6-v2")
         return self._encoder

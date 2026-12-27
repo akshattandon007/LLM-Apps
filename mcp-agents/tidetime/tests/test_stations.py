@@ -1,7 +1,8 @@
 """Tests for the TideTime station database."""
 
 import sys
-sys.path.insert(0, "/tmp/tidetime")
+
+sys.path.insert(0, "/tmp/tidetime")  # nosec
 
 from stations import (
     TIDE_STATIONS,
@@ -90,6 +91,7 @@ def test_no_duplicate_ids():
     # A few stations legitimately share IDs (same NOAA station)
     # Just check there aren't excessive duplicates
     from collections import Counter
+
     counts = Counter(ids)
     for id_str, count in counts.items():
         assert count <= 2, f"Station ID {id_str} appears {count} times (too many)"

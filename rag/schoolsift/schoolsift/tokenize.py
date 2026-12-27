@@ -1,17 +1,76 @@
 """Tokenization and feature extraction for Schoolsift's retrieval core."""
+
 from __future__ import annotations
 
+import itertools
 import re
 
 # Small English stopword list — enough to keep school questions meaningful
 # ("when", "is", "the" carry no signal) without dragging in a full NLP dep.
 STOPWORDS = frozenset(
-    """
-    a an and are as at be by for from has he her his how i in is it its of on
-    or she that the their they this to was we were will with you your do does
-    did done can could should would what when where which who whom whose why
-    not no don t s ve re ll
-    """.split()
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "for",
+        "from",
+        "has",
+        "he",
+        "her",
+        "his",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "of",
+        "on",
+        "or",
+        "she",
+        "that",
+        "the",
+        "their",
+        "they",
+        "this",
+        "to",
+        "was",
+        "we",
+        "were",
+        "will",
+        "with",
+        "you",
+        "your",
+        "do",
+        "does",
+        "did",
+        "done",
+        "can",
+        "could",
+        "should",
+        "would",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "why",
+        "not",
+        "no",
+        "don",
+        "t",
+        "s",
+        "ve",
+        "re",
+        "ll",
+    ],
 )
 
 _WORD_RE = re.compile(r"[a-z0-9][a-z0-9'’]*", re.IGNORECASE)
@@ -37,7 +96,7 @@ def terms(text: str) -> list[str]:
     """
     toks = tokenize(text)
     feats = list(toks)
-    for a, b in zip(toks, toks[1:]):
+    for a, b in itertools.pairwise(toks):
         if len(a) >= 3 and len(b) >= 3:
             feats.append(f"{a}_{b}")
     return feats

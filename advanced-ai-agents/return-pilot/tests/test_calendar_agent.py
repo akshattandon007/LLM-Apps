@@ -1,12 +1,14 @@
 """Tests for the Calendar Agent."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date, timedelta
-from models import Purchase, ReturnStatus, LabelType
+
 from agents.calendar_agent import run
+from models import Purchase, ReturnStatus
 
 
 def _make_purchase(overrides=None) -> Purchase:
@@ -35,10 +37,12 @@ def test_reminder_5_days():
 
 
 def test_no_reminder_for_refunded():
-    p = _make_purchase(overrides={
-        "status": ReturnStatus.REFUNDED,
-        "deadline_date": date.today() + timedelta(days=5),
-    })
+    p = _make_purchase(
+        overrides={
+            "status": ReturnStatus.REFUNDED,
+            "deadline_date": date.today() + timedelta(days=5),
+        }
+    )
     purchases = {"test-001": p}
     actions = run(purchases)
     # Should not produce actions for refunded items
@@ -46,10 +50,12 @@ def test_no_reminder_for_refunded():
 
 
 def test_no_reminder_for_expired():
-    p = _make_purchase(overrides={
-        "status": ReturnStatus.EXPIRED,
-        "deadline_date": date.today() - timedelta(days=1),
-    })
+    p = _make_purchase(
+        overrides={
+            "status": ReturnStatus.EXPIRED,
+            "deadline_date": date.today() - timedelta(days=1),
+        }
+    )
     purchases = {"test-001": p}
     actions = run(purchases)
     assert len(actions) == 0

@@ -12,14 +12,14 @@ The principal responds to the notify DM with:
     cancel <id>           → status = cancelled
     edit <id> <new text>  → update draft, still approved
 """
+
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import Callable, Awaitable
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 
 from .memory import Store
-
 
 log = logging.getLogger(__name__)
 
@@ -33,13 +33,13 @@ class ApprovalQueue:
         notify_owner: Callable[[str], Awaitable[None]],
         slack_send: Callable[[str, str, str | None], Awaitable[None]],
     ):
-        """
-        Args:
-            notify_owner: async fn that DMs the principal (text) — used for
-                          the 15-min pre-notice
-            slack_send:   async fn (channel, text, thread_ts) that actually
-                          posts to Slack. This is the ONLY place we call a
-                          write tool.
+        """Args:
+        notify_owner: async fn that DMs the principal (text) — used for
+                      the 15-min pre-notice
+        slack_send:   async fn (channel, text, thread_ts) that actually
+                      posts to Slack. This is the ONLY place we call a
+                      write tool.
+
         """
         self.store = store
         self.lead = timedelta(minutes=lead_minutes)
@@ -62,14 +62,16 @@ class ApprovalQueue:
         Enforces: scheduled_send must be at least `lead` minutes from now,
         so we always have time to give the 15-min pre-notice.
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if scheduled_send.tzinfo is None:
-            scheduled_send = scheduled_send.replace(tzinfo=timezone.utc)
+            scheduled_send = scheduled_send.replace(tzinfo=UTC)
 
         min_send = now + self.lead + timedelta(minutes=1)
         if scheduled_send < min_send:
             scheduled_send = min_send
-            log.info("Scheduled send pushed to %s to respect 15-min lead", scheduled_send)
+            log.info(
+                "Scheduled send pushed to %s to respect 15-min lead", scheduled_send
+            )
 
         approval_id = self.store.create_approval(
             channel=channel,
@@ -78,7 +80,9 @@ class ApprovalQueue:
             reason=reason,
             thread_ts=thread_ts,
         )
-        log.info("Queued approval #%d for %s at %s", approval_id, channel, scheduled_send)
+        log.info(
+            "Queued approval #%d for %s at %s", approval_id, channel, scheduled_send
+        )
         return approval_id
 
     # -------------------------------------------------------------- tick actions
@@ -98,7 +102,9 @@ class ApprovalQueue:
             f"`edit {approval_id} <new text>` to revise."
         )
         await self._notify_owner(msg)
-        self.store.update_approval(approval_id, notified_at=datetime.utcnow().isoformat())
+        self.store.update_approval(
+            approval_id, notified_at=datetime.now(tz=UTC).isoformat()
+        )
 
     async def dispatch_tick(self, approval_id: int) -> None:
         """Fires at T_send. Sends if approved, otherwise expires (fail-closed)."""
@@ -107,10 +113,12 @@ class ApprovalQueue:
             return
         if row["status"] == "approved":
             try:
-                await self._slack_send(row["channel"], row["draft_text"], row["thread_ts"])
+                await self._slack_send(
+                    row["channel"], row["draft_text"], row["thread_ts"]
+                )
                 self.store.update_approval(approval_id, status="sent")
                 await self._notify_owner(
-                    f":white_check_mark: Sent #{approval_id} to `{row['channel']}`."
+                    f":white_check_mark: Sent #{approval_id} to `{row['channel']}`.",
                 )
             except Exception as e:
                 log.exception("Failed to send approval %d", approval_id)
@@ -121,7 +129,7 @@ class ApprovalQueue:
             self.store.update_approval(approval_id, status="expired")
             await self._notify_owner(
                 f":no_entry_sign: Approval #{approval_id} expired unsent "
-                f"(no approval received in the 15-min window)."
+                f"(no approval received in the 15-min window).",
             )
 
     # -------------------------------------------------------------- principal commands

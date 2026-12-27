@@ -1,16 +1,14 @@
 """Tests for MediMate OpenFDA client and MCP server."""
 
-import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
-
 from medimate.client import OpenFDAClient
 from server import _format_result
 
-
 # ── Fixtures ──────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def mock_http() -> MagicMock:
@@ -28,7 +26,7 @@ def mock_http() -> MagicMock:
                 },
                 "warnings": ["Test warning"],
                 "drug_interactions": ["Test interaction"],
-            }
+            },
         ],
     }
     client.get.return_value.raise_for_status = MagicMock()
@@ -41,6 +39,7 @@ def client(mock_http: MagicMock) -> OpenFDAClient:
 
 
 # ── Client tests ──────────────────────────────────────────────────────
+
 
 class TestOpenFDAClient:
     def test_search_drug(self, client: OpenFDAClient, mock_http: MagicMock) -> None:
@@ -62,18 +61,24 @@ class TestOpenFDAClient:
         assert result["total"] == 0
         assert len(result["results"]) == 0
 
-    def test_get_adverse_events(self, client: OpenFDAClient, mock_http: MagicMock) -> None:
+    def test_get_adverse_events(
+        self, client: OpenFDAClient, mock_http: MagicMock
+    ) -> None:
         result = client.get_adverse_events("Aspirin")
         assert result["total"] == 1
         # Should hit the event endpoint
         url = str(mock_http.get.call_args[0][0])
         assert "/drug/event.json" in url
 
-    def test_find_generic_brands(self, client: OpenFDAClient, mock_http: MagicMock) -> None:
+    def test_find_generic_brands(
+        self, client: OpenFDAClient, mock_http: MagicMock
+    ) -> None:
         result = client.find_generic_brands("acetaminophen")
         assert result["total"] == 1
 
-    def test_browse_ingredients(self, client: OpenFDAClient, mock_http: MagicMock) -> None:
+    def test_browse_ingredients(
+        self, client: OpenFDAClient, mock_http: MagicMock
+    ) -> None:
         result = client.browse_ingredients(limit=10, page=2)
         assert result["total"] == 1
         # Check skip parameter for page 2 with limit 10
@@ -96,6 +101,7 @@ class TestOpenFDAClient:
 
 
 # ── Result formatting tests ───────────────────────────────────────────
+
 
 class TestFormatResult:
     def test_basic_formatting(self) -> None:
@@ -135,10 +141,12 @@ class TestFormatResult:
 
 # ── Server tool routing tests ─────────────────────────────────────────
 
+
 class TestServerTools:
     @pytest.mark.asyncio
     async def test_list_tools(self) -> None:
         from server import handle_list_tools
+
         tools = await handle_list_tools()
         names = [t.name for t in tools]
         assert "search_drug" in names
@@ -151,6 +159,7 @@ class TestServerTools:
     @pytest.mark.asyncio
     async def test_call_tool_unknown(self) -> None:
         from server import handle_call_tool
+
         result = await handle_call_tool("nonexistent", {})
         assert len(result) == 1
         assert "Unknown tool" in result[0].text

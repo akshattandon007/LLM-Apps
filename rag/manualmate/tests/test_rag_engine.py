@@ -1,13 +1,14 @@
 """Tests for the RAG engine — with mocked OpenAI API calls."""
 
 import os
-import json
+from unittest.mock import MagicMock
+
 import pytest
-from unittest.mock import patch, MagicMock
 
 
 class FakeEmbedding:
     """Simulates an OpenAI embedding response."""
+
     def __init__(self, dim=384):
         self.embedding = [0.01] * dim
 
@@ -45,7 +46,7 @@ def engine(monkeypatch, mock_openai_client):
     # Patch openai.OpenAI constructor to return our mock
     monkeypatch.setattr("openai.OpenAI", lambda **kw: mock_openai_client)
     engine = __import__("manualmate").rag_engine.ManualMateRAG(
-        store_dir="/tmp/.manualmate_test"
+        store_dir="/tmp/.manualmate_test",  # nosec
     )
     engine.clear()
     return engine
@@ -56,7 +57,7 @@ def engine_no_mock(monkeypatch):
     """Engine with a fake API key (no mocks) — only for testing non-API paths."""
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-fake-key")
     engine = __import__("manualmate").rag_engine.ManualMateRAG(
-        store_dir="/tmp/.manualmate_test"
+        store_dir="/tmp/.manualmate_test",  # nosec
     )
     engine.clear()
     return engine
@@ -67,14 +68,18 @@ class TestManualMateRAG:
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         with pytest.raises(ValueError, match="OPENAI_API_KEY"):
             __import__("manualmate").rag_engine.ManualMateRAG(
-                store_dir="/tmp/.manualmate_test_nokey"
+                store_dir="/tmp/.manualmate_test_nokey",  # nosec
             )
 
     def test_ingest_txt(self, engine):
         """Test ingesting a text file with mocked embeddings."""
         import tempfile
+
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".txt", delete=False
+            encoding="utf-8",
+            mode="w",
+            suffix=".txt",
+            delete=False,
         ) as f:
             f.write("""Refrigerator User Manual
 Model: CoolMaster 3000
@@ -99,10 +104,16 @@ Regular maintenance: Clean condenser coils every 6 months.""")
     def test_ask_returns_answer(self, engine):
         """Test asking a question returns formatted results."""
         import tempfile
+
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".txt", delete=False
+            encoding="utf-8",
+            mode="w",
+            suffix=".txt",
+            delete=False,
         ) as f:
-            f.write("Washer Error Code E24: Drain pump failure. Check drain hose for clogs.")
+            f.write(
+                "Washer Error Code E24: Drain pump failure. Check drain hose for clogs."
+            )
             fpath = f.name
 
         try:

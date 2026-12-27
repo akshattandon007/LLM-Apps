@@ -2,11 +2,11 @@
 """Complaint Copilot — CLI entry point for testing.
 
 Usage:
-    python main.py draft --company "British Airways" --issue "Flight BA123 delayed 6 hours" --amount "$650" --issue-type delayed_cancelled_flight --country uk
-    python main.py ombudsman --company "British Airways" --issue-type delayed_cancelled_flight
+    python main.py draft --company "British Airways" --issue "Flight BA123 delayed 6 hours" --amount "$650" --issue-type delayed_cancelled_flight --country uk  # noqa: E501
+    python main.py ombudsman --company "British Airways" --issue-type delayed_cancelled_flight  # noqa: E501
     python main.py rights --issue-type delayed_cancelled_flight --country uk
     python main.py track --company "British Airways" --reference "CC-20260311-ABC123"
-    python main.py escalate --company "British Airways" --ombudsman "CAA" --case-summary "Flight delayed 6 hours, no compensation offered"
+    python main.py escalate --company "British Airways" --ombudsman "CAA" --case-summary "Flight delayed 6 hours, no compensation offered"  # noqa: E501
     python main.py server    # Run MCP server in stdio mode
 """
 
@@ -22,11 +22,11 @@ if str(_root) not in sys.path:
 import argparse
 
 from src.drafter import draft_complaint
+from src.escalation import escalate_to_regulator
+from src.models import Country, IssueType
 from src.ombudsman import find_ombudsman
 from src.rights import get_rights
 from src.tracker import track_complaint
-from src.escalation import escalate_to_regulator
-from src.models import IssueType, Country
 
 
 def _resolve_issue_type(raw: str) -> IssueType | None:
@@ -111,12 +111,13 @@ def cmd_escalate(args: argparse.Namespace) -> None:
 
 def cmd_server(args: argparse.Namespace) -> None:
     from server import main
+
     main()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Complaint Copilot — Draft complaints, find ombudsmen, track escalation."
+        description="Complaint Copilot — Draft complaints, find ombudsmen, track escalation.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

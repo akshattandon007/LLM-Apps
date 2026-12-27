@@ -3,21 +3,66 @@
 import json
 import re
 from pathlib import Path
-from typing import Optional
 
 from .models import ServiceType
 
 
-def guess_service_type(provider: str, plan_name: str = "", bill_text: str = "") -> ServiceType:
+def guess_service_type(
+    provider: str, plan_name: str = "", bill_text: str = ""
+) -> ServiceType:
     """Guess the service type from provider name and context."""
     combined = f"{provider} {plan_name} {bill_text}".lower()
 
     keywords = {
-        ServiceType.INTERNET: ["internet", "broadband", "wifi", "fiber", "cable internet", "dsl"],
-        ServiceType.MOBILE: ["mobile", "cellular", "wireless", "phone plan", "5g", "lte", "verizon", "t-mobile", "at&t"],
-        ServiceType.ELECTRICITY: ["electric", "power", "energy", "utility", "edison", "duke", "nrg"],
-        ServiceType.INSURANCE: ["insurance", "auto insurance", "home insurance", "life insurance", "geico", "progressive", "allstate", "state farm"],
-        ServiceType.STREAMING: ["netflix", "hulu", "disney+", "hbomax", "max", "peacock", "paramount+", "youtube premium", "spotify"],
+        ServiceType.INTERNET: [
+            "internet",
+            "broadband",
+            "wifi",
+            "fiber",
+            "cable internet",
+            "dsl",
+        ],
+        ServiceType.MOBILE: [
+            "mobile",
+            "cellular",
+            "wireless",
+            "phone plan",
+            "5g",
+            "lte",
+            "verizon",
+            "t-mobile",
+            "at&t",
+        ],
+        ServiceType.ELECTRICITY: [
+            "electric",
+            "power",
+            "energy",
+            "utility",
+            "edison",
+            "duke",
+            "nrg",
+        ],
+        ServiceType.INSURANCE: [
+            "insurance",
+            "auto insurance",
+            "home insurance",
+            "life insurance",
+            "geico",
+            "progressive",
+            "allstate",
+            "state farm",
+        ],
+        ServiceType.STREAMING: [
+            "netflix",
+            "hulu",
+            "disney+",
+            "hbomax",
+            "max",
+            "peacock",
+            "paramount+",
+            "youtube premium",
+            "spotify",
+        ],
         ServiceType.CABLE: ["cable", "tv", "directv", "dish", "xfinity", "spectrum"],
         ServiceType.GAS: ["gas", "natural gas", "propane"],
         ServiceType.WATER: ["water", "sewer", "utility bill"],
@@ -30,9 +75,9 @@ def guess_service_type(provider: str, plan_name: str = "", bill_text: str = "") 
     return ServiceType.OTHER
 
 
-def parse_cost(text: str) -> Optional[float]:
+def parse_cost(text: str) -> float | None:
     """Extract a dollar amount from text."""
-    matches = re.findall(r'\$?(\d+\.?\d{0,2})', text.replace(',', ''))
+    matches = re.findall(r"\$?(\d+\.?\d{0,2})", text.replace(",", ""))
     if matches:
         try:
             return float(matches[0])
@@ -76,20 +121,24 @@ def save_report(report, path: str) -> str:
     """Save a BillSageReport to JSON file."""
     path_obj = Path(path)
     path_obj.parent.mkdir(parents=True, exist_ok=True)
-    with open(path_obj, 'w') as f:
-        json.dump({
-            "bill": {
-                "provider": report.bill.provider,
-                "service_type": report.bill.service_type.value,
-                "monthly_cost": report.bill.monthly_cost,
-                "plan_name": report.bill.current_plan_name,
+    with open(path_obj, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "bill": {
+                    "provider": report.bill.provider,
+                    "service_type": report.bill.service_type.value,
+                    "monthly_cost": report.bill.monthly_cost,
+                    "plan_name": report.bill.current_plan_name,
+                },
+                "savings": {
+                    "current_annual": report.savings.current_annual,
+                    "max_annual_savings": report.savings.max_annual_savings,
+                    "recommendation": report.savings.recommendation,
+                },
+                "summary": report.summary,
+                "tips": report.tips,
             },
-            "savings": {
-                "current_annual": report.savings.current_annual,
-                "max_annual_savings": report.savings.max_annual_savings,
-                "recommendation": report.savings.recommendation,
-            },
-            "summary": report.summary,
-            "tips": report.tips,
-        }, f, indent=2)
+            f,
+            indent=2,
+        )
     return str(path_obj.absolute())

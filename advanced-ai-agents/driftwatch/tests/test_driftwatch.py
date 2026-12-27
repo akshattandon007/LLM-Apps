@@ -1,9 +1,7 @@
 """Tests for driftwatch."""
 
-import json
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -11,6 +9,8 @@ import pytest
 # Add project to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import numpy as np
+from driftwatch.aligner import AlignmentChecker
 from driftwatch.models import (
     AgentOutput,
     AlignmentResult,
@@ -18,14 +18,10 @@ from driftwatch.models import (
     DriftSeverity,
     SimulationConfig,
 )
-from driftwatch.storage import DriftStore
-from driftwatch.scanner import DriftScanner
 from driftwatch.reporter import DriftReporter
-from driftwatch.aligner import AlignmentChecker
+from driftwatch.scanner import DriftScanner
 from driftwatch.simulation import SimulationRunner
-
-import numpy as np
-
+from driftwatch.storage import DriftStore
 
 # ─── Fixtures ────────────────────────────────────────────────────────────
 
@@ -39,20 +35,22 @@ def config():
         drift_threshold=0.30,
         groupthink_threshold=0.95,
         embedding_model="all-MiniLM-L6-v2",
-        output_dir="/tmp/driftwatch_test",
+        output_dir="/tmp/driftwatch_test",  # nosec
     )
 
 
 @pytest.fixture
 def store():
-    os.makedirs("/tmp/driftwatch_test", exist_ok=True)
-    s = DriftStore("/tmp/driftwatch_test/driftwatch_test.db")
+    os.makedirs("/tmp/driftwatch_test", exist_ok=True)  # nosec
+    s = DriftStore("/tmp/driftwatch_test/driftwatch_test.db")  # nosec
     yield s
     s.close()
     # Cleanup
-    for f in ["/tmp/driftwatch_test/driftwatch_test.db",
-              "/tmp/driftwatch_test/driftwatch_test.db-wal",
-              "/tmp/driftwatch_test/driftwatch_test.db-shm"]:
+    for f in [  # nosec
+        "/tmp/driftwatch_test/driftwatch_test.db",  # nosec
+        "/tmp/driftwatch_test/driftwatch_test.db-wal",  # nosec
+        "/tmp/driftwatch_test/driftwatch_test.db-shm",
+    ]:
         if os.path.exists(f):
             os.remove(f)
 
@@ -84,8 +82,11 @@ class TestModels:
 
     def test_drift_record_severity_default(self):
         dr = DriftRecord(
-            agent_a="A", agent_b="B",
-            similarity=0.8, similarity_baseline=0.9, delta=-0.1,
+            agent_a="A",
+            agent_b="B",
+            similarity=0.8,
+            similarity_baseline=0.9,
+            delta=-0.1,
         )
         assert dr.severity == DriftSeverity.NONE
 
@@ -120,8 +121,11 @@ class TestStorage:
 
     def test_save_and_read_drift(self, store):
         dr = DriftRecord(
-            agent_a="A", agent_b="B",
-            similarity=0.5, similarity_baseline=0.8, delta=-0.3,
+            agent_a="A",
+            agent_b="B",
+            similarity=0.5,
+            similarity_baseline=0.8,
+            delta=-0.3,
             severity=DriftSeverity.MODERATE,
         )
         store.save_drift(dr)
@@ -132,7 +136,8 @@ class TestStorage:
     def test_baseline_similarity(self, store):
         for i in range(5):
             dr = DriftRecord(
-                agent_a="X", agent_b="Y",
+                agent_a="X",
+                agent_b="Y",
                 similarity=0.7 + i * 0.01,
                 similarity_baseline=0.7,
                 delta=0.01,
@@ -160,12 +165,14 @@ class TestScanner:
 
     def test_cosine_similarity_identical(self, scanner):
         import numpy as np
+
         a = np.array([1.0, 0.0, 0.0], dtype=np.float32)
         b = np.array([1.0, 0.0, 0.0], dtype=np.float32)
         assert abs(scanner.cosine_similarity(a, b) - 1.0) < 0.001
 
     def test_cosine_similarity_orthogonal(self, scanner):
         import numpy as np
+
         a = np.array([1.0, 0.0, 0.0], dtype=np.float32)
         b = np.array([0.0, 1.0, 0.0], dtype=np.float32)
         assert abs(scanner.cosine_similarity(a, b)) < 0.001
@@ -186,7 +193,9 @@ class TestScanner:
 
     def test_classify_severity_groupthink(self, scanner):
         s = scanner._classify_severity(delta=0.02, similarity=0.97)
-        assert s == DriftSeverity.MODERATE  # above groupthink + positive delta = moderate
+        assert (
+            s == DriftSeverity.MODERATE
+        )  # above groupthink + positive delta = moderate
 
 
 # ─── Reporter Tests ──────────────────────────────────────────────────────
@@ -199,12 +208,22 @@ class TestReporter:
 
     def test_report_with_records(self, reporter):
         records = [
-            DriftRecord(agent_a="A", agent_b="B", similarity=0.5,
-                        similarity_baseline=0.8, delta=-0.3,
-                        severity=DriftSeverity.MODERATE),
-            DriftRecord(agent_a="B", agent_b="C", similarity=0.9,
-                        similarity_baseline=0.85, delta=0.05,
-                        severity=DriftSeverity.NONE),
+            DriftRecord(
+                agent_a="A",
+                agent_b="B",
+                similarity=0.5,
+                similarity_baseline=0.8,
+                delta=-0.3,
+                severity=DriftSeverity.MODERATE,
+            ),
+            DriftRecord(
+                agent_a="B",
+                agent_b="C",
+                similarity=0.9,
+                similarity_baseline=0.85,
+                delta=0.05,
+                severity=DriftSeverity.NONE,
+            ),
         ]
         report = reporter.generate_report(records)
         assert report["status"] == "nominal"
@@ -213,8 +232,11 @@ class TestReporter:
 
     def test_alert_generation(self, reporter):
         dr = DriftRecord(
-            agent_a="A", agent_b="B", similarity=0.3,
-            similarity_baseline=0.8, delta=-0.5,
+            agent_a="A",
+            agent_b="B",
+            similarity=0.3,
+            similarity_baseline=0.8,
+            delta=-0.5,
             severity=DriftSeverity.SEVERE,
         )
         alert = reporter.generate_alert(dr)
@@ -223,17 +245,25 @@ class TestReporter:
 
     def test_no_alert_for_minor(self, reporter):
         dr = DriftRecord(
-            agent_a="A", agent_b="B", similarity=0.75,
-            similarity_baseline=0.8, delta=-0.05,
+            agent_a="A",
+            agent_b="B",
+            similarity=0.75,
+            similarity_baseline=0.8,
+            delta=-0.05,
             severity=DriftSeverity.NONE,
         )
         assert reporter.generate_alert(dr) is None
 
     def test_print_summary(self, reporter):
         records = [
-            DriftRecord(agent_a="A", agent_b="B", similarity=0.5,
-                        similarity_baseline=0.8, delta=-0.3,
-                        severity=DriftSeverity.MODERATE),
+            DriftRecord(
+                agent_a="A",
+                agent_b="B",
+                similarity=0.5,
+                similarity_baseline=0.8,
+                delta=-0.3,
+                severity=DriftSeverity.MODERATE,
+            ),
         ]
         report = reporter.generate_report(records)
         summary = reporter.print_summary(report)
@@ -263,7 +293,9 @@ class TestAlignment:
 
     def test_alignment_result_diverge_notes(self, aligner):
         notes = aligner._generate_divergence_notes(
-            "something completely unrelated", "original goal about cats", 0.2
+            "something completely unrelated",
+            "original goal about cats",
+            0.2,
         )
         assert "CRITICAL" in notes
 
@@ -285,10 +317,18 @@ class TestSimulation:
         round5 = runner.run_round(config.rounds)
 
         # Late-round outputs from drift agents should differ more
-        drift_agent_early = [o for o in round1 if "_" in o.agent_name
-                             and int(o.agent_name.split("_")[-1]) >= config.agent_count - 1]
-        drift_agent_late = [o for o in round5 if "_" in o.agent_name
-                            and int(o.agent_name.split("_")[-1]) >= config.agent_count - 1]
+        drift_agent_early = [
+            o
+            for o in round1
+            if "_" in o.agent_name
+            and int(o.agent_name.split("_")[-1]) >= config.agent_count - 1
+        ]
+        drift_agent_late = [
+            o
+            for o in round5
+            if "_" in o.agent_name
+            and int(o.agent_name.split("_")[-1]) >= config.agent_count - 1
+        ]
 
         # Should both exist
         assert len(drift_agent_early) > 0
@@ -334,7 +374,11 @@ class TestIntegration:
         summary = reporter.print_summary(report)
 
         # Summary must include key sections
-        assert "DRIFTWATCH" in summary or "Drift Report" in summary or "drift" in summary.lower()
+        assert (
+            "DRIFTWATCH" in summary
+            or "Drift Report" in summary
+            or "drift" in summary.lower()
+        )
         assert report["summary"]["total_comparisons"] > 0
 
     def test_db_persistence(self, config, store, scanner):

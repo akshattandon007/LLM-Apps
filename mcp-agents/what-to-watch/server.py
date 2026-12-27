@@ -3,20 +3,17 @@
 from __future__ import annotations
 
 import logging
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from mcp.server import Server, NotificationOptions
-from mcp.server.models import InitializationOptions
 import mcp.server.stdio
-import mcp.types as types
-
-from src.models import Show
-from src.schedule import daily_schedule, whats_on_right_now, whats_on_tonight
-from src.search import search_by_genre, search_show
+from dotenv import load_dotenv
+from mcp import types
+from mcp.server import Server
+from mcp.server.models import InitializationOptions
 from src.recommendations import find_similar_shows
+from src.schedule import daily_schedule, whats_on_right_now, whats_on_tonight
+from src.search import search_show
 from src.tvmaze import TVMazeClient
 
 # Load .env from project root
@@ -177,4 +174,5 @@ async def main() -> None:
 
 if __name__ == "__main__":
     import asyncio
+
     asyncio.run(main())

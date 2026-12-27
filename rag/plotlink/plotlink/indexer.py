@@ -4,14 +4,12 @@ Uses sentence-transformers (all-MiniLM-L6-v2) for embeddings and
 ChromaDB for in-memory/persistent vector storage.
 """
 
-import json
 import os
-from typing import Optional
 
-from sentence_transformers import SentenceTransformer
 import chromadb
 from chromadb.config import Settings
 from chromadb.errors import NotFoundError as ChromaNotFoundError
+from sentence_transformers import SentenceTransformer
 
 from .models import Episode
 
@@ -42,7 +40,7 @@ class MovieMemory:
             self.collection = self.client.create_collection(COLLECTION_NAME)
 
         # Lazy-load embedding model (expensive first call)
-        self._model: Optional[SentenceTransformer] = None
+        self._model: SentenceTransformer | None = None
 
     @property
     def model(self) -> SentenceTransformer:
@@ -66,26 +64,33 @@ class MovieMemory:
 
         # Prepare data
         ids = [str(ep.id) for ep in episodes]
-        texts = [f"{ep.show_name} S{ep.season:02d}E{ep.number:02d} — {ep.name}: {ep.summary}"
-                 for ep in episodes]
-        metadatas = [{
-            "show_id": ep.show_id,
-            "show_name": ep.show_name,
-            "season": ep.season,
-            "number": ep.number,
-            "episode_name": ep.name,
-            "air_date": ep.air_date or "",
-            "episode_id": ep.id,
-        } for ep in episodes]
+        texts = [
+            f"{ep.show_name} S{ep.season:02d}E{ep.number:02d} — {ep.name}: {ep.summary}"
+            for ep in episodes
+        ]
+        metadatas = [
+            {
+                "show_id": ep.show_id,
+                "show_name": ep.show_name,
+                "season": ep.season,
+                "number": ep.number,
+                "episode_name": ep.name,
+                "air_date": ep.air_date or "",
+                "episode_id": ep.id,
+            }
+            for ep in episodes
+        ]
 
         # Embed in batches of 64 to avoid OOM
         batch_size = 64
         total = 0
         for i in range(0, len(texts), batch_size):
-            batch_ids = ids[i:i + batch_size]
-            batch_texts = texts[i:i + batch_size]
-            batch_meta = metadatas[i:i + batch_size]
-            embeddings = self.model.encode(batch_texts, show_progress_bar=False).tolist()
+            batch_ids = ids[i : i + batch_size]
+            batch_texts = texts[i : i + batch_size]
+            batch_meta = metadatas[i : i + batch_size]
+            embeddings = self.model.encode(
+                batch_texts, show_progress_bar=False
+            ).tolist()
             self.collection.add(
                 ids=batch_ids,
                 embeddings=embeddings,
@@ -96,7 +101,9 @@ class MovieMemory:
 
         return total
 
-    def search(self, query: str, n_results: int = 10, show_id: Optional[int] = None) -> list[dict]:
+    def search(
+        self, query: str, n_results: int = 10, show_id: int | None = None
+    ) -> list[dict]:
         """Search for episodes matching a scene description.
 
         Args:
@@ -106,6 +113,7 @@ class MovieMemory:
 
         Returns:
             List of dicts with episode metadata and distance score.
+
         """
         query_embedding = self.model.encode([query]).tolist()
 
@@ -121,12 +129,14 @@ class MovieMemory:
         output = []
         if results["ids"] and results["ids"][0]:
             for i in range(len(results["ids"][0])):
-                output.append({
-                    "id": results["ids"][0][i],
-                    "metadata": results["metadatas"][0][i],
-                    "distance": results["distances"][0][i],
-                    "document": results["documents"][0][i],
-                })
+                output.append(
+                    {
+                        "id": results["ids"][0][i],
+                        "metadata": results["metadatas"][0][i],
+                        "distance": results["distances"][0][i],
+                        "document": results["documents"][0][i],
+                    }
+                )
         return output
 
     def list_shows(self) -> list[dict]:

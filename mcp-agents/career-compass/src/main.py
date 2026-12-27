@@ -6,7 +6,6 @@ Runs career tools directly from the command line without starting the MCP server
 from __future__ import annotations
 
 import argparse
-import sys
 
 from dotenv import load_dotenv
 
@@ -20,12 +19,16 @@ load_dotenv()
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Career Compass — data-driven career answers")
+    parser = argparse.ArgumentParser(
+        description="Career Compass — data-driven career answers"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     # salary
     salary_parser = sub.add_parser("salary", help="Get salary data for a role")
-    salary_parser.add_argument("job_title", help="Job title (e.g. 'Software Developer')")
+    salary_parser.add_argument(
+        "job_title", help="Job title (e.g. 'Software Developer')"
+    )
     salary_parser.add_argument("--zip", default="", help="ZIP code for COL adjustment")
 
     # industries
@@ -47,9 +50,15 @@ def main() -> None:
     offer_parser.add_argument("salary", type=float, help="Annual base salary")
     offer_parser.add_argument("--location", default="", help="Location (zip or city)")
     offer_parser.add_argument("--bonus", type=float, default=0.0, help="Signing bonus")
-    offer_parser.add_argument("--bonus-pct", type=float, default=0.0, help="Annual bonus %")
-    offer_parser.add_argument("--equity", type=float, default=0.0, help="Annual equity value")
-    offer_parser.add_argument("--relocation", type=float, default=0.0, help="Relocation amount")
+    offer_parser.add_argument(
+        "--bonus-pct", type=float, default=0.0, help="Annual bonus %"
+    )
+    offer_parser.add_argument(
+        "--equity", type=float, default=0.0, help="Annual equity value"
+    )
+    offer_parser.add_argument(
+        "--relocation", type=float, default=0.0, help="Relocation amount"
+    )
     offer_parser.add_argument("--employer", default="", help="Employer name")
 
     # outlook
@@ -92,7 +101,9 @@ def main() -> None:
             result = career_path(args.entry_job, args.years)
             print(f"Career Path: {result.entry_job} ({result.years} years)")
             for step in result.steps:
-                print(f"\n  Step {step.step}: {step.title} (year {step.years_to_reach})")
+                print(
+                    f"\n  Step {step.step}: {step.title} (year {step.years_to_reach})"
+                )
                 print(f"    Salary: ${step.salary_range}")
                 print(f"    {step.description}")
 

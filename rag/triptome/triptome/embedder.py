@@ -6,16 +6,14 @@ No GPU or external API needed.
 """
 
 import os
-import pickle
+import pickle  # nosec
 from pathlib import Path
-from typing import Optional
 
-import numpy as np
 import faiss
+import numpy as np
 from fastembed import TextEmbedding
 
 from triptome.models import Document, SearchResult
-
 
 # Default persist directory — user can override with TRIPTOME_DB_DIR
 DEFAULT_DB_DIR = os.path.expanduser("~/.triptome")
@@ -73,8 +71,7 @@ def _normalize(embeddings: np.ndarray) -> np.ndarray:
     return embeddings / norms
 
 
-def index_documents(documents: list[Document],
-                    db_dir: Optional[str] = None) -> int:
+def index_documents(documents: list[Document], db_dir: str | None = None) -> int:
     """Index a list of documents into the FAISS vector store.
 
     Returns the number of documents indexed.
@@ -94,7 +91,7 @@ def index_documents(documents: list[Document],
     if index_path.exists() and meta_path.exists():
         index = faiss.read_index(str(index_path))
         with open(meta_path, "rb") as f:
-            metadata: list[dict] = pickle.load(f)
+            metadata: list[dict] = pickle.load(f)  # nosec
     else:
         index = _build_index()
         metadata = []
@@ -102,12 +99,14 @@ def index_documents(documents: list[Document],
     # Prepare texts and metadata
     texts = [d.text for d in documents]
     for d in documents:
-        metadata.append({
-            "text": d.text,
-            "source": d.source,
-            "page": d.page,
-            "chunk_id": d.chunk_id,
-        })
+        metadata.append(
+            {
+                "text": d.text,
+                "source": d.source,
+                "page": d.page,
+                "chunk_id": d.chunk_id,
+            }
+        )
 
     # Embed and normalize
     embeddings = _embed_texts(texts)
@@ -124,8 +123,9 @@ def index_documents(documents: list[Document],
     return len(documents)
 
 
-def search(query: str, n_results: int = 5,
-           db_dir: Optional[str] = None) -> list[SearchResult]:
+def search(
+    query: str, n_results: int = 5, db_dir: str | None = None
+) -> list[SearchResult]:
     """Search the vector store for the query.
 
     Returns the top-N most relevant results with similarity scores.
@@ -141,7 +141,7 @@ def search(query: str, n_results: int = 5,
 
     index = faiss.read_index(str(index_path))
     with open(meta_path, "rb") as f:
-        metadata: list[dict] = pickle.load(f)
+        metadata: list[dict] = pickle.load(f)  # nosec
 
     if index.ntotal == 0:
         return []
@@ -166,20 +166,22 @@ def search(query: str, n_results: int = 5,
         cosine_sim = max(0.0, 1.0 - (l2_dist * l2_dist) / 2.0)
 
         meta = metadata[idx]
-        output.append(SearchResult(
-            text=meta["text"],
-            source=meta["source"],
-            page=meta.get("page"),
-            score=round(cosine_sim, 4),
-            chunk_id=meta.get("chunk_id", 0),
-        ))
+        output.append(
+            SearchResult(
+                text=meta["text"],
+                source=meta["source"],
+                page=meta.get("page"),
+                score=round(cosine_sim, 4),
+                chunk_id=meta.get("chunk_id", 0),
+            )
+        )
 
     # Sort by score descending
     output.sort(key=lambda r: r.score, reverse=True)
     return output
 
 
-def get_stats(db_dir: Optional[str] = None) -> dict:
+def get_stats(db_dir: str | None = None) -> dict:
     """Get statistics about the indexed collection."""
     if db_dir:
         os.environ["TRIPTOME_DB_DIR"] = db_dir
@@ -192,9 +194,9 @@ def get_stats(db_dir: Optional[str] = None) -> dict:
 
     index = faiss.read_index(str(index_path))
     with open(meta_path, "rb") as f:
-        metadata: list[dict] = pickle.load(f)
+        metadata: list[dict] = pickle.load(f)  # nosec
 
-    sources = sorted(set(m["source"] for m in metadata if "source" in m))
+    sources = sorted({m["source"] for m in metadata if "source" in m})
     return {
         "total_chunks": index.ntotal,
         "sources": sources,
@@ -202,7 +204,7 @@ def get_stats(db_dir: Optional[str] = None) -> dict:
     }
 
 
-def reset(db_dir: Optional[str] = None):
+def reset(db_dir: str | None = None):
     """Delete the index and start fresh."""
     if db_dir:
         os.environ["TRIPTOME_DB_DIR"] = db_dir

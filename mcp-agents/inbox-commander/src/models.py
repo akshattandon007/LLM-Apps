@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List
-
 from pydantic import BaseModel, Field
 
 
@@ -30,7 +28,7 @@ class ThreadSummary(BaseModel):
 class Thread(BaseModel):
     thread_id: str
     subject: str = ""
-    messages: List[Message] = Field(default_factory=list)
+    messages: list[Message] = Field(default_factory=list)
 
 
 class Draft(BaseModel):

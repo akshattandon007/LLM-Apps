@@ -1,20 +1,20 @@
 """Data models for BingePlanner."""
 
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+from dataclasses import dataclass, field
 from datetime import time
 
 
 @dataclass
 class Episode:
     """A single TV episode from TVMaze."""
+
     id: int
     season: int
     number: int
     title: str
-    air_date: Optional[str]
-    summary: Optional[str]  # stripped HTML summary
-    image_url: Optional[str]
+    air_date: str | None
+    summary: str | None  # stripped HTML summary
+    image_url: str | None
 
     @property
     def label(self) -> str:
@@ -24,18 +24,20 @@ class Episode:
 @dataclass
 class Show:
     """A TV show from TVMaze."""
+
     id: int
     name: str
     status: str  # "Running", "Ended", etc.
-    premiered: Optional[str]
+    premiered: str | None
     genres: list[str] = field(default_factory=list)
-    summary: Optional[str] = None
-    image_url: Optional[str] = None
+    summary: str | None = None
+    image_url: str | None = None
 
 
 @dataclass
 class Friend:
     """A friend watching a show."""
+
     name: str
     current_season: int = 1
     current_episode: int = 0  # 0 = hasn't started
@@ -49,6 +51,7 @@ class Friend:
 @dataclass
 class WatchGroup:
     """A group watching a specific show together."""
+
     show_id: int
     show_name: str
     friends: list[Friend] = field(default_factory=list)
@@ -75,16 +78,18 @@ class WatchGroup:
 @dataclass
 class TimeSlot:
     """A suggested time slot for a group watch."""
+
     day: str  # e.g. "Monday"
     start_time: time
     end_time: time
     friends_available: list[str]  # which friends can make it
-    episode: Optional[Episode] = None
+    episode: Episode | None = None
 
 
 @dataclass
 class WatchPlan:
     """A complete watch plan for a group."""
+
     show_name: str
     episode: Episode
     participants: list[str]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -39,26 +39,26 @@ class Track(BaseModel):
     id: str
     name: str
     artists: list[Artist] = Field(default_factory=list)
-    album: Optional[Album] = None
+    album: Album | None = None
     duration_ms: int = 0
     popularity: int = 0
     explicit: bool = False
     uri: str = ""
     external_urls: dict[str, str] = Field(default_factory=dict)
-    preview_url: Optional[str] = None
+    preview_url: str | None = None
 
     # Audio features (populated by describe_track)
-    bpm: Optional[float] = None
-    key: Optional[int] = None
-    key_name: Optional[str] = None
-    mode: Optional[int] = None  # 0 = minor, 1 = major
-    energy: Optional[float] = None
-    valence: Optional[float] = None
-    danceability: Optional[float] = None
-    acousticness: Optional[float] = None
-    instrumentalness: Optional[float] = None
-    speechiness: Optional[float] = None
-    loudness: Optional[float] = None
+    bpm: float | None = None
+    key: int | None = None
+    key_name: str | None = None
+    mode: int | None = None  # 0 = minor, 1 = major
+    energy: float | None = None
+    valence: float | None = None
+    danceability: float | None = None
+    acousticness: float | None = None
+    instrumentalness: float | None = None
+    speechiness: float | None = None
+    loudness: float | None = None
 
     @property
     def duration_formatted(self) -> str:
@@ -105,10 +105,10 @@ class RecommendationParams(BaseModel):
     seed_tracks: list[str] = Field(default_factory=list)
     seed_artists: list[str] = Field(default_factory=list)
     seed_genres: list[str] = Field(default_factory=list)
-    target_energy: Optional[float] = None
-    target_valence: Optional[float] = None
-    target_bpm: Optional[float] = None
-    target_danceability: Optional[float] = None
-    target_acousticness: Optional[float] = None
-    target_instrumentalness: Optional[float] = None
+    target_energy: float | None = None
+    target_valence: float | None = None
+    target_bpm: float | None = None
+    target_danceability: float | None = None
+    target_acousticness: float | None = None
+    target_instrumentalness: float | None = None
     limit: int = 20

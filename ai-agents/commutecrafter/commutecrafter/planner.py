@@ -7,16 +7,16 @@ tolerance instead of 20 minutes into a podcast you cannot finish.
 
 from __future__ import annotations
 
-from typing import Iterable, Sequence
+from collections.abc import Iterable, Sequence
 
 from .models import (
-    ContentItem,
-    Plan,
-    ScheduledItem,
     SEGMENT_CORE,
     SEGMENT_ORDER,
     SEGMENT_WARMUP,
     SEGMENT_WINDDOWN,
+    ContentItem,
+    Plan,
+    ScheduledItem,
     Segment,
 )
 from .timing import (
@@ -70,7 +70,9 @@ def _rescale(scheduled: ScheduledItem, seconds: int, wpm: int) -> ScheduledItem:
     """Shrink a scheduled item to ``seconds``, keeping a consistent fraction."""
     full = max(1, _duration(scheduled.item, wpm))
     fraction = max(0.01, min(1.0, seconds / full))
-    new_seconds = estimate_seconds(int(scheduled.item.words * fraction), wpm, ITEM_OVERHEAD_SECONDS)
+    new_seconds = estimate_seconds(
+        int(scheduled.item.words * fraction), wpm, ITEM_OVERHEAD_SECONDS
+    )
     return ScheduledItem(
         item=scheduled.item,
         seconds=min(seconds, new_seconds) if new_seconds else new_seconds,
@@ -125,9 +127,16 @@ def _fill_segment(
     remaining = budget
     slack = max(20, tolerance // 3)
     chosen: list[ScheduledItem] = []
-    pool = [c for c in _candidates(items, segment, wpm, set()) if c[0].title not in used_titles]
+    pool = [
+        c
+        for c in _candidates(items, segment, wpm, set())
+        if c[0].title not in used_titles
+    ]
 
-    while len(chosen) < MAX_ITEMS_PER_SEGMENT[segment] and remaining >= MIN_PADDING_SECONDS:
+    while (
+        len(chosen) < MAX_ITEMS_PER_SEGMENT[segment]
+        and remaining >= MIN_PADDING_SECONDS
+    ):
         viable = [
             (item, dur)
             for item, dur in pool
@@ -146,7 +155,7 @@ def _fill_segment(
                 segment=segment,
                 fraction=1.0,
                 reason=f"{item.source} · {item.words} words",
-            )
+            ),
         )
         used_titles.add(item.title)
         source_counts[item.source] = source_counts.get(item.source, 0) + 1
@@ -175,7 +184,7 @@ def build_plan(
     minutes = clamp_minutes(minutes)
     profile = profile or DEFAULT_PROFILE
     wpm = wpm_for_mode(mode)
-    target = int(round(minutes * 60))
+    target = round(minutes * 60)
     exclude = {u.strip().lower() for u in (exclude_urls or ()) if u}
     warnings = warnings if warnings is not None else []
 
@@ -195,7 +204,13 @@ def build_plan(
     segments: list[Segment] = []
     for name in SEGMENT_ORDER:
         picked = _fill_segment(
-            name, budgets[name], unique, wpm, used_titles, source_counts, tolerance
+            name,
+            budgets[name],
+            unique,
+            wpm,
+            used_titles,
+            source_counts,
+            tolerance,
         )
         segments.append(Segment(name=name, budget_seconds=budgets[name], items=picked))
 
@@ -209,11 +224,17 @@ def build_plan(
             _trim_once(segments, total - (target + tolerance), wpm)
         elif total < target - tolerance:
             if not _pad_once(
-                segments, core_seg, unique, used_titles, source_counts, wpm,
-                target - total, tolerance,
+                segments,
+                core_seg,
+                unique,
+                used_titles,
+                source_counts,
+                wpm,
+                target - total,
+                tolerance,
             ):
                 warnings.append(
-                    f"Only {total}s of fitting content available for a {target}s window."
+                    f"Only {total}s of fitting content available for a {target}s window.",
                 )
                 break
         else:
@@ -250,7 +271,13 @@ def _pad_once(
         # Source diversity is a preference, not a reason to leave the commuter
         # with ten minutes of silence.
         padding = _best_padding(
-            items, used_titles, source_counts, wpm, gap, tolerance, respect_caps=False
+            items,
+            used_titles,
+            source_counts,
+            wpm,
+            gap,
+            tolerance,
+            respect_caps=False,
         )
     if padding is None:
         return False
@@ -265,7 +292,8 @@ def _trim_once(segments: list[Segment], over: int, wpm: int) -> None:
     """Remove ``over`` seconds, trimming the core first and the landing last."""
     order = [SEGMENT_CORE, SEGMENT_WARMUP, SEGMENT_WINDDOWN]
     ordered = sorted(
-        segments, key=lambda seg: order.index(seg.name) if seg.name in order else 99
+        segments,
+        key=lambda seg: order.index(seg.name) if seg.name in order else 99,
     )
     for seg in ordered:
         if over <= 0:

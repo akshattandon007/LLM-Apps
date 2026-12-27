@@ -5,9 +5,7 @@ when calling their provider to ask for a better rate. It leverages
 competitor pricing and the user's loyalty as leverage.
 """
 
-from typing import Optional
-
-from .models import BillDetails, SavingsAnalysis, NegotiationScript
+from .models import BillDetails, NegotiationScript, SavingsAnalysis
 
 
 class NegotiatorAgent:
@@ -16,7 +14,9 @@ class NegotiatorAgent:
     def __init__(self):
         self.name = "Negotiator Agent"
 
-    def draft_script(self, bill: BillDetails, savings: SavingsAnalysis) -> NegotiationScript:
+    def draft_script(
+        self, bill: BillDetails, savings: SavingsAnalysis
+    ) -> NegotiationScript:
         """Create a negotiation script based on bill and savings analysis."""
         best_alt = savings.best_alternative
         competitor_lever = None
@@ -54,31 +54,34 @@ class NegotiatorAgent:
 
         return script
 
-    def _build_opener(self, bill: BillDetails, competitor_lever: Optional[str]) -> str:
+    def _build_opener(self, bill: BillDetails, competitor_lever: str | None) -> str:
         """Draft the opening statement for the call."""
         parts = [
-            f'"Hi, I\'m calling about my {bill.service_type.value} account. '
-            f'I\'ve been a customer for a while and I\'m currently paying '
-            f'${bill.monthly_cost:.2f}/month for {bill.current_plan_name or "my current plan"}."',
+            (
+                f"\"Hi, I'm calling about my {bill.service_type.value} account. "
+                f"I've been a customer for a while and I'm currently paying "
+                f'${bill.monthly_cost:.2f}/month for {bill.current_plan_name or "my current plan"}."'
+            ),
         ]
 
         if competitor_lever:
             parts.append(
-                f'\n\n"I\'ve been looking at other options and {competitor_lever}. '
-                f'Before I decide to switch, I wanted to see if you can offer '
-                f'a better rate or match what they\'re offering."'
+                f"\n\n\"I've been looking at other options and {competitor_lever}. "
+                f"Before I decide to switch, I wanted to see if you can offer "
+                f"a better rate or match what they're offering.\"",
             )
         else:
             parts.append(
-                f'\n\n"I\'m reviewing my monthly expenses and wondering if there '
-                f'are any current promotions or loyalty discounts you can apply '
-                f'to my account to bring the cost down."'
+                "\n\n\"I'm reviewing my monthly expenses and wondering if there "
+                "are any current promotions or loyalty discounts you can apply "
+                'to my account to bring the cost down."',
             )
 
         return " ".join(parts)
 
-    def _build_key_points(self, bill: BillDetails, savings: SavingsAnalysis,
-                          competitor_lever: Optional[str]) -> list[str]:
+    def _build_key_points(
+        self, bill: BillDetails, savings: SavingsAnalysis, competitor_lever: str | None
+    ) -> list[str]:
         """Build talking points for the negotiation."""
         points = [
             f"Your current cost: ${bill.monthly_cost:.2f}/month (${savings.current_annual:.0f}/year)",
@@ -87,25 +90,27 @@ class NegotiatorAgent:
         if savings.max_annual_savings > 0 and competitor_lever:
             points.append(
                 f"Competitor offer: Save ${savings.max_annual_savings:.0f}/year "
-                f"with {savings.best_alternative.provider if savings.best_alternative else 'a competitor'}"
+                f"with {savings.best_alternative.provider if savings.best_alternative else 'a competitor'}",
             )
 
-        points.extend([
-            "Be polite but firm — retention agents are trained to offer discounts to customers who ask",
-            "Ask about: 'loyalty discount', 'retention offer', 'current promotions', 'price match'",
-            "If they say no, ask to speak to the retention/cancellation department",
-            "Mention you're a long-time customer who wants to stay but needs the price to be competitive",
-            "Have the competitor offer ready to reference as leverage",
-        ])
+        points.extend(
+            [
+                "Be polite but firm — retention agents are trained to offer discounts to customers who ask",
+                "Ask about: 'loyalty discount', 'retention offer', 'current promotions', 'price match'",
+                "If they say no, ask to speak to the retention/cancellation department",
+                "Mention you're a long-time customer who wants to stay but needs the price to be competitive",
+                "Have the competitor offer ready to reference as leverage",
+            ]
+        )
 
         if bill.contract_term_months and bill.contract_term_months > 0:
             points.append(
                 f"You're under contract for {bill.contract_term_months} more months — "
-                f"ask about early upgrade or plan change options within your contract"
+                f"ask about early upgrade or plan change options within your contract",
             )
         else:
             points.append(
-                "You're not under contract — this gives you maximum leverage to negotiate or leave"
+                "You're not under contract — this gives you maximum leverage to negotiate or leave",
             )
 
         return points
@@ -129,6 +134,6 @@ class NegotiatorAgent:
         """Draft the closing statement."""
         return (
             '"Thanks for checking on that. I appreciate you working with me '
-            'on the price. If you can send me a confirmation email with the '
-            'new rate and how long it\'s guaranteed for, that would be great."'
+            "on the price. If you can send me a confirmation email with the "
+            "new rate and how long it's guaranteed for, that would be great.\""
         )

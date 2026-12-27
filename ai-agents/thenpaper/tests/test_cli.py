@@ -3,7 +3,6 @@
 import json
 
 import pytest
-
 from thenpaper.cli import _parse_date, main
 
 
@@ -15,6 +14,7 @@ def test_parse_date_basic():
 
 def test_parse_date_today():
     import datetime
+
     today = datetime.date.today()
     month, day, year = _parse_date("today")
     assert (month, day) == (today.month, today.day)

@@ -4,7 +4,6 @@ import pytest
 from document_loader import load_and_chunk_from_text
 from rag_engine import RAGEngine
 
-
 SAMPLE_TEXT = (
     "Recycling Guidelines for Springfield.\n\n"
     "Accepted Materials:\n"

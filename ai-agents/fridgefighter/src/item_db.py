@@ -7,10 +7,8 @@ and identify items expiring within a given horizon.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Optional
 
 from .models import FridgeItem
-
 
 _INVENTORY: dict[str, FridgeItem] = {}
 _client = None
@@ -39,14 +37,14 @@ def add(item: FridgeItem):
     _INVENTORY[item.id] = item
 
 
-def remove(item_id: str) -> Optional[FridgeItem]:
+def remove(item_id: str) -> FridgeItem | None:
     """Remove an item by id. Returns the item if found, or None."""
     if _client is not None:
         return _client(mode="remove", item_id=item_id)
     return _INVENTORY.pop(item_id, None)
 
 
-def get(item_id: str) -> Optional[FridgeItem]:
+def get(item_id: str) -> FridgeItem | None:
     """Look up a single item."""
     if _client is not None:
         return _client(mode="get", item_id=item_id)
@@ -65,10 +63,7 @@ def expire_soon(hours: int = 48) -> list[FridgeItem]:
     if _client is not None:
         return _client(mode="expire_soon", hours=hours)
     cutoff = date.today() + timedelta(hours=hours)
-    return [
-        it for it in _INVENTORY.values()
-        if it.expiry_date <= cutoff
-    ]
+    return [it for it in _INVENTORY.values() if it.expiry_date <= cutoff]
 
 
 def count() -> int:

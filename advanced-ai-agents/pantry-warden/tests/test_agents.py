@@ -1,19 +1,18 @@
 """Tests for PantryWarden multi-agent system."""
 
-import json
 import os
 import tempfile
+
 import pytest
-
-from agents.inventory_agent import InventoryAgent, PantryItem
-from agents.recipe_agent import RecipeAgent, Recipe
-from agents.nutrition_agent import NutritionAgent, DietaryProfile
 from agents.budget_agent import BudgetAgent, WeeklyBudget
-from agents.schedule_agent import ScheduleAgent, TimeSlot
+from agents.inventory_agent import InventoryAgent
+from agents.nutrition_agent import DietaryProfile, NutritionAgent
 from agents.orchestrator import Orchestrator
-
+from agents.recipe_agent import RecipeAgent
+from agents.schedule_agent import ScheduleAgent, TimeSlot
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def temp_data_dir():
@@ -54,6 +53,7 @@ def orchestrator(inventory, recipe_agent):
 
 # ── InventoryAgent Tests ──────────────────────────────────────────────────────
 
+
 class TestInventoryAgent:
     def test_add_and_list(self, temp_data_dir):
         inv = InventoryAgent(data_path=os.path.join(temp_data_dir, "pantry.json"))
@@ -93,7 +93,7 @@ class TestInventoryAgent:
     def test_estimate_meal_coverage(self, inventory):
         # Has 2/4 ingredients = 0.5
         coverage = inventory.estimate_meal_coverage(
-            ["pasta", "tomato sauce", "parmesan", "basil"]
+            ["pasta", "tomato sauce", "parmesan", "basil"],
         )
         assert coverage == 0.5
 
@@ -107,10 +107,11 @@ class TestInventoryAgent:
 
 # ── RecipeAgent Tests ─────────────────────────────────────────────────────────
 
+
 class TestRecipeAgent:
     def test_find_by_ingredients(self, recipe_agent):
         results = recipe_agent.find_by_ingredients(
-            ["pasta", "tomato sauce", "ground beef", "onion", "garlic"]
+            ["pasta", "tomato sauce", "ground beef", "onion", "garlic"],
         )
         assert len(results) > 0
         # Spaghetti Bolognese should match
@@ -120,8 +121,9 @@ class TestRecipeAgent:
     def test_filter_by_diet(self, recipe_agent):
         nut_agent = NutritionAgent(DietaryProfile(restrictions=["vegan"]))
         results = recipe_agent.find_by_ingredients(["lentils", "carrots", "celery"])
-        filtered = recipe_agent.filter_by_diet(results, nut_agent,
-                                                restrictions=["vegan"])
+        filtered = recipe_agent.filter_by_diet(
+            results, nut_agent, restrictions=["vegan"]
+        )
         names = [r.name for r in filtered]
         assert "Lentil Soup" in names  # vegan tagged
 
@@ -140,12 +142,14 @@ class TestRecipeAgent:
     def test_get_missing_ingredients(self, recipe_agent):
         recipe = recipe_agent.recipes[0]  # Spaghetti Bolognese
         missing = recipe_agent.get_missing_ingredients(
-            recipe, ["pasta", "tomato sauce"]
+            recipe,
+            ["pasta", "tomato sauce"],
         )
         assert "ground beef" in missing or "onion" in missing or "garlic" in missing
 
 
 # ── NutritionAgent Tests ──────────────────────────────────────────────────────
+
 
 class TestNutritionAgent:
     def test_check_compatibility_passes(self):
@@ -176,6 +180,7 @@ class TestNutritionAgent:
 
 # ── BudgetAgent Tests ─────────────────────────────────────────────────────────
 
+
 class TestBudgetAgent:
     def test_within_budget(self):
         agent = BudgetAgent(WeeklyBudget(max_per_meal=7.0))
@@ -202,6 +207,7 @@ class TestBudgetAgent:
 
 # ── ScheduleAgent Tests ───────────────────────────────────────────────────────
 
+
 class TestScheduleAgent:
     def test_generate_default_slots(self):
         agent = ScheduleAgent()
@@ -219,16 +225,36 @@ class TestScheduleAgent:
         agent = ScheduleAgent()
         agent.generate_week_slots(dinners_per_week=5)
         recipes = [
-            {"id": "chicken_stir_fry", "name": "Chicken Stir Fry",
-             "cook_time_min": 20, "meal_type": "dinner"},
-            {"id": "spaghetti_bolognese", "name": "Spaghetti Bolognese",
-             "cook_time_min": 35, "meal_type": "dinner"},
-            {"id": "black_bean_tacos", "name": "Black Bean Tacos",
-             "cook_time_min": 15, "meal_type": "dinner"},
-            {"id": "grilled_salmon", "name": "Grilled Salmon",
-             "cook_time_min": 20, "meal_type": "dinner"},
-            {"id": "lentil_soup", "name": "Lentil Soup",
-             "cook_time_min": 35, "meal_type": "dinner"},
+            {
+                "id": "chicken_stir_fry",
+                "name": "Chicken Stir Fry",
+                "cook_time_min": 20,
+                "meal_type": "dinner",
+            },
+            {
+                "id": "spaghetti_bolognese",
+                "name": "Spaghetti Bolognese",
+                "cook_time_min": 35,
+                "meal_type": "dinner",
+            },
+            {
+                "id": "black_bean_tacos",
+                "name": "Black Bean Tacos",
+                "cook_time_min": 15,
+                "meal_type": "dinner",
+            },
+            {
+                "id": "grilled_salmon",
+                "name": "Grilled Salmon",
+                "cook_time_min": 20,
+                "meal_type": "dinner",
+            },
+            {
+                "id": "lentil_soup",
+                "name": "Lentil Soup",
+                "cook_time_min": 35,
+                "meal_type": "dinner",
+            },
         ]
         plan = agent.plan_week(recipes)
         # At least some meals assigned
@@ -239,10 +265,18 @@ class TestScheduleAgent:
         agent = ScheduleAgent()
         agent.generate_week_slots(dinners_per_week=5)
         recipes = [
-            {"id": "same_meal", "name": "Same Meal",
-             "cook_time_min": 20, "meal_type": "dinner"},
-            {"id": "other_meal", "name": "Other Meal",
-             "cook_time_min": 25, "meal_type": "dinner"},
+            {
+                "id": "same_meal",
+                "name": "Same Meal",
+                "cook_time_min": 20,
+                "meal_type": "dinner",
+            },
+            {
+                "id": "other_meal",
+                "name": "Other Meal",
+                "cook_time_min": 25,
+                "meal_type": "dinner",
+            },
         ]
         plan = agent.plan_week(recipes)
         # Should have variety (same meal ID won't appear in adjacent slots)
@@ -252,11 +286,13 @@ class TestScheduleAgent:
                 all_meal_ids.append(m.get("id"))
         # Check no adjacent duplicates
         for i in range(len(all_meal_ids) - 1):
-            assert all_meal_ids[i] != all_meal_ids[i + 1], \
-                f"Adjacent duplicate: {all_meal_ids[i]} at positions {i},{i+1}"
+            assert all_meal_ids[i] != all_meal_ids[i + 1], (
+                f"Adjacent duplicate: {all_meal_ids[i]} at positions {i},{i + 1}"
+            )
 
 
 # ── Orchestrator Integration Tests ────────────────────────────────────────────
+
 
 class TestOrchestrator:
     def test_weekly_plan_produces_output(self, orchestrator):
@@ -283,7 +319,7 @@ class TestOrchestrator:
 
     def test_recommend_for_ingredients(self, orchestrator):
         recs = orchestrator.recommend_for_ingredients(
-            ["pasta", "tomato sauce", "ground beef"]
+            ["pasta", "tomato sauce", "ground beef"],
         )
         assert len(recs) > 0
         names = [r["name"] for r in recs]

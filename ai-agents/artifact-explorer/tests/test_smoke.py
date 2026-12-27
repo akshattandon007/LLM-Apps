@@ -4,11 +4,10 @@ These tests validate the core pipeline end-to-end using fake/mock data,
 without any external API calls.
 """
 
-import pytest
-from src.models import Artifact, IdentificationResult
-from src.identifier import identify_from_text, ARTIFACT_LIBRARY
-from src.historian import generate_story
 from src.gallery import format_card, print_card
+from src.historian import generate_story
+from src.identifier import ARTIFACT_LIBRARY, identify_from_text
+from src.models import Artifact, IdentificationResult
 
 
 class TestIdentifier:

@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class SourceType(str, Enum):
+class SourceType(StrEnum):
     WEB = "web"
     ARXIV = "arxiv"
     HN = "hackernews"
@@ -24,7 +23,7 @@ class SearchResult(BaseModel):
     snippet: str
     source: SourceType
     source_name: str = Field(default="", description="Display name of the source")
-    published: Optional[str] = None
+    published: str | None = None
     relevance_score: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
@@ -82,5 +81,5 @@ class ResearchReport(BaseModel):
     sections: list[ReportSection] = []
     cross_reference: CrossReferenceResult = Field(default_factory=CrossReferenceResult)
     sources_count: int = 0
-    generated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    generated_at: str = Field(default_factory=lambda: datetime.now(tz=UTC).isoformat())
     citations: list[str] = []

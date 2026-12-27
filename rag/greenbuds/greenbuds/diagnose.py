@@ -4,8 +4,6 @@ Uses the retrieved chunks to synthesize a diagnosis and treatment plan.
 Supports both a template-based response generator and an optional LLM mode.
 """
 
-from typing import List, Optional, Tuple
-
 from greenbuds.data import KnowledgeBase, chunk_knowledge_base
 from greenbuds.embed import PlantEmbedder
 
@@ -13,7 +11,7 @@ from greenbuds.embed import PlantEmbedder
 class DiagnosisEngine:
     """RAG engine that retrieves plant care info and generates diagnoses."""
 
-    def __init__(self, kb: Optional[KnowledgeBase] = None):
+    def __init__(self, kb: KnowledgeBase | None = None):
         self.kb = kb
         self.embedder = PlantEmbedder()
         self._ready = False
@@ -42,10 +40,11 @@ class DiagnosisEngine:
                 - diagnosis: generated diagnosis text
                 - treatment: treatment recommendations
                 - prevention: prevention tips
+
         """
         if not self._ready or self.kb is None:
             raise RuntimeError(
-                "Diagnosis engine not loaded. Call load(kb) first."
+                "Diagnosis engine not loaded. Call load(kb) first.",
             )
 
         # Retrieve relevant chunks
@@ -78,16 +77,20 @@ class DiagnosisEngine:
         }
 
     def _generate_response(
-        self, query: str, chunks: List[dict]
-    ) -> Tuple[str, str, str]:
+        self,
+        query: str,
+        chunks: list[dict],
+    ) -> tuple[str, str, str]:
         """Generate a structured diagnosis from retrieved chunks.
 
         Uses template-based synthesis since it runs fully offline.
         """
         # Separate chunks by type
-        plant_chunks = [c for c in chunks if c["metadata"].get("type") == "plant_overview"]
+        plant_chunks = [
+            c for c in chunks if c["metadata"].get("type") == "plant_overview"
+        ]
         issue_chunks = [c for c in chunks if c["metadata"].get("type") == "issue"]
-        tip_chunks = [c for c in chunks if c["metadata"].get("type") == "general_tip"]
+        [c for c in chunks if c["metadata"].get("type") == "general_tip"]
 
         # Build diagnosis from matched issues
         if issue_chunks:
@@ -97,8 +100,10 @@ class DiagnosisEngine:
             symptom = meta.get("symptom", "unknown issue")
 
             diagnosis_parts = [
-                f"Based on your description, this looks like **{symptom}** "
-                f"affecting your **{meta.get('common_name', meta.get('plant_name', 'plant'))}**.",
+                (
+                    f"Based on your description, this looks like **{symptom}** "
+                    f"affecting your **{meta.get('common_name', meta.get('plant_name', 'plant'))}**."
+                ),
                 "",
                 "**Possible causes:**",
             ]
@@ -140,13 +145,15 @@ class DiagnosisEngine:
 
         # No match at all
         return (
-            "I couldn't find a specific match in our plant database. "
-            "Try describing the plant type and the symptoms in more detail.",
+            (
+                "I couldn't find a specific match in our plant database. "
+                "Try describing the plant type and the symptoms in more detail."
+            ),
             "",
             "",
         )
 
-    def list_plants(self) -> List[dict]:
+    def list_plants(self) -> list[dict]:
         """List all plants in the knowledge base."""
         if self.kb is None:
             return []

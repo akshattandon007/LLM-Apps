@@ -46,7 +46,8 @@ def get_client() -> OpenMeteoClient:
 
 
 def _resolve_or_error(
-    client: OpenMeteoClient, place: str
+    client: OpenMeteoClient,
+    place: str,
 ) -> tuple[tuple[float, float, str] | None, str | None]:
     """Resolve a place, or return a friendly markdown error string.
 
@@ -58,11 +59,13 @@ def _resolve_or_error(
     except GeoLookupError:
         return (
             None,
-            f"😕 **Could not find '{place}'** — try a city name like "
-            "'Brooklyn', 'City, State', or 'lat,lon' "
-            "(e.g. '40.71,-74.01').",
+            (
+                f"😕 **Could not find '{place}'** — try a city name like "
+                "'Brooklyn', 'City, State', or 'lat,lon' "
+                "(e.g. '40.71,-74.01')."
+            ),
         )
-    except Exception as exc:  # noqa: BLE001 - friendly string, not a raise
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - friendly string, not a raise  # noqa: BLE001
         return (
             None,
             f"⚠️ Could not fetch location data for '{place}': {exc}",
@@ -71,11 +74,12 @@ def _resolve_or_error(
 
 # -- Tool 1: current air quality ------------------------------------------
 
+
 @mcp.tool(
     description=(
         "Current US AQI, European AQI, top pollutant, EPA category and "
         "plain-language advice for a place (city name or 'lat,lon')."
-    )
+    ),
 )
 async def get_air_quality(place: str) -> str:
     client = get_client()
@@ -85,7 +89,7 @@ async def get_air_quality(place: str) -> str:
     lat, lon, label = where
     try:
         data = client.air_quality(lat, lon, days=1)
-    except Exception as exc:  # noqa: BLE001 - friendly string, not a raise
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - friendly string, not a raise  # noqa: BLE001
         return f"⚠️ Could not fetch air quality data for {label}: {exc}"
     return format_air_quality(data, label)
 
@@ -101,11 +105,7 @@ def format_air_quality(data: dict, label: str) -> str:
         )
     aqi = us if us is not None else eu
     band = aqi_band(aqi)
-    source = (
-        "US AQI"
-        if us is not None
-        else "European AQI (US AQI not reported)"
-    )
+    source = "US AQI" if us is not None else "European AQI (US AQI not reported)"
     lines = [
         f"## 🌬️ Air quality in {label}",
         "",
@@ -118,7 +118,7 @@ def format_air_quality(data: dict, label: str) -> str:
         key, value = tp
         lines.append(
             f"**Top pollutant:** {POLLUTANT_DISPLAY.get(key, key)} "
-            f"({value:g} {POLLUTANT_UNITS.get(key, '')})"
+            f"({value:g} {POLLUTANT_UNITS.get(key, '')})",
         )
     lines.append(f"**Advice:** {band.advice}")
     return "\n".join(lines)
@@ -126,11 +126,12 @@ def format_air_quality(data: dict, label: str) -> str:
 
 # -- Tool 2: air forecast -------------------------------------------------
 
+
 @mcp.tool(
     description=(
         "Daily max AQI trend for `days` (clamped 1-7) from hourly data, "
         "the worst hour today, and plain advice."
-    )
+    ),
 )
 async def get_air_forecast(place: str, days: int = 3) -> str:
     days = min(max(int(days), 1), MAX_FORECAST_DAYS)
@@ -141,7 +142,7 @@ async def get_air_forecast(place: str, days: int = 3) -> str:
     lat, lon, label = where
     try:
         data = client.air_quality(lat, lon, days=days)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"⚠️ Could not fetch air quality forecast for {label}: {exc}"
     return format_air_forecast(data, label, days)
 
@@ -165,9 +166,11 @@ def format_air_forecast(data: dict, label: str, days: int) -> str:
         lines.extend(
             [
                 "",
-                f"**Worst hour today ({today}):** {hh} — AQI {value} "
-                f"({band.category} {band.emoji})",
-            ]
+                (
+                    f"**Worst hour today ({today}):** {hh} — AQI {value} "
+                    f"({band.category} {band.emoji})"
+                ),
+            ],
         )
     lines.extend(["", f"**Advice:** {overall_band.advice}"])
     return "\n".join(lines)
@@ -175,12 +178,13 @@ def format_air_forecast(data: dict, label: str, days: int) -> str:
 
 # -- Tool 3: pollen forecast ----------------------------------------------
 
+
 @mcp.tool(
     description=(
         "Per pollen type (alder, birch, grass, mugwort, olive, ragweed): "
         "peak level in P/m³, low/medium/high label and one-line guidance. "
         "Regions/seasons without pollen data report 'no data'."
-    )
+    ),
 )
 async def get_pollen_forecast(place: str, days: int = 1) -> str:
     days = min(max(int(days), 1), MAX_FORECAST_DAYS)
@@ -191,7 +195,7 @@ async def get_pollen_forecast(place: str, days: int = 1) -> str:
     lat, lon, label = where
     try:
         data = client.air_quality(lat, lon, days=days)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"⚠️ Could not fetch pollen forecast for {label}: {exc}"
     return format_pollen_forecast(data, label, days)
 
@@ -201,8 +205,7 @@ def format_pollen_forecast(data: dict, label: str, days: int) -> str:
     head = f"## 🌼 Pollen forecast for {label} ({days}-day peak)"
     if not peaks:
         return (
-            head
-            + "\n\nNo pollen data is available for this region/season. "
+            head + "\n\nNo pollen data is available for this region/season. "
             "Open-Meteo pollen coverage is mostly Europe; values are NULL "
             "elsewhere and outside pollen season."
         )
@@ -218,23 +221,24 @@ def format_pollen_forecast(data: dict, label: str, days: int) -> str:
             bucket = pollen_bucket(peak)
             lines.append(
                 f"| {display} | {peak:g} | {bucket} "
-                f"{POLLEN_EMOJI[bucket]} | {POLLEN_GUIDANCE[bucket]} |"
+                f"{POLLEN_EMOJI[bucket]} | {POLLEN_GUIDANCE[bucket]} |",
             )
         else:
             lines.append(
                 f"| {display} | — | no data 🚫 | "
-                "No pollen data for this region/season. |"
+                "No pollen data for this region/season. |",
             )
     return "\n".join(lines)
 
 
 # -- Tool 4: wildfire smoke alert -----------------------------------------
 
+
 @mcp.tool(
     description=(
         "Check today's US AQI and PM2.5 for elevated pollution that may "
         "include wildfire smoke (honest, non-diagnostic wording)."
-    )
+    ),
 )
 async def get_wildfire_smoke_alert(place: str) -> str:
     client = get_client()
@@ -244,7 +248,7 @@ async def get_wildfire_smoke_alert(place: str) -> str:
     lat, lon, label = where
     try:
         data = client.air_quality(lat, lon, days=1)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"⚠️ Could not fetch air quality data for {label}: {exc}"
     return format_wildfire_alert(data, label)
 
@@ -263,16 +267,19 @@ def format_wildfire_alert(data: dict, label: str) -> str:
     lines.append(" · ".join(parts) if parts else "No current air quality data.")
     elevated = (us is not None and us >= 151) or (pm is not None and pm >= 55.4)
     if elevated:
-        lines.append("")
-        lines.append(
-            "⚠️ **Elevated pollution detected that may include wildfire "
-            "smoke.** High AQI and PM2.5 can also come from other sources — "
-            "check local alerts, reduce outdoor exertion, and keep windows "
-            "closed."
+        lines.extend(
+            (
+                "",
+                (
+                    "⚠️ **Elevated pollution detected that may include wildfire "
+                    "smoke.** High AQI and PM2.5 can also come from other sources — "
+                    "check local alerts, reduce outdoor exertion, and keep windows "
+                    "closed."
+                ),
+            )
         )
     else:
-        lines.append("")
-        lines.append(
-            "✅ **Air looks clear** — no elevated smoke signals right now."
+        lines.extend(
+            ("", "✅ **Air looks clear** — no elevated smoke signals right now.")
         )
     return "\n".join(lines)

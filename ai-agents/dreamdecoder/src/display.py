@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import shutil
-from typing import Optional
 
 from .models import DreamEntry, DreamStats
 
@@ -55,11 +54,17 @@ def print_entry_list(entries: list[DreamEntry]) -> None:
     if not entries:
         print("\n  📭  No dream entries yet. Start one with: python main.py log\n")
         return
-    print(f"\n  📖  Dream Journal — {len(entries)} entr{'y' if len(entries) == 1 else 'ies'}")
+    print(
+        f"\n  📖  Dream Journal — {len(entries)} entr{'y' if len(entries) == 1 else 'ies'}"
+    )
     print(_rule("·"))
     for i, entry in enumerate(entries, 1):
         date_str = entry.date[:10]
-        preview = entry.dream_text[:60] + "..." if len(entry.dream_text) > 60 else entry.dream_text
+        preview = (
+            entry.dream_text[:60] + "..."
+            if len(entry.dream_text) > 60
+            else entry.dream_text
+        )
         symbols = ""
         if entry.interpretation and entry.interpretation.symbols:
             symbols = f"  [{', '.join(entry.interpretation.symbols[:3])}]"
@@ -78,15 +83,15 @@ def print_stats(stats: DreamStats) -> None:
     if stats.last_date:
         print(f"  📅  Latest entry:  {stats.last_date[:10]}")
     if stats.top_symbols:
-        print(f"\n  🔍  Top Symbols:")
+        print("\n  🔍  Top Symbols:")
         for sym, count in stats.top_symbols:
             print(f"       {sym:20s}  {count:3d}x")
     if stats.top_themes:
-        print(f"\n  📌  Top Themes:")
+        print("\n  📌  Top Themes:")
         for theme, count in stats.top_themes:
             print(f"       {theme:20s}  {count:3d}x")
     if stats.mood_distribution:
-        print(f"\n  🌗  Mood Distribution:")
+        print("\n  🌗  Mood Distribution:")
         total = sum(stats.mood_distribution.values())
         bar_max = 20
         for mood, count in stats.mood_distribution.items():

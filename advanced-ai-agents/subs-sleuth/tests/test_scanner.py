@@ -1,10 +1,6 @@
 """Tests for the Scanner Agent."""
 
-import json
-from unittest.mock import patch
-
-from subs_sleuth.scanner_agent import scan_demo, _heuristic_extract
-from subs_sleuth.models import Subscription
+from subs_sleuth.scanner_agent import _heuristic_extract, scan_demo
 
 
 class TestScannerAgent:
@@ -29,30 +25,36 @@ class TestScannerAgent:
             assert sub.amount > 0
 
     def test_heuristic_extract_netflix(self):
-        result = _heuristic_extract({
-            "subject": "Your Netflix receipt for this month",
-            "sender": "info@netflix.com",
-            "body_snippet": "Thank you for your payment",
-        })
+        result = _heuristic_extract(
+            {
+                "subject": "Your Netflix receipt for this month",
+                "sender": "info@netflix.com",
+                "body_snippet": "Thank you for your payment",
+            }
+        )
         assert result is not None
         assert result.merchant == "Netflix"
         assert result.billing_url == "https://www.netflix.com/account"
 
     def test_heuristic_extract_spotify(self):
-        result = _heuristic_extract({
-            "subject": "Your Spotify Premium payment was received",
-            "sender": "no-reply@spotify.com",
-            "body_snippet": "Premium subscription renewed",
-        })
+        result = _heuristic_extract(
+            {
+                "subject": "Your Spotify Premium payment was received",
+                "sender": "no-reply@spotify.com",
+                "body_snippet": "Premium subscription renewed",
+            }
+        )
         assert result is not None
         assert result.merchant == "Spotify Premium"
 
     def test_heuristic_extract_unknown(self):
-        result = _heuristic_extract({
-            "subject": "Your order from Amazon was shipped",
-            "sender": "orders@amazon.com",
-            "body_snippet": "Your package is on its way",
-        })
+        result = _heuristic_extract(
+            {
+                "subject": "Your order from Amazon was shipped",
+                "sender": "orders@amazon.com",
+                "body_snippet": "Your package is on its way",
+            }
+        )
         # This is an order, not a subscription — no match expected
         assert result is None
 
@@ -61,10 +63,12 @@ class TestScannerAgent:
         assert result is None
 
     def test_heuristic_extract_generic_receipt(self):
-        result = _heuristic_extract({
-            "subject": "Your Monthly Payment Receipt — CloudSync Pro",
-            "sender": "billing@cloudsync.com",
-            "body_snippet": "Thank you for your payment",
-        })
+        result = _heuristic_extract(
+            {
+                "subject": "Your Monthly Payment Receipt — CloudSync Pro",
+                "sender": "billing@cloudsync.com",
+                "body_snippet": "Thank you for your payment",
+            }
+        )
         assert result is not None
         assert result.merchant == "CloudSync Pro"

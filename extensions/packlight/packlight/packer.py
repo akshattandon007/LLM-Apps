@@ -3,6 +3,7 @@
 Uses a YAML rules file (default: bundled rules.yaml) with threshold-based rules.
 Each rule defines conditions under which an item is recommended.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,6 +21,7 @@ DEFAULT_RULES_PATH = Path(__file__).parent.parent / "rules.yaml"
 @dataclass
 class PackItem:
     """A single packing recommendation."""
+
     category: str
     item: str
     reason: str
@@ -41,9 +43,9 @@ class PackingEngine:
             path = Path(__file__).parent.parent / "rules.yaml"
         if not path.exists():
             raise FileNotFoundError(
-                f"Rules file not found at {self._rules_path} or {path}"
+                f"Rules file not found at {self._rules_path} or {path}",
             )
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
         self._rules = data.get("rules", [])
         self._categories = data.get("categories", [])
@@ -64,11 +66,13 @@ class PackingEngine:
         for rule in self._rules:
             match = self._evaluate_rule(rule, agg)
             if match:
-                selected.append(PackItem(
-                    category=rule.get("category", "General"),
-                    item=rule["item"],
-                    reason=rule.get("reason", ""),
-                ))
+                selected.append(
+                    PackItem(
+                        category=rule.get("category", "General"),
+                        item=rule["item"],
+                        reason=rule.get("reason", ""),
+                    )
+                )
 
         return selected
 
@@ -86,17 +90,16 @@ class PackingEngine:
             "avg_wind": sum(d.wind_speed_max_kmh for d in days) / len(days),
             "max_uv": max(d.uv_index_max for d in days),
             "min_daylight": min(d.daylight_hours for d in days),
-            "snow_any": any(
-                d.weather_code in {71, 73, 75, 77, 85, 86}
-                for d in days
-            ),
+            "snow_any": any(d.weather_code in {71, 73, 75, 77, 85, 86} for d in days),
             "thunder_any": any(d.weather_code in {95, 96, 99} for d in days),
             "fog_any": any(d.weather_code in {45, 48} for d in days),
             "trip_days": len(days),
         }
 
     def _evaluate_rule(
-        self, rule: dict[str, Any], agg: dict[str, Any]
+        self,
+        rule: dict[str, Any],
+        agg: dict[str, Any],
     ) -> bool:
         """Evaluate a single rule's conditions against aggregated weather."""
         conditions = rule.get("conditions", {})
@@ -115,19 +118,18 @@ class PackingEngine:
                 op = ">="
                 value = threshold
 
-            if op == ">=" and not (actual >= value):
+            if (op == ">=" and not (actual >= value)) or (
+                op == ">" and not (actual > value)
+            ):
                 return False
-            elif op == ">" and not (actual > value):
+            if (
+                (op == "<=" and not (actual <= value))
+                or (op == "<" and not (actual < value))
+                or (op == "==" and actual != value)
+                or (op == "!=" and actual == value)
+            ):
                 return False
-            elif op == "<=" and not (actual <= value):
-                return False
-            elif op == "<" and not (actual < value):
-                return False
-            elif op == "==" and not (actual == value):
-                return False
-            elif op == "!=" and not (actual != value):
-                return False
-            elif op == "any":
+            if op == "any":  # noqa: SIM102
                 # 'any' expects a list of possible values, actual is bool
                 if not actual:
                     return False

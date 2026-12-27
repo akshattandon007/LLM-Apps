@@ -1,15 +1,15 @@
 """Data models for DebtSlayer."""
 
 from __future__ import annotations
-import json
-from dataclasses import dataclass, field, asdict
-from typing import Optional
-from datetime import datetime, date, timezone
+
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, date, datetime
 
 
 @dataclass
 class Debt:
     """A single debt account."""
+
     label: str
     balance: float
     apr: float  # annual percentage rate (e.g. 22.99 for 22.99%)
@@ -33,20 +33,21 @@ class Debt:
         return asdict(self)
 
     @classmethod
-    def from_json(cls, d: dict) -> "Debt":
+    def from_json(cls, d: dict) -> Debt:
         return cls(**d)
 
 
 @dataclass
 class PayoffPlan:
     """A complete payoff plan with timeline."""
+
     debts: list[Debt]
     monthly_surplus: float  # extra money available beyond minimums
     method: str  # "avalanche" or "snowball"
     months_to_payoff: int
     total_interest: float
     payment_schedule: list[dict] = field(default_factory=list)
-    generated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    generated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def to_json(self) -> dict:
         return {
@@ -62,6 +63,7 @@ class PayoffPlan:
 @dataclass
 class SpendingProfile:
     """User's monthly income and expenses."""
+
     income: float
     expenses: float
 
@@ -77,12 +79,13 @@ class SpendingProfile:
 @dataclass
 class CreditorLetter:
     """A drafted creditor negotiation letter."""
+
     creditor_name: str
     balance: float
     apr: float
     hardship_reason: str
     body: str
-    generated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    generated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def to_text(self) -> str:
         today = date.today().strftime("%B %d, %Y")

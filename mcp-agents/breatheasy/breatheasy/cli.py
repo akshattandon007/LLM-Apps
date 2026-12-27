@@ -65,18 +65,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_now.add_argument("place", help="City name or 'lat,lon'")
 
     p_forecast = sub.add_parser(
-        "forecast", help="Daily max AQI trend for a place"
+        "forecast",
+        help="Daily max AQI trend for a place",
     )
     p_forecast.add_argument("place", help="City name or 'lat,lon'")
     p_forecast.add_argument(
-        "--days", type=int, default=3,
+        "--days",
+        type=int,
+        default=3,
         help="Forecast days, clamped to 1-7 (default: 3)",
     )
 
     p_pollen = sub.add_parser("pollen", help="Per-type pollen peaks for a place")
     p_pollen.add_argument("place", help="City name or 'lat,lon'")
     p_pollen.add_argument(
-        "--days", type=int, default=1,
+        "--days",
+        type=int,
+        default=1,
         help="Days to summarize, clamped to 1-7 (default: 1)",
     )
 
@@ -114,7 +119,7 @@ def cmd_now(args, client: OpenMeteoClient) -> int:
             file=sys.stderr,
         )
         return 1
-    except Exception as exc:  # noqa: BLE001 - user-facing error, exit 1
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - user-facing error, exit 1  # noqa: BLE001
         print(f"Could not fetch air quality data: {exc}", file=sys.stderr)
         return 1
 
@@ -136,7 +141,7 @@ def cmd_now(args, client: OpenMeteoClient) -> int:
         key, value = tp
         print(
             f"Top pollutant: {POLLUTANT_DISPLAY.get(key, key)} "
-            f"({value:g} {POLLUTANT_UNITS.get(key, '')})"
+            f"({value:g} {POLLUTANT_UNITS.get(key, '')})",
         )
     print(f"Advice: {band.advice}")
     return 0
@@ -153,7 +158,7 @@ def cmd_forecast(args, client: OpenMeteoClient) -> int:
             file=sys.stderr,
         )
         return 1
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"Could not fetch air quality forecast: {exc}", file=sys.stderr)
         return 1
 
@@ -176,7 +181,7 @@ def cmd_forecast(args, client: OpenMeteoClient) -> int:
         print()
         print(
             f"Worst hour today ({today}): {hh} — AQI {value} "
-            f"({band.category} {band.emoji})"
+            f"({band.category} {band.emoji})",
         )
     overall = aqi_band(max(value for _, value in daily[:days]))
     print()
@@ -195,7 +200,7 @@ def cmd_pollen(args, client: OpenMeteoClient) -> int:
             file=sys.stderr,
         )
         return 1
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"Could not fetch pollen forecast: {exc}", file=sys.stderr)
         return 1
 
@@ -204,7 +209,7 @@ def cmd_pollen(args, client: OpenMeteoClient) -> int:
     if not peaks:
         print(
             "No pollen data for this region/season "
-            "(Open-Meteo pollen coverage is mostly Europe)."
+            "(Open-Meteo pollen coverage is mostly Europe).",
         )
         return 0
     for key, display in POLLEN_TYPES:
@@ -213,12 +218,12 @@ def cmd_pollen(args, client: OpenMeteoClient) -> int:
             bucket = pollen_bucket(peak)
             print(
                 f"  {display:<8} {peak:>6g} P/m³  {bucket:<6} "
-                f"{POLLEN_EMOJI[bucket]}  {POLLEN_GUIDANCE[bucket]}"
+                f"{POLLEN_EMOJI[bucket]}  {POLLEN_GUIDANCE[bucket]}",
             )
         else:
             print(
                 f"  {display:<8} {'—':>6} P/m³  no data  🚫  "
-                "No pollen data for this region/season."
+                "No pollen data for this region/season.",
             )
     return 0
 

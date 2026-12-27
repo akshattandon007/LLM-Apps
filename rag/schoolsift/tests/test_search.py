@@ -1,4 +1,5 @@
 """Retrieval tests: the right chunks must win for plain-language questions."""
+
 from pathlib import Path
 
 from schoolsift.index import build

@@ -6,18 +6,18 @@ Implements principles from:
 - The Power of Habit (Charles Duhigg) — cue → routine → reward loop
 """
 
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
 
 @dataclass
 class HabitStack:
     """A habit stacked onto an existing cue."""
-    cue: str                    # Existing habit/event to piggyback on
-    new_habit: str              # New habit to attach
-    min_viable_version: str     # The 2-minute version
+
+    cue: str  # Existing habit/event to piggyback on
+    new_habit: str  # New habit to attach
+    min_viable_version: str  # The 2-minute version
     duration_minutes: int
-    celebration: str            # What to do after (tiny celebration)
+    celebration: str  # What to do after (tiny celebration)
     category: str = "general"
 
 
@@ -136,10 +136,10 @@ def find_stacks_for_goal(goal_category: str) -> list[HabitStack]:
     return stacks
 
 
-def suggest_cue(user_routines: list[str]) -> Optional[str]:
+def suggest_cue(user_routines: list[str]) -> str | None:
     """Suggest a good cue based on the user's existing routines."""
     # Simple heuristic: recommend un-used common cues
-    existing_set = set(r.lower() for r in user_routines)
+    existing_set = {r.lower() for r in user_routines}
     for cue in COMMON_CUES:
         if cue not in existing_set:
             return cue

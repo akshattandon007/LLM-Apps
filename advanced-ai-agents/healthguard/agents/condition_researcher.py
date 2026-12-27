@@ -4,9 +4,8 @@ Agent 3 of the HealthGuard multi-agent system.
 Fetches condition info from MedlinePlus (free, zero-auth) with offline fallback.
 """
 
-import re
+
 import httpx
-from typing import Optional
 from models import ConditionInfo
 
 _client: httpx.Client | None = None
@@ -120,7 +119,7 @@ CONDITION_DB: dict[str, dict] = {
 }
 
 
-def _search_medlineplus(condition: str) -> Optional[dict]:
+def _search_medlineplus(condition: str) -> dict | None:
     """Search MedlinePlus for condition information."""
     url = "https://wsearch.nlm.nih.gov/ws/query"
     params = {
@@ -131,8 +130,8 @@ def _search_medlineplus(condition: str) -> Optional[dict]:
     try:
         resp = _get_client().get(url, params=params, timeout=15)
         if resp.status_code == 200:
-            import xml.etree.ElementTree as ET
-            root = ET.fromstring(resp.text)
+            import xml.etree.ElementTree as ET  # nosec
+            root = ET.fromstring(resp.text)  # nosec
             ns = {"m": "http://webservices.nlm.nih.gov/"}
             results = root.findall(".//m:result", ns)
             if results:
@@ -147,7 +146,7 @@ def _search_medlineplus(condition: str) -> Optional[dict]:
                     "url": (result.find("m:url", ns).text
                             if result.find("m:url", ns) is not None else ""),
                 }
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return None
 

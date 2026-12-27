@@ -230,12 +230,13 @@ Add this at the end of `run_meme_agent()` in `meme_agent.py`:
 
 ```python
 import subprocess, sys, os
+
 if sys.platform == "darwin":
     subprocess.run(["open", str(output_path)])
 elif sys.platform == "linux":
     subprocess.run(["xdg-open", str(output_path)])
 else:
-    os.startfile(output_path)   # Windows
+    os.startfile(output_path)  # Windows
 ```
 
 ---

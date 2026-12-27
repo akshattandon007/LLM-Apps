@@ -1,24 +1,22 @@
 """Tests for GardenGuide RAG engine — without hitting real APIs."""
 
-import json
 import os
-import tempfile
-import unittest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
-
-import numpy as np
 
 # Add src to path
 import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from src.doc_loader import (
-    load_document,
     chunk_text,
+    load_document,
     load_text,
-    SUPPORTED_EXTENSIONS,
 )
 
 
@@ -81,7 +79,7 @@ class TestDocLoader(unittest.TestCase):
 
     def test_load_nonexistent_file(self):
         with self.assertRaises(FileNotFoundError):
-            load_document("/tmp/nonexistent_file_xyz.txt")
+            load_document("/tmp/nonexistent_file_xyz.txt")  # nosec
 
     def test_load_unsupported_format(self):
         path = self._write("test.csv", "a,b,c\n1,2,3")
@@ -141,7 +139,9 @@ class TestVectorStore(unittest.TestCase):
         store = self._make_store()
         emb = np.array([[1.0, 0.0], [0.0, 1.0]])
         store.add_chunks(
-            ["Chunk A.", "Chunk B."], "/docs/doc1.txt", emb
+            ["Chunk A.", "Chunk B."],
+            "/docs/doc1.txt",
+            emb,
         )
         emb2 = np.array([[0.5, 0.5]])
         store.add_chunks(["Chunk C."], "/docs/doc2.txt", emb2)
@@ -161,7 +161,7 @@ class TestRAGEngine(unittest.TestCase):
             "Tomatoes should be planted in full sun. "
             "They need at least 6 hours of direct sunlight daily. "
             "Plant seeds 1/4 inch deep in well-draining soil. "
-            "Water deeply once a week, more in hot weather."
+            "Water deeply once a week, more in hot weather.",
         )
 
     @patch("src.rag_engine.GardenRAG.client")

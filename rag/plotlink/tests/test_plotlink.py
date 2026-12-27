@@ -1,18 +1,17 @@
 """Tests for PlotLink — Scene-Memory TV Episode Finder."""
 
-import json
 import os
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from plotlink.models import Show, Episode
-from plotlink.fetcher import search_shows, get_episodes, _strip_html
+from plotlink.fetcher import _strip_html, get_episodes, search_shows
 from plotlink.indexer import MovieMemory
+from plotlink.models import Episode, Show
 
 
 class TestModels(unittest.TestCase):
@@ -20,17 +19,27 @@ class TestModels(unittest.TestCase):
 
     def test_episode_label(self):
         ep = Episode(
-            id=1, show_name="The Office", show_id=123,
-            season=2, number=3, name="Office Olympics",
+            id=1,
+            show_name="The Office",
+            show_id=123,
+            season=2,
+            number=3,
+            name="Office Olympics",
             summary="The staff holds their own Olympic games.",
         )
         self.assertEqual(ep.label, "The Office S02E03 — Office Olympics")
 
     def test_episode_to_dict_roundtrip(self):
         ep = Episode(
-            id=42, show_name="Test", show_id=99,
-            season=1, number=1, name="Pilot",
-            summary="It begins.", air_date="2020-01-01", runtime=30,
+            id=42,
+            show_name="Test",
+            show_id=99,
+            season=1,
+            number=1,
+            name="Pilot",
+            summary="It begins.",
+            air_date="2020-01-01",
+            runtime=30,
         )
         d = ep.to_dict()
         restored = Episode.from_dict(d)
@@ -55,8 +64,16 @@ class TestFetcher(unittest.TestCase):
     @patch("plotlink.fetcher._fetch")
     def test_search_shows(self, mock_fetch):
         mock_fetch.return_value = [
-            {"show": {"id": 1, "name": "Test Show", "summary": "<p>A test</p>",
-                      "premiered": "2020-01-01", "status": "Running", "genres": ["Comedy"]}}
+            {
+                "show": {
+                    "id": 1,
+                    "name": "Test Show",
+                    "summary": "<p>A test</p>",
+                    "premiered": "2020-01-01",
+                    "status": "Running",
+                    "genres": ["Comedy"],
+                }
+            },
         ]
         results = search_shows("test")
         self.assertEqual(len(results), 1)
@@ -66,10 +83,23 @@ class TestFetcher(unittest.TestCase):
     @patch("plotlink.fetcher._fetch")
     def test_get_episodes(self, mock_fetch):
         mock_fetch.return_value = [
-            {"id": 1, "season": 1, "number": 1, "name": "Pilot",
-             "summary": "<p>It begins</p>", "airdate": "2020-01-01", "runtime": 30},
-            {"id": 2, "season": 1, "number": 2, "name": "Second",
-             "summary": "<p>It continues</p>", "airdate": "2020-01-08"},
+            {
+                "id": 1,
+                "season": 1,
+                "number": 1,
+                "name": "Pilot",
+                "summary": "<p>It begins</p>",
+                "airdate": "2020-01-01",
+                "runtime": 30,
+            },
+            {
+                "id": 2,
+                "season": 1,
+                "number": 2,
+                "name": "Second",
+                "summary": "<p>It continues</p>",
+                "airdate": "2020-01-08",
+            },
         ]
         episodes = get_episodes(1, "Test Show")
         self.assertEqual(len(episodes), 2)
@@ -80,8 +110,13 @@ class TestFetcher(unittest.TestCase):
     def test_get_episodes_skips_specials(self, mock_fetch):
         """Episodes without season/number (specials) should be skipped."""
         mock_fetch.return_value = [
-            {"id": 1, "season": None, "number": None, "name": "Special",
-             "summary": "<p>A special</p>"},
+            {
+                "id": 1,
+                "season": None,
+                "number": None,
+                "name": "Special",
+                "summary": "<p>A special</p>",
+            },
         ]
         episodes = get_episodes(1, "Test")
         self.assertEqual(len(episodes), 0)
@@ -96,19 +131,38 @@ class TestIndexer(unittest.TestCase):
 
     def tearDown(self):
         import shutil
+
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
     def test_index_and_search(self):
         episodes = [
-            Episode(id=1, show_name="Test", show_id=100,
-                    season=1, number=1, name="Pilot",
-                    summary="A detective investigates a murder in a small town."),
-            Episode(id=2, show_name="Test", show_id=100,
-                    season=1, number=2, name="The Wedding",
-                    summary="The main character attends a wedding where the cake gets dropped."),
-            Episode(id=3, show_name="Test", show_id=100,
-                    season=1, number=3, name="Freezer",
-                    summary="A character gets locked in a walk-in freezer and hallucinates."),
+            Episode(
+                id=1,
+                show_name="Test",
+                show_id=100,
+                season=1,
+                number=1,
+                name="Pilot",
+                summary="A detective investigates a murder in a small town.",
+            ),
+            Episode(
+                id=2,
+                show_name="Test",
+                show_id=100,
+                season=1,
+                number=2,
+                name="The Wedding",
+                summary="The main character attends a wedding where the cake gets dropped.",
+            ),
+            Episode(
+                id=3,
+                show_name="Test",
+                show_id=100,
+                season=1,
+                number=3,
+                name="Freezer",
+                summary="A character gets locked in a walk-in freezer and hallucinates.",
+            ),
         ]
         count = self.memory.index_episodes(episodes)
         self.assertEqual(count, 3)
@@ -123,8 +177,24 @@ class TestIndexer(unittest.TestCase):
 
     def test_remove_show(self):
         episodes = [
-            Episode(id=1, show_name="ShowA", show_id=1, season=1, number=1, name="Ep1", summary="A."),
-            Episode(id=2, show_name="ShowB", show_id=2, season=1, number=1, name="Ep1", summary="B."),
+            Episode(
+                id=1,
+                show_name="ShowA",
+                show_id=1,
+                season=1,
+                number=1,
+                name="Ep1",
+                summary="A.",
+            ),
+            Episode(
+                id=2,
+                show_name="ShowB",
+                show_id=2,
+                season=1,
+                number=1,
+                name="Ep1",
+                summary="B.",
+            ),
         ]
         self.memory.index_episodes(episodes[:1])
         self.memory.index_episodes(episodes[1:])
@@ -138,7 +208,15 @@ class TestIndexer(unittest.TestCase):
     def test_show_info(self):
         self.assertEqual(self.memory.show_info()["total_episodes"], 0)
         episodes = [
-            Episode(id=1, show_name="T", show_id=5, season=1, number=1, name="E1", summary="X."),
+            Episode(
+                id=1,
+                show_name="T",
+                show_id=5,
+                season=1,
+                number=1,
+                name="E1",
+                summary="X.",
+            ),
         ]
         self.memory.index_episodes(episodes)
         info = self.memory.show_info()

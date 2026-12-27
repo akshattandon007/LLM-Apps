@@ -1,17 +1,29 @@
 """Tests for RoutineSmith agents and orchestrator."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import time
-from routine_smith.models import (
-    UserProfile, Goal, GoalCategory, TaskEnergyLevel, Urgency,
-    TimePocket, EnergyPattern, RoutineTask, DailyRoutine,
+
+from routine_smith.data.energy_curves import (
+    Chronotype,
+    get_energy_at_hour,
+    is_task_compatible,
 )
-from routine_smith.data.energy_curves import get_energy_at_hour, is_task_compatible, Chronotype
-from routine_smith.data.habit_rules import find_stacks_for_goal, suggest_cue, HabitStack
+from routine_smith.data.habit_rules import HabitStack, find_stacks_for_goal, suggest_cue
 from routine_smith.data.time_estimates import estimate_duration
+from routine_smith.models import (
+    DailyRoutine,
+    EnergyPattern,
+    Goal,
+    GoalCategory,
+    RoutineTask,
+    TaskEnergyLevel,
+    Urgency,
+    UserProfile,
+)
 
 
 class TestModels:
@@ -50,12 +62,24 @@ class TestModels:
     def test_daily_routine_completion_rate(self):
         r = DailyRoutine(date="2026-11-20")
         r.tasks = [
-            RoutineTask(label="A", goal_ref="G1", start_time=time(7, 0),
-                        duration_minutes=10, energy_level=TaskEnergyLevel.LOW,
-                        category=GoalCategory.FITNESS, completed=True),
-            RoutineTask(label="B", goal_ref="G2", start_time=time(8, 0),
-                        duration_minutes=10, energy_level=TaskEnergyLevel.LOW,
-                        category=GoalCategory.LEARNING, completed=False),
+            RoutineTask(
+                label="A",
+                goal_ref="G1",
+                start_time=time(7, 0),
+                duration_minutes=10,
+                energy_level=TaskEnergyLevel.LOW,
+                category=GoalCategory.FITNESS,
+                completed=True,
+            ),
+            RoutineTask(
+                label="B",
+                goal_ref="G2",
+                start_time=time(8, 0),
+                duration_minutes=10,
+                energy_level=TaskEnergyLevel.LOW,
+                category=GoalCategory.LEARNING,
+                completed=False,
+            ),
         ]
         assert r.completion_rate == 0.5
 
@@ -90,6 +114,7 @@ class TestHabitRules:
 
     def test_predefined_stacks_have_all_fields(self):
         from data.habit_rules import PREDEFINED_STACKS
+
         for stack in PREDEFINED_STACKS:
             assert stack.cue
             assert stack.new_habit
@@ -124,21 +149,24 @@ class TestAgentInteractions:
 
     def test_energy_mismatch_detection(self):
         """Night owl with high energy task at 7 AM should be flagged."""
-        from data.energy_curves import get_energy_at_hour, Chronotype
+        from data.energy_curves import Chronotype, get_energy_at_hour
+
         energy_7am = get_energy_at_hour(Chronotype.NIGHT, 7)
         high_energy_threshold = 7
-        assert energy_7am < high_energy_threshold, \
+        assert energy_7am < high_energy_threshold, (
             f"Night owl shouldn't have high energy at 7 AM (got {energy_7am})"
+        )
 
     def test_orchestrator_pipeline_key_components(self):
         """Verify orchestrator can import and basic structure works."""
         from routine_smith.orchestrator import RoutineSmithOrchestrator
+
         o = RoutineSmithOrchestrator()
-        assert hasattr(o, 'time_auditor')
-        assert hasattr(o, 'goal_aligner')
-        assert hasattr(o, 'habit_architect')
-        assert hasattr(o, 'energy_matcher')
-        assert hasattr(o, 'wind_down_planner')
+        assert hasattr(o, "time_auditor")
+        assert hasattr(o, "goal_aligner")
+        assert hasattr(o, "habit_architect")
+        assert hasattr(o, "energy_matcher")
+        assert hasattr(o, "wind_down_planner")
         assert len(o.conversation_log) == 0
 
 
@@ -146,16 +174,28 @@ class TestScoreCalculation:
     def test_score_bounds(self):
         """Score should always be between 0 and 100."""
         from routine_smith.orchestrator import RoutineSmithOrchestrator
+
         o = RoutineSmithOrchestrator()
         from routine_smith.models import DailyRoutine
-        r = DailyRoutine(date="2026-11-20")
+
+        DailyRoutine(date="2026-11-20")
         tasks = [
-            RoutineTask(label="A", goal_ref="G1", start_time=time(7, 0),
-                        duration_minutes=5, energy_level=TaskEnergyLevel.LOW,
-                        category=GoalCategory.FITNESS),
-            RoutineTask(label="B", goal_ref="G2", start_time=time(8, 0),
-                        duration_minutes=5, energy_level=TaskEnergyLevel.LOW,
-                        category=GoalCategory.MINDFULNESS),
+            RoutineTask(
+                label="A",
+                goal_ref="G1",
+                start_time=time(7, 0),
+                duration_minutes=5,
+                energy_level=TaskEnergyLevel.LOW,
+                category=GoalCategory.FITNESS,
+            ),
+            RoutineTask(
+                label="B",
+                goal_ref="G2",
+                start_time=time(8, 0),
+                duration_minutes=5,
+                energy_level=TaskEnergyLevel.LOW,
+                category=GoalCategory.MINDFULNESS,
+            ),
         ]
         score = o._calculate_score(tasks, [])
         assert 0 <= score <= 100

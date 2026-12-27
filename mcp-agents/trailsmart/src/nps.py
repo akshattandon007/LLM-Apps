@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
+from typing import Any, Self
 
 import httpx
 
@@ -33,10 +33,14 @@ class NPSClient:
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
             headers = {"User-Agent": "TrailSmart-MCP/1.0", "X-Api-Key": self.api_key}
-            self._client = httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=15.0)
+            self._client = httpx.AsyncClient(
+                base_url=BASE_URL, headers=headers, timeout=15.0
+            )
         return self._client
 
-    async def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    async def _get(
+        self, path: str, params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         client = await self._get_client()
         if params is None:
             params = {}
@@ -49,7 +53,7 @@ class NPSClient:
         data: dict[str, Any] = resp.json()
         return data
 
-    async def __aenter__(self) -> "NPSClient":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *exc: object) -> None:
@@ -93,7 +97,9 @@ class NPSClient:
     # ── Alerts ─────────────────────────────────────────────────────────
 
     async def get_alerts(
-        self, park_code: str | None = None, limit: int = 50
+        self,
+        park_code: str | None = None,
+        limit: int = 50,
     ) -> list[ParkAlert]:
         """Get current alerts for a park (or all parks)."""
         params: dict[str, Any] = {"limit": str(min(limit, 100))}
@@ -146,7 +152,9 @@ class NPSClient:
         return data.get("data", [])
 
     async def find_parks_by_activity(
-        self, activity_id: str, limit: int = 50
+        self,
+        activity_id: str,
+        limit: int = 50,
     ) -> list[Park]:
         """Find parks that offer a specific activity."""
         params: dict[str, Any] = {

@@ -7,13 +7,20 @@ import hashlib
 from ..api import HTTPError, get_json
 from ..models import SafetyReport, VehicleQuery
 
-SAFETY_RATINGS_URL = "https://api.nhtsa.gov/SafetyRatings/modelyear/{year}/make/{make}/model/{model}"
+SAFETY_RATINGS_URL = (
+    "https://api.nhtsa.gov/SafetyRatings/modelyear/{year}/make/{make}/model/{model}"
+)
 VEHICLE_RATINGS_URL = "https://api.nhtsa.gov/SafetyRatings/VehicleId/{vehicle_id}"
 
 
 def _simulate(query: VehicleQuery, error: str) -> SafetyReport:
     """Deterministic simulated safety data when the API is unreachable."""
-    seed = int(hashlib.sha256(f"{query.year}{query.make}{query.model}".lower().encode()).hexdigest(), 16)
+    seed = int(
+        hashlib.sha256(
+            f"{query.year}{query.make}{query.model}".lower().encode()
+        ).hexdigest(),
+        16,
+    )
     rating = round(3 + (seed % 30) / 10, 1)  # 3.0 - 5.9 clipped later
     rating = min(5.0, max(3.0, rating))
     return SafetyReport(
@@ -28,14 +35,20 @@ def _simulate(query: VehicleQuery, error: str) -> SafetyReport:
 
 def run(query: VehicleQuery) -> SafetyReport:
     try:
-        resp = get_json(SAFETY_RATINGS_URL.format(year=query.year, make=query.make, model=query.model))
+        resp = get_json(
+            SAFETY_RATINGS_URL.format(
+                year=query.year, make=query.make, model=query.model
+            )
+        )
         results = resp.get("Results") or []
         if not results:
             return _simulate(query, "no safety ratings found for this vehicle")
         vehicle_id = results[0].get("VehicleId")
         description = results[0].get("VehicleDescription", "")
 
-        detail = get_json(VEHICLE_RATINGS_URL.format(vehicle_id=vehicle_id), params={"format": "json"})
+        detail = get_json(
+            VEHICLE_RATINGS_URL.format(vehicle_id=vehicle_id), params={"format": "json"}
+        )
         detail_results = detail.get("Results") or [{}]
         row = detail_results[0]
 

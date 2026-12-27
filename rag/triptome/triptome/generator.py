@@ -5,7 +5,6 @@ or returns the raw context when no API key is available.
 """
 
 import os
-from typing import Optional
 
 import httpx
 
@@ -18,14 +17,13 @@ def _build_context(results: list[SearchResult]) -> str:
     sections = []
     for i, r in enumerate(results, 1):
         page_info = f" (page {r.page})" if r.page else ""
-        sections.append(
-            f"[Source {i}: {r.source}{page_info}]\n{r.text}\n")
+        sections.append(f"[Source {i}: {r.source}{page_info}]\n{r.text}\n")
     return "\n\n".join(sections)
 
 
-def _generate_with_openai(context: str, query: str,
-                          api_key: str, model: str,
-                          base_url: str) -> Optional[str]:
+def _generate_with_openai(
+    context: str, query: str, api_key: str, model: str, base_url: str
+) -> str | None:
     """Call an OpenAI-compatible API to generate an answer."""
     system_prompt = (
         "You are TripTome, a knowledgeable travel assistant. "
@@ -63,12 +61,11 @@ def _generate_with_openai(context: str, query: str,
             resp.raise_for_status()
             data = resp.json()
             return data["choices"][0]["message"]["content"]
-    except Exception as e:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return None
 
 
-def answer_query(query: str, n_results: int = 5,
-                 db_dir: Optional[str] = None) -> Answer:
+def answer_query(query: str, n_results: int = 5, db_dir: str | None = None) -> Answer:
     """Answer a travel question using the indexed document collection.
 
     Searches the vector store, retrieves relevant chunks, and
@@ -78,8 +75,10 @@ def answer_query(query: str, n_results: int = 5,
     if not results:
         return Answer(
             query=query,
-            answer=("I don't have any travel documents indexed yet. "
-                    "Use 'triptome ingest <path>' to add travel guides first."),
+            answer=(
+                "I don't have any travel documents indexed yet. "
+                "Use 'triptome ingest <path>' to add travel guides first."
+            ),
             citations=[],
         )
 
@@ -104,7 +103,7 @@ def answer_query(query: str, n_results: int = 5,
         )
 
     # Fallback: show the raw context
-    source_list = "\n".join(f"  📖 {s}" for s in source_names)
+    "\n".join(f"  📖 {s}" for s in source_names)
     return Answer(
         query=query,
         answer=(

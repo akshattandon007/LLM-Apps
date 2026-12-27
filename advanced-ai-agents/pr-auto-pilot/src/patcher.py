@@ -7,14 +7,12 @@ from __future__ import annotations
 
 import os
 import tempfile
-from pathlib import Path
-from typing import Optional
 
 import git
 
-from src.models import Issue, Patch, PRInfo, TestResult
+from src.models import Issue, Patch, PRInfo
 
-REPOS_BASE = "/tmp/pr-autopilot-repos"
+REPOS_BASE = "/tmp/pr-autopilot-repos"  # nosec
 
 
 def clone_repo(pr_info: PRInfo) -> str:
@@ -30,11 +28,12 @@ def clone_repo(pr_info: PRInfo) -> str:
     # Remove existing clone if present
     if os.path.exists(repo_dir):
         import shutil
+
         shutil.rmtree(repo_dir)
 
     os.makedirs(REPOS_BASE, exist_ok=True)
 
-    repo = git.Repo.clone_from(
+    git.Repo.clone_from(
         pr_info.clone_url,
         repo_dir,
         branch=pr_info.default_branch,
@@ -55,7 +54,7 @@ def checkout_pr(repo_dir: str, pr_number: int) -> str:
     try:
         repo.git.fetch("origin", f"pull/{pr_number}/head:{branch_name}")
         repo.git.checkout(branch_name)
-    except git.GitCommandError as e:
+    except git.GitCommandError:
         # If the branch already exists locally
         repo.git.checkout(branch_name)
 
@@ -71,7 +70,10 @@ def apply_patch(repo_dir: str, patch_content: str) -> bool:
 
     # Write patch to temporary file
     with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".patch", delete=False
+        encoding="utf-8",
+        mode="w",
+        suffix=".patch",
+        delete=False,
     ) as f:
         f.write(patch_content)
         patch_path = f.name
@@ -83,7 +85,7 @@ def apply_patch(repo_dir: str, patch_content: str) -> bool:
     except git.GitCommandError:
         os.unlink(patch_path)
         return False
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         os.unlink(patch_path)
         return False
 
@@ -102,9 +104,10 @@ def apply_patches(
 
     Returns:
         The updated patches list with applied/error fields filled.
+
     """
     results: list[Patch] = []
-    for i, patch_entry in enumerate(patches):
+    for patch_entry in patches:
         # Try git apply if we have a diff
         if patch_entry.diff:
             success = apply_patch(repo_dir, patch_entry.diff)
@@ -113,7 +116,7 @@ def apply_patches(
             filename = patch_entry.file
             filepath = os.path.join(repo_dir, filename)
             if filename in files and os.path.exists(os.path.dirname(filepath)):
-                with open(filepath, "w") as f:
+                with open(filepath, "w", encoding="utf-8") as f:
                     f.write(files[filename])
                 success = True
             else:
@@ -139,14 +142,14 @@ def rollback_all(repo_dir: str) -> bool:
         # Also clean untracked files that were patched
         repo.git.clean("-fd")
         return True
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return False
 
 
 def get_file_content(repo_dir: str, filename: str) -> str:
     """Read a file from the cloned repo."""
     filepath = os.path.join(repo_dir, filename)
-    with open(filepath, "r") as f:
+    with open(filepath, encoding="utf-8") as f:
         return f.read()
 
 
@@ -154,7 +157,7 @@ def write_file_content(repo_dir: str, filename: str, content: str) -> None:
     """Write content to a file in the cloned repo."""
     filepath = os.path.join(repo_dir, filename)
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
-    with open(filepath, "w") as f:
+    with open(filepath, "w", encoding="utf-8") as f:
         f.write(content)
 
 
@@ -162,13 +165,13 @@ def apply_issue_fix(
     repo_dir: str,
     issue: Issue,
     fix_code: str,
-) -> Optional[Patch]:
+) -> Patch | None:
     """Attempt to apply a fix for a single issue.
 
     Returns a Patch object if successful, None if the fix is not applicable.
     """
     # If the suggested fix contains a diff format, use it
-    if fix_code.startswith("--- ") or fix_code.startswith("diff "):
+    if fix_code.startswith(("--- ", "diff ")):
         patch = Patch(
             file=issue.file,
             diff=fix_code,

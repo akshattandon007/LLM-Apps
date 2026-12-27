@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
 """Tests for StainsTop — knowledge base, fabric detection, and formatting."""
 
-import json
-import sys
 import os
-from pathlib import Path
+import sys
 
 # Add project to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from knowledge_base import (
-    get_treatment,
-    get_all_stain_types,
-    get_all_fabric_groups,
-    detect_fabric_group,
     FABRIC_GROUPS,
     TREATMENTS,
+    detect_fabric_group,
+    get_all_stain_types,
+    get_treatment,
 )
 
 errors = []
@@ -34,7 +31,9 @@ print("\n═══ Test 1: Knowledge Base Coverage ═══")
 stain_types = get_all_stain_types()
 fabric_groups = list(FABRIC_GROUPS.keys())
 check(len(stain_types) >= 10, f"At least 10 stain types defined ({len(stain_types)})")
-check(len(fabric_groups) >= 5, f"At least 5 fabric groups defined ({len(fabric_groups)})")
+check(
+    len(fabric_groups) >= 5, f"At least 5 fabric groups defined ({len(fabric_groups)})"
+)
 
 # Check every stain type has at least one treatment
 for st in stain_types:
@@ -58,7 +57,9 @@ for fg in fabric_groups:
 # ── Test 2: get_treatment() Exact Match ──
 print("\n═══ Test 2: Treatment Lookup (Exact Match) ═══")
 treatment = get_treatment("red_wine", "cotton_linen")
-check(treatment is not None, "get_treatment('red_wine', 'cotton_linen') returns a result")
+check(
+    treatment is not None, "get_treatment('red_wine', 'cotton_linen') returns a result"
+)
 if treatment:
     check("immediate" in treatment, "Treatment has 'immediate' section")
     check("wash" in treatment, "Treatment has 'wash' section")
@@ -72,7 +73,10 @@ if treatment:
 print("\n═══ Test 3: Treatment Fallback ═══")
 # Try a combination that doesn't exist in exact form
 treatment_fallback = get_treatment("red_wine", "cotton_linen")
-check(treatment_fallback is not None, "Fallback returns a treatment for a known stain type")
+check(
+    treatment_fallback is not None,
+    "Fallback returns a treatment for a known stain type",
+)
 
 
 # ── Test 4: get_treatment() Unknown Stain ──
@@ -83,14 +87,31 @@ check(treatment_unknown is None, "Unknown stain type returns None")
 
 # ── Test 5: Fabric Group Detection ──
 print("\n═══ Test 5: Fabric Group Detection ═══")
-check(detect_fabric_group("white cotton t-shirt") == "cotton_linen", "Detects 'cotton' in 'white cotton t-shirt'")
+check(
+    detect_fabric_group("white cotton t-shirt") == "cotton_linen",
+    "Detects 'cotton' in 'white cotton t-shirt'",
+)
 check(detect_fabric_group("silk blouse") == "silk", "Detects 'silk' in 'silk blouse'")
 check(detect_fabric_group("wool sweater") == "wool", "Detects 'wool' in 'wool sweater'")
-check(detect_fabric_group("blue denim jeans") == "denim", "Detects 'denim' in 'blue denim jeans'")
-check(detect_fabric_group("leather couch") == "leather", "Detects 'leather' in 'leather couch'")
-check(detect_fabric_group("polyester blend fabric") == "polyester_synthetic", "Detects 'polyester' in 'polyester blend fabric'")
-check(detect_fabric_group("beige carpet") == "upholstery_carpet", "Detects 'carpet' in 'beige carpet'")
-check(detect_fabric_group("some unknown material") is None, "Unknown fabric returns None")
+check(
+    detect_fabric_group("blue denim jeans") == "denim",
+    "Detects 'denim' in 'blue denim jeans'",
+)
+check(
+    detect_fabric_group("leather couch") == "leather",
+    "Detects 'leather' in 'leather couch'",
+)
+check(
+    detect_fabric_group("polyester blend fabric") == "polyester_synthetic",
+    "Detects 'polyester' in 'polyester blend fabric'",
+)
+check(
+    detect_fabric_group("beige carpet") == "upholstery_carpet",
+    "Detects 'carpet' in 'beige carpet'",
+)
+check(
+    detect_fabric_group("some unknown material") is None, "Unknown fabric returns None"
+)
 
 
 # ── Test 6: All Fabric Groups Have Required Fields ──
@@ -106,13 +127,22 @@ print("\n═══ Test 7: Stain Type Names ═══")
 # Import the display names from stainstop
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # We'll test stain types have readable names
-check(len(get_all_stain_types()) == len(set(get_all_stain_types())), "All stain type names are unique")
+check(
+    len(get_all_stain_types()) == len(set(get_all_stain_types())),
+    "All stain type names are unique",
+)
 
 
 # ── Test 8: Vision Module Import ──
 print("\n═══ Test 8: Vision Module Import ═══")
 try:
-    from vision import identify_stain, identify_stain_openai, identify_stain_anthropic, _encode_image
+    from vision import (
+        _encode_image,
+        identify_stain,
+        identify_stain_anthropic,  # ruff: ignore[unused-import] — tested for importability  # noqa: F401
+        identify_stain_openai,  # ruff: ignore[unused-import] — tested for importability  # noqa: F401
+    )
+
     check(True, "vision.py imports successfully")
     check(callable(identify_stain), "identify_stain is callable")
     check(callable(_encode_image), "_encode_image is callable")
@@ -123,7 +153,8 @@ except ImportError as e:
 # ── Test 9: Stainstop Main Module Import ──
 print("\n═══ Test 9: Main Module Import ═══")
 try:
-    import stainstop
+    import stainstop  # ruff: ignore[unused-import] — tested for importability  # noqa: F401
+
     check(True, "stainstop.py imports successfully")
 except ImportError as e:
     check(False, f"stainstop.py imports: {e}")
@@ -132,7 +163,8 @@ except ImportError as e:
 # ── Test 10: CLI Argument Parsing ──
 print("\n═══ Test 10: CLI Argument Parsing ═══")
 try:
-    from stainstop import main
+    from stainstop import main  # ruff: ignore[unused-import] — tested for importability  # noqa: F401
+
     check(True, "main() function is importable")
 except (ImportError, AttributeError) as e:
     check(False, f"main() import: {e}")
@@ -150,16 +182,16 @@ if missing:
     print(f"  ⚠️  Missing treatments for {len(missing)} combinations (showing first 5):")
     for st, fg in missing[:5]:
         print(f"    {st} + {fg}")
-check(len(missing) == 0, f"No missing stain+fabric combinations (0 missing)")
+check(len(missing) == 0, "No missing stain+fabric combinations (0 missing)")
 
 
 # ── Summary ──
-print(f"\n{'='*40}")
+print(f"\n{'=' * 40}")
 if errors:
     print(f"\n❌ {len(errors)} test(s) FAILED")
     for e in errors:
         print(f"  {e}")
     sys.exit(1)
 else:
-    print(f"\n✅ ALL TESTS PASSED")
+    print("\n✅ ALL TESTS PASSED")
     sys.exit(0)

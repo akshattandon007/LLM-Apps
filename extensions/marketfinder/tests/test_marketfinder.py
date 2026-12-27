@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
-from unittest.mock import ANY
 
 import httpx
 import pytest
-
 from marketfinder.api import (
     filter_by_program,
     get_market_details,
@@ -17,9 +14,7 @@ from marketfinder.api import (
     set_client,
 )
 from marketfinder.models import (
-    CSALocation,
     CSASearchResult,
-    Market,
     MarketDetails,
     MarketSearchResult,
     Program,
@@ -98,7 +93,7 @@ def _mock_csa_data() -> list[dict[str, Any]]:
             "website": "https://testcsa.org",
             "contact": "Farmer John",
             "phone": "503-555-2000",
-        }
+        },
     ]
 
 
@@ -112,7 +107,9 @@ def _build_response(data: list[dict[str, Any]]) -> httpx.Response:
 class TestSearchByZip:
     def test_returns_markets_from_api(self) -> None:
         """Happy path — real API response parsed into Market models."""
-        client = httpx.Client(transport=httpx.MockTransport(lambda _: _build_response(_mock_data())))
+        client = httpx.Client(
+            transport=httpx.MockTransport(lambda _: _build_response(_mock_data()))
+        )
         set_client(client)
 
         result = search_by_zip("97201", radius_miles=10)
@@ -138,7 +135,7 @@ class TestSearchByZip:
     def test_fallback_to_simulated_on_api_failure(self) -> None:
         """When api fails (timeout/5xx), simulated Portland data is returned."""
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: httpx.Response(503))
+            transport=httpx.MockTransport(lambda _: httpx.Response(503)),
         )
         set_client(client)
 
@@ -151,7 +148,7 @@ class TestSearchByZip:
     def test_empty_response(self) -> None:
         """API returns no data — empty result, not simulated."""
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: _build_response([]))
+            transport=httpx.MockTransport(lambda _: _build_response([])),
         )
         set_client(client)
 
@@ -166,7 +163,9 @@ class TestSearchByZip:
 
 class TestFilterByProgram:
     def test_filters_by_snap(self) -> None:
-        client = httpx.Client(transport=httpx.MockTransport(lambda _: _build_response(_mock_data())))
+        client = httpx.Client(
+            transport=httpx.MockTransport(lambda _: _build_response(_mock_data()))
+        )
         set_client(client)
 
         result = filter_by_program("97201", Program.SNAP.value)
@@ -175,7 +174,9 @@ class TestFilterByProgram:
         assert result.markets[0].market_name == "Test Market 1"
 
     def test_all_returns_all(self) -> None:
-        client = httpx.Client(transport=httpx.MockTransport(lambda _: _build_response(_mock_data())))
+        client = httpx.Client(
+            transport=httpx.MockTransport(lambda _: _build_response(_mock_data()))
+        )
         set_client(client)
 
         result = filter_by_program("97201", Program.all.value)
@@ -185,7 +186,7 @@ class TestFilterByProgram:
     def test_fallback_works_through_search(self) -> None:
         """filter_by_program delegates to search_by_zip, which falls back to simulated."""
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: httpx.Response(503))
+            transport=httpx.MockTransport(lambda _: httpx.Response(503)),
         )
         set_client(client)
 
@@ -199,7 +200,9 @@ class TestFilterByProgram:
 
 class TestGetMarketDetails:
     def test_returns_details_from_api(self) -> None:
-        client = httpx.Client(transport=httpx.MockTransport(lambda _: _build_response(_mock_data())))
+        client = httpx.Client(
+            transport=httpx.MockTransport(lambda _: _build_response(_mock_data()))
+        )
         set_client(client)
 
         details = get_market_details("test-001")
@@ -212,7 +215,7 @@ class TestGetMarketDetails:
 
     def test_fallback_to_simulated_on_failure(self) -> None:
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: httpx.Response(500))
+            transport=httpx.MockTransport(lambda _: httpx.Response(500)),
         )
         set_client(client)
 
@@ -224,7 +227,7 @@ class TestGetMarketDetails:
     def test_market_not_found_in_api_falls_back(self) -> None:
         """API returns empty data array -> simulated fallback."""
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: _build_response([]))
+            transport=httpx.MockTransport(lambda _: _build_response([])),
         )
         set_client(client)
 
@@ -239,7 +242,7 @@ class TestGetMarketDetails:
 class TestSearchCSA:
     def test_returns_csa_from_api(self) -> None:
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: _build_response(_mock_csa_data()))
+            transport=httpx.MockTransport(lambda _: _build_response(_mock_csa_data())),
         )
         set_client(client)
 
@@ -252,7 +255,7 @@ class TestSearchCSA:
 
     def test_fallback_to_simulated_on_failure(self) -> None:
         client = httpx.Client(
-            transport=httpx.MockTransport(lambda _: httpx.Response(502))
+            transport=httpx.MockTransport(lambda _: httpx.Response(502)),
         )
         set_client(client)
 

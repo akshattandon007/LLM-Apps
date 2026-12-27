@@ -12,7 +12,6 @@ import sys
 
 from src.cross_reference import cross_reference
 from src.extractor import extract_all
-from src.models import SourceType
 from src.planner import plan_query
 from src.reporter import format_report
 from src.searchers import search_all
@@ -27,7 +26,7 @@ logger = logging.getLogger("argus")
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ARGUS — Deep Research Agent. Answer any question with a cited research report."
+        description="ARGUS — Deep Research Agent. Answer any question with a cited research report.",
     )
     parser.add_argument(
         "query",
@@ -87,10 +86,12 @@ def main():
     # Step 4: Cross-reference — find contradictions, consensus, gaps
     logger.info("Phase 4/5: Cross-referencing findings...")
     cross_ref = cross_reference(extracted)
-    logger.info("  Consensus: %d | Contradictions: %d | Gaps: %d",
-                len(cross_ref.consensus_points),
-                len(cross_ref.contradictions),
-                len(cross_ref.gaps))
+    logger.info(
+        "  Consensus: %d | Contradictions: %d | Gaps: %d",
+        len(cross_ref.consensus_points),
+        len(cross_ref.contradictions),
+        len(cross_ref.gaps),
+    )
 
     # Step 5: Synthesize — write structured report
     logger.info("Phase 5/5: Writing report...")
@@ -100,7 +101,7 @@ def main():
     markdown = format_report(report)
 
     if args.output:
-        with open(args.output, "w") as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             f.write(markdown)
         logger.info("Report written to %s", args.output)
     else:

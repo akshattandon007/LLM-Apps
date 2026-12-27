@@ -1,25 +1,26 @@
 """Data models for MoveMate — multi-agent relocation assistant."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 from datetime import date
 
 
 @dataclass
 class MoveDetails:
     """User-provided details about the move."""
+
     current_zip: str
     new_zip: str
     move_date: date
     household_size: str  # studio, 1br, 2br, 3br, house
     is_renting: bool
-    current_address: Optional[str] = None
-    new_address: Optional[str] = None
+    current_address: str | None = None
+    new_address: str | None = None
 
 
 @dataclass
 class UtilityInfo:
     """Utility setup/cancellation recommendations."""
+
     electric: list[str] = field(default_factory=list)
     gas: list[str] = field(default_factory=list)
     water: list[str] = field(default_factory=list)
@@ -31,6 +32,7 @@ class UtilityInfo:
 @dataclass
 class AddressChangeInfo:
     """Entities to notify about address change."""
+
     government: list[str] = field(default_factory=list)
     financial: list[str] = field(default_factory=list)
     subscriptions: list[str] = field(default_factory=list)
@@ -42,6 +44,7 @@ class AddressChangeInfo:
 @dataclass
 class CostEstimate:
     """Estimated moving costs breakdown."""
+
     truck_rental: float = 0.0
     moving_supplies: float = 0.0
     movers: float = 0.0
@@ -57,6 +60,7 @@ class CostEstimate:
 @dataclass
 class NeighborhoodInfo:
     """Research about the new neighborhood."""
+
     nearby_amenities: list[str] = field(default_factory=list)
     transit_options: list[str] = field(default_factory=list)
     grocery_stores: list[str] = field(default_factory=list)
@@ -69,6 +73,7 @@ class NeighborhoodInfo:
 @dataclass
 class TimelineEntry:
     """A single timeline item."""
+
     week: str
     tasks: list[str] = field(default_factory=list)
     category: str = "general"
@@ -77,6 +82,7 @@ class TimelineEntry:
 @dataclass
 class Playbook:
     """The complete relocation playbook — output of the orchestrator."""
+
     move_details: MoveDetails
     utilities: UtilityInfo = field(default_factory=UtilityInfo)
     address_changes: AddressChangeInfo = field(default_factory=AddressChangeInfo)
@@ -87,18 +93,22 @@ class Playbook:
     def to_markdown(self) -> str:
         """Render the playbook as formatted Markdown."""
         lines = []
-        lines.append(f"# 📦 MoveMate Relocation Playbook")
-        lines.append(f"")
+        lines.append("# 📦 MoveMate Relocation Playbook")
+        lines.append("")
         lines.append(f"**Moving on:** {self.move_details.move_date}")
-        lines.append(f"**From:** {self.move_details.current_zip or self.move_details.current_address or 'N/A'}")
-        lines.append(f"**To:** {self.move_details.new_zip or self.move_details.new_address or 'N/A'}")
+        lines.append(
+            f"**From:** {self.move_details.current_zip or self.move_details.current_address or 'N/A'}"
+        )
+        lines.append(
+            f"**To:** {self.move_details.new_zip or self.move_details.new_address or 'N/A'}"
+        )
         lines.append(f"**Household:** {self.move_details.household_size}")
-        lines.append(f"")
-        lines.append(f"---")
-        lines.append(f"")
+        lines.append("")
+        lines.append("---")
+        lines.append("")
 
         # Utilities
-        lines.append(f"## ⚡ Utility Setup & Cancellation")
+        lines.append("## ⚡ Utility Setup & Cancellation")
         for label, items in [
             ("Electric", self.utilities.electric),
             ("Gas", self.utilities.gas),
@@ -110,14 +120,14 @@ class Playbook:
                 lines.append(f"**{label}:**")
                 for item in items:
                     lines.append(f"- {item}")
-                lines.append(f"")
+                lines.append("")
         if self.utilities.notes:
             for n in self.utilities.notes:
                 lines.append(f"> 💡 {n}")
-            lines.append(f"")
+            lines.append("")
 
         # Address changes
-        lines.append(f"## 📬 Address Change Checklist")
+        lines.append("## 📬 Address Change Checklist")
         for label, items in [
             ("Government", self.address_changes.government),
             ("Financial", self.address_changes.financial),
@@ -129,15 +139,14 @@ class Playbook:
                 lines.append(f"**{label}:**")
                 for item in items:
                     lines.append(f"- {item}")
-                lines.append(f"")
+                lines.append("")
         if self.address_changes.notes:
             for n in self.address_changes.notes:
                 lines.append(f"> 💡 {n}")
-            lines.append(f"")
+            lines.append("")
 
         # Cost estimate
-        lines.append(f"## 💰 Cost Estimate")
-        lines.append(f"")
+        lines.extend(("## 💰 Cost Estimate", ""))
         cost_items = [
             ("Truck Rental", self.costs.truck_rental),
             ("Moving Supplies", self.costs.moving_supplies),
@@ -151,58 +160,66 @@ class Playbook:
         for label, amount in cost_items:
             if amount > 0:
                 lines.append(f"| **{label}** | ${amount:,.0f} |")
-        lines.append(f"| --- | --- |")
-        lines.append(f"| **Subtotal** | **${subtotal:,.0f}** |")
-        lines.append(f"| **Buffer ({self.costs.buffer_percent:.0f}%)** | **${subtotal * self.costs.buffer_percent / 100:,.0f}** |")
-        lines.append(f"| **Total Estimate** | **${subtotal * (1 + self.costs.buffer_percent/100):,.0f}** |")
-        lines.append(f"")
+        lines.extend(
+            (
+                "| --- | --- |",
+                f"| **Subtotal** | **${subtotal:,.0f}** |",
+                f"| **Buffer ({self.costs.buffer_percent:.0f}%)** | **${subtotal * self.costs.buffer_percent / 100:,.0f}** |",
+                f"| **Total Estimate** | **${subtotal * (1 + self.costs.buffer_percent / 100):,.0f}** |",
+                "",
+            )
+        )
         if self.costs.notes:
             for n in self.costs.notes:
                 lines.append(f"> 💡 {n}")
-            lines.append(f"")
+            lines.append("")
 
         # Neighborhood
-        lines.append(f"## 🏘️ Neighborhood Snapshot")
+        lines.append("## 🏘️ Neighborhood Snapshot")
         if self.neighborhood.nearby_amenities:
-            lines.append(f"**Amenities nearby:**")
+            lines.append("**Amenities nearby:**")
             for a in self.neighborhood.nearby_amenities:
                 lines.append(f"- {a}")
-            lines.append(f"")
+            lines.append("")
         if self.neighborhood.grocery_stores:
-            lines.append(f"**Grocery:**")
+            lines.append("**Grocery:**")
             for g in self.neighborhood.grocery_stores:
                 lines.append(f"- {g}")
-            lines.append(f"")
+            lines.append("")
         if self.neighborhood.transit_options:
-            lines.append(f"**Transit:**")
+            lines.append("**Transit:**")
             for t in self.neighborhood.transit_options:
                 lines.append(f"- {t}")
-            lines.append(f"")
+            lines.append("")
         if self.neighborhood.parks_greenspace:
-            lines.append(f"**Parks & Green Space:**")
+            lines.append("**Parks & Green Space:**")
             for p in self.neighborhood.parks_greenspace:
                 lines.append(f"- {p}")
-            lines.append(f"")
+            lines.append("")
         if self.neighborhood.schools_nearby:
-            lines.append(f"**Schools:**")
+            lines.append("**Schools:**")
             for s in self.neighborhood.schools_nearby:
                 lines.append(f"- {s}")
-            lines.append(f"")
+            lines.append("")
         if self.neighborhood.notes:
             for n in self.neighborhood.notes:
                 lines.append(f"> 💡 {n}")
-            lines.append(f"")
+            lines.append("")
 
         # Timeline
-        lines.append(f"## 📅 Moving Timeline")
+        lines.append("## 📅 Moving Timeline")
         for entry in self.timeline:
             lines.append(f"### {entry.week}")
             for task in entry.tasks:
                 lines.append(f"- [ ] {task}")
-            lines.append(f"")
+            lines.append("")
 
-        lines.append(f"---")
-        lines.append(f"*Generated by MoveMate — your multi-agent relocation assistant*")
-        lines.append(f"")
+        lines.extend(
+            (
+                "---",
+                "*Generated by MoveMate — your multi-agent relocation assistant*",
+                "",
+            )
+        )
 
         return "\n".join(lines)

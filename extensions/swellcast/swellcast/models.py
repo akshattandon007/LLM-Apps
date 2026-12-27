@@ -23,6 +23,7 @@ class Location:
 @dataclass
 class SurfDay:
     """A single day of surf conditions."""
+
     dt: date
     wave_height_m: float | None = None
     wave_dir_deg: int | None = None
@@ -42,6 +43,7 @@ class SurfDay:
 @dataclass
 class SurfReport:
     """Full surf report for a location."""
+
     location: Location
     days: list[SurfDay] = field(default_factory=list)
     generated: str = ""

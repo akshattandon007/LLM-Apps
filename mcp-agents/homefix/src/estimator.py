@@ -1,20 +1,18 @@
 """Fair price estimation by service type, description keywords, and region."""
 
-import math
 import re
 
 from src.service_db import (
-    SERVICE_DEFINITIONS,
     BASELINE_PRICES,
-    REGIONAL_PRICING,
     DEFAULT_REGIONAL_MULTIPLIER,
+    REGIONAL_PRICING,
+    SERVICE_DEFINITIONS,
     URGENCY_SURCHARGE,
 )
 
-
 # Complexity keywords that bump prices
 _COMPLEXITY_UPSELL = {
-    "emergency": 0.50,   # after-hours / holiday
+    "emergency": 0.50,  # after-hours / holiday
     "urgent": 0.35,
     "after.hours": 0.40,
     "weekend": 0.30,
@@ -53,16 +51,15 @@ def extract_zip_state(zip_code: str) -> str:
     # Simplified 3-digit prefix → state mapping
     if 100 <= prefix <= 149:
         return "NY"
-    elif 900 <= prefix <= 966:
+    if 900 <= prefix <= 966:
         return "CA"
-    elif 733 <= prefix <= 799:
+    if 733 <= prefix <= 799:
         return "TX"
-    elif 320 <= prefix <= 349:
+    if 320 <= prefix <= 349:
         return "FL"
-    elif 600 <= prefix <= 629:
+    if 600 <= prefix <= 629:
         return "IL"
-    else:
-        return "NY"  # Default to NY as common baseline
+    return "NY"  # Default to NY as common baseline
 
 
 def infer_complexity_factor(description: str) -> float:
@@ -103,7 +100,7 @@ def get_estimate(service: str, description: str, zip_code: str) -> str:
     baseline = BASELINE_PRICES.get(service_key)
     if baseline is None:
         # Try matching to known service types
-        for st, defn in SERVICE_DEFINITIONS.items():
+        for st in SERVICE_DEFINITIONS:
             if service_key == st.value:
                 baseline = BASELINE_PRICES.get(st.value)
                 break
@@ -127,12 +124,12 @@ def get_estimate(service: str, description: str, zip_code: str) -> str:
     mid = base_mid * multiplier * (1 + complexity)
 
     # Blend mid into range
-    final_low = int(round(min(adjusted_low, mid * 0.7)))
-    final_high = int(round(max(adjusted_high, mid * 1.4)))
+    final_low = round(min(adjusted_low, mid * 0.7))
+    final_high = round(max(adjusted_high, mid * 1.4))
 
     # Sanity — range should at least be reasonable
     if final_low < 1:
-        final_low = int(round(adjusted_low))
+        final_low = round(adjusted_low)
     if final_high < final_low + 50:
         final_high = final_low + 100
 
@@ -142,11 +139,13 @@ def get_estimate(service: str, description: str, zip_code: str) -> str:
     if multiplier < 1.0:
         factors_used.append(f"regional discount ({state}: {multiplier:.2f}x)")
     if complexity > 0.1:
-        factors_used.append(f"complexity surcharge ({complexity*100:.0f}%)")
+        factors_used.append(f"complexity surcharge ({complexity * 100:.0f}%)")
     elif complexity < -0.05:
-        factors_used.append(f"simplicity discount ({complexity*100:.0f}%)")
+        factors_used.append(f"simplicity discount ({complexity * 100:.0f}%)")
 
-    notes = f"Based on: {', '.join(factors_used)}." if factors_used else "Standard pricing."
+    notes = (
+        f"Based on: {', '.join(factors_used)}." if factors_used else "Standard pricing."
+    )
 
     return (
         f"**{service.title()} — {zip_code}**\n"

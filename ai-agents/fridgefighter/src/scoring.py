@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Optional
 
 from .models import Badge, UserProfile
-
 
 _client = None
 
@@ -127,21 +125,16 @@ def _get_milestone_badges(
         if already_has:
             continue
 
-        if badge.id == "first_save" and profile.total_items_saved >= 1:
-            earned.append(badge)
-        elif badge.id == "items_10" and profile.total_items_saved >= 10:
-            earned.append(badge)
-        elif badge.id == "items_50" and profile.total_items_saved >= 50:
-            earned.append(badge)
-        elif badge.id == "items_100" and profile.total_items_saved >= 100:
-            earned.append(badge)
-        elif badge.id == "points_500" and profile.total_points >= 500:
-            earned.append(badge)
-        elif badge.id == "points_2000" and profile.total_points >= 2000:
-            earned.append(badge)
-        elif badge.id == "challenges_5" and profile.challenges_completed >= 5:
-            earned.append(badge)
-        elif badge.id == "challenges_20" and profile.challenges_completed >= 20:
+        if (
+            (badge.id == "first_save" and profile.total_items_saved >= 1)
+            or (badge.id == "items_10" and profile.total_items_saved >= 10)
+            or (badge.id == "items_50" and profile.total_items_saved >= 50)
+            or (badge.id == "items_100" and profile.total_items_saved >= 100)
+            or (badge.id == "points_500" and profile.total_points >= 500)
+            or (badge.id == "points_2000" and profile.total_points >= 2000)
+            or (badge.id == "challenges_5" and profile.challenges_completed >= 5)
+            or (badge.id == "challenges_20" and profile.challenges_completed >= 20)
+        ):
             earned.append(badge)
 
     # Streak badges
@@ -152,7 +145,7 @@ def _get_milestone_badges(
     return earned
 
 
-def update_streak(profile: UserProfile, today: Optional[date] = None) -> UserProfile:
+def update_streak(profile: UserProfile, today: date | None = None) -> UserProfile:
     """Update the user's streak based on activity.
 
     Call this once per day when the user reports activity.
@@ -168,6 +161,7 @@ def update_streak(profile: UserProfile, today: Optional[date] = None) -> UserPro
     Returns
     -------
     UserProfile with updated streak.
+
     """
     if _client is not None:
         return _client(mode="update_streak", profile=profile, today=today)
@@ -184,8 +178,7 @@ def update_streak(profile: UserProfile, today: Optional[date] = None) -> UserPro
     elif profile.last_active_date == today - timedelta(days=1):
         # Consecutive day
         profile.current_streak += 1
-        if profile.current_streak > profile.longest_streak:
-            profile.longest_streak = profile.current_streak
+        profile.longest_streak = max(profile.longest_streak, profile.current_streak)
     else:
         # Gap — streak broken
         profile.current_streak = 1
@@ -199,7 +192,7 @@ def record_use(
     items_saved: int = 1,
     points_earned: int = 10,
     challenge_bonus: int = 0,
-    today: Optional[date] = None,
+    today: date | None = None,
 ) -> tuple[UserProfile, list[Badge]]:
     """Record a user action (used an item, completed a challenge).
 
@@ -219,6 +212,7 @@ def record_use(
     Returns
     -------
     (updated_profile, new_badges_earned)
+
     """
     if _client is not None:
         return _client(
@@ -230,7 +224,7 @@ def record_use(
             today=today,
         )
 
-    before_badges = set(b.id for b in profile.badges)
+    before_badges = {b.id for b in profile.badges}
 
     # Update streak
     profile = update_streak(profile, today)
@@ -262,9 +256,7 @@ def summarize(profile: UserProfile) -> str:
         f"🎯  Challenges done: {profile.challenges_completed}",
     ]
     if profile.badges:
-        badge_line = " | ".join(
-            f"{b.icon} {b.name}" for b in profile.badges
-        )
+        badge_line = " | ".join(f"{b.icon} {b.name}" for b in profile.badges)
         lines.append(f"\n🏅  Badges:\n   {badge_line}")
 
     return "\n".join(lines)

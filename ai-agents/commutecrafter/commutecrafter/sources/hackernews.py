@@ -27,7 +27,9 @@ def clean_html(text: str) -> str:
     return " ".join(text.split())
 
 
-def parse_hackernews(payload: dict[str, Any], min_words: int = 120) -> list[ContentItem]:
+def parse_hackernews(
+    payload: dict[str, Any], min_words: int = 120
+) -> list[ContentItem]:
     """Turn an Algolia search payload into content items (text posts only)."""
     hits = (payload or {}).get("hits")
     if not isinstance(hits, list):
@@ -52,7 +54,7 @@ def parse_hackernews(payload: dict[str, Any], min_words: int = 120) -> list[Cont
                 summary=body[:280],
                 category="news",
                 published=(hit.get("created_at") or "")[:10] or None,
-            )
+            ),
         )
     return items
 

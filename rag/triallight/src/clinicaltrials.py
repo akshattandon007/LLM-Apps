@@ -1,10 +1,8 @@
-"""
-ClinicalTrials.gov API v2 wrapper — search + fetch live studies.
+"""ClinicalTrials.gov API v2 wrapper — search + fetch live studies.
 All endpoints are public, no auth required.
 """
-from __future__ import annotations
 
-from typing import Optional
+from __future__ import annotations
 
 import requests
 
@@ -22,7 +20,7 @@ ACTIVE_STATUSES = "RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION"
 def search_studies(
     condition: str,
     page_size: int = 10,
-    location_query: Optional[str] = None,
+    location_query: str | None = None,
 ) -> dict:
     """Search ClinicalTrials.gov for active studies matching a condition.
 
@@ -102,11 +100,13 @@ def parse_studies(api_response: dict) -> list[StudyProtocol]:
             if not line:
                 continue
             upper = line.upper()
-            if upper.startswith("EXCLUSION CRITERIA") or upper.startswith("EXCLUSION"):
+            if upper.startswith(("EXCLUSION CRITERIA", "EXCLUSION")):
                 current_category = "EXCLUSION"
-            elif upper.startswith("INCLUSION CRITERIA") or upper.startswith("INCLUSION"):
+            elif upper.startswith(("INCLUSION CRITERIA", "INCLUSION")):
                 current_category = "INCLUSION"
-            criteria_list.append(EligibilityCriterion(category=current_category, text=line))
+            criteria_list.append(
+                EligibilityCriterion(category=current_category, text=line)
+            )
 
         # Determine status
         overall_status = status_mod.get("overallStatus", "")

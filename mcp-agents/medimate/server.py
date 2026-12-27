@@ -1,5 +1,4 @@
-"""
-MediMate MCP Server — Drug safety & pharmacy intelligence.
+"""MediMate MCP Server — Drug safety & pharmacy intelligence.
 
 Provides MCP tools to search drug labels, check adverse events,
 find generic alternatives, and browse NDC codes — all via OpenFDA (free, zero-auth).
@@ -14,7 +13,6 @@ from typing import Any
 from mcp.server import Server
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent, Tool
-
 from medimate.client import OpenFDAClient
 
 # ── Server setup ──────────────────────────────────────────────────────
@@ -60,6 +58,7 @@ def _format_result(data: dict[str, Any], label: str = "") -> str:
 
 
 # ── Tool definitions ──────────────────────────────────────────────────
+
 
 @server.list_tools()
 async def handle_list_tools() -> list[Tool]:
@@ -159,7 +158,8 @@ async def handle_list_tools() -> list[Tool]:
 
 @server.call_tool()
 async def handle_call_tool(
-    name: str, arguments: dict[str, Any] | None
+    name: str,
+    arguments: dict[str, Any] | None,
 ) -> list[TextContent]:
     args = arguments or {}
     try:
@@ -184,18 +184,20 @@ async def handle_call_tool(
                 text = f"❌ No drug found for NDC '{ndc}'. Check the format (e.g. '12345-1234-0')."
         elif name == "browse_drugs":
             data = client.browse_ingredients(
-                args.get("limit", 50), args.get("page", 1)
+                args.get("limit", 50),
+                args.get("page", 1),
             )
             text = _format_result(data, "📋 Recent Drug Labels")
         else:
             text = f"Unknown tool: {name}"
 
         return [TextContent(type="text", text=text)]
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return [TextContent(type="text", text=f"❌ Error: {exc}")]
 
 
 # ── Entry point ───────────────────────────────────────────────────────
+
 
 async def main() -> None:
     from mcp.server.stdio import stdio_server

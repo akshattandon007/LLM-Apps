@@ -1,12 +1,14 @@
 """Integration test for the full orchestrator pipeline."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date, timedelta
-from models import Purchase, ReturnPolicy, ReturnStatus, LabelType
-from store import save_purchases, load_purchases
+
+from models import LabelType, Purchase, ReturnPolicy, ReturnStatus
+from store import load_purchases, save_purchases
 
 
 def test_full_pipeline():
@@ -74,7 +76,9 @@ def test_recent_purchase_no_urgency():
     )
 
     policy = ReturnPolicy(
-        retailer="target", return_window_days=90, free_returns=True,
+        retailer="target",
+        return_window_days=90,
+        free_returns=True,
         label_provided=LabelType.QR_CODE,
     )
 
@@ -84,7 +88,9 @@ def test_recent_purchase_no_urgency():
 
     p = purchases["integration-002"]
     assert p.status == ReturnStatus.WITHIN_WINDOW
-    assert not any(a.priority >= 2 for a in actions if a.payload.get("purchase_id") == purchase.id)
+    assert not any(
+        a.priority >= 2 for a in actions if a.payload.get("purchase_id") == purchase.id
+    )
 
 
 if __name__ == "__main__":

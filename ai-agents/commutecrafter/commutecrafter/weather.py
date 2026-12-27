@@ -70,7 +70,8 @@ def is_cold(temp_c: float | None) -> bool:
 
 
 def recommend_mode(
-    weather: dict[str, Any] | None, transport: str | None = None
+    weather: dict[str, Any] | None,
+    transport: str | None = None,
 ) -> tuple[str, str]:
     """Return ``(mode, reason)`` where mode is 'listen', 'read' or 'either'.
 
@@ -154,7 +155,9 @@ def weather_for_city(city: str, timeout: int = 12) -> dict[str, Any] | None:
         place = geocode(city, timeout=timeout)
         if not place:
             return None
-        conditions = current_weather(place["latitude"], place["longitude"], timeout=timeout)
-    except Exception:  # noqa: BLE001 - weather is a nice-to-have, never fatal
+        conditions = current_weather(
+            place["latitude"], place["longitude"], timeout=timeout
+        )
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - weather is a nice-to-have, never fatal  # noqa: BLE001
         return None
     return {**place, **conditions}

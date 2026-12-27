@@ -1,5 +1,4 @@
-"""
-document_loader.py — Load, chunk, and index municipal waste/recycling PDFs.
+"""document_loader.py — Load, chunk, and index municipal waste/recycling PDFs.
 
 Public API:
     load_and_chunk(pdf_paths: list[str]) -> list[dict]
@@ -9,7 +8,6 @@ Public API:
         Same output but from raw text strings keyed by source name.
 """
 
-import re
 from pathlib import Path
 
 try:
@@ -18,8 +16,8 @@ except ImportError:
     fitz = None
 
 
-CHUNK_SIZE = 500       # target characters per chunk
-CHUNK_OVERLAP = 80     # overlap between consecutive chunks
+CHUNK_SIZE = 500  # target characters per chunk
+CHUNK_OVERLAP = 80  # overlap between consecutive chunks
 
 
 def _chunk_text(text: str, source: str, page: int, start_id: int = 0) -> list[dict]:
@@ -44,12 +42,14 @@ def _chunk_text(text: str, source: str, page: int, start_id: int = 0) -> list[di
 
         segment = text[pos:end].strip()
         if segment:
-            chunks.append({
-                "id": idx,
-                "text": segment,
-                "source": source,
-                "page": page,
-            })
+            chunks.append(
+                {
+                    "id": idx,
+                    "text": segment,
+                    "source": source,
+                    "page": page,
+                }
+            )
             idx += 1
 
         # advance position — overlap so we don't cut mid-sentence
@@ -93,7 +93,7 @@ def load_and_chunk(pdf_paths: list[str]) -> list[dict]:
 
 def load_and_chunk_from_text(texts: dict[str, str]) -> list[dict]:
     """Load chunks from raw text strings keyed by source name.
-    
+
     Useful for tests or when text is already extracted.
     """
     all_chunks: list[dict] = []

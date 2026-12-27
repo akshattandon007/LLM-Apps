@@ -1,13 +1,14 @@
 """Pydantic models for the Chart RAG API."""
+
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class DocumentType(str, Enum):
+class DocumentType(StrEnum):
     LAB_RESULT = "LAB_RESULT"
     DOCTOR_NOTE = "DOCTOR_NOTE"
     DISCHARGE_SUMMARY = "DISCHARGE_SUMMARY"
@@ -15,7 +16,7 @@ class DocumentType(str, Enum):
     OTHER = "OTHER"
 
 
-class Intent(str, Enum):
+class Intent(StrEnum):
     LAB_VALUE = "LAB_VALUE"
     MEDICATION_HISTORY = "MEDICATION_HISTORY"
     TEMPORAL_TREND = "TEMPORAL_TREND"

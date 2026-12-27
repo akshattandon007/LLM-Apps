@@ -1,13 +1,15 @@
 """BudgetAgent — estimates meal costs and optimizes for budget."""
 
-from typing import Dict, List, Optional
-
 
 class WeeklyBudget:
     """User's weekly grocery budget."""
-    def __init__(self, weekly_total: float = 100.0,
-                 max_per_meal: float = 7.0,
-                 currency: str = "$"):
+
+    def __init__(
+        self,
+        weekly_total: float = 100.0,
+        max_per_meal: float = 7.0,
+        currency: str = "$",
+    ):
         self.weekly_total = weekly_total
         self.max_per_meal = max_per_meal
         self.currency = currency
@@ -23,15 +25,16 @@ class BudgetAgent:
     - Track weekly spend
     """
 
-    def __init__(self, budget: Optional[WeeklyBudget] = None):
+    def __init__(self, budget: WeeklyBudget | None = None):
         self.budget = budget or WeeklyBudget()
         self._weekly_spend = 0.0
 
     def set_budget(self, budget: WeeklyBudget):
         self.budget = budget
 
-    def estimate_meal_cost(self, recipe_ingredients: List[str],
-                            cost_per_serving: float) -> float:
+    def estimate_meal_cost(
+        self, recipe_ingredients: list[str], cost_per_serving: float
+    ) -> float:
         """Return cost estimate for a single serving."""
         return cost_per_serving
 
@@ -39,7 +42,7 @@ class BudgetAgent:
         """Check if a meal is within per-meal budget."""
         return meal_cost <= self.budget.max_per_meal
 
-    def check_weekly_budget(self, planned_meals: List[Dict]) -> Dict:
+    def check_weekly_budget(self, planned_meals: list[dict]) -> dict:
         """Check if a week of meals fits the weekly budget."""
         total = sum(m.get("cost_per_serving", 0) for m in planned_meals)
         remaining = self.budget.weekly_total - total
@@ -50,8 +53,9 @@ class BudgetAgent:
             "within_budget": remaining >= 0,
         }
 
-    def suggest_cheaper_meals(self, meals: List[Dict],
-                              max_cost: Optional[float] = None) -> List[Dict]:
+    def suggest_cheaper_meals(
+        self, meals: list[dict], max_cost: float | None = None
+    ) -> list[dict]:
         """Filter meals under a cost threshold."""
         limit = max_cost or self.budget.max_per_meal
         return [m for m in meals if m.get("cost_per_serving", 0) <= limit]

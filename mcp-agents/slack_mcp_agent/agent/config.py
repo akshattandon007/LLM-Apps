@@ -1,10 +1,10 @@
 """Configuration: env vars, persona prompt, hard rules."""
+
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -18,16 +18,20 @@ class Settings:
     slack_user_token: str | None
     slack_team_id: str | None
     slack_mcp_server_cmd: str
-    owner_slack_id: str                    # the person the agent serves
+    owner_slack_id: str  # the person the agent serves
     model: str = "claude-opus-4-7"
     db_path: Path = DATA_DIR / "agent.sqlite"
-    approval_lead_minutes: int = 15        # Rule 2: 15-min pre-notice
-    stale_dm_hours: int = 24               # Example 4: 24h unreplied nudge
+    approval_lead_minutes: int = 15  # Rule 2: 15-min pre-notice
+    stale_dm_hours: int = 24  # Example 4: 24h unreplied nudge
     timezone: str = "Europe/London"
 
     @classmethod
-    def from_env(cls) -> "Settings":
-        missing = [k for k in ("ANTHROPIC_API_KEY", "SLACK_BOT_TOKEN", "OWNER_SLACK_ID") if not os.getenv(k)]
+    def from_env(cls) -> Settings:
+        missing = [
+            k
+            for k in ("ANTHROPIC_API_KEY", "SLACK_BOT_TOKEN", "OWNER_SLACK_ID")
+            if not os.getenv(k)
+        ]
         if missing:
             raise RuntimeError(f"Missing env vars: {', '.join(missing)}")
         return cls(

@@ -1,12 +1,12 @@
 """Tests for the BingeCoordinator."""
 
-import unittest
-import tempfile
 import os
+import tempfile
+import unittest
 from unittest.mock import patch
 
 from bingeplanner.coordinator import BingeCoordinator
-from bingeplanner.models import WatchGroup, Friend, Episode
+from bingeplanner.models import Episode
 
 
 class TestBingeCoordinator(unittest.TestCase):
@@ -15,12 +15,13 @@ class TestBingeCoordinator(unittest.TestCase):
         # Use temp dir for tracker data
         self.temp_dir = tempfile.mkdtemp()
         import bingeplanner.tracker as tracker_mod
+
         tracker_mod.DEFAULT_DATA_DIR = self.temp_dir
         tracker_mod.DATA_FILE = os.path.join(self.temp_dir, "groups.json")
 
     def tearDown(self):
-        import bingeplanner.tracker as tracker_mod
         import shutil
+
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     @patch("bingeplanner.show_service.search_shows")
@@ -66,8 +67,15 @@ class TestBingeCoordinator(unittest.TestCase):
     @patch("bingeplanner.show_service.get_episodes_up_to")
     def test_generate_plan(self, mock_get_up_to, mock_get_next):
         # Set up mock data
-        mock_ep = Episode(id=102, season=1, number=2, title="Ep2",
-                          air_date="2023-01-08", summary="The second episode", image_url=None)
+        mock_ep = Episode(
+            id=102,
+            season=1,
+            number=2,
+            title="Ep2",
+            air_date="2023-01-08",
+            summary="The second episode",
+            image_url=None,
+        )
         mock_get_next.return_value = mock_ep
 
         self.coord.create_group(1, "Test Show")
@@ -94,8 +102,15 @@ class TestBingeCoordinator(unittest.TestCase):
     @patch("bingeplanner.show_service.get_episodes_up_to")
     def test_get_recap_for_friend(self, mock_get_up_to):
         mock_get_up_to.return_value = [
-            Episode(id=101, season=1, number=1, title="Pilot",
-                    air_date="2023-01-01", summary="The beginning", image_url=None),
+            Episode(
+                id=101,
+                season=1,
+                number=1,
+                title="Pilot",
+                air_date="2023-01-01",
+                summary="The beginning",
+                image_url=None,
+            ),
         ]
         self.coord.create_group(1, "Test Show")
         self.coord.add_friend_to_group("Test Show", "Alice", 1, 1)

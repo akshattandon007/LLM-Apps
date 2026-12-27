@@ -15,14 +15,11 @@ Commands:
     pipeline <csv_path>          — Run full pipeline end-to-end
 """
 
-import json
-import os
 import sys
-from datetime import date
 
 from src.canceller import get_cancellation_info, list_known_merchants
 from src.categorizer import categorize, detect_recurring, estimate_annual_cost
-from src.models import CategorizedSub, Charge, Subscription
+from src.models import Charge
 from src.scanner import scan_statements
 
 
@@ -41,7 +38,9 @@ def cmd_scan(csv_path: str) -> None:
     """Scan and display charges."""
     charges = _load_charges_from_csv(csv_path)
     for c in charges:
-        print(f"{c.transaction_date}  ${c.amount:>7.2f}  {c.description[:50]:50s}  [{c.merchant or 'unknown'}]")
+        print(
+            f"{c.transaction_date}  ${c.amount:>7.2f}  {c.description[:50]:50s}  [{c.merchant or 'unknown'}]"
+        )
 
 
 def cmd_detect_recurring(csv_path: str) -> None:
@@ -51,7 +50,9 @@ def cmd_detect_recurring(csv_path: str) -> None:
     print(f"→ {len(subs)} recurring subscriptions detected:\n")
     for s in subs:
         freq = s.frequency.value if s.frequency else "?"
-        print(f"  {s.merchant:25s} ${s.amount:>7.2f}/{freq:10s}  ({s.occurrences}x, last: {s.last_seen})")
+        print(
+            f"  {s.merchant:25s} ${s.amount:>7.2f}/{freq:10s}  ({s.occurrences}x, last: {s.last_seen})"
+        )
 
 
 def cmd_categorize(csv_path: str) -> None:
@@ -62,7 +63,9 @@ def cmd_categorize(csv_path: str) -> None:
     print(f"→ {len(cats)} categorized subscriptions:\n")
     for c in cats:
         cat_label = c.category.value.replace("_", " ").title()
-        print(f"  [{cat_label:18s}] {c.merchant:25s} ${c.amount:>7.2f}/{c.frequency.value:8s}  ${c.annual_cost:>7.2f}/yr")
+        print(
+            f"  [{cat_label:18s}] {c.merchant:25s} ${c.amount:>7.2f}/{c.frequency.value:8s}  ${c.annual_cost:>7.2f}/yr"
+        )
 
 
 def cmd_annual(csv_path: str) -> None:
@@ -94,31 +97,33 @@ def cmd_pipeline(csv_path: str) -> None:
 
     # Step 1: Detect recurring
     subs = detect_recurring(charges)
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"STEP 2: Detected {len(subs)} recurring subscriptions")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     for s in subs:
-        print(f"  {s.merchant:25s} ${s.amount:>7.2f}/{s.frequency.value:10s}  ({s.occurrences}x)")
+        print(
+            f"  {s.merchant:25s} ${s.amount:>7.2f}/{s.frequency.value:10s}  ({s.occurrences}x)"
+        )
 
     # Step 2: Categorize
     cats = categorize(subs)
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("STEP 3: Categorized subscriptions")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     for c in cats:
         cat_label = c.category.value.replace("_", " ").title()
         print(f"  [{cat_label:18s}] {c.merchant:25s} ${c.annual_cost:>7.2f}/yr")
 
     # Step 3: Annual cost
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("STEP 4: Annual cost estimate")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(estimate_annual_cost(cats))
 
     # Step 4: Cancellation info for known services
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print("STEP 5: Cancellation info (known services)")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     for c in cats:
         info = get_cancellation_info(c.merchant)
         print(f"\n{info}")

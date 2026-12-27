@@ -1,11 +1,18 @@
 """Tests for the Email Parser Agent."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date
-from agents.email_parser import extract_purchase, parse_price, parse_date, parse_order_number
+
+from agents.email_parser import (
+    extract_purchase,
+    parse_date,
+    parse_order_number,
+    parse_price,
+)
 
 
 def test_parse_price():

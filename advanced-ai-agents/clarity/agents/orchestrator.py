@@ -1,9 +1,6 @@
-"""
-Orchestrator — Ties all three agents together and compiles the final report.
-"""
+"""Orchestrator — Ties all three agents together and compiles the final report."""
 
-import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 class Orchestrator:
@@ -14,8 +11,7 @@ class Orchestrator:
         self.model = model
 
     def compile_report(self, clauses: list, translations: list, risks: list) -> dict:
-        """
-        Combine outputs from all three agents into a structured report.
+        """Combine outputs from all three agents into a structured report.
 
         Args:
             clauses: List of extracted clause dicts
@@ -24,10 +20,11 @@ class Orchestrator:
 
         Returns:
             dict with full report
+
         """
         report = {
             "report_title": "Clarity — Document Analysis Report",
-            "generated_at": datetime.utcnow().isoformat() + "Z",
+            "generated_at": datetime.now(tz=UTC).isoformat() + "Z",
             "summary": self._generate_summary(clauses, translations, risks),
             "clauses": self._merge_results(clauses, translations, risks),
             "risk_summary": self._risk_summary(risks),
@@ -41,19 +38,31 @@ class Orchestrator:
         merged = []
         n = max(len(clauses), len(translations), len(risks))
         for i in range(n):
-            clause = clauses[i] if i < len(clauses) else {"text": "—", "type": "unknown"}
-            trans = translations[i] if i < len(translations) else {"plain_text": "—", "confidence": 0}
-            risk = risks[i] if i < len(risks) else {"score": 0, "flags": [], "explanation": ""}
-            merged.append({
-                "clause_number": i + 1,
-                "clause_type": clause.get("type", "unknown"),
-                "original_text": clause.get("text", "")[:500],
-                "plain_language": trans.get("plain_text", ""),
-                "confidence": trans.get("confidence", 0),
-                "risk_score": risk.get("score", 0),
-                "risk_flags": risk.get("flags", []),
-                "risk_explanation": risk.get("explanation", ""),
-            })
+            clause = (
+                clauses[i] if i < len(clauses) else {"text": "—", "type": "unknown"}
+            )
+            trans = (
+                translations[i]
+                if i < len(translations)
+                else {"plain_text": "—", "confidence": 0}
+            )
+            risk = (
+                risks[i]
+                if i < len(risks)
+                else {"score": 0, "flags": [], "explanation": ""}
+            )
+            merged.append(
+                {
+                    "clause_number": i + 1,
+                    "clause_type": clause.get("type", "unknown"),
+                    "original_text": clause.get("text", "")[:500],
+                    "plain_language": trans.get("plain_text", ""),
+                    "confidence": trans.get("confidence", 0),
+                    "risk_score": risk.get("score", 0),
+                    "risk_flags": risk.get("flags", []),
+                    "risk_explanation": risk.get("explanation", ""),
+                }
+            )
         return merged
 
     def _generate_summary(self, clauses, translations, risks):
@@ -112,12 +121,11 @@ class Orchestrator:
         high_count = sum(1 for r in risks if r.get("score", 0) >= 0.7)
         if high_count >= 2:
             return "🚩 STRONG CAUTION — Multiple high-risk clauses detected. Consider legal review before signing."
-        elif high_count == 1:
+        if high_count == 1:
             return "⚠️ CAUTION — One high-risk clause detected. Review carefully before signing."
-        elif sum(1 for r in risks if 0.4 <= r.get("score", 0) < 0.7) >= 2:
+        if sum(1 for r in risks if 0.4 <= r.get("score", 0) < 0.7) >= 2:
             return "🔶 REVIEW — Several medium-risk clauses. Read the flagged sections carefully."
-        else:
-            return "✅ LOW RISK — No significant red flags detected. Document appears standard."
+        return "✅ LOW RISK — No significant red flags detected. Document appears standard."
 
     def to_markdown(self, report: dict) -> str:
         """Convert the structured report to a readable Markdown string."""
@@ -138,41 +146,51 @@ class Orchestrator:
             elif c["risk_score"] >= 0.4:
                 risk_icon = "🟡"
 
-            lines.extend([
-                f"### Clause {c['clause_number']}: {c['clause_type'].replace('_', ' ').title()}",
-                f"**Risk:** {risk_icon} {c['risk_score']:.0%} risk",
-                "",
-                "**Original:**",
-                f"> {c['original_text'][:400]}",
-                "",
-                "**Plain Language:**",
-                f"{c['plain_language']}",
-                "",
-                f"**Flags:** {', '.join(c['risk_flags']) if c['risk_flags'] else 'None'}",
-                "",
-                f"**Explanation:** {c['risk_explanation']}",
-                "",
-                "---",
-                "",
-            ])
+            lines.extend(
+                [
+                    f"### Clause {c['clause_number']}: {c['clause_type'].replace('_', ' ').title()}",
+                    f"**Risk:** {risk_icon} {c['risk_score']:.0%} risk",
+                    "",
+                    "**Original:**",
+                    f"> {c['original_text'][:400]}",
+                    "",
+                    "**Plain Language:**",
+                    f"{c['plain_language']}",
+                    "",
+                    f"**Flags:** {', '.join(c['risk_flags']) if c['risk_flags'] else 'None'}",
+                    "",
+                    f"**Explanation:** {c['risk_explanation']}",
+                    "",
+                    "---",
+                    "",
+                ]
+            )
 
-        lines.extend([
-            "## ⚠️ Risk Flags Found",
-        ])
+        lines.extend(
+            [
+                "## ⚠️ Risk Flags Found",
+            ]
+        )
         for flag, count in report.get("risk_summary", {}).items():
-            lines.append(f"- **{flag.replace('_', ' ').title()}**: appears in {count} clause(s)")
+            lines.append(
+                f"- **{flag.replace('_', ' ').title()}**: appears in {count} clause(s)"
+            )
 
-        lines.extend([
-            "",
-            "## ❓ Questions to Ask Before Signing",
-        ])
+        lines.extend(
+            [
+                "",
+                "## ❓ Questions to Ask Before Signing",
+            ]
+        )
         for i, q in enumerate(report.get("questions_to_ask", []), 1):
             lines.append(f"{i}. {q}")
 
-        lines.extend([
-            "",
-            "## 🏁 Overall Recommendation",
-            report.get("recommendation", ""),
-        ])
+        lines.extend(
+            [
+                "",
+                "## 🏁 Overall Recommendation",
+                report.get("recommendation", ""),
+            ]
+        )
 
         return "\n".join(lines)

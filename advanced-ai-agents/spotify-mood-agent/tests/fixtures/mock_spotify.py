@@ -1,5 +1,4 @@
-"""
-Mock Spotify API data for tests.
+"""Mock Spotify API data for tests.
 Represents a melancholic late-night listening session.
 """
 
@@ -161,5 +160,5 @@ MOCK_ARTISTS = {
             "genres": ["indie folk", "sadcore", "lo-fi", "indie pop"],
             "popularity": 62,
         },
-    ]
+    ],
 }

@@ -1,10 +1,11 @@
 """CLI tests — argparse wiring and output content, via capsys and an
-injected fixture client (no network)."""
+injected fixture client (no network).
+"""
 
 import pytest
-
-from breatheasy.cli import main
 from breatheasy.api import OpenMeteoClient
+from breatheasy.cli import main
+
 from tests import load_fixture, make_http_client
 
 
@@ -74,7 +75,9 @@ def test_pollen_output(capsys):
 
 def test_pollen_no_data_region(capsys):
     # Plain air-quality sample has no pollen variables at all.
-    rc = run_cli(["pollen", "Brooklyn"], air_quality=load_fixture("air_quality_sample.json"))
+    rc = run_cli(
+        ["pollen", "Brooklyn"], air_quality=load_fixture("air_quality_sample.json")
+    )
     assert rc == 0
     out = capsys.readouterr().out
     assert "No pollen data for this region/season" in out
@@ -93,7 +96,9 @@ def test_api_failure_exits_1(capsys):
     from tests import make_http_client
 
     client = OpenMeteoClient(
-        make_http_client(status=500, air_quality=load_fixture("air_quality_sample.json"))
+        make_http_client(
+            status=500, air_quality=load_fixture("air_quality_sample.json")
+        ),
     )
     rc = main(["now", "Brooklyn"], client=client)
     assert rc == 1

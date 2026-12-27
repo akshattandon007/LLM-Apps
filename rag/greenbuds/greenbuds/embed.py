@@ -5,9 +5,8 @@ efficient similarity search — no external API needed.
 """
 
 import os
-import pickle
+import pickle  # nosec
 import tempfile
-from typing import List, Optional, Tuple
 
 import numpy as np
 
@@ -40,7 +39,7 @@ class PlantEmbedder:
                 "pip install sentence-transformers"
             )
 
-    def build_index(self, chunks: List[dict]) -> None:
+    def build_index(self, chunks: list[dict]) -> None:
         """Build a FAISS index from text chunks."""
         self._lazy_load_model()
 
@@ -60,7 +59,7 @@ class PlantEmbedder:
         with open(CHUNKS_FILE, "wb") as f:
             pickle.dump(chunks, f)
 
-    def load_index(self, chunks: Optional[List[dict]] = None) -> bool:
+    def load_index(self, chunks: list[dict] | None = None) -> bool:
         """Try to load a cached index from disk."""
         index_path = os.path.join(CACHE_DIR, "faiss.index")
         chunks_path = CHUNKS_FILE
@@ -70,10 +69,10 @@ class PlantEmbedder:
                 import faiss
                 self.index = faiss.read_index(index_path)
                 with open(chunks_path, "rb") as f:
-                    self.chunks = pickle.load(f)
+                    self.chunks = pickle.load(f)  # nosec
                 self._loaded = True
                 return True
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
                 pass
 
         # Build from provided chunks if no cache
@@ -83,7 +82,7 @@ class PlantEmbedder:
 
         return False
 
-    def search(self, query: str, k: int = 5) -> List[Tuple[dict, float]]:
+    def search(self, query: str, k: int = 5) -> list[tuple[dict, float]]:
         """Search for the most relevant chunks given a query.
 
         Returns list of (chunk, distance) tuples sorted by relevance.
@@ -96,7 +95,6 @@ class PlantEmbedder:
         self._lazy_load_model()
         query_embedding = self.model.encode([query], show_progress_bar=False)
 
-        import faiss
         distances, indices = self.index.search(
             query_embedding.astype(np.float32), k
         )

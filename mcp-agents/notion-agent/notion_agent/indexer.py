@@ -4,6 +4,7 @@ This is the one slow operation in the whole system (network-bound on the
 crawl, CPU-bound on the embeddings). We run it as an explicit `index`
 command rather than lazily so users know exactly when it's happening.
 """
+
 from __future__ import annotations
 
 import logging

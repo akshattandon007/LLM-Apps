@@ -1,13 +1,14 @@
 """Tests for the persistence store."""
 
-import sys
 import os
-import tempfile
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date
-from models import Purchase, ReturnPolicy, ReturnStatus, LabelType
-from store import save_purchases, load_purchases, save_policies, load_policies
+
+from models import LabelType, Purchase, ReturnPolicy, ReturnStatus
+from store import load_policies, load_purchases, save_policies, save_purchases
 
 
 def test_roundtrip_purchases():

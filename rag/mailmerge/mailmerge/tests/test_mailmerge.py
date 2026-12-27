@@ -1,15 +1,7 @@
 """Tests for MailMerge."""
 
-import json
-import os
-import tempfile
-from pathlib import Path
-
-import pytest
-
-from mailmerge.ingest import chunk_text, extract_text_from_email, parse_mbox
-from mailmerge.models import EmailMetadata, EmailChunk, SearchResult
-
+from mailmerge.ingest import chunk_text, extract_text_from_email
+from mailmerge.models import SearchResult
 
 # ── chunk_text tests ────────────────────────────────────────────────────────
 
@@ -55,6 +47,7 @@ class TestExtractText:
     def test_simple_text_email(self):
         """Simulates a simple text-only email."""
         from email.mime.text import MIMEText
+
         msg = MIMEText("Hello, this is a test email body.")
         text = extract_text_from_email(msg)
         assert "Hello" in text
@@ -64,6 +57,7 @@ class TestExtractText:
         """Simulates a multipart email with plain text."""
         from email.mime.multipart import MIMEMultipart
         from email.mime.text import MIMEText
+
         msg = MIMEMultipart()
         msg.attach(MIMEText("Plain text part here."))
         html = MIMEText("<html><body><b>HTML</b></body></html>", "html")

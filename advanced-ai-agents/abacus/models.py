@@ -1,9 +1,8 @@
 """Financial data models — all agents communicate via these dataclasses."""
 
-from dataclasses import dataclass, field
-from typing import Optional
-from enum import Enum
 import json
+from dataclasses import dataclass, field
+from enum import Enum
 
 
 class IncomeType(Enum):
@@ -40,10 +39,10 @@ class GoalType(Enum):
 @dataclass
 class IncomeStream:
     name: str
-    amount: float                     # annual gross
+    amount: float  # annual gross
     income_type: IncomeType = IncomeType.OTHER
-    growth_rate: float = 0.03         # annual growth assumption
-    tax_rate: float = 0.22            # estimated effective tax rate
+    growth_rate: float = 0.03  # annual growth assumption
+    tax_rate: float = 0.22  # estimated effective tax rate
 
     @property
     def net_annual(self) -> float:
@@ -57,7 +56,7 @@ class IncomeStream:
 @dataclass
 class Expense:
     name: str
-    amount: float                     # monthly
+    amount: float  # monthly
     category: ExpenseCategory = ExpenseCategory.OTHER
     essential: bool = True
     note: str = ""
@@ -81,18 +80,30 @@ class FinancialProfile:
         return sum(e.amount for e in self.expenses)
 
     def compute_surplus(self) -> float:
-        self.monthly_surplus = self.total_income_net_monthly() - self.total_expenses_monthly()
+        self.monthly_surplus = (
+            self.total_income_net_monthly() - self.total_expenses_monthly()
+        )
         return self.monthly_surplus
 
     def to_dict(self) -> dict:
         return {
             "income_streams": [
-                {"name": s.name, "amount": s.amount, "type": s.income_type.value,
-                 "net_monthly": round(s.net_monthly, 2)} for s in self.income_streams
+                {
+                    "name": s.name,
+                    "amount": s.amount,
+                    "type": s.income_type.value,
+                    "net_monthly": round(s.net_monthly, 2),
+                }
+                for s in self.income_streams
             ],
             "expenses": [
-                {"name": e.name, "amount": e.amount, "category": e.category.value,
-                 "essential": e.essential} for e in self.expenses
+                {
+                    "name": e.name,
+                    "amount": e.amount,
+                    "category": e.category.value,
+                    "essential": e.essential,
+                }
+                for e in self.expenses
             ],
             "savings": self.savings,
             "monthly_surplus": round(self.compute_surplus(), 2),

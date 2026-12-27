@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 try:
     import numpy as np
@@ -9,7 +10,6 @@ except ImportError:
     np = None  # type: ignore
 
 from .models import Chunk
-from .embedder import Embedder
 
 
 class IndexerError(Exception):
@@ -36,7 +36,9 @@ class Indexer:
     # ------------------------------------------------------------------
 
     def build_index(
-        self, chunks_with_embeddings: list[tuple[Chunk, list[float]]], ticker: str
+        self,
+        chunks_with_embeddings: list[tuple[Chunk, list[float]]],
+        ticker: str,
     ) -> Path:
         """Build and persist a FAISS index for a ticker.
 
@@ -53,7 +55,9 @@ class Indexer:
         return self._build_faiss(chunks_with_embeddings, ticker_dir)
 
     def _build_faiss(
-        self, chunks_with_embeddings: list[tuple[Chunk, list[float]]], ticker_dir: Path
+        self,
+        chunks_with_embeddings: list[tuple[Chunk, list[float]]],
+        ticker_dir: Path,
     ) -> Path:
         """Build a real FAISS flat L2 index."""
         try:
@@ -62,7 +66,7 @@ class Indexer:
             raise IndexerError(
                 "faiss is not installed. "
                 "Install with: pip install mintdocs[full]  OR  "
-                "pip install faiss-cpu sentence-transformers"
+                "pip install faiss-cpu sentence-transformers",
             )
 
         embeddings = np.array([e for _, e in chunks_with_embeddings]).astype(np.float32)
@@ -77,7 +81,9 @@ class Indexer:
         return ticker_dir
 
     def _build_simulated(
-        self, chunks_with_embeddings: list[tuple[Chunk, list[float]]], ticker_dir: Path
+        self,
+        chunks_with_embeddings: list[tuple[Chunk, list[float]]],
+        ticker_dir: Path,
     ) -> Path:
         """In simulated mode, write only metadata (no FAISS file needed)."""
         self._write_metadata(chunks_with_embeddings, ticker_dir)
@@ -88,7 +94,9 @@ class Indexer:
     # ------------------------------------------------------------------
 
     def _write_metadata(
-        self, chunks_with_embeddings: list[tuple[Chunk, list[float]]], ticker_dir: Path
+        self,
+        chunks_with_embeddings: list[tuple[Chunk, list[float]]],
+        ticker_dir: Path,
     ) -> None:
         """Write chunk metadata as JSON (embedding-free, for source retrieval)."""
         metadata = [
@@ -112,7 +120,7 @@ class Indexer:
     # Loading
     # ------------------------------------------------------------------
 
-    def load_index(self, ticker: str) -> tuple["faiss.Index", list[Chunk]]:
+    def load_index(self, ticker: str) -> tuple[Any, list[Chunk]]:
         """Load a FAISS index and its metadata for a ticker.
 
         Returns (faiss_index, chunks).
@@ -127,7 +135,7 @@ class Indexer:
         if not faiss_path.exists():
             raise IndexerError(
                 f"FAISS index file not found at {faiss_path}. "
-                "Try re-indexing without --simulate."
+                "Try re-indexing without --simulate.",
             )
 
         index = faiss.read_index(str(faiss_path))

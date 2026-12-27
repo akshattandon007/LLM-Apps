@@ -4,24 +4,21 @@ import json
 import os
 import sys
 import tempfile
-import time
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add parent to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from barcodelookup import (
+    CACHE_DIR,
     Product,
+    cache_clear,
     cache_get,
     cache_set,
-    cache_clear,
+    format_compare,
     lookup_barcode,
     lookup_product,
-    format_compare,
-    CACHE_DIR,
-    CACHE_TTL,
 )
-
 
 # ── Fixtures ──────────────────────────────────────────────────────────────
 
@@ -141,12 +138,15 @@ class TestCache:
         self._orig_cache_dir = CACHE_DIR
         self._tmpdir = tempfile.mkdtemp()
         import barcodelookup as bl
+
         bl.CACHE_DIR = self._tmpdir
 
     def teardown_method(self):
         import barcodelookup as bl
+
         bl.CACHE_DIR = self._orig_cache_dir
         import shutil
+
         shutil.rmtree(self._tmpdir, ignore_errors=True)
 
     def test_cache_set_get(self):
@@ -169,6 +169,7 @@ class TestCache:
 
     def test_cache_expiry(self):
         import barcodelookup as bl
+
         old_ttl = bl.CACHE_TTL
         bl.CACHE_TTL = -1  # Expire immediately
         cache_set("exp", {"val": 1})
@@ -195,8 +196,13 @@ class TestLookup:
     @patch("barcodelookup.urllib.request.urlopen")
     def test_lookup_barcode_not_found(self, mock_urlopen):
         from urllib.error import HTTPError
+
         mock_urlopen.side_effect = HTTPError(
-            "https://example.com", 404, "Not Found", {}, None
+            "https://example.com",
+            404,
+            "Not Found",
+            {},
+            None,
         )
         result = lookup_barcode("9999999999999", use_cache=False)
         assert result is None

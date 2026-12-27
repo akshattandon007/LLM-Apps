@@ -1,8 +1,6 @@
 """DriftScanner — embeds agent outputs and computes pairwise similarity."""
 
 import logging
-import time
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -24,7 +22,7 @@ class DriftScanner:
         self.config = config
         self.store = store
         self._encoder = None
-        self._embed_cache: Dict[str, np.ndarray] = {}  # agent_name -> latest embedding
+        self._embed_cache: dict[str, np.ndarray] = {}  # agent_name -> latest embedding
 
     def _load_encoder(self):
         """Lazy-load the sentence-transformers model."""
@@ -32,11 +30,12 @@ class DriftScanner:
             return self._encoder
         try:
             from sentence_transformers import SentenceTransformer
+
             logger.info("Loading embedding model: %s", self.config.embedding_model)
             self._encoder = SentenceTransformer(self.config.embedding_model)
         except ImportError:
             logger.warning(
-                "sentence-transformers not installed; falling back to simple TF-IDF-like char n-gram embedding"
+                "sentence-transformers not installed; falling back to simple TF-IDF-like char n-gram embedding",
             )
             self._encoder = None
         return self._encoder
@@ -55,7 +54,7 @@ class DriftScanner:
         Used when sentence-transformers is unavailable.
         """
         vec = np.zeros(dim, dtype=np.float32)
-        for i, ch in enumerate(text):
+        for ch in text:
             idx = hash(ch) % dim
             vec[idx] += 1.0
         # Normalize
@@ -80,10 +79,10 @@ class DriftScanner:
         self.store.save_output(output)
         self._embed_cache[output.agent_name] = self._embed(output.text)
 
-    def check_pairs(self, current_round: int) -> List[DriftRecord]:
+    def check_pairs(self, current_round: int) -> list[DriftRecord]:
         """Compare all cached embeddings pairwise and generate drift records."""
         agents = list(self._embed_cache.keys())
-        records: List[DriftRecord] = []
+        records: list[DriftRecord] = []
 
         if len(agents) < 2:
             return records
@@ -112,7 +111,12 @@ class DriftScanner:
 
                 logger.debug(
                     "Drift %s↔%s: sim=%.3f baseline=%.3f delta=%.3f [%s]",
-                    a, b, sim, baseline, delta, severity.value,
+                    a,
+                    b,
+                    sim,
+                    baseline,
+                    delta,
+                    severity.value,
                 )
 
         return records
@@ -127,9 +131,8 @@ class DriftScanner:
         abs_delta = abs(delta)
         if abs_delta < self.config.drift_threshold * 0.3:
             return DriftSeverity.NONE
-        elif abs_delta < self.config.drift_threshold * 0.6:
+        if abs_delta < self.config.drift_threshold * 0.6:
             return DriftSeverity.MILD
-        elif abs_delta < self.config.drift_threshold:
+        if abs_delta < self.config.drift_threshold:
             return DriftSeverity.MODERATE
-        else:
-            return DriftSeverity.SEVERE
+        return DriftSeverity.SEVERE

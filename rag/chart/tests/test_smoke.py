@@ -1,8 +1,9 @@
 """Smoke test: ingest sample records and verify answers."""
+
 from __future__ import annotations
 
-import sys
 import os
+import sys
 from pathlib import Path
 
 # Ensure we're in the project root
@@ -11,18 +12,18 @@ os.chdir(str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
 
 # Test configuration
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = PROJECT_ROOT / "data"  # nosec
 FAISS_INDEX = "/tmp/chart-faiss.index"
 
 
 def test_ingest_and_query():
     """Full pipeline smoke test: ingest → query → verify."""
-    from src.document_loader import load_document
     from src.chunker import chunk_document
-    from src.embedder import embed_texts
-    from src.vector_store import VectorStore
     from src.classifier import classify_intent
+    from src.document_loader import load_document
+    from src.embedder import embed_texts
     from src.models import Intent
+    from src.vector_store import VectorStore
 
     print("=" * 60)
     print("CHART SMOKE TEST")
@@ -40,7 +41,7 @@ def test_ingest_and_query():
     vs = VectorStore(index_path=FAISS_INDEX)
     vs.clear()
     vs.save()
-    print(f"[OK] Vector store cleared")
+    print("[OK] Vector store cleared")
 
     # 3. Ingest all PDF files
     total_chunks = 0
@@ -60,7 +61,9 @@ def test_ingest_and_query():
         embeddings = embed_texts(texts)
         vs.add(embeddings, chunks)
         total_chunks += len(chunks)
-        print(f"  Ingested: {pdf_path.name} ({doc['doc_type'].value}) → {len(chunks)} chunks")
+        print(
+            f"  Ingested: {pdf_path.name} ({doc['doc_type'].value}) → {len(chunks)} chunks"
+        )
 
     vs.save()
     print(f"\n[OK] Total: {len(pdf_files)} docs → {total_chunks} chunks indexed")
@@ -96,11 +99,14 @@ def test_ingest_and_query():
 
         # Classify
         intent = classify_intent(q)
-        assert intent == expected_intent, f"Expected intent {expected_intent.value}, got {intent.value}"
+        assert intent == expected_intent, (
+            f"Expected intent {expected_intent.value}, got {intent.value}"
+        )
         print(f"[OK] Intent: {intent.value}")
 
         # Retrieve
         from src.embedder import embed_query
+
         query_emb = embed_query(q)
         results = vs.search(query_emb, top_k=5)
         assert len(results) > 0, f"No results retrieved for: {q}"
@@ -108,6 +114,7 @@ def test_ingest_and_query():
 
         # Generate answer (local fallback, no API key)
         from src.rag_chain import _generate_local_answer
+
         answer = _generate_local_answer(q, [r[0] for r in results], intent)
         print(f"  Answer: {answer[:200]}...")
 
@@ -124,8 +131,7 @@ def test_ingest_and_query():
         else:
             found_checks = [c for c in checks if c.lower() in answer_lower]
             assert len(found_checks) > 0, (
-                f"Answer did not contain any expected terms {checks}\n"
-                f"Answer: {answer}"
+                f"Answer did not contain any expected terms {checks}\nAnswer: {answer}"
             )
             print(f"[OK] Answer contains: {', '.join(found_checks)}")
 

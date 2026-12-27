@@ -1,8 +1,8 @@
 """Tests for place resolution: "lat,lon" fast path and geocoding."""
 
 import pytest
-
 from breatheasy.geo import GeoLookupError, parse_coords, resolve_place
+
 from tests import make_client
 
 
@@ -73,7 +73,7 @@ def test_resolve_place_picks_first_result():
                 "country": "United States",
                 "admin1": "Missouri",
             },
-        ]
+        ],
     }
     client = make_client(geocode=geo)
     lat, lon, label = resolve_place("Springfield", client)

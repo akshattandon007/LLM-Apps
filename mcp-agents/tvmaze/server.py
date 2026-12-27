@@ -1,5 +1,4 @@
-"""
-TVMaze MCP Server — TV show search, episode listings, cast info, and schedule.
+"""TVMaze MCP Server — TV show search, episode listings, cast info, and schedule.
 
 Run with:
     python -m mcp run server.py
@@ -8,21 +7,15 @@ Run with:
 """
 
 from mcp.server.fastmcp import FastMCP
-from typing import Optional
-
 from tvmaze_client import (
-    search_shows,
-    get_show_by_id,
-    get_episodes,
     get_cast,
+    get_episodes,
     get_schedule,
+    get_show_by_id,
     search_people,
-    simulate_search_shows,
+    search_shows,
     simulate_episodes,
-    Show,
-    Episode,
-    CastMember,
-    ScheduleItem,
+    simulate_search_shows,
 )
 
 mcp = FastMCP(
@@ -38,12 +31,13 @@ mcp = FastMCP(
 # Tools
 # ---------------------------------------------------------------------------
 
+
 @mcp.tool()
 async def search_tv_shows(query: str) -> str:
     """Search for TV shows by name. Returns a list of matching shows with details."""
     try:
         shows = search_shows(query)
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         shows = simulate_search_shows(query)
 
     if not shows:
@@ -66,7 +60,9 @@ async def search_tv_shows(query: str) -> str:
             f"   {rating_str} | {status_str}{network_str}{web_str}\n"
             f"   {years}\n"
             f"   {genres}\n"
-            f"   _{s.summary[:200]}..._\n" if s.summary else ""
+            f"   _{s.summary[:200]}..._\n"
+            if s.summary
+            else "",
         )
     return "\n".join(filter(None, lines))
 
@@ -76,7 +72,7 @@ async def get_show_details(show_id: int) -> str:
     """Get detailed information about a specific TV show by its TVMaze ID."""
     try:
         show = get_show_by_id(show_id)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error fetching show details: {e}"
 
     lines = [
@@ -114,11 +110,11 @@ async def get_show_details(show_id: int) -> str:
 
 
 @mcp.tool()
-async def get_episode_list(show_id: int, season: Optional[int] = None) -> str:
+async def get_episode_list(show_id: int, season: int | None = None) -> str:
     """Get all episodes for a show, optionally filtered by season number."""
     try:
         all_episodes = get_episodes(show_id)
-    except Exception as e:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         show_name = f"show {show_id}"
         all_episodes = simulate_episodes(show_name)
 
@@ -131,9 +127,13 @@ async def get_episode_list(show_id: int, season: Optional[int] = None) -> str:
     if not all_episodes:
         return f"No episodes found for season {season}."
 
-    lines = [f"**Episodes ({'all seasons' if season is None else f'Season {season}'}):**\n"]
+    lines = [
+        f"**Episodes ({'all seasons' if season is None else f'Season {season}'}):**\n"
+    ]
     for ep in all_episodes:
-        ep_num = f"S{ep.season:02d}E{ep.number:02d}" if ep.number else f"S{ep.season:02d}"
+        ep_num = (
+            f"S{ep.season:02d}E{ep.number:02d}" if ep.number else f"S{ep.season:02d}"
+        )
         airdate = f" ({ep.airdate})" if ep.airdate else ""
         summary = f" — {ep.summary[:150]}" if ep.summary else ""
         lines.append(f"**{ep.name}** — {ep_num}{airdate}{summary}")
@@ -145,7 +145,7 @@ async def get_cast_list(show_id: int) -> str:
     """Get the cast for a TV show by its TVMaze ID."""
     try:
         cast = get_cast(show_id)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error fetching cast: {e}"
 
     if not cast:
@@ -158,11 +158,11 @@ async def get_cast_list(show_id: int) -> str:
 
 
 @mcp.tool()
-async def get_tv_schedule(country: str = "US", date: Optional[str] = None) -> str:
+async def get_tv_schedule(country: str = "US", date: str | None = None) -> str:
     """Get the TV schedule for a country (ISO 3166-1 alpha-2) and optional date (YYYY-MM-DD)."""
     try:
         schedule = get_schedule(country=country, date=date)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error fetching schedule: {e}"
 
     if not schedule:
@@ -172,7 +172,11 @@ async def get_tv_schedule(country: str = "US", date: Optional[str] = None) -> st
     lines = [f"**TV Schedule for {country}**" + (f" ({date})" if date else "") + "\n"]
     for item in schedule[:20]:
         time_str = f" {item.airtime}" if item.airtime else ""
-        ep_info = f" S{item.season:02d}E{item.number:02d}" if item.season and item.number else ""
+        ep_info = (
+            f" S{item.season:02d}E{item.number:02d}"
+            if item.season and item.number
+            else ""
+        )
         show_str = f" — *{item.show_name}*" if item.show_name else ""
         summary = f" {item.summary[:100]}" if item.summary else ""
         lines.append(f"- **{item.name}**{show_str}{ep_info}{time_str}{summary}")
@@ -184,7 +188,7 @@ async def search_celebrities(name: str) -> str:
     """Search for a person (actor, writer, producer) by name."""
     try:
         results = search_people(name)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error searching people: {e}"
 
     if not results:
@@ -197,8 +201,12 @@ async def search_celebrities(name: str) -> str:
         pid = person.get("id", "?")
         country = person.get("country", {}).get("name", "")
         birthday = person.get("birthday", "")
-        known = ", ".join(person.get("knownFor", [])) if isinstance(person.get("knownFor"), list) else person.get("knownFor", "")
-        img = person.get("image", {})
+        known = (
+            ", ".join(person.get("knownFor", []))
+            if isinstance(person.get("knownFor"), list)
+            else person.get("knownFor", "")
+        )
+        person.get("image", {})
         lines.append(f"- **{pname}** (ID: `{pid}`)")
         if country:
             lines[-1] += f" — {country}"

@@ -9,12 +9,10 @@ from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP
 
-from .api import (
-    filter_by_program as _filter_by_program,
-    get_market_details as _get_market_details,
-    search_by_zip as _search_by_zip,
-    search_csa as _search_csa,
-)
+from .api import filter_by_program as _filter_by_program
+from .api import get_market_details as _get_market_details
+from .api import search_by_zip as _search_by_zip
+from .api import search_csa as _search_csa
 from .models import CSASearchResult, MarketSearchResult, Program
 
 mcp = FastMCP(
@@ -36,6 +34,7 @@ def find_markets(zip: str, radius_miles: int = 10) -> str:
     Args:
         zip: 5-digit US ZIP code to search around.
         radius_miles: Search radius in miles (default 10).
+
     """
     result = _search_by_zip(zip, radius_miles)
     return _format_market_result(result)
@@ -48,6 +47,7 @@ def filter_by_program(zip: str, program: str) -> str:
     Args:
         zip: 5-digit US ZIP code.
         program: One of 'SNAP', 'WIC', 'WICcash', 'SFMNP', or 'all'.
+
     """
     normalized = program.strip().lower().capitalize()
     valid = {p.value for p in Program}
@@ -59,10 +59,11 @@ def filter_by_program(zip: str, program: str) -> str:
 
 @mcp.tool()
 def get_market_details(market_id: str) -> str:
-    """Get operating hours, directions, products, social links, and contact info for a specific market.
+    """Get operating hours, directions, products, social links, and contact info for a specific market.  # noqa: E501
 
     Args:
         market_id: The USDA market ID (e.g. 'sim-pdx-001' or a real USDA id).
+
     """
     details = _get_market_details(market_id)
     lines = [
@@ -105,6 +106,7 @@ def find_csa(zip: str) -> str:
 
     Args:
         zip: 5-digit US ZIP code.
+
     """
     result = _search_csa(zip)
     return _format_csa_result(result)
@@ -168,7 +170,7 @@ def _format_csa_result(result: CSASearchResult) -> str:
             items.append(f"   🌐 {c.website}")
         if c.contact_name or c.contact_phone or c.contact_email:
             contact = "   📞 " + ", ".join(
-                filter(None, [c.contact_name, c.contact_phone, c.contact_email])
+                filter(None, [c.contact_name, c.contact_phone, c.contact_email]),
             )
             items.append(contact)
         lines.extend(items)

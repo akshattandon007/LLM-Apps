@@ -1,5 +1,4 @@
-"""
-src/analytics.py
+"""src/analytics.py
 ────────────────
 Analytics layer for SpendLens.
 
@@ -15,15 +14,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 
 from document_loader import Transaction
 
 
 def category_breakdown(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     top_n: int = 10,
-) -> Dict:
+) -> dict:
     """Return category-level spending breakdown.
 
     Returns a dict with:
@@ -31,8 +29,8 @@ def category_breakdown(
         total_spent: float
         total_income: float
     """
-    cats: Dict[str, float] = defaultdict(float)
-    cat_counts: Dict[str, int] = defaultdict(int)
+    cats: dict[str, float] = defaultdict(float)
+    cat_counts: dict[str, int] = defaultdict(int)
     total_spent = 0.0
     total_income = 0.0
 
@@ -68,15 +66,18 @@ def category_breakdown(
 
 
 def monthly_totals(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     months: int = 12,
-) -> Dict:
+) -> dict:
     """Return month-by-month spending and income totals.
 
     Returns:
         months: list of {month, spent, income, net, count}
+
     """
-    monthly: Dict[str, Dict] = defaultdict(lambda: {"spent": 0.0, "income": 0.0, "count": 0})
+    monthly: dict[str, dict] = defaultdict(
+        lambda: {"spent": 0.0, "income": 0.0, "count": 0}
+    )
 
     for tx in transactions:
         month_key = tx.date[:7]  # YYYY-MM
@@ -89,13 +90,15 @@ def monthly_totals(
     result = []
     for month_key in sorted(monthly.keys(), reverse=True)[:months]:
         m = monthly[month_key]
-        result.append({
-            "month": month_key,
-            "spent": round(m["spent"], 2),
-            "income": round(m["income"], 2),
-            "net": round(m["income"] - m["spent"], 2),
-            "count": m["count"],
-        })
+        result.append(
+            {
+                "month": month_key,
+                "spent": round(m["spent"], 2),
+                "income": round(m["income"], 2),
+                "net": round(m["income"] - m["spent"], 2),
+                "count": m["count"],
+            }
+        )
 
     # Sort chronologically for chart display
     result.reverse()
@@ -104,10 +107,10 @@ def monthly_totals(
 
 
 def top_merchants(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     top_n: int = 10,
     category: str | None = None,
-) -> Dict:
+) -> dict:
     """Return top merchants by total spend.
 
     Parameters
@@ -116,10 +119,14 @@ def top_merchants(
     top_n        : Number of top merchants to return.
     category     : Optional filter by category.
 
-    Returns:
+    Returns
+    -------
         merchants: list of {merchant, total, count, average, category}
+
     """
-    merchants: Dict[str, Dict] = defaultdict(lambda: {"total": 0.0, "count": 0, "category": ""})
+    merchants: dict[str, dict] = defaultdict(
+        lambda: {"total": 0.0, "count": 0, "category": ""}
+    )
 
     for tx in transactions:
         if tx.amount >= 0:
@@ -132,7 +139,9 @@ def top_merchants(
         merchants[key]["category"] = tx.category
 
     sorted_merchants = sorted(
-        merchants.items(), key=lambda x: x[1]["total"], reverse=True
+        merchants.items(),
+        key=lambda x: x[1]["total"],
+        reverse=True,
     )[:top_n]
 
     return {
@@ -145,20 +154,22 @@ def top_merchants(
                 "category": data["category"],
             }
             for desc, data in sorted_merchants
-        ]
+        ],
     }
 
 
 def detect_subscriptions(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     min_occurrences: int = 2,
-) -> Dict:
+) -> dict:
     """Detect recurring payments that look like subscriptions.
 
     Looks for the same description appearing multiple times
     with similar amounts.
     """
-    groups: Dict[str, Dict] = defaultdict(lambda: {"amounts": [], "dates": [], "category": ""})
+    groups: dict[str, dict] = defaultdict(
+        lambda: {"amounts": [], "dates": [], "category": ""}
+    )
 
     for tx in transactions:
         if tx.amount >= 0:
@@ -178,8 +189,7 @@ def detect_subscriptions(
         # Check if amounts are consistent (within 10% variance)
         avg_amt = sum(amounts) / len(amounts)
         is_consistent = all(
-            abs(a - avg_amt) / avg_amt < 0.1 if avg_amt > 0 else True
-            for a in amounts
+            abs(a - avg_amt) / avg_amt < 0.1 if avg_amt > 0 else True for a in amounts
         )
 
         # Check if they recur monthly-ish
@@ -196,18 +206,24 @@ def detect_subscriptions(
             except ValueError:
                 pass
 
-        subscriptions.append({
-            "merchant": desc,
-            "amount": round(avg_amt, 2),
-            "occurrences": len(amounts),
-            "total_spent": round(sum(amounts), 2),
-            "is_consistent": is_consistent,
-            "is_monthly": is_monthly,
-            "first_seen": dates_sorted[0],
-            "last_seen": dates_sorted[-1],
-            "category": data["category"],
-            "confidence": "high" if (is_consistent and is_monthly) else "medium" if is_consistent else "low",
-        })
+        subscriptions.append(
+            {
+                "merchant": desc,
+                "amount": round(avg_amt, 2),
+                "occurrences": len(amounts),
+                "total_spent": round(sum(amounts), 2),
+                "is_consistent": is_consistent,
+                "is_monthly": is_monthly,
+                "first_seen": dates_sorted[0],
+                "last_seen": dates_sorted[-1],
+                "category": data["category"],
+                "confidence": "high"
+                if (is_consistent and is_monthly)
+                else "medium"
+                if is_consistent
+                else "low",
+            }
+        )
 
     # Sort by total spent (most expensive subscriptions first)
     subscriptions.sort(key=lambda s: s["total_spent"], reverse=True)
@@ -216,21 +232,23 @@ def detect_subscriptions(
 
 
 def spending_summary(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     period_days: int | None = 30,
-) -> Dict:
+) -> dict:
     """High-level spending summary with alerts for unusual activity.
 
     Parameters
     ----------
     transactions : All transactions.
     period_days  : Lookback window for "recent" analysis (None = all).
+
     """
     now = datetime.now()
     cutoff = (now - timedelta(days=period_days)) if period_days else None
 
     recent = [
-        tx for tx in transactions
+        tx
+        for tx in transactions
         if cutoff is None or (tx.date and tx.date >= cutoff.strftime("%Y-%m-%d"))
     ]
 
@@ -244,10 +262,10 @@ def spending_summary(
     largest = max(debits, key=lambda tx: abs(tx.amount)) if debits else None
 
     # Count unique merchants
-    unique_merchants = len(set(tx.description.lower() for tx in transactions))
+    unique_merchants = len({tx.description.lower() for tx in transactions})
 
     # Daily average (over the span of transactions)
-    dates = sorted(set(tx.date for tx in transactions if tx.date))
+    dates = sorted({tx.date for tx in transactions if tx.date})
     if len(dates) >= 2:
         d1 = datetime.strptime(dates[0], "%Y-%m-%d")
         d2 = datetime.strptime(dates[-1], "%Y-%m-%d")
@@ -259,21 +277,25 @@ def spending_summary(
     # Alerts
     alerts = []
     if largest and abs(largest.amount) > 500:
-        alerts.append({
-            "type": "large_transaction",
-            "message": f"Largest single transaction: ${abs(largest.amount):.2f} at {largest.description} on {largest.date}",
-            "transaction": largest.to_document_text(),
-        })
+        alerts.append(
+            {
+                "type": "large_transaction",
+                "message": f"Largest single transaction: ${abs(largest.amount):.2f} at {largest.description} on {largest.date}",
+                "transaction": largest.to_document_text(),
+            }
+        )
 
     # Detect subscriptions
     subs = detect_subscriptions(transactions, min_occurrences=2)
     high_conf_subs = [s for s in subs["subscriptions"] if s["confidence"] == "high"]
     if high_conf_subs:
-        alerts.append({
-            "type": "subscriptions_found",
-            "message": f"Found {len(high_conf_subs)} likely subscriptions totaling ${sum(s['total_spent'] for s in high_conf_subs):.2f}",
-            "subscriptions": high_conf_subs,
-        })
+        alerts.append(
+            {
+                "type": "subscriptions_found",
+                "message": f"Found {len(high_conf_subs)} likely subscriptions totaling ${sum(s['total_spent'] for s in high_conf_subs):.2f}",
+                "subscriptions": high_conf_subs,
+            }
+        )
 
     return {
         "total_spent": round(total_spent, 2),
@@ -289,6 +311,8 @@ def spending_summary(
             "amount": abs(largest.amount),
             "date": largest.date,
             "category": largest.category,
-        } if largest else None,
+        }
+        if largest
+        else None,
         "alerts": alerts,
     }

@@ -17,7 +17,7 @@ class GeoLookupError(Exception):
 
 _COORDS_RE = re.compile(
     r"^\s*(?P<lat>-?\d{1,3}(?:\.\d{1,6})?)\s*,\s*"
-    r"(?P<lon>-?\d{1,3}(?:\.\d{1,6})?)\s*$"
+    r"(?P<lon>-?\d{1,3}(?:\.\d{1,6})?)\s*$",
 )
 
 
@@ -33,7 +33,8 @@ def parse_coords(text: str) -> tuple[float, float] | None:
 
 
 def resolve_place(
-    text: str, client
+    text: str,
+    client,
 ) -> tuple[float, float, str]:
     """Return (lat, lon, human_label) for a place or "lat,lon" input.
 
@@ -48,7 +49,5 @@ def resolve_place(
     if not results:
         raise GeoLookupError(text)
     best = results[0]
-    label = ", ".join(
-        part for part in (best.name, best.admin1, best.country) if part
-    )
+    label = ", ".join(part for part in (best.name, best.admin1, best.country) if part)
     return best.latitude, best.longitude, label

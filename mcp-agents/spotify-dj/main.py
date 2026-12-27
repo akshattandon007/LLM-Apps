@@ -16,7 +16,7 @@ import os
 import sys
 
 import dotenv
-
+from mcp.server.mcpserver import MCPServer
 from src.tools import register_tools, setup
 
 logging.basicConfig(
@@ -29,15 +29,14 @@ logger = logging.getLogger("spotify-dj")
 dotenv.load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 
-def build_mcp_server() -> "MCPServer":
+def build_mcp_server() -> MCPServer:
     """Build and configure the MCP server with all tools."""
     try:
-        from mcp.server.models import InitializationOptions
-        from mcp.server.mcpserver import MCPServer
+        from mcp.server.models import InitializationOptions  # ruff: ignore[unused-import] — used for type checking in older SDK  # noqa: F401
     except ImportError:
         # Fallback for mcp SDK < 1.x — not ideal but lets us provide a clear error
         raise ImportError(
-            "mcp >= 1.0.0 required. Install with: pip install 'mcp>=1.0.0'"
+            "mcp >= 1.0.0 required. Install with: pip install 'mcp>=1.0.0'",
         )
 
     server = MCPServer(name="spotify-dj")
@@ -59,7 +58,7 @@ def run_stdio() -> None:
     server.run(transport="stdio")
 
 
-def run_http(host: str = "0.0.0.0", port: int = 8000) -> None:
+def run_http(host: str = "0.0.0.0", port: int = 8000) -> None:  # nosec
     """Run the MCP server over HTTP via FastAPI + uvicorn."""
     server = build_mcp_server()
     logger.info("Starting spotify-dj MCP server (HTTP on %s:%d)...", host, port)
@@ -70,7 +69,7 @@ def run_http(host: str = "0.0.0.0", port: int = 8000) -> None:
     except ImportError as e:
         raise ImportError(
             "fastapi and uvicorn required for HTTP mode. "
-            "Install with: pip install fastapi uvicorn"
+            "Install with: pip install fastapi uvicorn",
         ) from e
 
     app = FastAPI(title="Spotify DJ — MCP Agent", version="0.1.0")
@@ -88,7 +87,9 @@ def run_http(host: str = "0.0.0.0", port: int = 8000) -> None:
 
         @app.get("/tools")
         async def list_tools():
-            return {"tools": list(server.tools.keys()) if hasattr(server, "tools") else []}
+            return {
+                "tools": list(server.tools.keys()) if hasattr(server, "tools") else []
+            }
 
     uvicorn.run(app, host=host, port=port)
 

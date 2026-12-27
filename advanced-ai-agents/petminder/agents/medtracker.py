@@ -3,7 +3,6 @@
 import json
 import os
 from datetime import datetime, timedelta
-from typing import Optional
 
 
 class MedTrackerAgent:
@@ -13,14 +12,16 @@ class MedTrackerAgent:
         self._load_template_data()
 
     def _load_template_data(self):
-        data_path = os.path.join(os.path.dirname(__file__), "..", "data", "medication_template.json")
-        with open(data_path) as f:
+        data_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "medication_template.json"
+        )
+        with open(data_path, encoding="utf-8") as f:
             self.templates = json.load(f)
 
     def get_example_medications(self) -> list:
         return [m["medication"] for m in self.templates["example_entries"]]
 
-    def suggest_medication_info(self, medication_name: str) -> Optional[dict]:
+    def suggest_medication_info(self, medication_name: str) -> dict | None:
         """Look up a known medication by name (case-insensitive partial match)."""
         name_lower = medication_name.lower()
         for entry in self.templates["example_entries"]:
@@ -28,9 +29,13 @@ class MedTrackerAgent:
                 return dict(entry)
         return None
 
-    def build_schedule(self, medication: str, frequency: str,
-                       start_date: Optional[str] = None,
-                       duration_days: int = 30) -> dict:
+    def build_schedule(
+        self,
+        medication: str,
+        frequency: str,
+        start_date: str | None = None,
+        duration_days: int = 30,
+    ) -> dict:
         """Generate a medication schedule."""
         if start_date:
             start = datetime.strptime(start_date, "%Y-%m-%d")
@@ -81,17 +86,15 @@ class MedTrackerAgent:
             "start_date": start.strftime("%Y-%m-%d"),
             "duration_days": duration_days,
             "schedule": sorted(set(schedule)),
-            "dose_count": len(schedule)
+            "dose_count": len(schedule),
         }
 
-    def check_refill_needed(self, medication_name: str,
-                            doses_remaining: int) -> str:
+    def check_refill_needed(self, medication_name: str, doses_remaining: int) -> str:
         """Check if a refill is needed based on remaining doses."""
         if doses_remaining <= 0:
             return f"⚠️ CRITICAL: {medication_name} is OUT OF STOCK. Refill immediately!"
-        elif doses_remaining <= 3:
+        if doses_remaining <= 3:
             return f"⚠️ {medication_name} — only {doses_remaining} doses left. Order refill soon."
-        elif doses_remaining <= 7:
+        if doses_remaining <= 7:
             return f"ℹ️ {medication_name} — {doses_remaining} doses remaining. Consider ordering refill."
-        else:
-            return f"✅ {medication_name} — {doses_remaining} doses remaining. Stock is healthy."
+        return f"✅ {medication_name} — {doses_remaining} doses remaining. Stock is healthy."

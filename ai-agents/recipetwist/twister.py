@@ -1,5 +1,4 @@
-"""
-recipetwist — Core logic: fetch classic recipes, remix via LLM.
+"""recipetwist — Core logic: fetch classic recipes, remix via LLM.
 
 Architecture:
   MealDBAPI   → fetch original recipe by name or random
@@ -12,8 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+from dataclasses import asdict, dataclass, field
 
 import requests
 from openai import OpenAI
@@ -21,6 +19,7 @@ from openai import OpenAI
 # ---------------------------------------------------------------------------
 # Data models
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Ingredient:
@@ -34,8 +33,8 @@ class Ingredient:
 @dataclass
 class Recipe:
     name: str
-    area: str          # e.g. "Mexican", "Italian"
-    category: str      # e.g. "Dessert", "Main"
+    area: str  # e.g. "Mexican", "Italian"
+    category: str  # e.g. "Dessert", "Main"
     instructions: str
     ingredients: list[Ingredient] = field(default_factory=list)
     thumbnail: str = ""
@@ -82,7 +81,7 @@ class MealDBAPI:
     """Thin wrapper around TheMealDB free API."""
 
     @staticmethod
-    def search_by_name(name: str) -> Optional[Recipe]:
+    def search_by_name(name: str) -> Recipe | None:
         """Search for a meal by name. Returns the first match."""
         resp = requests.get(f"{MEALDB_BASE}/search.php", params={"s": name}, timeout=10)
         resp.raise_for_status()
@@ -93,7 +92,7 @@ class MealDBAPI:
         return MealDBAPI._parse_meal(meals[0])
 
     @staticmethod
-    def get_random() -> Optional[Recipe]:
+    def get_random() -> Recipe | None:
         """Fetch a random meal."""
         resp = requests.get(f"{MEALDB_BASE}/random.php", timeout=10)
         resp.raise_for_status()
@@ -136,10 +135,26 @@ class MealDBAPI:
 
 DEFAULT_MODEL = "gpt-4o-mini"
 CUISINE_LIST = [
-    "Italian", "Mexican", "Japanese", "Indian", "Chinese", "French",
-    "Thai", "Greek", "Spanish", "American", "Moroccan", "Turkish",
-    "Vietnamese", "Korean", "Brazilian", "Ethiopian", "Caribbean",
-    "Lebanese", "German", "British",
+    "Italian",
+    "Mexican",
+    "Japanese",
+    "Indian",
+    "Chinese",
+    "French",
+    "Thai",
+    "Greek",
+    "Spanish",
+    "American",
+    "Moroccan",
+    "Turkish",
+    "Vietnamese",
+    "Korean",
+    "Brazilian",
+    "Ethiopian",
+    "Caribbean",
+    "Lebanese",
+    "German",
+    "British",
 ]
 
 
@@ -150,15 +165,16 @@ class LLMClient:
         self.api_key = api_key or os.getenv("OPENAI_API_KEY", "")
         self.model = os.getenv("LLM_MODEL", model)
         base_url = os.getenv("OPENAI_BASE_URL", None)
-        self.client = OpenAI(api_key=self.api_key, base_url=base_url) if self.api_key else None
+        self.client = (
+            OpenAI(api_key=self.api_key, base_url=base_url) if self.api_key else None
+        )
 
     @property
     def available(self) -> bool:
         return self.client is not None
 
     def remix(self, original: Recipe, target_cuisine: str) -> RemixedRecipe:
-        """
-        Send the original recipe to the LLM and ask for a remix into the
+        """Send the original recipe to the LLM and ask for a remix into the
         target cuisine. Returns a structured RemixedRecipe.
         """
         if not self.available:
@@ -166,7 +182,7 @@ class LLMClient:
 
         ingredients_text = "\n".join(f"- {i}" for i in original.ingredients)
 
-        prompt = f"""You are a creative chef-AI. Given a classic recipe and a target cuisine, 
+        prompt = f"""You are a creative chef-AI. Given a classic recipe and a target cuisine,  # noqa: E501
 remix the recipe so it tastes and feels like it belongs to the target cuisine.
 
 ORIGINAL RECIPE:
@@ -179,7 +195,7 @@ ORIGINAL RECIPE:
 
 TARGET CUISINE: {target_cuisine}
 
-Return your response as valid JSON ONLY (no markdown fences, no other text) with these fields:
+Return your response as valid JSON ONLY (no markdown fences, no other text) with these fields:  # noqa: E501
 {{
   "new_name": "A creative new name for the dish that reflects the fusion",
   "new_ingredients": [{{"name": "ingredient name", "measure": "quantity"}}],
@@ -188,7 +204,7 @@ Return your response as valid JSON ONLY (no markdown fences, no other text) with
   "difficulty": "easy|medium|hard"
 }}
 
-The new_ingredients array must be proper JSON with name and measure strings for each ingredient.
+The new_ingredients array must be proper JSON with name and measure strings for each ingredient.  # noqa: E501
 The new_instructions should be detailed, numbered steps where appropriate.
 """
 
@@ -205,7 +221,13 @@ The new_instructions should be detailed, numbered steps where appropriate.
         try:
             data = json.loads(cleaned)
         except json.JSONDecodeError:
-            data = {"new_name": f"{target_cuisine} {original.name}", "new_ingredients": [], "new_instructions": cleaned[:500], "changes_summary": "AI remix", "difficulty": "medium"}
+            data = {
+                "new_name": f"{target_cuisine} {original.name}",
+                "new_ingredients": [],
+                "new_instructions": cleaned[:500],
+                "changes_summary": "AI remix",
+                "difficulty": "medium",
+            }
 
         new_ings = [
             Ingredient(name=i.get("name", ""), measure=i.get("measure", ""))
@@ -220,7 +242,9 @@ The new_instructions should be detailed, numbered steps where appropriate.
             new_name=data.get("new_name", f"{target_cuisine} {original.name}"),
             new_instructions=data.get("new_instructions", original.instructions),
             new_ingredients=new_ings or original.ingredients,
-            changes_summary=data.get("changes_summary", f"A {target_cuisine}-style twist on {original.name}."),
+            changes_summary=data.get(
+                "changes_summary", f"A {target_cuisine}-style twist on {original.name}."
+            ),
             difficulty=data.get("difficulty", "medium"),
         )
 
@@ -240,22 +264,73 @@ The new_instructions should be detailed, numbered steps where appropriate.
     def _fallback_remix(original: Recipe, target_cuisine: str) -> RemixedRecipe:
         """Fallback when no LLM is configured — does a simple ingredient swap."""
         cuisine_flavors = {
-            "Japanese": ["soy sauce", "mirin", "ginger", "sesame oil", "rice vinegar", "tofu"],
-            "Mexican": ["chili", "cumin", "coriander", "lime", "avocado", "beans", "corn"],
-            "Indian": ["garam masala", "turmeric", "cumin", "coriander", "cardamom", "ghee", "lentils"],
-            "Italian": ["olive oil", "garlic", "basil", "tomato", "parmesan", "oregano"],
-            "Thai": ["coconut milk", "fish sauce", "lemongrass", "galangal", "chili", "basil"],
+            "Japanese": [
+                "soy sauce",
+                "mirin",
+                "ginger",
+                "sesame oil",
+                "rice vinegar",
+                "tofu",
+            ],
+            "Mexican": [
+                "chili",
+                "cumin",
+                "coriander",
+                "lime",
+                "avocado",
+                "beans",
+                "corn",
+            ],
+            "Indian": [
+                "garam masala",
+                "turmeric",
+                "cumin",
+                "coriander",
+                "cardamom",
+                "ghee",
+                "lentils",
+            ],
+            "Italian": [
+                "olive oil",
+                "garlic",
+                "basil",
+                "tomato",
+                "parmesan",
+                "oregano",
+            ],
+            "Thai": [
+                "coconut milk",
+                "fish sauce",
+                "lemongrass",
+                "galangal",
+                "chili",
+                "basil",
+            ],
             "French": ["butter", "cream", "shallots", "thyme", "white wine", "dijon"],
-            "Chinese": ["soy sauce", "oyster sauce", "ginger", "garlic", "five spice", "sesame oil"],
+            "Chinese": [
+                "soy sauce",
+                "oyster sauce",
+                "ginger",
+                "garlic",
+                "five spice",
+                "sesame oil",
+            ],
             "Greek": ["olive oil", "lemon", "oregano", "feta", "yogurt", "garlic"],
-            "Korean": ["gochujang", "soy sauce", "sesame oil", "garlic", "kimchi", "rice"],
+            "Korean": [
+                "gochujang",
+                "soy sauce",
+                "sesame oil",
+                "garlic",
+                "kimchi",
+                "rice",
+            ],
             "American": ["bacon", "cheddar", "bbq sauce", "potato", "corn", "cream"],
         }
         flavors = cuisine_flavors.get(target_cuisine, ["salt", "pepper", "herbs"])
 
         new_ings = []
         for ing in original.ingredients[:8]:
-            new_ings.append(ing)
+            new_ings.append(ing)  # noqa: PERF402
         for f in flavors[:3]:
             new_ings.append(Ingredient(name=f, measure="to taste"))
 
@@ -265,13 +340,13 @@ The new_instructions should be detailed, numbered steps where appropriate.
             target_cuisine=target_cuisine,
             new_name=f"{target_cuisine} {original.name}",
             new_instructions=f"Prepare {original.name} with a {target_cuisine} twist.\n"
-                            f"1. Gather all ingredients.\n"
-                            f"2. Follow the original preparation method but substitute flavors "
-                            f"with {target_cuisine} ingredients ({', '.join(flavors[:4])}).\n"
-                            f"3. Adjust seasoning to taste and serve.",
+            f"1. Gather all ingredients.\n"
+            f"2. Follow the original preparation method but substitute flavors "
+            f"with {target_cuisine} ingredients ({', '.join(flavors[:4])}).\n"
+            f"3. Adjust seasoning to taste and serve.",
             new_ingredients=new_ings,
             changes_summary=f"A simple {target_cuisine}-style adaptation of {original.name}. "
-                            f"Key flavors: {', '.join(flavors[:4])}.",
+            f"Key flavors: {', '.join(flavors[:4])}.",
             difficulty="easy",
         )
 
@@ -280,6 +355,7 @@ The new_instructions should be detailed, numbered steps where appropriate.
 # Twister — public orchestrator
 # ---------------------------------------------------------------------------
 
+
 class Twister:
     """High-level orchestrator that ties MealDB + LLM together."""
 
@@ -287,14 +363,16 @@ class Twister:
         self.mealdb = MealDBAPI()
         self.llm = llm_client or LLMClient()
 
-    def remix_by_name(self, dish_name: str, target_cuisine: str) -> Optional[RemixedRecipe]:
+    def remix_by_name(
+        self, dish_name: str, target_cuisine: str
+    ) -> RemixedRecipe | None:
         """Search for a dish by name, then remix it into the target cuisine."""
         recipe = self.mealdb.search_by_name(dish_name)
         if not recipe:
             return None
         return self.llm.remix(recipe, target_cuisine)
 
-    def remix_random(self, target_cuisine: str) -> Optional[RemixedRecipe]:
+    def remix_random(self, target_cuisine: str) -> RemixedRecipe | None:
         """Fetch a random dish and remix it."""
         recipe = self.mealdb.get_random()
         if not recipe:

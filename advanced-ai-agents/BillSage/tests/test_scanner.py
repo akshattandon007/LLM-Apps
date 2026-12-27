@@ -1,11 +1,12 @@
 """Tests for BillScannerAgent."""
 
-import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import sys
 
-from billsage.scanner import BillScannerAgent
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from billsage.models import ServiceType
+from billsage.scanner import BillScannerAgent
 
 
 class TestBillScanner:
@@ -14,7 +15,9 @@ class TestBillScanner:
 
     def test_parse_verizon_mobile(self):
         """Parse a Verizon mobile bill description."""
-        bill = self.scanner.scan("I pay Verizon $85/month for 5G Play More with 50GB data")
+        bill = self.scanner.scan(
+            "I pay Verizon $85/month for 5G Play More with 50GB data"
+        )
         assert bill.provider == "Verizon"
         assert bill.service_type == ServiceType.MOBILE
         assert bill.monthly_cost == 85.0

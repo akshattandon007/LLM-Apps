@@ -26,15 +26,26 @@ from datetime import date, datetime
 # Ensure project root is on path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from models import Purchase, ReturnPolicy, ReturnStatus, ReturnAction
-from agents import email_parser, policy_lookup, calendar_agent, label_gen, refund_tracker
+from agents import (
+    calendar_agent,
+    label_gen,
+    policy_lookup,
+    refund_tracker,
+)
+from models import Purchase, ReturnAction, ReturnPolicy, ReturnStatus
 from store import (
-    save_purchases, load_purchases, save_policies, load_policies,
-    PURCHASES_FILE, POLICIES_FILE,
+    POLICIES_FILE,
+    PURCHASES_FILE,
+    load_policies,
+    load_purchases,
+    save_policies,
+    save_purchases,
 )
 
 # ── Register built-in return policies ────────────────────────────────────
-BUILTIN_POLICIES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "return_policies.json")
+BUILTIN_POLICIES_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data", "return_policies.json"
+)
 
 
 def _load_builtin_policies() -> dict[str, ReturnPolicy]:
@@ -44,10 +55,11 @@ def _load_builtin_policies() -> dict[str, ReturnPolicy]:
         print(f"Warning: built-in policies not found at {path}", file=sys.stderr)
         return {}
 
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         raw = json.load(f)
 
     from models import LabelType
+
     policies = {}
     for name, data in raw.items():
         policies[name] = ReturnPolicy(
@@ -56,7 +68,9 @@ def _load_builtin_policies() -> dict[str, ReturnPolicy]:
             free_returns=data.get("free_returns", True),
             label_provided=LabelType(data.get("label_provided", "printable_label")),
             notes=data.get("notes", ""),
-            refund_processing_days=data.get("refund_processing_days", "3-5 business days"),
+            refund_processing_days=data.get(
+                "refund_processing_days", "3-5 business days"
+            ),
             restocking_fee=data.get("restocking_fee", False),
             restocking_fee_percent=data.get("restocking_fee_percent", 0.0),
         )
@@ -73,7 +87,9 @@ def _init_policies():
     return stored
 
 
-def orchestrator_scan(purchases: dict[str, Purchase], policies: dict[str, ReturnPolicy]) -> list[ReturnAction]:
+def orchestrator_scan(
+    purchases: dict[str, Purchase], policies: dict[str, ReturnPolicy]
+) -> list[ReturnAction]:
     """Run all agents and collect their actions.
 
     This is the core orchestration loop.
@@ -101,13 +117,15 @@ def orchestrator_scan(purchases: dict[str, Purchase], policies: dict[str, Return
 
 # ── CLI Handlers ─────────────────────────────────────────────────────────
 
+
 def cmd_add(args):
     """Add a purchase manually."""
     purchases = load_purchases()
     policies = _init_policies()
 
-    from models import Purchase
     import uuid
+
+    from models import Purchase
 
     order_date = date.today()
     if args.order_date:
@@ -143,7 +161,9 @@ def cmd_list(args):
     """List all tracked purchases."""
     purchases = load_purchases()
     if not purchases:
-        print("📭 No purchases tracked yet. Add one with: python main.py add <retailer> <item> <price>")
+        print(
+            "📭 No purchases tracked yet. Add one with: python main.py add <retailer> <item> <price>"
+        )
         return
 
     # Sort by deadline or creation
@@ -187,7 +207,9 @@ def cmd_list(args):
         print(f"     ID: {p.id}")
 
     print("=" * 60)
-    print(f"  {len([p for p in sorted_purchases if p.status != ReturnStatus.REFUNDED])} active  •  {len([p for p in purchases.values() if p.status == ReturnStatus.REFUNDED])} refunded")
+    print(
+        f"  {len([p for p in sorted_purchases if p.status != ReturnStatus.REFUNDED])} active  •  {len([p for p in purchases.values() if p.status == ReturnStatus.REFUNDED])} refunded"
+    )
     print()
 
 
@@ -200,7 +222,7 @@ def cmd_scan(args):
         print("📭 No purchases to scan. Add one first with: python main.py add ...")
         return
 
-    print(f"\n🔄 Running Return Pilot Orchestration Scan...")
+    print("\n🔄 Running Return Pilot Orchestration Scan...")
     print(f"   {len(purchases)} purchase(s) tracked\n")
 
     all_actions = orchestrator_scan(purchases, policies)
@@ -248,7 +270,9 @@ def cmd_initiate(args):
     save_purchases(purchases)
 
     print(f"✅ Return initiated for {p.item_name} from {p.retailer}")
-    print(f"   Next: drop off package and use 'track {p.id} in_transit' to update status")
+    print(
+        f"   Next: drop off package and use 'track {p.id} in_transit' to update status"
+    )
 
 
 def cmd_track(args):
@@ -291,7 +315,11 @@ def cmd_status(args):
     print(f"  Policies cached:     {len(policies)} retailer(s)")
     print(f"  Store file:          {PURCHASES_FILE}")
 
-    active = [p for p in purchases.values() if p.status not in (ReturnStatus.REFUNDED, ReturnStatus.FAILED)]
+    active = [
+        p
+        for p in purchases.values()
+        if p.status not in (ReturnStatus.REFUNDED, ReturnStatus.FAILED)
+    ]
     expired = [p for p in purchases.values() if p.status == ReturnStatus.EXPIRED]
     trouble = [p for p in purchases.values() if p.status == ReturnStatus.DEADLINE_SOON]
     refunded = [p for p in purchases.values() if p.status == ReturnStatus.REFUNDED]
@@ -336,7 +364,9 @@ def main():
     p_add.add_argument("item_name", help="Item description")
     p_add.add_argument("price", type=float, help="Purchase price")
     p_add.add_argument("--order-date", help="Order date (YYYY-MM-DD, default: today)")
-    p_add.add_argument("--order-number", help="Order number (auto-generated if omitted)")
+    p_add.add_argument(
+        "--order-number", help="Order number (auto-generated if omitted)"
+    )
 
     # list
     p_list = sub.add_parser("list", help="List tracked purchases")
@@ -352,8 +382,11 @@ def main():
     # track
     p_track = sub.add_parser("track", help="Update tracking status")
     p_track.add_argument("purchase_id", help="Purchase ID")
-    p_track.add_argument("status", choices=["in_transit", "refund_pending", "refunded", "failed"],
-                        help="New tracking status")
+    p_track.add_argument(
+        "status",
+        choices=["in_transit", "refund_pending", "refunded", "failed"],
+        help="New tracking status",
+    )
 
     # status
     sub.add_parser("status", help="Show system status")

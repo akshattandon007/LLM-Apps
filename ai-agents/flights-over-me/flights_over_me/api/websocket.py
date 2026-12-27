@@ -38,7 +38,7 @@ async def ws_flights(
             try:
                 snapshot = await svc.tracker.snapshot(location, radius)
                 await websocket.send_json(
-                    {"type": "snapshot", "data": snapshot.model_dump()}
+                    {"type": "snapshot", "data": snapshot.model_dump()},
                 )
             except OpenSkyError as exc:
                 await websocket.send_json({"type": "error", "message": str(exc)})

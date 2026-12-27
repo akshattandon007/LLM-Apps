@@ -6,7 +6,6 @@ Each tool returns structured data for data-driven career answers.
 
 from __future__ import annotations
 
-import os
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -35,11 +34,12 @@ Labor Statistics (BLS) and related public data.""",
 
 @mcp.tool()
 def salary_by_role_tool(job_title: str, zip_code: str = "") -> str:
-    """Get median wage, 10th/90th percentile, and cost-of-living adjusted salary for a job.
+    """Get median wage, 10th/90th percentile, and cost-of-living adjusted salary for a job.  # noqa: E501
 
     Args:
         job_title: Job title (e.g. 'Software Developer', 'Registered Nurse').
         zip_code: Optional 5-digit US ZIP code for cost-of-living adjustment.
+
     """
     result = salary_by_role(job_title, zip_code)
     lines = [
@@ -60,19 +60,22 @@ def growing_industries_tool(region: str = "") -> str:
 
     Args:
         region: Optional region filter (e.g. 'San Francisco', 'Texas', 'Midwest').
+
     """
     result = growing_industries(region)
     lines = [f"## Growing Industries: {result.region}", ""]
     for ind in result.industries:
-        lines.extend([
-            f"**{ind.industry_name}**",
-            f"  Projected Growth: {ind.projected_growth_rate:.1%}",
-            f"  Jobs Added: {ind.projected_jobs_added:,}",
-            f"  Current Employment: {ind.current_employment:,}",
-            f"  Key Regions: {', '.join(ind.key_regions)}",
-            f"  Top Occupations: {', '.join(ind.top_occupations)}",
-            "",
-        ])
+        lines.extend(
+            [
+                f"**{ind.industry_name}**",
+                f"  Projected Growth: {ind.projected_growth_rate:.1%}",
+                f"  Jobs Added: {ind.projected_jobs_added:,}",
+                f"  Current Employment: {ind.current_employment:,}",
+                f"  Key Regions: {', '.join(ind.key_regions)}",
+                f"  Top Occupations: {', '.join(ind.top_occupations)}",
+                "",
+            ]
+        )
     return "\n".join(lines)
 
 
@@ -83,6 +86,7 @@ def skills_gap_tool(current_title: str, target_title: str) -> str:
     Args:
         current_title: Your current job title.
         target_title: The job title you want to move to.
+
     """
     result = skills_gap(current_title, target_title)
     lines = [
@@ -90,18 +94,24 @@ def skills_gap_tool(current_title: str, target_title: str) -> str:
         "",
     ]
     if not result.gaps:
-        lines.append("No specific gaps identified. Your current role already covers the key skills.")
+        lines.append(
+            "No specific gaps identified. Your current role already covers the key skills."
+        )
     else:
         for gap in result.gaps:
-            courses = "; ".join(gap.typical_courses) if gap.typical_courses else "Self-study"
-            lines.extend([
-                f"**{gap.skill_name}**",
-                f"  Importance: {gap.importance}",
-                f"  Category: {gap.category}",
-                f"  Typical Courses: {courses}",
-                f"  Estimated Cost: {gap.typical_cost_range}",
-                "",
-            ])
+            courses = (
+                "; ".join(gap.typical_courses) if gap.typical_courses else "Self-study"
+            )
+            lines.extend(
+                [
+                    f"**{gap.skill_name}**",
+                    f"  Importance: {gap.importance}",
+                    f"  Category: {gap.category}",
+                    f"  Typical Courses: {courses}",
+                    f"  Estimated Cost: {gap.typical_cost_range}",
+                    "",
+                ]
+            )
     return "\n".join(lines)
 
 
@@ -112,6 +122,7 @@ def career_path_tool(entry_job: str, years: int = 10) -> str:
     Args:
         entry_job: Your entry-level job title.
         years: How many years you want to project forward (default 10).
+
     """
     result = career_path(entry_job, years)
     lines = [
@@ -120,13 +131,15 @@ def career_path_tool(entry_job: str, years: int = 10) -> str:
         "",
     ]
     for step in result.steps:
-        lines.extend([
-            f"**Step {step.step}: {step.title}** (year {step.years_to_reach})",
-            f"  Salary Range: ${step.salary_range}",
-            f"  {step.description}",
-            f"  Promotion Path: {step.typical_promotion_path}",
-            "",
-        ])
+        lines.extend(
+            [
+                f"**Step {step.step}: {step.title}** (year {step.years_to_reach})",
+                f"  Salary Range: ${step.salary_range}",
+                f"  {step.description}",
+                f"  Promotion Path: {step.typical_promotion_path}",
+                "",
+            ]
+        )
     return "\n".join(lines)
 
 
@@ -152,8 +165,18 @@ def compare_offer_tool(
         equity: Annual equity value in USD (default 0).
         relocation: Relocation assistance amount in USD (default 0).
         employer: Employer name (optional).
+
     """
-    result = compare_offer(salary, benefits, location, signing_bonus, annual_bonus_pct, equity, relocation, employer)
+    result = compare_offer(
+        salary,
+        benefits,
+        location,
+        signing_bonus,
+        annual_bonus_pct,
+        equity,
+        relocation,
+        employer,
+    )
 
     lines = [
         f"## Offer Evaluation{': ' + employer if employer else ''}",
@@ -179,6 +202,7 @@ def job_outlook_tool(occupation: str, region: str = "") -> str:
     Args:
         occupation: Occupation title (e.g. 'Software Developer').
         region: Optional region for localized outlook.
+
     """
     result = job_outlook(occupation, region)
     lines = [
@@ -218,14 +242,16 @@ async def health():
 def run_server(host: str = "127.0.0.1", port: int = 8080) -> None:
     """Run the FastAPI + MCP server."""
     # Mount the MCP server's SSE transport
-    mcp_app = mcp.sse_app()
+    mcp.sse_app()
 
     # We integrate MCP via its own mount point
     @app.get("/mcp")
     async def mcp_info():
         """List available MCP tools."""
         tools = mcp._tool_manager.list_tools()
-        return {"tools": [{"name": t.name, "description": t.description} for t in tools]}
+        return {
+            "tools": [{"name": t.name, "description": t.description} for t in tools]
+        }
 
     uvicorn.run(app, host=host, port=port)
 

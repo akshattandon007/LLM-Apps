@@ -1,10 +1,7 @@
 """Tests for ClipRef searcher."""
 
-import pytest
-from pathlib import Path
-
-from clipref import searcher, utils
-from clipref.models import SearchResult, Answer
+from clipref import searcher
+from clipref.models import Answer, SearchResult
 
 
 def _make_dummy_results(n: int = 3) -> list[SearchResult]:

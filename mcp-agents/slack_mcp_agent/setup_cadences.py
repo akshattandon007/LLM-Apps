@@ -7,6 +7,7 @@ Usage:
     # Edit the CONFIG block below with your channel IDs / rota members, then:
     python setup_cadences.py
 """
+
 from __future__ import annotations
 
 import sys
@@ -17,12 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from agent.config import Settings
 from agent.memory import Store
 
-
 # ---------------------------------------------------------------------------
 # EDIT THESE before running
 # ---------------------------------------------------------------------------
 
-PRE_PULSE_CHANNEL = "C0123456789"   # channel where the weekly reminder posts
+PRE_PULSE_CHANNEL = "C0123456789"  # channel where the weekly reminder posts
 PRE_PULSE_ROTA = ["U_ALICE", "U_BOB", "U_CHARLIE", "U_DIYA"]  # Slack user IDs
 
 
@@ -36,7 +36,9 @@ def main() -> None:
         members=PRE_PULSE_ROTA,
         channel=PRE_PULSE_CHANNEL,
     )
-    print(f"✓ ROTA `pre_pulse` set with {len(PRE_PULSE_ROTA)} members → {PRE_PULSE_CHANNEL}")
+    print(
+        f"✓ ROTA `pre_pulse` set with {len(PRE_PULSE_ROTA)} members → {PRE_PULSE_CHANNEL}"
+    )
 
     # 2) Daily morning digest — 08:30 local time, weekdays
     store.upsert_cadence(
@@ -72,7 +74,9 @@ def main() -> None:
         action="stale_dm_scan",
         payload={"hours": settings.stale_dm_hours},
     )
-    print(f"✓ Cadence `stale_dm_scan` → hourly (flag DMs unanswered >{settings.stale_dm_hours}h)")
+    print(
+        f"✓ Cadence `stale_dm_scan` → hourly (flag DMs unanswered >{settings.stale_dm_hours}h)"
+    )
 
     print("\nAll cadences registered. Start the agent with `python -m agent.main`.")
 

@@ -9,7 +9,7 @@ alert — a recent deploy, an error-log burst, and an error-rate metric spike.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -29,7 +29,9 @@ def get_client() -> httpx.Client | None:
 
 
 def _observability_base() -> str:
-    return os.environ.get("OBSERVABILITY_BASE_URL", "https://observability.example.com").rstrip("/")
+    return os.environ.get(
+        "OBSERVABILITY_BASE_URL", "https://observability.example.com"
+    ).rstrip("/")
 
 
 def _observability_enabled() -> bool:
@@ -37,7 +39,7 @@ def _observability_enabled() -> bool:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 # ── Simulated data (deterministic, anchored to the alert timestamp) ────────
@@ -54,7 +56,7 @@ def _simulate_logs(alert: Alert, limit: int = 40) -> list[LogEntry]:
                 service=alert.service,
                 level="INFO",
                 message="request processed status=200 path=/health",
-            )
+            ),
         )
     logs.append(
         LogEntry(
@@ -62,7 +64,7 @@ def _simulate_logs(alert: Alert, limit: int = 40) -> list[LogEntry]:
             service=alert.service,
             level="INFO",
             message="deploy v2.3.1 completed (sha 9f3c2a1)",
-        )
+        ),
     )
     for i in range(12):
         ts = anchor - timedelta(minutes=20 - i)
@@ -73,7 +75,7 @@ def _simulate_logs(alert: Alert, limit: int = 40) -> list[LogEntry]:
                     service=alert.service,
                     level="WARNING",
                     message="payment gateway latency 1200ms",
-                )
+                ),
             )
         else:
             logs.append(
@@ -82,7 +84,7 @@ def _simulate_logs(alert: Alert, limit: int = 40) -> list[LogEntry]:
                     service=alert.service,
                     level="ERROR",
                     message="POST /checkout/confirm -> 500: connection reset by peer",
-                )
+                ),
             )
     logs.sort(key=lambda l: l.timestamp)
     return logs[-limit:]
@@ -102,15 +104,33 @@ def _simulate_metrics(alert: Alert) -> list[Metric]:
         else:  # sustained peak
             err = 12.5
         metrics.append(
-            Metric(name="error_rate", service=alert.service, timestamp=ts, value=round(err, 2), unit="%")
+            Metric(
+                name="error_rate",
+                service=alert.service,
+                timestamp=ts,
+                value=round(err, 2),
+                unit="%",
+            ),
         )
         p99 = 180 if m > 20 else 180 + (20 - m) * 45 if m > 5 else 900
         metrics.append(
-            Metric(name="p99_latency_ms", service=alert.service, timestamp=ts, value=p99, unit="ms")
+            Metric(
+                name="p99_latency_ms",
+                service=alert.service,
+                timestamp=ts,
+                value=p99,
+                unit="ms",
+            ),
         )
         cpu = 42 if m > 20 else min(95, 42 + (20 - m) * 3)
         metrics.append(
-            Metric(name="cpu_utilization", service=alert.service, timestamp=ts, value=float(cpu), unit="%")
+            Metric(
+                name="cpu_utilization",
+                service=alert.service,
+                timestamp=ts,
+                value=float(cpu),
+                unit="%",
+            ),
         )
     return metrics
 
@@ -157,11 +177,23 @@ def fetch_logs(
         resp = _client.get(f"{_observability_base()}/logs", params=params)  # type: ignore[union-attr]
         resp.raise_for_status()
         return [LogEntry.model_validate(item) for item in resp.json()]
-    logs = _simulate_logs(Alert(  # anchor simulation on a minimal alert
-        id="sim", source="manual", severity="warning", title="", message="", service=service,
-        timestamp=until or _utcnow(),
-    ))
-    return [l for l in logs if (since is None or l.timestamp >= since) and (until is None or l.timestamp <= until)]
+    logs = _simulate_logs(
+        Alert(  # anchor simulation on a minimal alert
+            id="sim",
+            source="manual",
+            severity="warning",
+            title="",
+            message="",
+            service=service,
+            timestamp=until or _utcnow(),
+        )
+    )
+    return [
+        l
+        for l in logs
+        if (since is None or l.timestamp >= since)
+        and (until is None or l.timestamp <= until)
+    ]
 
 
 def fetch_metrics(
@@ -179,11 +211,23 @@ def fetch_metrics(
         resp = _client.get(f"{_observability_base()}/metrics", params=params)  # type: ignore[union-attr]
         resp.raise_for_status()
         return [Metric.model_validate(item) for item in resp.json()]
-    metrics = _simulate_metrics(Alert(
-        id="sim", source="manual", severity="warning", title="", message="", service=service,
-        timestamp=until or _utcnow(),
-    ))
-    return [m for m in metrics if (since is None or m.timestamp >= since) and (until is None or m.timestamp <= until)]
+    metrics = _simulate_metrics(
+        Alert(
+            id="sim",
+            source="manual",
+            severity="warning",
+            title="",
+            message="",
+            service=service,
+            timestamp=until or _utcnow(),
+        )
+    )
+    return [
+        m
+        for m in metrics
+        if (since is None or m.timestamp >= since)
+        and (until is None or m.timestamp <= until)
+    ]
 
 
 def fetch_deployments(
@@ -201,14 +245,28 @@ def fetch_deployments(
         resp = _client.get(f"{_observability_base()}/deployments", params=params)  # type: ignore[union-attr]
         resp.raise_for_status()
         return [Deployment.model_validate(item) for item in resp.json()]
-    deployments = _simulate_deployments(Alert(
-        id="sim", source="manual", severity="warning", title="", message="", service=service,
-        timestamp=until or _utcnow(),
-    ))
-    return [d for d in deployments if (since is None or d.timestamp >= since) and (until is None or d.timestamp <= until)]
+    deployments = _simulate_deployments(
+        Alert(
+            id="sim",
+            source="manual",
+            severity="warning",
+            title="",
+            message="",
+            service=service,
+            timestamp=until or _utcnow(),
+        )
+    )
+    return [
+        d
+        for d in deployments
+        if (since is None or d.timestamp >= since)
+        and (until is None or d.timestamp <= until)
+    ]
 
 
-def gather_evidence(alert: Alert, since: datetime | None = None, until: datetime | None = None) -> Evidence:
+def gather_evidence(
+    alert: Alert, since: datetime | None = None, until: datetime | None = None
+) -> Evidence:
     """Collect logs, metrics, and deployments related to the alert."""
     return Evidence(
         alert=alert,

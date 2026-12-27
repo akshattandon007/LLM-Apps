@@ -7,8 +7,17 @@ critic aggregates. Agents that hit API failures fall back to simulated data
 
 from __future__ import annotations
 
-from .agents import cost_analyst, deal_reviewer, grievance_scout, recall_auditor, safety_scorer
-from .models import ComplaintReport, CostReport, FairWheelReport, RecallReport, SafetyReport, VehicleQuery
+from .agents import (
+    cost_analyst,
+    deal_reviewer,
+    grievance_scout,
+    recall_auditor,
+    safety_scorer,
+)
+from .models import (
+    FairWheelReport,
+    VehicleQuery,
+)
 
 
 def run_pipeline(query: VehicleQuery, demo: bool = False) -> FairWheelReport:

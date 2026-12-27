@@ -3,7 +3,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 
 class DriftSeverity(Enum):
@@ -34,7 +33,7 @@ class DriftRecord:
     delta: float  # negative = divergence, positive = convergence
     timestamp: datetime = field(default_factory=datetime.utcnow)
     severity: DriftSeverity = DriftSeverity.NONE
-    alignment_notes: Optional[str] = None
+    alignment_notes: str | None = None
 
 
 @dataclass

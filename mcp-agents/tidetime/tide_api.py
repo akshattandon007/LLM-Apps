@@ -1,11 +1,10 @@
-"""
-NOAA Tides & Currents API client.
+"""NOAA Tides & Currents API client.
 
 Documentation: https://api.tidesandcurrents.noaa.gov/api/prod/
 Free, no API key required, no rate limit on reasonable use.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import httpx
@@ -42,8 +41,7 @@ async def fetch_tide_predictions(
     time_zone: str = "lst_ldt",
     interval: str = "hilo",
 ) -> list[dict[str, Any]]:
-    """
-    Fetch tide predictions from NOAA.
+    """Fetch tide predictions from NOAA.
 
     Args:
         station_id: NOAA station ID (e.g. "8443970" for Boston).
@@ -56,6 +54,7 @@ async def fetch_tide_predictions(
 
     Returns:
         List of tide events with time, type (H/L), and predicted level.
+
     """
     if end_date is None:
         end_date = begin_date + timedelta(days=1)
@@ -87,8 +86,7 @@ async def fetch_current_water_level(
     units: str = "english",
     time_zone: str = "lst_ldt",
 ) -> dict[str, Any] | None:
-    """
-    Fetch the latest observed water level at a station.
+    """Fetch the latest observed water level at a station.
 
     Args:
         station_id: NOAA station ID.
@@ -98,8 +96,9 @@ async def fetch_current_water_level(
 
     Returns:
         Latest water level reading, or None if unavailable.
+
     """
-    today = date.today()
+    date.today()
     params = {
         "station": station_id,
         "product": "water_level",
@@ -119,7 +118,7 @@ async def fetch_current_water_level(
             levels = data.get("data", [])
             if levels:
                 return levels[-1]  # Most recent reading
-        except Exception:
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             return None
     return None
 
@@ -133,8 +132,7 @@ def format_tide_prediction(prediction: dict[str, Any]) -> str:
 
 
 def summarize_tide_day(predictions: list[dict[str, Any]]) -> dict[str, Any]:
-    """
-    Summarize a day's tide predictions: highs, lows, and range.
+    """Summarize a day's tide predictions: highs, lows, and range.
     Returns dict with summary info.
     """
     highs = [p for p in predictions if p.get("type") == "H"]

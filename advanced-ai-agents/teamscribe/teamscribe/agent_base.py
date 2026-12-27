@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 
 class BaseAgent:
@@ -36,13 +35,16 @@ class BaseAgent:
         """Lazy OpenAI client — created on first access."""
         if self._client is None:
             from openai import OpenAI
+
             self._client = OpenAI(
                 api_key=self._api_key or os.getenv("OPENAI_API_KEY", ""),
                 base_url=self._base_url or os.getenv("OPENAI_BASE_URL", None),
             )
         return self._client
 
-    def call_llm(self, system_prompt: str, user_prompt: str, temperature: float = 0.3) -> str:
+    def call_llm(
+        self, system_prompt: str, user_prompt: str, temperature: float = 0.3
+    ) -> str:
         """Send a prompt to the LLM and return the text response."""
         messages = [
             {"role": "system", "content": system_prompt},

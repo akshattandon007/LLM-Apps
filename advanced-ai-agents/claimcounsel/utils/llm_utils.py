@@ -1,34 +1,31 @@
-"""
-LLM interaction utilities for ClaimCounsel agents.
+"""LLM interaction utilities for ClaimCounsel agents.
 Provides a simple interface to call LLMs for text generation, analysis, and extraction.
 Client is initialized lazily to avoid credential checks on module import.
 """
 
 import json
 import os
-from typing import Optional
 
-from config import LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, LLM_MAX_TOKENS, LLM_TEMPERATURE
+from config import LLM_API_KEY, LLM_BASE_URL, LLM_MAX_TOKENS, LLM_MODEL, LLM_TEMPERATURE
 
 
 def _has_credentials() -> bool:
     """Check if LLM credentials are available (API key or env var)."""
     if LLM_API_KEY:
         return True
-    if os.environ.get("OPENAI_API_KEY"):
-        return True
-    return False
+    return bool(os.environ.get("OPENAI_API_KEY"))
 
 
 class LLMClient:
     """Lightweight LLM client wrapping an OpenAI-compatible API.
-    Client is created lazily on first use to avoid credential enforcement."""
+    Client is created lazily on first use to avoid credential enforcement.
+    """
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
-        base_url: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
+        base_url: str | None = None,
     ):
         self.api_key = api_key or LLM_API_KEY
         self.model = model or LLM_MODEL
@@ -39,6 +36,7 @@ class LLMClient:
         """Lazy init of the OpenAI client — only when we actually need to call the API."""
         if self._client is None:
             from openai import OpenAI
+
             key = self.api_key or os.environ.get("OPENAI_API_KEY", "")
             self._client = OpenAI(api_key=key, base_url=self.base_url)
         return self._client
@@ -47,12 +45,11 @@ class LLMClient:
         self,
         system_prompt: str,
         user_prompt: str,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
         output_json: bool = False,
     ) -> str:
-        """
-        Send a chat completion request.
+        """Send a chat completion request.
 
         Args:
             system_prompt: System-level instruction for the model.
@@ -63,6 +60,7 @@ class LLMClient:
 
         Returns:
             The model's response text.
+
         """
         if not _has_credentials():
             return "[LLM unavailable: No API key configured. Set LLM_API_KEY or OPENAI_API_KEY.]"
@@ -86,12 +84,11 @@ class LLMClient:
             client = self._get_client()
             response = client.chat.completions.create(**kwargs)
             return response.choices[0].message.content.strip()
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             return f"[LLM Error: {e}]"
 
     def extract_json(self, system_prompt: str, user_prompt: str) -> dict:
-        """
-        Send a request and parse the response as JSON.
+        """Send a request and parse the response as JSON.
         Returns a dict on success, or an error dict on failure.
         """
         raw = self.chat(system_prompt, user_prompt, output_json=True)
@@ -102,7 +99,7 @@ class LLMClient:
 
 
 # Singleton
-_default_client: Optional[LLMClient] = None
+_default_client: LLMClient | None = None
 
 
 def get_llm_client() -> LLMClient:

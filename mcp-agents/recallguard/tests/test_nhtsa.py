@@ -1,13 +1,10 @@
 """Tests for the NHTSA API client."""
 
-import json
 from unittest import mock
 
 import httpx
 import pytest
-
 from recallguard.nhtsa_client import NhtsaClient, RecallRecord
-
 
 # ── fixtures ────────────────────────────────────────────────────────────────
 

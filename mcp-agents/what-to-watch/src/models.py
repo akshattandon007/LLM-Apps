@@ -28,7 +28,7 @@ class Show(BaseModel):
     schedule_days: list[str] = []
 
     @classmethod
-    def from_tvmaze_show(cls, data: dict[str, Any]) -> "Show":
+    def from_tvmaze_show(cls, data: dict[str, Any]) -> Show:
         """Build a Show from TVMaze show JSON."""
         if not data or "id" not in data:
             return cls(id=0, name="Unknown")
@@ -62,7 +62,7 @@ class Show(BaseModel):
         )
 
     @classmethod
-    def from_schedule_episode(cls, data: dict[str, Any]) -> "Show":
+    def from_schedule_episode(cls, data: dict[str, Any]) -> Show:
         """Build a Show from TVMaze schedule episode JSON (nested show)."""
         show_data = data.get("show", data)
         return cls.from_tvmaze_show(show_data)
@@ -72,6 +72,7 @@ class Show(BaseModel):
         if not self.summary:
             return "No summary available."
         import re
+
         return re.sub(r"<[^>]+>", "", self.summary).strip()
 
 
@@ -89,7 +90,7 @@ class ScheduleEntry(BaseModel):
     name: str | None = None
 
     @classmethod
-    def from_tvmaze(cls, data: dict[str, Any]) -> "ScheduleEntry":
+    def from_tvmaze(cls, data: dict[str, Any]) -> ScheduleEntry:
         """Build from TVMaze schedule JSON."""
         return cls(
             id=data.get("id", 0),

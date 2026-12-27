@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
 
 import httpx
 import pytest
-
 from src.github_client import set_client
 from src.models import (
     FileDiff,
     Issue,
     IssueSeverity,
     PRInfo,
-    Patch,
     ReviewCategory,
     ReviewReport,
     TestResult,
 )
-
 
 MOCK_PR_URL = "https://github.com/owner/demo-repo/pull/42"
 MOCK_REPO_OWNER = "owner"
@@ -148,14 +143,18 @@ class FakeGitHubClient(httpx.Client):
         self.requests_made: list[dict] = []
 
     def send(
-        self, request: httpx.Request, **kwargs: Any
+        self,
+        request: httpx.Request,
+        **kwargs: Any,
     ) -> httpx.Response:
         """Handle mock requests."""
-        self.requests_made.append({
-            "method": request.method,
-            "url": str(request.url),
-            "headers": dict(request.headers),
-        })
+        self.requests_made.append(
+            {
+                "method": request.method,
+                "url": str(request.url),
+                "headers": dict(request.headers),
+            }
+        )
         url = str(request.url)
         # Route purely on URL patterns — httpx doesn't merge client-level
         # headers into the Request object before send() is called.
@@ -163,17 +162,19 @@ class FakeGitHubClient(httpx.Client):
             # File list — GitHub JSON API
             return httpx.Response(
                 200,
-                json=[{
-                    "filename": "src/calculator.py",
-                    "status": "modified",
-                    "additions": 6,
-                    "deletions": 1,
-                    "sha": "abc123",
-                    "patch": "+    if b == 0:\n+        return None\n+    return a / b\n+\n+def add(a, b):\n+    return a + b",
-                }],
+                json=[
+                    {
+                        "filename": "src/calculator.py",
+                        "status": "modified",
+                        "additions": 6,
+                        "deletions": 1,
+                        "sha": "abc123",
+                        "patch": "+    if b == 0:\n+        return None\n+    return a / b\n+\n+def add(a, b):\n+    return a + b",
+                    }
+                ],
                 request=request,
             )
-        elif url.endswith("pulls/42"):
+        if url.endswith("pulls/42"):
             # PR detail — returns raw diff text (the default client Accept header
             # asks for vnd.github.v3.diff, which the real API uses to return diffs)
             return httpx.Response(
@@ -181,15 +182,18 @@ class FakeGitHubClient(httpx.Client):
                 text=make_mock_diff_text(),
                 request=request,
             )
-        elif "repos/owner/demo-repo" in url and "/issues/" not in url and "/pulls" not in url:
+        if (
+            "repos/owner/demo-repo" in url
+            and "/issues/" not in url
+            and "/pulls" not in url
+        ):
             # Repo info
             return httpx.Response(
                 200,
                 json={"default_branch": "main"},
                 request=request,
             )
-        else:
-            return httpx.Response(404, text="Not found", request=request)
+        return httpx.Response(404, text="Not found", request=request)
 
 
 @pytest.fixture(autouse=True)

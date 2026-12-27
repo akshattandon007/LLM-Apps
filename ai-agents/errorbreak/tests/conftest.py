@@ -1,7 +1,5 @@
 """Pytest configuration for errorbreak."""
 
-import pytest
-
 
 def pytest_configure(config):
     """Register custom markers."""

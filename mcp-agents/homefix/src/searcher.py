@@ -1,7 +1,7 @@
 """Find service professionals by type and location with filtering."""
 
-from src.models import ServiceType, Pro
-from src.service_db import get_pros_by_service, get_pro_by_name
+from src.models import ServiceType
+from src.service_db import get_pro_by_name, get_pros_by_service
 
 
 def find_pros(service_type: str, zip_code: str, emergency: bool = False) -> list[dict]:
@@ -27,20 +27,22 @@ def find_pros(service_type: str, zip_code: str, emergency: bool = False) -> list
     # Build response
     results = []
     for p in pros:
-        results.append({
-            "name": p.name,
-            "company": p.company,
-            "service_types": [st.value for st in p.service_types],
-            "phone": p.phone,
-            "zip_code": p.zip_code,
-            "rating": p.rating,
-            "review_count": p.review_count,
-            "years_in_business": p.years_in_business,
-            "licensed": p.licensed,
-            "insured": p.insured,
-            "bonded": p.bonded,
-            "available_now": p.available_now,
-        })
+        results.append(
+            {
+                "name": p.name,
+                "company": p.company,
+                "service_types": [st.value for st in p.service_types],
+                "phone": p.phone,
+                "zip_code": p.zip_code,
+                "rating": p.rating,
+                "review_count": p.review_count,
+                "years_in_business": p.years_in_business,
+                "licensed": p.licensed,
+                "insured": p.insured,
+                "bonded": p.bonded,
+                "available_now": p.available_now,
+            }
+        )
 
     return results
 

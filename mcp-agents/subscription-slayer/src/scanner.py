@@ -4,11 +4,9 @@ import csv
 import io
 import re
 from datetime import date, datetime
-from typing import Optional
 
 from src.merchant_db import resolve_merchant
 from src.models import Charge, ScanResult
-
 
 # Date format patterns commonly found in CSV exports
 DATE_FORMATS = [
@@ -25,7 +23,7 @@ DATE_FORMATS = [
 ]
 
 
-def _guess_date_format(date_str: str) -> Optional[str]:
+def _guess_date_format(date_str: str) -> str | None:
     """Try common date formats against a date string."""
     for fmt in DATE_FORMATS:
         try:
@@ -36,7 +34,7 @@ def _guess_date_format(date_str: str) -> Optional[str]:
     return None
 
 
-def _parse_date(date_str: str) -> Optional[date]:
+def _parse_date(date_str: str) -> date | None:
     """Parse a date string using common formats."""
     fmt = _guess_date_format(date_str)
     if fmt:
@@ -55,7 +53,7 @@ def _parse_date(date_str: str) -> Optional[date]:
     return None
 
 
-def _parse_amount(amount_str: str) -> Optional[float]:
+def _parse_amount(amount_str: str) -> float | None:
     """Parse a dollar amount string to float."""
     cleaned = amount_str.strip()
     # Remove currency symbols and whitespace
@@ -81,11 +79,15 @@ def _parse_amount(amount_str: str) -> Optional[float]:
 
 
 HEADER_PATTERNS = {
-    "date": re.compile(r"date|posting.?date|transaction.?date|posted.?date", re.I),
-    "description": re.compile(r"description|narrative|memo|details|merchant|payee|name", re.I),
-    "amount": re.compile(r"amount|value|sum|debit|credit|charge", re.I),
-    "debit": re.compile(r"debit|withdrawal|charge|payment.?out", re.I),
-    "credit": re.compile(r"credit|deposit|payment.?in|refund", re.I),
+    "date": re.compile(
+        r"date|posting.?date|transaction.?date|posted.?date", re.IGNORECASE
+    ),
+    "description": re.compile(
+        r"description|narrative|memo|details|merchant|payee|name", re.IGNORECASE
+    ),
+    "amount": re.compile(r"amount|value|sum|debit|credit|charge", re.IGNORECASE),
+    "debit": re.compile(r"debit|withdrawal|charge|payment.?out", re.IGNORECASE),
+    "credit": re.compile(r"credit|deposit|payment.?in|refund", re.IGNORECASE),
 }
 
 
@@ -103,12 +105,12 @@ def scan_statements(csv_path: str) -> ScanResult:
     result = ScanResult()
 
     try:
-        with open(csv_path, "r", encoding="utf-8-sig") as f:
+        with open(csv_path, encoding="utf-8-sig") as f:
             content = f.read()
     except FileNotFoundError:
         result.errors.append(f"File not found: {csv_path}")
         return result
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         result.errors.append(f"Error reading file: {e}")
         return result
 
@@ -120,7 +122,13 @@ def scan_statements(csv_path: str) -> ScanResult:
 
     # Detect header row and column mapping
     header_row_idx = None
-    col_map = {"date": None, "description": None, "amount": None, "debit": None, "credit": None}
+    col_map = {
+        "date": None,
+        "description": None,
+        "amount": None,
+        "debit": None,
+        "credit": None,
+    }
 
     for idx, row in enumerate(rows):
         if len(row) < 2:
@@ -132,11 +140,13 @@ def scan_statements(csv_path: str) -> ScanResult:
                 if pattern.search(cell_stripped) and col_map[key] is None:
                     col_map[key] = col_idx
         # If we found at least description and something numeric, stop
-        if col_map["description"] is not None and (col_map["amount"] is not None or col_map["debit"] is not None):
+        if col_map["description"] is not None and (
+            col_map["amount"] is not None or col_map["debit"] is not None
+        ):
             header_row_idx = idx
             break
 
-    data_rows = rows[header_row_idx + 1:] if header_row_idx is not None else rows
+    data_rows = rows[header_row_idx + 1 :] if header_row_idx is not None else rows
 
     for row in data_rows:
         if len(row) < 2:
@@ -170,7 +180,12 @@ def scan_statements(csv_path: str) -> ScanResult:
             else:
                 # Use the first non-date, non-amount column
                 for i, cell in enumerate(row):
-                    if i != col_map.get("date") and i != col_map.get("amount") and i != col_map.get("debit") and i != col_map.get("credit"):
+                    if (
+                        i != col_map.get("date")
+                        and i != col_map.get("amount")
+                        and i != col_map.get("debit")
+                        and i != col_map.get("credit")
+                    ):
                         description = cell.strip()
                         if description:
                             break
@@ -215,11 +230,15 @@ def scan_statement_text(text_content: str) -> ScanResult:
 
     # Reuse the file scan logic — write to temp and read back
     import tempfile
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".csv", delete=False
+    ) as f:
         f.write(text_content)
         tmp_path = f.name
 
     result = scan_statements(tmp_path)
     import os
+
     os.unlink(tmp_path)
     return result

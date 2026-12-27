@@ -2,19 +2,20 @@
 
 Module-level _client singleton pattern for injectable test mocks.
 """
+
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from .models import TechnicalSignal, TechnicalReport
+from .models import TechnicalReport, TechnicalSignal
 
 logger = logging.getLogger(__name__)
 
-_client: Optional["FakeYFinanceish"] = None
+_client: Any | None = None
 
 
 def set_client(client) -> None:
@@ -39,6 +40,7 @@ class TechnicalAgent:
         if _client is not None:
             return _client.get_hist(ticker, period)
         import yfinance as yf
+
         t = yf.Ticker(ticker)
         df = t.history(period=period)
         return df
@@ -64,7 +66,7 @@ class TechnicalAgent:
         signal = macd_line.ewm(span=9, adjust=False).mean()
         macd_val = round(float(macd_line.iloc[-1]), 4)
         signal_val = round(float(signal.iloc[-1]), 4)
-        hist = round(macd_val - signal_val, 4)
+        round(macd_val - signal_val, 4)
         direction = "bullish" if macd_val > signal_val else "bearish"
         return macd_val, signal_val, direction
 
@@ -93,35 +95,55 @@ class TechnicalAgent:
         else:
             rsi_sig = "neutral"
             detail = f"Neutral (RSI={rsi_val})"
-        signals.append(TechnicalSignal(ticker=ticker, indicator="RSI_14", value=rsi_val, signal=rsi_sig, detail=detail))
+        signals.append(
+            TechnicalSignal(
+                ticker=ticker,
+                indicator="RSI_14",
+                value=rsi_val,
+                signal=rsi_sig,
+                detail=detail,
+            )
+        )
 
         # MACD
         macd_val, signal_val, macd_dir = self._macd(close)
-        signals.append(TechnicalSignal(
-            ticker=ticker, indicator="MACD", value=macd_val,
-            signal=macd_dir,
-            detail=f"MACD={macd_val}, Signal={signal_val}, Histogram={round(macd_val - signal_val, 4)}"
-        ))
+        signals.append(
+            TechnicalSignal(
+                ticker=ticker,
+                indicator="MACD",
+                value=macd_val,
+                signal=macd_dir,
+                detail=f"MACD={macd_val}, Signal={signal_val}, Histogram={round(macd_val - signal_val, 4)}",
+            )
+        )
 
         # SMA 50
         sma50 = self._sma(close, 50)
         current = round(float(close.iloc[-1]), 2)
         sma50_sig = "bullish" if current > sma50 else "bearish"
-        signals.append(TechnicalSignal(
-            ticker=ticker, indicator="SMA_50", value=sma50,
-            signal=sma50_sig,
-            detail=f"Price={current} vs SMA50={sma50}"
-        ))
+        signals.append(
+            TechnicalSignal(
+                ticker=ticker,
+                indicator="SMA_50",
+                value=sma50,
+                signal=sma50_sig,
+                detail=f"Price={current} vs SMA50={sma50}",
+            )
+        )
 
         # SMA 200 (if enough data)
         if len(close) >= 200:
             sma200 = self._sma(close, 200)
             sma200_sig = "bullish" if current > sma200 else "bearish"
-            signals.append(TechnicalSignal(
-                ticker=ticker, indicator="SMA_200", value=sma200,
-                signal=sma200_sig,
-                detail=f"Price={current} vs SMA200={sma200}"
-            ))
+            signals.append(
+                TechnicalSignal(
+                    ticker=ticker,
+                    indicator="SMA_200",
+                    value=sma200,
+                    signal=sma200_sig,
+                    detail=f"Price={current} vs SMA200={sma200}",
+                )
+            )
             # Golden/death cross check
             sma50_hist = close.rolling(50).mean()
             sma200_hist = close.rolling(200).mean()
@@ -131,17 +153,25 @@ class TechnicalAgent:
                 curr50 = sma50_hist.iloc[-1]
                 curr200 = sma200_hist.iloc[-1]
                 if prev50 <= prev200 and curr50 > curr200:
-                    signals.append(TechnicalSignal(
-                        ticker=ticker, indicator="GOLDEN_CROSS", value=round(float(curr50), 2),
-                        signal="bullish",
-                        detail="Golden cross formed: SMA50 crossed above SMA200"
-                    ))
+                    signals.append(
+                        TechnicalSignal(
+                            ticker=ticker,
+                            indicator="GOLDEN_CROSS",
+                            value=round(float(curr50), 2),
+                            signal="bullish",
+                            detail="Golden cross formed: SMA50 crossed above SMA200",
+                        )
+                    )
                 elif prev50 >= prev200 and curr50 < curr200:
-                    signals.append(TechnicalSignal(
-                        ticker=ticker, indicator="DEATH_CROSS", value=round(float(curr50), 2),
-                        signal="bearish",
-                        detail="Death cross formed: SMA50 crossed below SMA200"
-                    ))
+                    signals.append(
+                        TechnicalSignal(
+                            ticker=ticker,
+                            indicator="DEATH_CROSS",
+                            value=round(float(curr50), 2),
+                            signal="bearish",
+                            detail="Death cross formed: SMA50 crossed below SMA200",
+                        )
+                    )
 
         return signals
 
@@ -154,8 +184,10 @@ class TechnicalAgent:
                 signals.extend(sigs)
                 for s in sigs:
                     if s.signal != "neutral":
-                        alerts.append(f"[{t}] {s.indicator}: {s.signal.upper()} — {s.detail}")
-            except Exception as exc:
+                        alerts.append(
+                            f"[{t}] {s.indicator}: {s.signal.upper()} — {s.detail}"
+                        )
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.warning("Technical analysis failed for %s: %s", t, exc)
                 alerts.append(f"[{t}] Technical analysis error: {exc}")
         return TechnicalReport(signals=signals, alerts=alerts)

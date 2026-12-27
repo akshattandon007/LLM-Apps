@@ -28,7 +28,7 @@ def search_show(
         lines.append(
             f"{i:2}. {show.name}{net}\n"
             f"    {genres_str:45} ⭐ {rating}  [{status}]\n"
-            f"    {summary}\n"
+            f"    {summary}\n",
         )
 
     return "\n".join(lines)
@@ -51,9 +51,7 @@ def search_by_genre(
 
     results = discover_by_genre(client, target_genres, limit=limit)
     if not results:
-        return (
-            f"❌ No shows found for genre '{genre}' (mapped to: {target_genres})."
-        )
+        return f"❌ No shows found for genre '{genre}' (mapped to: {target_genres})."
 
     lines: list[str] = [
         f"🎭 Top shows in '{genre}' (mapped to: {', '.join(target_genres)}):",
@@ -68,6 +66,6 @@ def search_by_genre(
         lines.append(
             f"{i:2}. {show.name}{net}\n"
             f"    {genres_str:45} ⭐ {rating}\n"
-            f"    {summary}\n"
+            f"    {summary}\n",
         )
     return "\n".join(lines)

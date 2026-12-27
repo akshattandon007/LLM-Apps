@@ -5,10 +5,8 @@ Uses FakeGitHubClient and mock data — no real network calls.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -16,35 +14,31 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.github_client import (
-    PRInfo,
     fetch_pr_diff,
     fetch_pr_files,
     get_pr_info_from_url,
     parse_diff_to_filediffs,
-    set_client,
 )
 from src.models import (
     FileDiff,
     Issue,
-    IssueSeverity,
     Patch,
-    PRInfo as PRInfoModel,
     ReviewCategory,
     ReviewReport,
     TestResult,
 )
+from src.models import PRInfo as PRInfoModel
 from src.reporter import format_report, format_short_summary
-from src.reviewer import _simulate_review, review_file, run_full_review, set_anthropic_client
-from src.tester import diagnose_test_failures, find_test_command, run_tests
+from src.reviewer import _simulate_review, review_file, run_full_review
+from src.tester import diagnose_test_failures, find_test_command
 
 from tests.conftest import (
-    FakeGitHubClient,
+    MOCK_PR_URL,
     make_mock_diff_text,
     make_mock_file_diff,
     make_mock_issues,
     make_mock_pr_info,
     make_mock_test_result,
-    MOCK_PR_URL,
 )
 
 
@@ -135,8 +129,12 @@ class TestReviewer:
         )
         issues = _simulate_review(diff, ReviewCategory.logic)
         assert len(issues) >= 1
-        assert any("print" in i.title.lower() or "debug" in i.title.lower() or "print" in i.description.lower()
-                   for i in issues)
+        assert any(
+            "print" in i.title.lower()
+            or "debug" in i.title.lower()
+            or "print" in i.description.lower()
+            for i in issues
+        )
 
     def test_simulate_review_finds_todo(self):
         """Detect TODO comments."""
@@ -157,8 +155,9 @@ class TestReviewer:
 +DB_HOST = "localhost\"""",
         )
         issues = _simulate_review(diff, ReviewCategory.security)
-        assert any("password" in i.title.lower() or "secret" in i.title.lower()
-                   for i in issues)
+        assert any(
+            "password" in i.title.lower() or "secret" in i.title.lower() for i in issues
+        )
 
     def test_simulate_review_clean_code(self):
         """No false positives on clean code."""
@@ -186,7 +185,11 @@ class TestReporter:
         pr_info = make_mock_pr_info()
         report = ReviewReport(pr_info=pr_info)
         text = format_report(report)
-        assert "No issues found" in text or "No issues detected" in text or "looks clean" in text
+        assert (
+            "No issues found" in text
+            or "No issues detected" in text
+            or "looks clean" in text
+        )
 
     def test_format_report_with_issues(self):
         """Format a report with issues."""
@@ -228,7 +231,8 @@ class TestReporter:
     def test_confidence_bar_scores(self):
         """Test the confidence bar rendering."""
         from src.reporter import _confidence_bar
-        bar = _confidence_bar(0.9)
+
+        bar = _confidence_bar(0.9)  # nosec
         assert "█" in bar
         assert "░" in bar
 

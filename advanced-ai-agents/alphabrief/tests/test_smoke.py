@@ -1,22 +1,27 @@
 """AlphaBrief smoke tests — exercise every agent end-to-end with mock data."""
+
 from __future__ import annotations
 
-import pytest
-
 from src.models import (
-    DailyBriefing, Holding, PortfolioSummary, TechnicalSignal,
-    TechnicalReport, FundamentalChange, FundamentalReport,
-    SentimentScore, SentimentReport, RiskMetrics,
+    DailyBriefing,
+    FundamentalReport,
+    Holding,
+    PortfolioSummary,
+    RiskMetrics,
+    SentimentReport,
+    TechnicalReport,
 )
 
 
 def test_portfolio_agent():
     """PortfolioAgent calculates P&L and weights correctly from mock prices."""
     from src.portfolio_agent import PortfolioAgent
+
     from tests.conftest import FakeYFinance
 
     mf = FakeYFinance()
     from src import portfolio_agent
+
     portfolio_agent.set_client(mf)
 
     agent = PortfolioAgent(
@@ -40,10 +45,12 @@ def test_portfolio_agent():
 def test_technical_agent():
     """TechnicalAgent produces RSI, MACD, SMA signals with integer ticker seeds."""
     from src.technical_agent import TechnicalAgent
+
     from tests.conftest import FakeYFinance
 
     mf = FakeYFinance()
     from src import technical_agent
+
     technical_agent.set_client(mf)
 
     agent = TechnicalAgent(tickers=["AAPL", "MSFT"])
@@ -65,10 +72,11 @@ def test_technical_agent():
 
 def test_fundamental_agent():
     """FundamentalAgent fetches mock SEC filings and parses key changes."""
+    from src import fundamental_agent
     from src.fundamental_agent import FundamentalAgent
+
     from tests.conftest import FakeSEC
 
-    from src import fundamental_agent
     fundamental_agent.set_client(FakeSEC())
 
     agent = FundamentalAgent(tickers=["AAPL"])
@@ -84,10 +92,11 @@ def test_fundamental_agent():
 
 def test_sentiment_agent():
     """SentimentAgent scores headlines and returns direction."""
+    from src import sentiment_agent
     from src.sentiment_agent import SentimentAgent
+
     from tests.conftest import FakeNews
 
-    from src import sentiment_agent
     sentiment_agent.set_client(FakeNews())
 
     agent = SentimentAgent(tickers=["AAPL", "AMZN"])
@@ -103,25 +112,56 @@ def test_sentiment_agent():
 def test_risk_agent():
     """RiskAgent computes beta, concentration, and volatility from mock data."""
     from src.risk_agent import RiskAgent
+
     from tests.conftest import FakeYFinance
 
     mf = FakeYFinance()
     from src import risk_agent
+
     risk_agent.set_client(mf)
 
     portfolio = PortfolioSummary(
         holdings=[
-            Holding(ticker="AAPL", shares=10, avg_cost=150, current_price=198.50,
-                    market_value=1985.0, cost_basis=1500.0, pnl=485.0, pnl_pct=32.33,
-                    day_change_pct=1.2, weight=40.0),
-            Holding(ticker="MSFT", shares=5, avg_cost=300, current_price=425.30,
-                    market_value=2126.5, cost_basis=1500.0, pnl=626.5, pnl_pct=41.77,
-                    day_change_pct=-0.5, weight=42.8),
-            Holding(ticker="NVDA", shares=2, avg_cost=400, current_price=880.00,
-                    market_value=1760.0, cost_basis=800.0, pnl=960.0, pnl_pct=120.0,
-                    day_change_pct=2.5, weight=17.2),
+            Holding(
+                ticker="AAPL",
+                shares=10,
+                avg_cost=150,
+                current_price=198.50,
+                market_value=1985.0,
+                cost_basis=1500.0,
+                pnl=485.0,
+                pnl_pct=32.33,
+                day_change_pct=1.2,
+                weight=40.0,
+            ),
+            Holding(
+                ticker="MSFT",
+                shares=5,
+                avg_cost=300,
+                current_price=425.30,
+                market_value=2126.5,
+                cost_basis=1500.0,
+                pnl=626.5,
+                pnl_pct=41.77,
+                day_change_pct=-0.5,
+                weight=42.8,
+            ),
+            Holding(
+                ticker="NVDA",
+                shares=2,
+                avg_cost=400,
+                current_price=880.00,
+                market_value=1760.0,
+                cost_basis=800.0,
+                pnl=960.0,
+                pnl_pct=120.0,
+                day_change_pct=2.5,
+                weight=17.2,
+            ),
         ],
-        total_value=5871.5, total_cost=3800.0, total_pnl=2071.5,
+        total_value=5871.5,
+        total_cost=3800.0,
+        total_pnl=2071.5,
     )
 
     agent = RiskAgent(portfolio)
@@ -137,6 +177,7 @@ def test_risk_agent():
 def test_coordinator_produces_briefing():
     """Coordinator runs all 5 agents and produces a complete DailyBriefing."""
     from src.coordinator import Coordinator
+
     from tests.conftest import inject_mocks
 
     inject_mocks()
@@ -158,6 +199,7 @@ def test_coordinator_produces_briefing():
 def test_markdown_renders_all_sections():
     """Markdown output contains all required sections."""
     from src.coordinator import Coordinator
+
     from tests.conftest import inject_mocks
 
     inject_mocks()
@@ -181,6 +223,7 @@ def test_markdown_renders_all_sections():
 def test_simulate_mode_runs_without_network():
     """Simulate mode injects mocks and runs the full pipeline successfully."""
     from src.coordinator import Coordinator
+
     from tests.conftest import inject_mocks
 
     inject_mocks()

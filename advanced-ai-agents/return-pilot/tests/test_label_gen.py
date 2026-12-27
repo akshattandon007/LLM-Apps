@@ -1,12 +1,14 @@
 """Tests for the Label Generation Agent."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from datetime import date, timedelta
-from models import Purchase, ReturnPolicy, ReturnStatus, LabelType
+
 from agents.label_gen import LabelGen
+from models import LabelType, Purchase, ReturnPolicy, ReturnStatus
 
 
 def _make_purchase() -> Purchase:
@@ -42,7 +44,7 @@ def test_generate_printable_instructions():
     path = gen.generate_printable_instructions(purchase, policy)
     assert path is not None
     assert os.path.exists(path), f"File not found: {path}"
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         content = f.read()
     assert "Bluetooth Speaker" in content
     assert "AMZ-98765" in content

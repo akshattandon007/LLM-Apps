@@ -1,4 +1,5 @@
 """Tests for the MCP server module."""
+
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -7,10 +8,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from docfinder.server import TOOL_DEFINITIONS, TOOL_HANDLERS, _handle_list_tools, _handle_call_tool
-from docfinder.nppes_client import Provider
-from mcp.types import ListToolsRequest, CallToolRequest, CallToolRequestParams
-from mcp.types import Tool as ToolType
+from docfinder.server import (
+    TOOL_DEFINITIONS,
+    TOOL_HANDLERS,
+    _handle_call_tool,
+    _handle_list_tools,
+)
+from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
 
 
 def test_tool_definitions():
@@ -56,11 +60,14 @@ async def test_handle_call_tool_unknown():
 async def test_handle_call_find_providers():
     """find_providers handler works."""
     from docfinder.server import handle_find_providers
+
     with patch("docfinder.server._get_client") as mock_get:
         mock_client = MagicMock()
         mock_client.search_providers.return_value = ([], 0)
         mock_get.return_value = mock_client
-        
-        result = await handle_find_providers({"specialty": "dentist", "city": "Chicago", "state": "IL", "limit": 5})
+
+        result = await handle_find_providers(
+            {"specialty": "dentist", "city": "Chicago", "state": "IL", "limit": 5}
+        )
         assert result.is_error is None or result.is_error is False
         assert "No providers found" in result.content[0].text

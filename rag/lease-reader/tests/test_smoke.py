@@ -11,8 +11,8 @@ Usage:
     python tests/test_smoke.py  # also works
 """
 
-import sys
 import os
+import sys
 from pathlib import Path
 
 # Ensure the project root is on sys.path
@@ -21,13 +21,11 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import pytest
 from fastapi.testclient import TestClient
-
-from src.models import AnswerResponse, IngestResponse
-from src.vector_store import LeaseVectorStore
 from src.chunker import chunk_and_tag
-from src.document_loader import load_lease
 from src.classifier import classify_query
+from src.document_loader import load_lease
 from src.embedder import embed_texts
+from src.vector_store import LeaseVectorStore
 
 # Sample lease path
 SAMPLE_LEASE = PROJECT_ROOT / "data" / "sample_lease.pdf"
@@ -37,9 +35,11 @@ SAMPLE_LEASE = PROJECT_ROOT / "data" / "sample_lease.pdf"
 # Unit tests
 # =========================================================================
 
+
 class TestDocumentLoader:
     def test_extract_pages(self):
         from src.document_loader import extract_raw_pages
+
         pages = extract_raw_pages(str(SAMPLE_LEASE))
         assert len(pages) >= 2, f"Expected at least 2 pages, got {len(pages)}"
         for p in pages:
@@ -48,6 +48,7 @@ class TestDocumentLoader:
 
     def test_headers_detected(self):
         from src.document_loader import extract_raw_pages
+
         pages = extract_raw_pages(str(SAMPLE_LEASE))
         all_headers = [h for p in pages for h in p.headers]
         # Should find at least a few section headers
@@ -63,9 +64,18 @@ class TestChunker:
     def test_domain_coverage(self):
         pages = load_lease(str(SAMPLE_LEASE))
         chunks = chunk_and_tag(pages)
-        domains = set(c.domain for c in chunks)
-        expected = {"RENT", "DEPOSIT", "UTILITIES", "MAINTENANCE", "ACCESS",
-                     "SUBLETTING", "PETS", "TERMINATION", "GENERAL"}
+        domains = {c.domain for c in chunks}
+        expected = {
+            "RENT",
+            "DEPOSIT",
+            "UTILITIES",
+            "MAINTENANCE",
+            "ACCESS",
+            "SUBLETTING",
+            "PETS",
+            "TERMINATION",
+            "GENERAL",
+        }
         missing = expected - domains
         assert not missing, f"Missing domains: {missing}"
 
@@ -84,21 +94,25 @@ class TestEmbedder:
         assert vecs.shape == (1, 384)
         # Normalized: ||v|| ≈ 1
         import numpy as np
+
         norm = np.linalg.norm(vecs[0])
         assert abs(norm - 1.0) < 0.01, f"Expected norm ~1.0, got {norm}"
 
 
 class TestClassifier:
-    @pytest.mark.parametrize("question,expected_domain", [
-        ("How much is the rent?", "RENT"),
-        ("Can my landlord enter without notice?", "ACCESS"),
-        ("What happens if I break the lease early?", "TERMINATION"),
-        ("Can I have a pet?", "PETS"),
-        ("Can I sublet my apartment?", "SUBLETTING"),
-        ("Will I get my security deposit back?", "DEPOSIT"),
-        ("Who pays for utilities?", "UTILITIES"),
-        ("Who fixes the broken toilet?", "MAINTENANCE"),
-    ])
+    @pytest.mark.parametrize(
+        "question,expected_domain",
+        [
+            ("How much is the rent?", "RENT"),
+            ("Can my landlord enter without notice?", "ACCESS"),
+            ("What happens if I break the lease early?", "TERMINATION"),
+            ("Can I have a pet?", "PETS"),
+            ("Can I sublet my apartment?", "SUBLETTING"),
+            ("Will I get my security deposit back?", "DEPOSIT"),
+            ("Who pays for utilities?", "UTILITIES"),
+            ("Who fixes the broken toilet?", "MAINTENANCE"),
+        ],
+    )
     def test_question_classification(self, question, expected_domain):
         result = classify_query(question)
         assert result == expected_domain, (
@@ -121,10 +135,12 @@ class TestVectorStore:
 # Integration test (FastAPI)
 # =========================================================================
 
+
 class TestAPI:
     @pytest.fixture(autouse=True)
     def setup(self):
         from main import app
+
         self.client = TestClient(app)
 
     def test_health(self):
@@ -155,13 +171,18 @@ class TestAPI:
     def test_query_after_ingest(self):
         # First ingest
         with open(SAMPLE_LEASE, "rb") as f:
-            self.client.post("/ingest", files={"file": ("sample_lease.pdf", f, "application/pdf")})
+            self.client.post(
+                "/ingest", files={"file": ("sample_lease.pdf", f, "application/pdf")}
+            )
 
         # Now query
-        resp = self.client.post("/query", json={
-            "question": "Can my landlord enter without notice?",
-            "top_k": 5,
-        })
+        resp = self.client.post(
+            "/query",
+            json={
+                "question": "Can my landlord enter without notice?",
+                "top_k": 5,
+            },
+        )
         # Accept 200 or 400 (no API key)
         if resp.status_code == 200:
             data = resp.json()
@@ -169,10 +190,7 @@ class TestAPI:
             assert "domain" in data
             assert "cited_clauses" in data
             assert data["domain"] in ("ACCESS", "GENERAL")
-        elif resp.status_code == 400:
-            data = resp.json()
-            assert "detail" in data
-        elif resp.status_code == 500:
+        elif resp.status_code == 400 or resp.status_code == 500:
             data = resp.json()
             assert "detail" in data
         else:
@@ -181,13 +199,17 @@ class TestAPI:
     def test_query_without_ingest(self):
         # Reset the store
         from src.vector_store import get_store
+
         store = get_store()
         store.index = None
         store.chunks = []
 
-        resp = self.client.post("/query", json={
-            "question": "What is the rent?",
-        })
+        resp = self.client.post(
+            "/query",
+            json={
+                "question": "What is the rent?",
+            },
+        )
         assert resp.status_code == 400
 
     def test_invalid_file_type(self):
@@ -201,6 +223,7 @@ class TestAPI:
 # =========================================================================
 # End-to-end test — run if ANTHROPIC_API_KEY is set
 # =========================================================================
+
 
 class TestEndToEnd:
     """Full end-to-end test requiring ANTHROPIC_API_KEY."""
@@ -218,7 +241,8 @@ class TestEndToEnd:
         store.ingest_pdf(str(SAMPLE_LEASE))
 
         import src.vector_store as vs
-        vs._store = store
+
+        vs._store = store  # nosec
 
         # Ask questions
         q1 = answer_question("Can my landlord enter without notice?")
@@ -248,8 +272,9 @@ class TestEndToEnd:
 if __name__ == "__main__":
     # Run tests manually
     import subprocess
+
     result = subprocess.run(
         [sys.executable, "-m", "pytest", __file__, "-v"],
-        capture_output=False,
+        check=False, capture_output=False,
     )
     sys.exit(result.returncode)

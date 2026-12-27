@@ -6,8 +6,8 @@ Run as a standalone MCP server, or use `main()` as a CLI entry point.
 from typing import Any
 
 import mcp.server.stdio
-import mcp.types as types
-from mcp.server import NotificationOptions, Server
+from mcp import types
+from mcp.server import Server
 from mcp.server.models import InitializationOptions
 
 from recallguard.nhtsa_client import NhtsaClient
@@ -52,12 +52,11 @@ async def _get_recall_makes(model_year: str) -> list[types.TextContent]:
             types.TextContent(
                 type="text",
                 text=f"No manufacturers found for model year {model_year}.",
-            )
+            ),
         ]
     text = (
         f"**🏭 Manufacturers with Recalls — {model_year}**\n\n"
-        f"Total: {len(makes)} makes\n\n"
-        + "\n".join(f"• {m}" for m in makes)
+        f"Total: {len(makes)} makes\n\n" + "\n".join(f"• {m}" for m in makes)
     )
     return [types.TextContent(type="text", text=text)]
 
@@ -71,18 +70,19 @@ async def _get_recall_models(make: str, model_year: str) -> list[types.TextConte
             types.TextContent(
                 type="text",
                 text=f"No models found for {make} ({model_year}) with recalls.",
-            )
+            ),
         ]
     text = (
         f"**🚗 {make} Models with Recalls — {model_year}**\n\n"
-        f"Total: {len(models)} models\n\n"
-        + "\n".join(f"• {m}" for m in models)
+        f"Total: {len(models)} models\n\n" + "\n".join(f"• {m}" for m in models)
     )
     return [types.TextContent(type="text", text=text)]
 
 
 async def _check_recalls(
-    make: str, model: str, model_year: str
+    make: str,
+    model: str,
+    model_year: str,
 ) -> list[types.TextContent]:
     """Check recalls for a specific vehicle by year/make/model."""
     client = _get_client()
@@ -96,7 +96,7 @@ async def _check_recalls(
                     f"{model_year} {make} {model}.\n\n"
                     "Stay safe out there! 🚗"
                 ),
-            )
+            ),
         ]
 
     text = (
@@ -119,11 +119,10 @@ async def _lookup_campaign(campaign_number: str) -> list[types.TextContent]:
                     f"No recall found for campaign number **{campaign_number}**.\n"
                     "Check the number and try again."
                 ),
-            )
+            ),
         ]
-    text = (
-        f"**🔍 Recall Campaign: {campaign_number}**\n\n"
-        + "\n\n".join(r.full_report() for r in records)
+    text = f"**🔍 Recall Campaign: {campaign_number}**\n\n" + "\n\n".join(
+        r.full_report() for r in records
     )
     return [types.TextContent(type="text", text=text)]
 
@@ -148,7 +147,7 @@ async def list_tools() -> list[types.Tool]:
                     "model_year": {
                         "type": "string",
                         "description": "Vehicle model year (e.g. '2020', '2023'). Use get_recall_years to see available years.",
-                    }
+                    },
                 },
                 "required": ["model_year"],
             },
@@ -202,7 +201,7 @@ async def list_tools() -> list[types.Tool]:
                     "campaign_number": {
                         "type": "string",
                         "description": "NHTSA campaign number (e.g. '20V682000', '23V865000').",
-                    }
+                    },
                 },
                 "required": ["campaign_number"],
             },
@@ -212,33 +211,34 @@ async def list_tools() -> list[types.Tool]:
 
 @server.call_tool()
 async def call_tool(
-    name: str, arguments: dict[str, Any]
+    name: str,
+    arguments: dict[str, Any],
 ) -> list[types.TextContent]:
     try:
         if name == "get_recall_years":
             return await _get_recall_years()
-        elif name == "get_recall_makes":
+        if name == "get_recall_makes":
             return await _get_recall_makes(arguments["model_year"])
-        elif name == "get_recall_models":
+        if name == "get_recall_models":
             return await _get_recall_models(
-                arguments["make"], arguments["model_year"]
+                arguments["make"],
+                arguments["model_year"],
             )
-        elif name == "check_vehicle_recalls":
+        if name == "check_vehicle_recalls":
             return await _check_recalls(
                 arguments["make"],
                 arguments["model"],
                 arguments["model_year"],
             )
-        elif name == "get_recall_by_campaign":
+        if name == "get_recall_by_campaign":
             return await _lookup_campaign(arguments["campaign_number"])
-        else:
-            raise ValueError(f"Unknown tool: {name}")
-    except Exception as e:
+        raise ValueError(f"Unknown tool: {name}")
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return [
             types.TextContent(
                 type="text",
                 text=f"❌ Error: {e}\n\nPlease check your inputs and try again.",
-            )
+            ),
         ]
 
 

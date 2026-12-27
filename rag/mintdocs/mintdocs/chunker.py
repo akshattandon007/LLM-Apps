@@ -1,7 +1,6 @@
 """Chunk SEC filings by section headers."""
 
 import re
-from typing import Iterator
 
 from .models import Chunk, FilingMetadata
 
@@ -9,7 +8,7 @@ from .models import Chunk, FilingMetadata
 # Matches "Item 1.", "Item 1A.", "Item 1B.", "Item 7.", "Item 7A.", etc.
 # Also supports "Item 1 — Business" style with em dash
 SECTION_PATTERN = re.compile(
-    r"(?mi)^Item\s+(\d+[A-Za-z]?)\.?\s*(?:—|–|-|\.)?\s*(.*?)$"
+    r"(?mi)^Item\s+(\d+[A-Za-z]?)\.?\s*(?:—|–|-|\.)?\s*(.*?)$",
 )
 
 # Sections that are purely administrative — skip these
@@ -41,7 +40,7 @@ def chunk_filing(text: str, metadata: FilingMetadata) -> list[Chunk]:
                     section_header="Full Filing",
                     section_text=text.strip(),
                     metadata=metadata,
-                )
+                ),
             )
         return chunks
 
@@ -51,10 +50,7 @@ def chunk_filing(text: str, metadata: FilingMetadata) -> list[Chunk]:
         section_start = match.end()
 
         # Determine section end (next match or end of text)
-        if i + 1 < len(matches):
-            section_end = matches[i + 1].start()
-        else:
-            section_end = len(text)
+        section_end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
 
         section_text = text[section_start:section_end].strip()
 
@@ -77,7 +73,7 @@ def chunk_filing(text: str, metadata: FilingMetadata) -> list[Chunk]:
                 section_header=header,
                 section_text=section_text,
                 metadata=metadata,
-            )
+            ),
         )
 
     return chunks
@@ -93,6 +89,7 @@ def chunk_filings(
 
     Returns:
         Flat list of all chunks across all filings.
+
     """
     all_chunks: list[Chunk] = []
     for text, metadata in texts:

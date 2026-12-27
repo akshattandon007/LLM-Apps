@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-ShelfLife — Food storage & shelf-life lookup tool.
+"""ShelfLife — Food storage & shelf-life lookup tool.
 
 Find out how to store any food, how long it lasts in pantry/fridge/freezer,
 and get expert storage tips. Uses USDA FoodKeeper and FDA guidelines.
@@ -16,9 +15,14 @@ Usage:
 
 import argparse
 import sys
-import json
-from datetime import datetime, date, timedelta
-from food_data import search_food, list_categories, list_foods_by_category, FOOD_DATABASE
+from datetime import date, datetime
+
+from food_data import (
+    FOOD_DATABASE,
+    list_categories,
+    list_foods_by_category,
+    search_food,
+)
 
 
 def parse_date(date_str: str) -> date:
@@ -26,7 +30,9 @@ def parse_date(date_str: str) -> date:
     try:
         return datetime.strptime(date_str.strip(), "%Y-%m-%d").date()
     except ValueError:
-        print(f"Error: Invalid date '{date_str}'. Use YYYY-MM-DD format (e.g. 2024-03-15)")
+        print(
+            f"Error: Invalid date '{date_str}'. Use YYYY-MM-DD format (e.g. 2024-03-15)"
+        )
         sys.exit(1)
 
 
@@ -40,7 +46,9 @@ def lookup_food(query: str):
     results = search_food(query)
 
     if not results:
-        print(f"No food found matching '{query}'. Try 'shelflife list' to see available foods.")
+        print(
+            f"No food found matching '{query}'. Try 'shelflife list' to see available foods."
+        )
         return
 
     for idx, food in enumerate(results):
@@ -54,7 +62,7 @@ def lookup_food(query: str):
         if food["pantry"]["days"] > 0:
             print(f"  🏪 Pantry:    {food['pantry']['days']} days")
         else:
-            print(f"  🏪 Pantry:    Not recommended")
+            print("  🏪 Pantry:    Not recommended")
         print(f"     tip: {food['pantry']['tip']}")
 
         # Fridge
@@ -65,7 +73,7 @@ def lookup_food(query: str):
         if food["freezer"]["days"] > 0:
             print(f"  ❄️  Freezer:  {food['freezer']['days']} days")
         else:
-            print(f"  ❄️  Freezer:  Not recommended")
+            print("  ❄️  Freezer:  Not recommended")
         print(f"     tip: {food['freezer']['tip']}")
 
         # Opened fridge
@@ -93,13 +101,21 @@ def expired_check(query: str, opened_date_str: str):
     if days_since <= fridge_days:
         remaining = fridge_days - days_since
         print(f"✅ {food['name'].title()}: Still good!")
-        print(f"   Opened {days_since} day(s) ago. It should be safe for about {remaining} more day(s) in the fridge.")
+        print(
+            f"   Opened {days_since} day(s) ago. It should be safe for about {remaining} more day(s) in the fridge."
+        )
     else:
         overdue = days_since - fridge_days
         print(f"⚠️  {food['name'].title()}: May no longer be safe!")
-        print(f"   Opened {days_since} day(s) ago. It's {overdue} day(s) past the recommended fridge storage ({fridge_days} days).")
+        print(
+            f"   Opened {days_since} day(s) ago. It's {overdue} day(s) past the recommended fridge storage ({fridge_days} days)."
+        )
         if "tips" in food:
-            spoil_tips = [t for t in food["tips"] if "discard" in t.lower() or "mold" in t.lower() or "smell" in t.lower()]
+            spoil_tips = [
+                t
+                for t in food["tips"]
+                if "discard" in t.lower() or "mold" in t.lower() or "smell" in t.lower()
+            ]
             if spoil_tips:
                 print(f"   💡 Tip: {spoil_tips[0]}")
 
@@ -122,7 +138,7 @@ def tip_food(query: str):
         print(f"  {i}. {tip}")
 
 
-def list_foods(category: str = None):
+def list_foods(category: str | None = None):
     """List all foods, optionally filtered by category."""
     if category:
         foods = list_foods_by_category(category)
@@ -167,7 +183,7 @@ Examples:
   shelflife list
   shelflife list dairy
   shelflife categories
-        """
+        """,
     )
 
     sub = parser.add_subparsers(dest="command", help="Available commands")
@@ -183,7 +199,9 @@ Examples:
     p_tip.add_argument("food", help="Food name")
 
     p_list = sub.add_parser("list", help="List all foods or foods in a category")
-    p_list.add_argument("category", nargs="?", default=None, help="Optional category filter")
+    p_list.add_argument(
+        "category", nargs="?", default=None, help="Optional category filter"
+    )
 
     sub.add_parser("categories", help="List all food categories")
 

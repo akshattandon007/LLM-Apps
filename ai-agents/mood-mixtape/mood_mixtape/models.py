@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -12,8 +11,8 @@ class Track:
 
     title: str
     artist: str
-    release: Optional[str] = None
-    recording_id: Optional[str] = None
+    release: str | None = None
+    recording_id: str | None = None
     source: str = "live"
 
 
@@ -36,4 +35,4 @@ class Mixtape:
     cover_art_description: str  # DALL-E prompt for cover art
     vibe_description: str
     songs: list[MixtapeSong] = field(default_factory=list)
-    total_duration_minutes: Optional[int] = None
+    total_duration_minutes: int | None = None

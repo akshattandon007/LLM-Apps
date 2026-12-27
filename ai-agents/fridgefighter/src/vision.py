@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import random
 from datetime import date, timedelta
-from typing import Optional
 
 from .models import FridgeItem
-
 
 # -- Seed inventory templates --
 _CATEGORIES = {
@@ -67,7 +65,7 @@ _CATEGORIES = {
 
 
 def _pick_items(
-    seed: Optional[int] = None,
+    seed: int | None = None,
     count: int = 8,
     expiring_bias: float = 0.3,
 ) -> list[FridgeItem]:
@@ -86,8 +84,9 @@ def _pick_items(
     Returns
     -------
     list[FridgeItem]
+
     """
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec
 
     # Flatten all items with category
     all_templates = []
@@ -118,11 +117,11 @@ def _pick_items(
                 name=name,
                 category=category,
                 quantity=rng.randint(1, 3),
-                unit=unit if unit in ("pieces",) else unit,
+                unit=unit,
                 expiry_date=expiry_date,
                 confidence=round(rng.uniform(0.75, 0.99), 2),
                 added_date=today - timedelta(days=rng.randint(0, days_until_expiry)),
-            )
+            ),
         )
 
     return items
@@ -142,8 +141,8 @@ def set_client(client):
 
 
 def scan(
-    image_path: Optional[str] = None,
-    seed: Optional[int] = None,
+    image_path: str | None = None,
+    seed: int | None = None,
     count: int = 8,
 ) -> list[FridgeItem]:
     """Scan a fridge image and return detected items.
@@ -164,6 +163,7 @@ def scan(
     Returns
     -------
     list[FridgeItem]
+
     """
     if _client is not None:
         return _client(image_path=image_path, count=count)

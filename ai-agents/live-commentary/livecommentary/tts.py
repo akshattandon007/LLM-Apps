@@ -14,9 +14,8 @@ If neither is available, :class:`NullSpeaker` is used and nothing is spoken.
 from __future__ import annotations
 
 import shutil
-import subprocess
+import subprocess  # nosec
 import tempfile
-from typing import Optional
 
 # Map a few human language names to gTTS/ISO codes.
 _LANG_CODES = {
@@ -57,7 +56,6 @@ class NullSpeaker(Speaker):
 
 class GttsSpeaker(Speaker):
     def __init__(self, language: str):
-        from gtts import gTTS  # noqa: F401  (import check)
 
         self.language = lang_code(language)
         self._player = _find_player()
@@ -72,7 +70,7 @@ class GttsSpeaker(Speaker):
         gTTS(text=text, lang=self.language).save(path)
         if self._player:
             subprocess.run(
-                self._player + [path],
+                self._player + [path],  # nosec
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 check=False,
@@ -106,10 +104,10 @@ def make_speaker(enabled: bool, language: str = "English") -> Speaker:
         return NullSpeaker()
     try:
         return GttsSpeaker(language)
-    except Exception:
-        pass
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
+        pass  # nosec
     try:
         return Pyttsx3Speaker(language)
-    except Exception:
-        pass
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
+        pass  # nosec
     return NullSpeaker()

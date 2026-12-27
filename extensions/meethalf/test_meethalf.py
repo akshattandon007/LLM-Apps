@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Tests for meethalf — the "where do we meet?" utility."""
 
-import json
-import math
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
@@ -11,17 +9,17 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, ".")
 
 from meethalf import (
-    compute_midpoint,
-    great_circle_distance_km,
-    geocode,
-    search_places,
-    Place,
     MidpointResult,
-    format_report,
-    _make_geocoder,
+    Place,
     _build_overpass_query,
+    _make_geocoder,
+    compute_midpoint,
+    format_report,
+    geocode,
+    great_circle_distance_km,
     parse_args,
     run,
+    search_places,
 )
 
 
@@ -42,9 +40,9 @@ class TestComputeMidpoint(unittest.TestCase):
         mid = compute_midpoint(london, paris)
         # Should be somewhere in the English Channel / northern France
         self.assertGreater(mid[0], 49.5)  # North of ~49.5°N
-        self.assertLess(mid[0], 51.0)    # South of London
-        self.assertGreater(mid[1], 0.5)   # East of Greenwich
-        self.assertLess(mid[1], 2.0)      # West of Paris
+        self.assertLess(mid[0], 51.0)  # South of London
+        self.assertGreater(mid[1], 0.5)  # East of Greenwich
+        self.assertLess(mid[1], 2.0)  # West of Paris
 
     def test_equator_symmetry(self):
         """Points symmetric about the equator."""
@@ -141,8 +139,8 @@ class TestSearchPlaces(unittest.TestCase):
                     "lat": 51.51,
                     "lon": -0.09,
                     "tags": {"name": "Test Cafe", "amenity": "cafe"},
-                }
-            ]
+                },
+            ],
         }
         mock_resp.raise_for_status = MagicMock()
         mock_post.return_value = mock_resp
@@ -179,9 +177,12 @@ class TestFormatReport(unittest.TestCase):
 
     def test_empty_places(self):
         result = MidpointResult(
-            lat=51.0, lon=0.0,
-            address_a="A", address_b="B",
-            coords_a=(0, 0), coords_b=(1, 1),
+            lat=51.0,
+            lon=0.0,
+            address_a="A",
+            address_b="B",
+            coords_a=(0, 0),
+            coords_b=(1, 1),
             distance_km=100.0,
             places=[],
         )
@@ -220,8 +221,8 @@ class TestRunIntegration(unittest.TestCase):
     @patch("meethalf.search_places")
     def test_run_pipeline(self, mock_search, mock_geocode):
         mock_geocode.side_effect = [
-            (51.5074, -0.1278),   # London
-            (48.8566, 2.3522),    # Paris
+            (51.5074, -0.1278),  # London
+            (48.8566, 2.3522),  # Paris
         ]
         mock_search.return_value = [
             Place(name="Mid Cafe", lat=50.5, lon=1.0, category="cafe"),
@@ -247,10 +248,7 @@ class TestRunIntegration(unittest.TestCase):
         data = {
             "midpoint": {"lat": result.lat, "lon": result.lon},
             "distance_km": result.distance_km,
-            "places": [
-                {"name": p.name, "category": p.category}
-                for p in result.places
-            ],
+            "places": [{"name": p.name, "category": p.category} for p in result.places],
         }
         self.assertIn("midpoint", data)
         self.assertEqual(len(data["places"]), 1)

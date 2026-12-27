@@ -4,15 +4,26 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from itertools import combinations
 
-from .models import AnalysisResult, EnergyPoint, RepeatedPhrase, Transcript
+from .models import EnergyPoint, RepeatedPhrase, Transcript
 
 # Words/phrasing that suggest enthusiasm
 ENERGY_KEYWORDS = {
-    "amazing", "awesome", "incredible", "wow", "love", "great",
-    "fantastic", "brilliant", "exciting", "omg", "so good",
-    "hilarious", "perfect", "best", "unbelievable",
+    "amazing",
+    "awesome",
+    "incredible",
+    "wow",
+    "love",
+    "great",
+    "fantastic",
+    "brilliant",
+    "exciting",
+    "omg",
+    "so good",
+    "hilarious",
+    "perfect",
+    "best",
+    "unbelievable",
 }
 
 # Punctuation that adds energy
@@ -72,13 +83,15 @@ def detect_energy_peaks(transcript: Transcript) -> list[EnergyPoint]:
                 text=text[:120],
                 energy_score=round(score, 1),
                 reason=reason,
-            )
+            ),
         )
 
     return reasons
 
 
-def detect_repeated_phrases(transcript: Transcript, min_count: int = 2) -> list[RepeatedPhrase]:
+def detect_repeated_phrases(
+    transcript: Transcript, min_count: int = 2
+) -> list[RepeatedPhrase]:
     """Find repeated 2- to 4-word phrases across the transcript."""
     all_text = " ".join(line.text for line in transcript.lines)
     lower = all_text.lower()
@@ -120,7 +133,7 @@ def detect_repeated_phrases(transcript: Transcript, min_count: int = 2) -> list[
                 phrase=phrase,
                 count=count,
                 speakers=sorted(speakers),
-            )
+            ),
         )
 
     return result
@@ -145,7 +158,7 @@ def detect_interruptions(transcript: Transcript) -> dict:
                         "interrupted_text": prev.text[:80],
                         "interruption_text": curr.text[:80],
                         "line_index": i,
-                    }
+                    },
                 )
 
     return {

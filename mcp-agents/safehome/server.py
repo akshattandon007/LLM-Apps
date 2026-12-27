@@ -12,17 +12,18 @@ Run with HTTP (remote):
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 import mcp.server as mcp_server
-import mcp.types as types
+from mcp import types
 from mcp.server.lowlevel import Server
-
+from src.disasters import (
+    get_state_code,
+    summarize_disasters_for_county,
+)
 from src.geocoder import geocode as geocode_fn
 from src.report import generate_safety_report
-from src.weather import get_active_alerts, get_forecast, format_alerts, format_forecast
-from src.disasters import summarize_disasters_for_county, get_state_code, get_disasters_for_state
+from src.weather import format_alerts, format_forecast, get_active_alerts, get_forecast
 
 # Create the MCP server
 app = Server("safehome")
@@ -40,7 +41,7 @@ def _handle_safety_report(address: str = "") -> str:
         return generate_safety_report(address)
     except ValueError as e:
         return f"Error: {e}"
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"Error generating report: {e}"
 
 
@@ -67,10 +68,7 @@ def _handle_weather_alerts(address: str = "") -> str:
     try:
         lat, lon, formatted = geocode_fn(address)
         alerts = get_active_alerts(lat, lon)
-        return (
-            f"**Active Weather Alerts for {formatted}**\n\n"
-            f"{format_alerts(alerts)}"
-        )
+        return f"**Active Weather Alerts for {formatted}**\n\n{format_alerts(alerts)}"
     except ValueError as e:
         return str(e)
 
@@ -92,13 +90,17 @@ def _handle_forecast(address: str = "") -> str:
 def _handle_disaster_history(state: str = "", county: str = "") -> str:
     """Look up FEMA disaster declarations for a state and county."""
     if not state:
-        return "Please provide a state (name or 2-letter code, e.g. 'CA' or 'California')."
+        return (
+            "Please provide a state (name or 2-letter code, e.g. 'CA' or 'California')."
+        )
     if not county:
         return "Please provide a county name (e.g. 'Los Angeles')."
 
     state_code = get_state_code(state)
     if not state_code:
-        return f"Could not recognize state: '{state}'. Use the full name or 2-letter code."
+        return (
+            f"Could not recognize state: '{state}'. Use the full name or 2-letter code."
+        )
 
     return summarize_disasters_for_county(state_code, county)
 
@@ -113,6 +115,7 @@ def _handle_state_alerts(state: str = "") -> str:
         return f"Could not recognize state: '{state}'."
 
     from src.weather import get_alerts_for_state as get_state_alerts
+
     alerts = get_state_alerts(state_code)
     return format_alerts(alerts)
 
@@ -137,7 +140,9 @@ def _register_tools(app: Server) -> None:
             types.Tool(
                 name=name,
                 description=desc,
-                inputSchema=INPUT_SCHEMAS.get(name, {"type": "object", "properties": {}}),
+                inputSchema=INPUT_SCHEMAS.get(
+                    name, {"type": "object", "properties": {}}
+                ),
             )
             for name, desc in TOOL_DESCRIPTIONS.items()
         ]
@@ -153,11 +158,13 @@ def _register_tools(app: Server) -> None:
         try:
             result = handler(**arguments)
             return [types.TextContent(type="text", text=result)]
-        except Exception as exc:
-            return [types.TextContent(
-                type="text",
-                text=f"Error: {exc}",
-            )]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"Error: {exc}",
+                )
+            ]
 
 
 # Help text for each tool
@@ -277,5 +284,6 @@ mcp_app = app
 # When run directly, start stdio server
 if __name__ == "__main__":
     from dotenv import load_dotenv
+
     load_dotenv()
     mcp_server.run(app)

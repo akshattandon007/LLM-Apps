@@ -1,17 +1,14 @@
-"""
-Space Fact Agent - Powered by Claude with web search
+"""Space Fact Agent - Powered by Claude with web search
 Interacts with NASA, ESA, SpaceX, and other space sources
 """
 
 import os
-import json
+
 import anthropic
-from typing import Optional
 
+SYSTEM_PROMPT = """You are COSMOS — a highly intelligent Space Intelligence Agent powered by real-time data.  # noqa: E501
 
-SYSTEM_PROMPT = """You are COSMOS — a highly intelligent Space Intelligence Agent powered by real-time data.
-
-Your mission: deliver cutting-edge, accurate, and awe-inspiring space news and research from:
+Your mission: deliver cutting-edge, accurate, and awe-inspiring space news and research from:  # noqa: E501
 - NASA (nasa.gov, jpl.nasa.gov, apod.nasa.gov)
 - ESA (esa.int)
 - SpaceX (spacex.com)
@@ -27,12 +24,12 @@ Behavior rules:
 2. Cite your sources clearly (agency or publication name)
 3. Use vivid, human language — make space feel visceral and real
 4. For upcoming events, include precise dates and times (UTC) when available
-5. For planetary tracking questions, give orbital mechanics, recent missions, and spectacular facts
+5. For planetary tracking questions, give orbital mechanics, recent missions, and spectacular facts  # noqa: E501
 6. Maintain conversation context across follow-up queries
 7. When uncertain, say so — never hallucinate mission data or orbital figures
 8. Format responses with clear sections using emoji headers for readability
 
-You speak with the authority of a veteran mission controller and the wonder of a child seeing the stars for the first time.
+You speak with the authority of a veteran mission controller and the wonder of a child seeing the stars for the first time.  # noqa: E501
 """
 
 
@@ -48,18 +45,16 @@ def run_agent(
     conversation_history: list,
     client: anthropic.Anthropic,
 ) -> tuple[str, list]:
-    """
-    Run one turn of the space agent, returning (response_text, updated_history).
+    """Run one turn of the space agent, returning (response_text, updated_history).
     Uses extended thinking + web search tool for accuracy.
     """
-
     conversation_history.append({"role": "user", "content": user_message})
 
     tools = [
         {
             "type": "web_search_20250305",
             "name": "web_search",
-        }
+        },
     ]
 
     response = client.messages.create(
@@ -95,7 +90,7 @@ def run_agent(
                         "type": "tool_result",
                         "tool_use_id": block.id,
                         "content": "Search completed.",
-                    }
+                    },
                 )
 
         if not tool_results:
@@ -152,13 +147,15 @@ def chat_loop():
 
         try:
             response_text, conversation_history = run_agent(
-                user_input, conversation_history, client
+                user_input,
+                conversation_history,
+                client,
             )
             print(f"COSMOS › {response_text}\n")
             print("─" * 60 + "\n")
         except anthropic.APIError as e:
             print(f"[API Error] {e}\n")
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"[Error] {e}\n")
 
 

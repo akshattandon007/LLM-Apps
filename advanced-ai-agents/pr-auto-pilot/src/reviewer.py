@@ -7,7 +7,6 @@ and performance issues using the Anthropic API.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from src.models import (
     FileDiff,
@@ -15,12 +14,11 @@ from src.models import (
     IssueSeverity,
     PRInfo,
     ReviewCategory,
-    ReviewReport,
     TestResult,
 )
 
 # Module-level client singleton for Anthropic
-_claude: Optional[object] = None
+_claude: object | None = None
 
 
 def _get_anthropic():
@@ -28,12 +26,13 @@ def _get_anthropic():
     global _claude
     if _claude is None:
         import anthropic
+
         api_key = os.environ.get("ANTHROPIC_API_KEY", "")
         _claude = anthropic.Anthropic(api_key=api_key)
     return _claude
 
 
-def set_anthropic_client(client: Optional[object]) -> None:
+def set_anthropic_client(client: object | None) -> None:
     """Inject a test double. Pass None to reset."""
     global _claude
     _claude = client
@@ -72,7 +71,7 @@ def _build_review_prompt(
         ),
     }
 
-    return f"""You are an expert code reviewer. Review the following code diff for a pull request.
+    return f"""You are an expert code reviewer. Review the following code diff for a pull request.  # noqa: E501
 
 CATEGORY: {category.value.upper()}
 {category_descriptions.get(category, "")}
@@ -148,7 +147,7 @@ def _parse_issues_from_response(
                 description=item.get("description", ""),
                 suggested_fix=item.get("suggested_fix", ""),
                 confidence=float(item.get("confidence", 0.5)),
-            )
+            ),
         )
     return issues
 
@@ -179,7 +178,7 @@ def review_file(
             messages=[{"role": "user", "content": prompt}],
         )
         response_text = response.content[0].text
-    except Exception as e:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         # Fallback to simulated on error
         return _simulate_review(diff, category)
 
@@ -192,24 +191,34 @@ def _simulate_review(diff: FileDiff, category: ReviewCategory) -> list[Issue]:
     patch = diff.patch or ""
 
     # Check for common issues based on patterns in the diff
-    if "+    print(" in patch or "+    console.log(" in patch or "+    logger.info(" in patch:
+    if (
+        "+    print(" in patch
+        or "+    console.log(" in patch
+        or "+    logger.info(" in patch
+    ):
         issues.append(
             Issue(
                 file=diff.filename,
                 line_start=1,
                 line_end=1,
                 category=category,
-                severity=IssueSeverity.suggestion if category != ReviewCategory.security else IssueSeverity.minor,
+                severity=IssueSeverity.suggestion
+                if category != ReviewCategory.security
+                else IssueSeverity.minor,
                 title="Debug statement left in code",
                 description="A debug print/log statement appears in the diff. Consider removing it before merging, or replacing with a proper logging call.",
                 suggested_fix="Remove the debug print/log line, or use a proper structured logging approach.",
                 confidence=0.85,
-            )
+            ),
         )
 
     lines = patch.split("\n")
     for i, line in enumerate(lines):
-        if line.startswith("+") and line.lstrip("+").strip().startswith("#") and "TODO" in line.upper():
+        if (
+            line.startswith("+")
+            and line.lstrip("+").strip().startswith("#")
+            and "TODO" in line.upper()
+        ):
             issues.append(
                 Issue(
                     file=diff.filename,
@@ -221,7 +230,7 @@ def _simulate_review(diff: FileDiff, category: ReviewCategory) -> list[Issue]:
                     description="A TODO comment was added. Address it before merging or track it as an issue.",
                     suggested_fix="Resolve the TODO or create a tracking issue and reference the issue number.",
                     confidence=0.6,
-                )
+                ),
             )
         if line.startswith("+") and "password" in line.lower() and "=" in line:
             issues.append(
@@ -235,7 +244,7 @@ def _simulate_review(diff: FileDiff, category: ReviewCategory) -> list[Issue]:
                     description="A line containing 'password' and an assignment was added. This could be a hardcoded credential.",
                     suggested_fix="Use environment variables or a secrets manager instead of hardcoding.",
                     confidence=0.7,
-                )
+                ),
             )
 
     return issues
@@ -244,7 +253,7 @@ def _simulate_review(diff: FileDiff, category: ReviewCategory) -> list[Issue]:
 def run_full_review(
     pr_info: PRInfo,
     files: list[FileDiff],
-    previous_test_results: Optional[TestResult] = None,
+    previous_test_results: TestResult | None = None,
     iteration: int = 0,
 ) -> list[Issue]:
     """Run all four review passes across all changed files.
@@ -257,6 +266,7 @@ def run_full_review(
 
     Returns:
         A list of all issues found across all passes.
+
     """
     categories = [
         ReviewCategory.logic,

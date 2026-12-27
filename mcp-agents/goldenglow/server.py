@@ -1,5 +1,4 @@
-"""
-Goldenglow MCP Agent — Golden Hour & Outdoor Planning Intelligence.
+"""Goldenglow MCP Agent — Golden Hour & Outdoor Planning Intelligence.
 
 Exposes MCP tools for sunrise/sunset, golden hour windows, and weather
 forecasts using free zero-auth APIs (Sunrise Sunset API + Open-Meteo).
@@ -8,10 +7,10 @@ forecasts using free zero-auth APIs (Sunrise Sunset API + Open-Meteo).
 import json
 import logging
 from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Any
 
 import requests
-import mcp.types as types
+from mcp import types
 from mcp.server import Server
 from mcp.server.models import InitializationOptions
 
@@ -96,8 +95,7 @@ def parse_time(time_str: str) -> str:
 
 
 def get_sun_times(lat: float, lon: float, date: str = "today") -> dict[str, Any]:
-    """
-    Fetch sunrise, sunset, twilight, and golden hour windows for a location.
+    """Fetch sunrise, sunset, twilight, and golden hour windows for a location.
 
     Args:
         lat: Latitude (-90 to 90).
@@ -106,6 +104,7 @@ def get_sun_times(lat: float, lon: float, date: str = "today") -> dict[str, Any]
 
     Returns:
         Dict with sun times and golden hour windows.
+
     """
     params = {"lat": lat, "lng": lon, "formatted": 0, "date": date}
     try:
@@ -134,13 +133,17 @@ def get_sun_times(lat: float, lon: float, date: str = "today") -> dict[str, Any]
     # Morning golden hour: from civil twilight begin to ~1h after sunrise
     # Evening golden hour: from ~1h before sunset to civil twilight end
     try:
-        sunrise_dt = datetime.strptime(results["sunrise"].strip(), "%Y-%m-%dT%H:%M:%S%z")
+        sunrise_dt = datetime.strptime(
+            results["sunrise"].strip(), "%Y-%m-%dT%H:%M:%S%z"
+        )
         sunset_dt = datetime.strptime(results["sunset"].strip(), "%Y-%m-%dT%H:%M:%S%z")
         civil_begin_dt = datetime.strptime(
-            results["civil_twilight_begin"].strip(), "%Y-%m-%dT%H:%M:%S%z"
+            results["civil_twilight_begin"].strip(),
+            "%Y-%m-%dT%H:%M:%S%z",
         )
         civil_end_dt = datetime.strptime(
-            results["civil_twilight_end"].strip(), "%Y-%m-%dT%H:%M:%S%z"
+            results["civil_twilight_end"].strip(),
+            "%Y-%m-%dT%H:%M:%S%z",
         )
 
         morning_golden_start = civil_begin_dt
@@ -188,8 +191,7 @@ def get_sun_times(lat: float, lon: float, date: str = "today") -> dict[str, Any]
 
 
 def get_weather(lat: float, lon: float, days: int = 1) -> dict[str, Any]:
-    """
-    Fetch weather forecast for a location.
+    """Fetch weather forecast for a location.
 
     Args:
         lat: Latitude.
@@ -198,6 +200,7 @@ def get_weather(lat: float, lon: float, days: int = 1) -> dict[str, Any]:
 
     Returns:
         Dict with daily weather data.
+
     """
     params = {
         "latitude": lat,
@@ -230,18 +233,36 @@ def get_weather(lat: float, lon: float, days: int = 1) -> dict[str, Any]:
     dates = daily.get("time", [])
     forecasts = []
     for i, d in enumerate(dates):
-        weather_code = daily.get("weathercode", [0])[i] if i < len(daily.get("weathercode", [])) else 0
-        forecasts.append({
-            "date": d,
-            "temp_max_c": daily.get("temperature_2m_max", [None])[i],
-            "temp_min_c": daily.get("temperature_2m_min", [None])[i],
-            "precipitation_mm": daily.get("precipitation_sum", [None])[i],
-            "precipitation_chance_pct": daily.get("precipitation_probability_max", [None])[i],
-            "condition": WEATHER_CODES.get(weather_code, f"Unknown ({weather_code})"),
-            "uv_index_max": daily.get("uv_index_max", [None])[i],
-            "sunrise": parse_time(daily.get("sunrise", [""])[i] if i < len(daily.get("sunrise", [])) else ""),
-            "sunset": parse_time(daily.get("sunset", [""])[i] if i < len(daily.get("sunset", [])) else ""),
-        })
+        weather_code = (
+            daily.get("weathercode", [0])[i]
+            if i < len(daily.get("weathercode", []))
+            else 0
+        )
+        forecasts.append(
+            {
+                "date": d,
+                "temp_max_c": daily.get("temperature_2m_max", [None])[i],
+                "temp_min_c": daily.get("temperature_2m_min", [None])[i],
+                "precipitation_mm": daily.get("precipitation_sum", [None])[i],
+                "precipitation_chance_pct": daily.get(
+                    "precipitation_probability_max", [None]
+                )[i],
+                "condition": WEATHER_CODES.get(
+                    weather_code, f"Unknown ({weather_code})"
+                ),
+                "uv_index_max": daily.get("uv_index_max", [None])[i],
+                "sunrise": parse_time(
+                    daily.get("sunrise", [""])[i]
+                    if i < len(daily.get("sunrise", []))
+                    else ""
+                ),
+                "sunset": parse_time(
+                    daily.get("sunset", [""])[i]
+                    if i < len(daily.get("sunset", []))
+                    else ""
+                ),
+            }
+        )
 
     return {
         "location": {"lat": lat, "lon": lon},
@@ -251,10 +272,12 @@ def get_weather(lat: float, lon: float, days: int = 1) -> dict[str, Any]:
 
 
 def get_outdoor_plan(
-    lat: float, lon: float, date: str = "today", activity: str = "photography"
+    lat: float,
+    lon: float,
+    date: str = "today",
+    activity: str = "photography",
 ) -> dict[str, Any]:
-    """
-    Generate a comprehensive outdoor activity plan combining sun and weather data.
+    """Generate a comprehensive outdoor activity plan combining sun and weather data.
 
     Args:
         lat: Latitude.
@@ -264,6 +287,7 @@ def get_outdoor_plan(
 
     Returns:
         Dict with combined plan.
+
     """
     sun = get_sun_times(lat, lon, date)
     weather = get_weather(lat, lon, 1)
@@ -290,9 +314,7 @@ def get_outdoor_plan(
     }
 
     if "error" not in weather:
-        plan["weather"] = {
-            k: v for k, v in weather.items() if k != "location"
-        }
+        plan["weather"] = {k: v for k, v in weather.items() if k != "location"}
 
     return plan
 
@@ -410,27 +432,35 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
             raise ValueError(f"Unknown tool: {name}")
 
         if "error" in result:
-            return [types.TextContent(
-                type="text",
-                text=f"⚠️ {result['error']}",
-            )]
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"⚠️ {result['error']}",
+                )
+            ]
 
-        return [types.TextContent(
-            type="text",
-            text=json.dumps(result, indent=2),
-        )]
+        return [
+            types.TextContent(
+                type="text",
+                text=json.dumps(result, indent=2),
+            )
+        ]
 
     except KeyError as e:
-        return [types.TextContent(
-            type="text",
-            text=f"⚠️ Missing required argument: {e}",
-        )]
+        return [
+            types.TextContent(
+                type="text",
+                text=f"⚠️ Missing required argument: {e}",
+            )
+        ]
     except Exception as e:
         logger.exception(f"Error handling tool {name}")
-        return [types.TextContent(
-            type="text",
-            text=f"⚠️ Unexpected error: {e}",
-        )]
+        return [
+            types.TextContent(
+                type="text",
+                text=f"⚠️ Unexpected error: {e}",
+            )
+        ]
 
 
 @app.list_prompts()
@@ -468,7 +498,8 @@ async def list_prompts() -> list[types.Prompt]:
 
 @app.get_prompt()
 async def get_prompt(
-    name: str, arguments: dict | None = None
+    name: str,
+    arguments: dict | None = None,
 ) -> types.GetPromptResult:
     """Return a prompt template for the given named prompt."""
     if name != "plan_outing":
@@ -500,6 +531,7 @@ async def get_prompt(
 
 # ── Main Entry Point ────────────────────────────────────────────────────
 
+
 def main():
     """Run the MCP server via stdio transport."""
     from mcp.server.stdio import stdio_server
@@ -516,6 +548,7 @@ def main():
             )
 
     import asyncio
+
     asyncio.run(_run())
 
 

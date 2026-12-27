@@ -1,6 +1,5 @@
 """Tests for PetMinder agents."""
 
-import json
 import os
 import sys
 import unittest
@@ -8,8 +7,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from agents.dietcheck import DietCheckAgent
+from agents.emergencyprep import EmergencyChecklist, EmergencyPrepAgent
 from agents.medtracker import MedTrackerAgent
-from agents.emergencyprep import EmergencyPrepAgent, EmergencyChecklist
 from agents.sitterbrief import SitterBriefAgent
 
 
@@ -81,14 +80,16 @@ class TestMedTrackerAgent(unittest.TestCase):
         self.assertIsNone(result)
 
     def test_build_daily_schedule(self):
-        result = self.agent.build_schedule("TestMed", "daily",
-                                            start_date="2026-12-01", duration_days=5)
+        result = self.agent.build_schedule(
+            "TestMed", "daily", start_date="2026-12-01", duration_days=5
+        )
         self.assertEqual(result["medication"], "TestMed")
         self.assertEqual(len(result["schedule"]), 5)
 
     def test_build_weekly_schedule(self):
-        result = self.agent.build_schedule("TestWeekly", "weekly",
-                                            start_date="2026-01-01", duration_days=28)
+        result = self.agent.build_schedule(
+            "TestWeekly", "weekly", start_date="2026-01-01", duration_days=28
+        )
         self.assertEqual(result["dose_count"], 4)
 
     def test_refill_critical(self):
@@ -145,13 +146,31 @@ class TestSitterBriefAgent(unittest.TestCase):
 
     def test_generate_brief_with_all_data(self):
         brief = self.agent.generate_brief(
-            "Luna", "dog", "Golden Retriever",
-            diet_info={"diet_notes": "2 cups twice daily", "safe_treats": "Carrots, blueberries"},
-            medication_info={"medication": "Heartgard", "frequency": "monthly",
-                             "schedule": ["2026-01-01", "2026-02-01"], "dose_count": 2},
-            emergency_info={"status": "ok", "location": "Austin, TX",
-                            "emergency_vets": [{"name": "24Hr Pet ER", "address": "123 Main St", "phone": "555-0100"}]},
-            additional_notes="Luna is nervous around other dogs."
+            "Luna",
+            "dog",
+            "Golden Retriever",
+            diet_info={
+                "diet_notes": "2 cups twice daily",
+                "safe_treats": "Carrots, blueberries",
+            },
+            medication_info={
+                "medication": "Heartgard",
+                "frequency": "monthly",
+                "schedule": ["2026-01-01", "2026-02-01"],
+                "dose_count": 2,
+            },
+            emergency_info={
+                "status": "ok",
+                "location": "Austin, TX",
+                "emergency_vets": [
+                    {
+                        "name": "24Hr Pet ER",
+                        "address": "123 Main St",
+                        "phone": "555-0100",
+                    }
+                ],
+            },
+            additional_notes="Luna is nervous around other dogs.",
         )
         self.assertIn("Luna", brief)
         self.assertIn("Heartgard", brief)

@@ -9,7 +9,6 @@ from src.models import (
     CrossReferenceResult,
     ExtractedContent,
     Finding,
-    SourceType,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,7 +45,7 @@ def _extract_findings(content: ExtractedContent) -> list[Finding]:
                     url=content.url,
                     source_type=content.source,
                     confidence=0.6 if word_count > 100 else 0.4,
-                )
+                ),
             )
             count += 1
             if count >= 5:
@@ -62,6 +61,7 @@ def cross_reference(extracted: list[ExtractedContent]) -> CrossReferenceResult:
 
     Returns:
         CrossReferenceResult with consensus points, contradictions, and gaps.
+
     """
     client = _get_crossref_client()
     if client is not None:
@@ -80,9 +80,18 @@ def cross_reference(extracted: list[ExtractedContent]) -> CrossReferenceResult:
     keyword_findings: dict[str, list[str]] = defaultdict(list)
 
     key_terms = [
-        "state of the art", "breakthrough", "significant", "important",
-        "widely accepted", "consensus", "standard approach", "leading",
-        "main challenge", "key limitation", "fundamental", "critical",
+        "state of the art",
+        "breakthrough",
+        "significant",
+        "important",
+        "widely accepted",
+        "consensus",
+        "standard approach",
+        "leading",
+        "main challenge",
+        "key limitation",
+        "fundamental",
+        "critical",
     ]
 
     for finding in all_findings:
@@ -99,14 +108,12 @@ def cross_reference(extracted: list[ExtractedContent]) -> CrossReferenceResult:
             # Pick the shortest finding as the consensus statement
             best = min(keyword_findings[term], key=len)
             consensus_points.append(
-                f"[{term.capitalize()}]: {best[:200]} " +
-                f"(supported by {len(sources)} sources)"
+                f"[{term.capitalize()}]: {best[:200]} "
+                f"(supported by {len(sources)} sources)",
             )
 
     # --- Contradictions: look for conflicting language ---
     contradictions = []
-    positive_terms = ["effective", "successful", "beneficial", "solves", "works well"]
-    negative_terms = ["ineffective", "fails", "problematic", "limitation", "drawback"]
 
     for term_a, term_b in [
         ("effective", "limitation"),
@@ -114,23 +121,28 @@ def cross_reference(extracted: list[ExtractedContent]) -> CrossReferenceResult:
         ("beneficial", "drawback"),
         ("solves", "problematic"),
     ]:
-        pos_findings = [
-            f for f in all_findings if term_a in f.statement.lower()
-        ]
-        neg_findings = [
-            f for f in all_findings if term_b in f.statement.lower()
-        ]
+        pos_findings = [f for f in all_findings if term_a in f.statement.lower()]
+        neg_findings = [f for f in all_findings if term_b in f.statement.lower()]
         if pos_findings and neg_findings:
-            contradictions.append({
-                "claim": f"'{term_a}' vs '{term_b}'",
-                "supporting": [f.statement[:150] for f in pos_findings[:2]],
-                "challenging": [f.statement[:150] for f in neg_findings[:2]],
-            })
+            contradictions.append(
+                {
+                    "claim": f"'{term_a}' vs '{term_b}'",
+                    "supporting": [f.statement[:150] for f in pos_findings[:2]],
+                    "challenging": [f.statement[:150] for f in neg_findings[:2]],
+                }
+            )
 
     # --- Gaps: questions that seem unanswered ---
     gap_indicators = [
-        "unclear", "not yet", "unknown", "future work", "remains to be",
-        "open question", "needs further", "limited research", "not well understood",
+        "unclear",
+        "not yet",
+        "unknown",
+        "future work",
+        "remains to be",
+        "open question",
+        "needs further",
+        "limited research",
+        "not well understood",
     ]
     gaps = set()
     for finding in all_findings:

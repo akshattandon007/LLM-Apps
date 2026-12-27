@@ -1,5 +1,4 @@
-"""
-ISBN lookup logic — queries the Open Library Books API.
+"""ISBN lookup logic — queries the Open Library Books API.
 
 Open Library API: https://openlibrary.org/api/books?bibkeys=ISBN:...&format=json
 Free, no API key required.
@@ -8,10 +7,7 @@ Free, no API key required.
 import csv
 import json
 import re
-import sys
-from dataclasses import dataclass, field, asdict
-from typing import Optional
-from urllib.parse import quote
+from dataclasses import asdict, dataclass
 
 import httpx
 
@@ -48,7 +44,7 @@ def is_valid_isbn(isbn: str) -> bool:
     cleaned = clean_isbn(isbn)
     if len(cleaned) == 10:
         return bool(re.match(r"^\d{9}[\dX]$", cleaned))
-    elif len(cleaned) == 13:
+    if len(cleaned) == 13:
         return bool(re.match(r"^\d{13}$", cleaned))
     return False
 
@@ -58,9 +54,8 @@ def normalize_isbn(isbn: str) -> str:
     return clean_isbn(isbn)
 
 
-def lookup_isbn(isbn: str, client: Optional[httpx.Client] = None) -> BookResult:
-    """
-    Look up a single ISBN via the Open Library Books API.
+def lookup_isbn(isbn: str, client: httpx.Client | None = None) -> BookResult:
+    """Look up a single ISBN via the Open Library Books API.
     Returns a BookResult (found=True on success, found=False on miss/error).
     """
     raw_isbn = isbn
@@ -75,7 +70,9 @@ def lookup_isbn(isbn: str, client: Optional[httpx.Client] = None) -> BookResult:
         close_client = True
 
     try:
-        resp = client.get(OPEN_LIBRARY_API, params=params, headers=headers, timeout=15.0)
+        resp = client.get(
+            OPEN_LIBRARY_API, params=params, headers=headers, timeout=15.0
+        )
         resp.raise_for_status()
         data = resp.json()
 
@@ -94,12 +91,8 @@ def lookup_isbn(isbn: str, client: Optional[httpx.Client] = None) -> BookResult:
 
         entry = data[bibkey]
         title = entry.get("title", "[UNTITLED]")
-        authors = ", ".join(
-            a.get("name", "") for a in entry.get("authors", [])
-        )
-        publishers = ", ".join(
-            p.get("name", "") for p in entry.get("publishers", [])
-        )
+        authors = ", ".join(a.get("name", "") for a in entry.get("authors", []))
+        publishers = ", ".join(p.get("name", "") for p in entry.get("publishers", []))
         publish_date = entry.get("publish_date", "")
         # Extract year from publish_date string
         year_match = re.search(r"\d{4}", publish_date)
@@ -111,14 +104,14 @@ def lookup_isbn(isbn: str, client: Optional[httpx.Client] = None) -> BookResult:
             page_count = str(entry["number_of_pages"])
 
         # Subjects
-        subjects = ", ".join(
-            s.get("name", "") for s in entry.get("subjects", [])
-        )
+        subjects = ", ".join(s.get("name", "") for s in entry.get("subjects", []))
 
         # Cover image
         cover_url = ""
         if "cover" in entry:
-            cover_url = entry["cover"].get("large", entry["cover"].get("medium", entry["cover"].get("small", "")))
+            cover_url = entry["cover"].get(
+                "large", entry["cover"].get("medium", entry["cover"].get("small", ""))
+            )
 
         return BookResult(
             isbn=raw_isbn,
@@ -149,7 +142,9 @@ def lookup_isbn(isbn: str, client: Optional[httpx.Client] = None) -> BookResult:
             client.close()
 
 
-def batch_lookup(isbns: list[str], client: Optional[httpx.Client] = None) -> list[BookResult]:
+def batch_lookup(
+    isbns: list[str], client: httpx.Client | None = None
+) -> list[BookResult]:
     """Look up a list of ISBNs. Each ISBN is looked up individually."""
     results = []
     for isbn in isbns:
@@ -161,8 +156,15 @@ def batch_lookup(isbns: list[str], client: Optional[httpx.Client] = None) -> lis
 def results_to_csv(results: list[BookResult], path: str) -> None:
     """Write results to a CSV file."""
     fieldnames = [
-        "isbn", "found", "title", "authors", "publisher",
-        "publish_year", "page_count", "subjects", "cover_url",
+        "isbn",
+        "found",
+        "title",
+        "authors",
+        "publisher",
+        "publish_year",
+        "page_count",
+        "subjects",
+        "cover_url",
     ]
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)

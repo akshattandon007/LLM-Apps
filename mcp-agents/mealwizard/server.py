@@ -12,19 +12,17 @@ Or use the stdio transport for MCP-native tool integration:
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 import mcp.server as mcp_server
-import mcp.types as types
+from mcp import types
 from mcp.server.lowlevel import Server
-
 from src.mealdb import MealDBClient
-from src.mealplanner import generate_plan, format_plan
+from src.mealplanner import format_plan, generate_plan
 from src.recipes import find_recipes, format_recipe_detail, format_recipes
-from src.scaler import scale_recipe, format_scaled
-from src.season import get_seasonal, format_seasonal
-from src.substitutes import get_substitutes, format_substitutes
+from src.scaler import format_scaled, scale_recipe
+from src.season import format_seasonal, get_seasonal
+from src.substitutes import format_substitutes, get_substitutes
 
 # Create the MCP server
 app = Server("mealwizard")
@@ -34,7 +32,9 @@ app = Server("mealwizard")
 # ------------------------------------------------------------------
 
 
-def _handle_find_recipes(ingredients: str = "", diet: str = "", cuisine: str = "") -> str:
+def _handle_find_recipes(
+    ingredients: str = "", diet: str = "", cuisine: str = ""
+) -> str:
     ing_list = [x.strip() for x in ingredients.split(",") if x.strip()]
     if not ing_list:
         return "Please provide at least one ingredient."
@@ -62,7 +62,9 @@ def _handle_substitute(ingredient: str = "") -> str:
     return format_substitutes(sub)
 
 
-def _handle_meal_plan(days: int = 3, preferences: str = "", restrictions: str = "") -> str:
+def _handle_meal_plan(
+    days: int = 3, preferences: str = "", restrictions: str = ""
+) -> str:
     plan = generate_plan(days=days, preferences=preferences, restrictions=restrictions)
     return format_plan(plan)
 
@@ -113,7 +115,9 @@ def _register_tools(app: Server) -> None:
             types.Tool(
                 name=name,
                 description=desc,
-                inputSchema=INPUT_SCHEMAS.get(name, {"type": "object", "properties": {}}),
+                inputSchema=INPUT_SCHEMAS.get(
+                    name, {"type": "object", "properties": {}}
+                ),
             )
             for name, desc in TOOL_DESCRIPTIONS.items()
         ]
@@ -129,11 +133,13 @@ def _register_tools(app: Server) -> None:
         try:
             result = handler(**arguments)
             return [types.TextContent(type="text", text=result)]
-        except Exception as exc:
-            return [types.TextContent(
-                type="text",
-                text=f"Error: {exc}",
-            )]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"Error: {exc}",
+                )
+            ]
 
 
 # Help text for each tool
@@ -270,5 +276,6 @@ mcp_app = app
 # When run directly, start stdio server
 if __name__ == "__main__":
     from dotenv import load_dotenv
+
     load_dotenv()
     mcp_server.run(app)

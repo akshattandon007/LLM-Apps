@@ -1,5 +1,4 @@
-"""
-tests/test_rag_chain.py
+"""tests/test_rag_chain.py
 ────────────────────────
 Tests for the SpendLensAgent — conversation history, source extraction,
 and turn counting.
@@ -8,8 +7,6 @@ and turn counting.
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -22,24 +19,30 @@ def _make_agent():
     mock_chain.invoke.return_value = {
         "answer": "You spent $45.00 on coffee this month across 3 transactions.",
         "context": [
-            MagicMock(metadata={
-                "date": "2025-01-15",
-                "description": "STARBUCKS COFFEE",
-                "amount": -5.75,
-                "category": "Dining",
-            }),
-            MagicMock(metadata={
-                "date": "2025-01-20",
-                "description": "DUNKIN DONUTS",
-                "amount": -12.50,
-                "category": "Dining",
-            }),
-            MagicMock(metadata={
-                "date": "2025-01-25",
-                "description": "BLUE BOTTLE COFFEE",
-                "amount": -26.75,
-                "category": "Dining",
-            }),
+            MagicMock(
+                metadata={
+                    "date": "2025-01-15",
+                    "description": "STARBUCKS COFFEE",
+                    "amount": -5.75,
+                    "category": "Dining",
+                }
+            ),
+            MagicMock(
+                metadata={
+                    "date": "2025-01-20",
+                    "description": "DUNKIN DONUTS",
+                    "amount": -12.50,
+                    "category": "Dining",
+                }
+            ),
+            MagicMock(
+                metadata={
+                    "date": "2025-01-25",
+                    "description": "BLUE BOTTLE COFFEE",
+                    "amount": -26.75,
+                    "category": "Dining",
+                }
+            ),
         ],
     }
     return SpendLensAgent(chain=mock_chain, llm_name="claude-sonnet-4-5")

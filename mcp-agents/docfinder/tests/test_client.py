@@ -1,17 +1,15 @@
 """Tests for the NPPES API client."""
-import json
+
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import httpx
 import pytest
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from docfinder.nppes_client import NppesClient, Provider, ProviderAddress, ProviderTaxonomy
-
+from docfinder.nppes_client import NppesClient, Provider
 
 SAMPLE_PROVIDER_RAW = {
     "number": "1942649421",
@@ -39,7 +37,7 @@ SAMPLE_PROVIDER_RAW = {
             "fax_number": "773-289-0888",
             "address_purpose": "LOCATION",
             "country_name": "United States",
-        }
+        },
     ],
     "taxonomies": [
         {
@@ -75,7 +73,7 @@ SAMPLE_INDIVIDUAL_RAW = {
             "telephone_number": "757-724-7291",
             "address_purpose": "LOCATION",
             "country_name": "United States",
-        }
+        },
     ],
     "taxonomies": [
         {
@@ -83,7 +81,7 @@ SAMPLE_INDIVIDUAL_RAW = {
             "desc": "Dentist, Pediatric Dentistry",
             "primary": True,
             "license": "123456",
-        }
+        },
     ],
 }
 
@@ -159,12 +157,15 @@ class TestNppesClient:
             json=lambda: {"result_count": 1, "results": [SAMPLE_PROVIDER_RAW]},
             raise_for_status=lambda: None,
         )
-        
+
         client = NppesClient()
         providers, total = client.search_providers(
-            city="Chicago", state="IL", taxonomy_description="counselor", limit=5
+            city="Chicago",
+            state="IL",
+            taxonomy_description="counselor",
+            limit=5,
         )
-        
+
         # Verify request was made
         instance.get.assert_called_once()
         call_args = instance.get.call_args[1]
@@ -173,7 +174,7 @@ class TestNppesClient:
         assert call_args["params"]["taxonomy_description"] == "counselor"
         assert call_args["params"]["limit"] == 5
         assert call_args["params"]["version"] == "2.1"
-        
+
         assert total == 1
         assert len(providers) == 1
         assert providers[0].npi == "1942649421"
@@ -186,15 +187,15 @@ class TestNppesClient:
             json=lambda: {"result_count": 1, "results": [SAMPLE_INDIVIDUAL_RAW]},
             raise_for_status=lambda: None,
         )
-        
+
         client = NppesClient()
         p = client.get_by_npi("1366148975")
-        
+
         instance.get.assert_called_once_with(
             "https://npiregistry.cms.hhs.gov/api/",
             params={"version": "2.1", "number": "1366148975"},
         )
-        
+
         assert p is not None
         assert p.npi == "1366148975"
 
@@ -206,7 +207,7 @@ class TestNppesClient:
             json=lambda: {"result_count": 0, "results": []},
             raise_for_status=lambda: None,
         )
-        
+
         client = NppesClient()
         p = client.get_by_npi("0000000000")
         assert p is None
@@ -216,18 +217,21 @@ class TestNppesClient:
         instance = mock_client.return_value
         instance.get.return_value = MagicMock(
             status_code=200,
-            json=lambda: {"result_count": 2, "results": [SAMPLE_INDIVIDUAL_RAW, SAMPLE_PROVIDER_RAW]},
+            json=lambda: {
+                "result_count": 2,
+                "results": [SAMPLE_INDIVIDUAL_RAW, SAMPLE_PROVIDER_RAW],
+            },
             raise_for_status=lambda: None,
         )
-        
+
         client = NppesClient()
         providers, total = client.search_by_name("Rachel Amsel", state="NY", limit=5)
-        
+
         args = instance.get.call_args[1]["params"]
         assert args["first_name"] == "Rachel"
         assert args["last_name"] == "Amsel"
         assert args["state"] == "NY"
-        
+
         assert total == 2
         assert len(providers) == 2
 
@@ -239,12 +243,14 @@ class TestNppesClient:
             json=lambda: {"result_count": 3, "results": [SAMPLE_PROVIDER_RAW]},
             raise_for_status=lambda: None,
         )
-        
+
         client = NppesClient()
-        providers, total = client.find_by_zip("60601", taxonomy_description="dentist", limit=3)
-        
+        _providers, total = client.find_by_zip(
+            "60601", taxonomy_description="dentist", limit=3
+        )
+
         args = instance.get.call_args[1]["params"]
         assert args["postal_code"] == "60601"
         assert args["taxonomy_description"] == "dentist"
-        
+
         assert total == 3

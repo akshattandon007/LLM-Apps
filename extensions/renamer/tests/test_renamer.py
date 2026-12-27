@@ -1,19 +1,16 @@
 """Tests for Renamer — core rename logic."""
 
-import json
-import os
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 from renamer.core import (
+    MANIFEST_DIR,
+    MANIFEST_FILE,
+    _load_manifest,
     _resolve_conflicts,
     preview,
     rename,
     undo,
-    _load_manifest,
-    MANIFEST_FILE,
-    MANIFEST_DIR,
 )
 
 

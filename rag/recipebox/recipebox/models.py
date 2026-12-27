@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -16,21 +14,21 @@ class Recipe:
     ingredients: list[str] = field(default_factory=list)
     instructions: str = ""
     cuisine: str = ""
-    meal_type: str = ""            # breakfast, lunch, dinner, snack, dessert
+    meal_type: str = ""  # breakfast, lunch, dinner, snack, dessert
     prep_time_minutes: int = 0
     cook_time_minutes: int = 0
     servings: int = 0
     tags: list[str] = field(default_factory=list)
-    source: str = ""               # URL, book, or "manual"
+    source: str = ""  # URL, book, or "manual"
     notes: str = ""
-    file_path: str = ""            # Original file path if imported
-    date_added: str = ""           # ISO date string
+    file_path: str = ""  # Original file path if imported
+    date_added: str = ""  # ISO date string
 
     def to_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Recipe":
+    def from_dict(cls, d: dict) -> Recipe:
         return cls(**{k: v for k, v in d.items() if k in cls.__annotations__})
 
     @property
@@ -84,7 +82,7 @@ class RecipeCollection:
         self.recipes = [r for r in self.recipes if r.title.lower() != title.lower()]
         return len(self.recipes) < before
 
-    def get(self, title: str) -> Optional[Recipe]:
+    def get(self, title: str) -> Recipe | None:
         for r in self.recipes:
             if r.title.lower() == title.lower():
                 return r
@@ -100,24 +98,25 @@ class RecipeCollection:
 def recipe_from_yaml(path: Path) -> Recipe:
     """Parse a recipe from a YAML file."""
     import yaml
-    with open(path, "r", encoding="utf-8") as f:
+
+    with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
     if not isinstance(data, dict):
-        raise ValueError(f"Expected YAML dict in {path}, got {type(data).__name__}")
+        raise ValueError(f"Expected YAML dict in {path}, got {type(data).__name__}")  # noqa: TRY004
     data.setdefault("file_path", str(path))
     return Recipe.from_dict(data)
 
 
 def recipe_from_text(path: Path) -> Recipe:
     """Parse a recipe from a plain-text markdown file.
-    
+
     Expects frontmatter-style format:
-    
+
     # Recipe Title
-    
+
     - ingredient 1
     - ingredient 2
-    
+
     Instructions here...
     """
     text = path.read_text(encoding="utf-8")
@@ -133,7 +132,7 @@ def recipe_from_text(path: Path) -> Recipe:
         if stripped.startswith("# ") and not title:
             title = stripped.lstrip("# ").strip()
             mode = "header"
-        elif stripped.startswith("- ") or stripped.startswith("* "):
+        elif stripped.startswith(("- ", "* ")):
             ingredients.append(stripped.lstrip("- *").strip())
             mode = "ingredients"
         elif stripped == "":

@@ -1,5 +1,4 @@
-"""
-Spotify API client — wraps spotipy with clean typed interfaces.
+"""Spotify API client — wraps spotipy with clean typed interfaces.
 
 NOTE: Spotify restricted /audio-features to apps with extended quota (Nov 2024).
 We skip that endpoint entirely and rely on track metadata + genre data + Claude's
@@ -64,7 +63,7 @@ class SpotifyClient:
             if played_at_str:
                 try:
                     track.played_at = datetime.fromisoformat(
-                        played_at_str.replace("Z", "+00:00")
+                        played_at_str,
                     )
                 except ValueError:
                     pass
@@ -92,7 +91,7 @@ class SpotifyClient:
                             "genres": artist.get("genres", []),
                             "popularity": artist.get("popularity", 0),
                         }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.warning(f"Artist genres batch failed: {e}")
         return result
 

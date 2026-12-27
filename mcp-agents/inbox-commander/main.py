@@ -14,7 +14,6 @@ import argparse
 import sys
 
 from mcp.server.mcpserver import MCPServer
-
 from src.tools import register
 
 SERVER_NAME = "inbox-commander"
@@ -47,7 +46,7 @@ def build_http_app():
 
     try:
         app.mount("/mcp", build_server().streamable_http_app())
-    except Exception as exc:  # older mcp SDK versions lack the mount helper
+    except Exception as exc:  # older mcp SDK versions lack the mount helper  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"warning: could not mount MCP HTTP endpoint: {exc}", file=sys.stderr)
 
     return app
@@ -56,7 +55,9 @@ def build_http_app():
 def main() -> None:
     parser = argparse.ArgumentParser(description="Inbox Commander Gmail MCP server")
     parser.add_argument(
-        "--http", action="store_true", help="Serve over HTTP (FastAPI) instead of stdio"
+        "--http",
+        action="store_true",
+        help="Serve over HTTP (FastAPI) instead of stdio",
     )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

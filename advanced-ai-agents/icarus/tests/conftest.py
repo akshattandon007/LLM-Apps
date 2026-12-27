@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 import pytest
-
 from src.alert_ingest import set_client as alert_set_client
 from src.models import (
     Alert,
@@ -26,7 +25,7 @@ from src.triage import set_client as triage_set_client
 
 MOCK_ALERT_ID = "PD-ABC123"
 MOCK_SERVICE = "checkout-service"
-MOCK_ANCHOR = datetime(2026, 8, 17, 14, 30, 0, tzinfo=timezone.utc)
+MOCK_ANCHOR = datetime(2026, 8, 17, 14, 30, 0, tzinfo=UTC)
 
 
 # ── Mock data builders ─────────────────────────────────────────────────────
@@ -87,11 +86,41 @@ def make_mock_logs(anchor: datetime = MOCK_ANCHOR) -> list[LogEntry]:
 
 def make_mock_metrics(anchor: datetime = MOCK_ANCHOR) -> list[Metric]:
     return [
-        Metric(name="error_rate", service=MOCK_SERVICE, timestamp=anchor, value=12.5, unit="%"),
-        Metric(name="error_rate", service=MOCK_SERVICE, timestamp=anchor - timedelta(minutes=15), value=8.0, unit="%"),
-        Metric(name="error_rate", service=MOCK_SERVICE, timestamp=anchor - timedelta(minutes=30), value=0.4, unit="%"),
-        Metric(name="p99_latency_ms", service=MOCK_SERVICE, timestamp=anchor, value=900.0, unit="ms"),
-        Metric(name="cpu_utilization", service=MOCK_SERVICE, timestamp=anchor, value=72.0, unit="%"),
+        Metric(
+            name="error_rate",
+            service=MOCK_SERVICE,
+            timestamp=anchor,
+            value=12.5,
+            unit="%",
+        ),
+        Metric(
+            name="error_rate",
+            service=MOCK_SERVICE,
+            timestamp=anchor - timedelta(minutes=15),
+            value=8.0,
+            unit="%",
+        ),
+        Metric(
+            name="error_rate",
+            service=MOCK_SERVICE,
+            timestamp=anchor - timedelta(minutes=30),
+            value=0.4,
+            unit="%",
+        ),
+        Metric(
+            name="p99_latency_ms",
+            service=MOCK_SERVICE,
+            timestamp=anchor,
+            value=900.0,
+            unit="ms",
+        ),
+        Metric(
+            name="cpu_utilization",
+            service=MOCK_SERVICE,
+            timestamp=anchor,
+            value=72.0,
+            unit="%",
+        ),
     ]
 
 
@@ -116,7 +145,9 @@ def make_mock_deployments(anchor: datetime = MOCK_ANCHOR) -> list[Deployment]:
     ]
 
 
-def make_mock_evidence(alert: Alert | None = None, anchor: datetime = MOCK_ANCHOR) -> Evidence:
+def make_mock_evidence(
+    alert: Alert | None = None, anchor: datetime = MOCK_ANCHOR
+) -> Evidence:
     if alert is None:
         alert = make_mock_alert(anchor=anchor)
     return Evidence(
@@ -158,7 +189,7 @@ class FakeAlertIngest(httpx.Client):
                             "service": {"name": MOCK_SERVICE, "summary": MOCK_SERVICE},
                             "created_at": MOCK_ANCHOR.isoformat(),
                         },
-                    }
+                    },
                 },
                 request=request,
             )
@@ -205,9 +236,16 @@ class FakeRCA(httpx.Client):
                     hypothesis="Recent deployment introduced a regression",
                     confidence=0.88,
                     correlations=[
-                        {"kind": "deployment_overlap", "description": "deploy in window", "confidence": 0.9}
+                        {
+                            "kind": "deployment_overlap",
+                            "description": "deploy in window",
+                            "confidence": 0.9,
+                        },
                     ],
-                    reasoning_steps=["[gather] mock evidence", "[decide] fake RCA service"],
+                    reasoning_steps=[
+                        "[gather] mock evidence",
+                        "[decide] fake RCA service",
+                    ],
                 ).model_dump(mode="json"),
                 request=request,
             )

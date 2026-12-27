@@ -13,18 +13,18 @@ from .models import (
     Team,
 )
 from .providers import create_provider
-from .runner import Runner, CommentaryLine
+from .runner import CommentaryLine, Runner
 
 __version__ = "1.0.0"
 
 __all__ = [
+    "CommentaryLine",
     "EventType",
     "MatchEvent",
     "MatchState",
     "MatchSummary",
-    "Team",
-    "create_provider",
     "Runner",
-    "CommentaryLine",
+    "Team",
     "__version__",
+    "create_provider",
 ]

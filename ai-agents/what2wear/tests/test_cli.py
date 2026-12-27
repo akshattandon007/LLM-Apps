@@ -3,7 +3,6 @@
 from unittest.mock import patch
 
 import pytest
-
 from what2wear.cli import build_parser
 
 
@@ -49,4 +48,5 @@ def test_main_with_location(mock_get_outfit):
     }
 
     from what2wear.cli import main
+
     main(["London", "--no-colour"])

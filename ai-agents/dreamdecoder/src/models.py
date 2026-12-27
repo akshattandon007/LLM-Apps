@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone
-from typing import Optional
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 
 
 @dataclass
@@ -24,10 +23,10 @@ class DreamEntry:
 
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     date: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat(),
     )
     dream_text: str = ""
-    interpretation: Optional[DreamInterpretation] = None
+    interpretation: DreamInterpretation | None = None
     tags: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -37,7 +36,7 @@ class DreamEntry:
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> "DreamEntry":
+    def from_dict(cls, d: dict) -> DreamEntry:
         inter = d.get("interpretation")
         if isinstance(inter, dict):
             d["interpretation"] = DreamInterpretation(**inter)
@@ -52,5 +51,5 @@ class DreamStats:
     top_symbols: list[tuple[str, int]] = field(default_factory=list)
     top_themes: list[tuple[str, int]] = field(default_factory=list)
     mood_distribution: dict[str, int] = field(default_factory=dict)
-    first_date: Optional[str] = None
-    last_date: Optional[str] = None
+    first_date: str | None = None
+    last_date: str | None = None

@@ -1,5 +1,4 @@
-"""
-CLI interface for isbnscan — batch ISBN lookup tool.
+"""CLI interface for isbnscan — batch ISBN lookup tool.
 
 Usage:
   isbnscan 9780141036144 9780061120084
@@ -9,11 +8,9 @@ Usage:
 
 import argparse
 import sys
-from pathlib import Path
 
 from .lookup import (
     batch_lookup,
-    clean_isbn,
     is_valid_isbn,
     normalize_isbn,
     results_to_csv,
@@ -23,7 +20,7 @@ from .lookup import (
 def read_isbns_from_file(path: str) -> list[str]:
     """Read ISBNs from a file (one per line, ignores blank/comment lines)."""
     isbns = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):
@@ -52,12 +49,14 @@ def print_table(results, csv_path: str | None = None) -> None:
     found_count = sum(1 for r in results if r.found)
     total = len(results)
 
-    print(colorize(f"\n{'='*80}", "cyan"))
+    print(colorize(f"\n{'=' * 80}", "cyan"))
     print(colorize(f"  ISBN LOOKUP RESULTS — {found_count}/{total} found", "bold"))
-    print(colorize(f"{'='*80}", "cyan"))
+    print(colorize(f"{'=' * 80}", "cyan"))
 
     for i, r in enumerate(results, 1):
-        status = colorize("✓ FOUND", "green") if r.found else colorize("✗ NOT FOUND", "red")
+        status = (
+            colorize("✓ FOUND", "green") if r.found else colorize("✗ NOT FOUND", "red")
+        )
         print(f"\n{colorize(f'[{i}]', 'cyan')} {r.isbn} — {status}")
 
         if r.found:
@@ -75,11 +74,11 @@ def print_table(results, csv_path: str | None = None) -> None:
         else:
             print(f"  {colorize('No metadata found for this ISBN.', 'red')}")
 
-    print(colorize(f"\n{'='*80}", "cyan"))
+    print(colorize(f"\n{'=' * 80}", "cyan"))
     print(f"  Summary: {found_count}/{total} ISBNs resolved")
     if csv_path:
         print(f"  CSV export: {csv_path}")
-    print(colorize(f"{'='*80}\n", "cyan"))
+    print(colorize(f"{'=' * 80}\n", "cyan"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,20 +86,22 @@ def main(argv: list[str] | None = None) -> int:
         prog="isbnscan",
         description="Batch ISBN lookup tool — resolve ISBNs to book metadata via the Open Library API.",
         epilog="Examples:\n"
-               "  isbnscan 9780141036144 9780061120084\n"
-               "  isbnscan --file isbns.txt\n"
-               "  isbnscan --file isbns.txt --csv results.csv\n"
-               "  cat isbns.txt | isbnscan --stdin",
+        "  isbnscan 9780141036144 9780061120084\n"
+        "  isbnscan --file isbns.txt\n"
+        "  isbnscan --file isbns.txt --csv results.csv\n"
+        "  cat isbns.txt | isbnscan --stdin",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("isbns", nargs="*", help="One or more ISBNs to look up")
     parser.add_argument(
-        "--file", "-f",
+        "--file",
+        "-f",
         type=str,
         help="Path to a file with one ISBN per line",
     )
     parser.add_argument(
-        "--csv", "-c",
+        "--csv",
+        "-c",
         type=str,
         help="Export results to a CSV file at this path",
     )
@@ -119,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.version:
         from . import __version__
+
         print(f"isbnscan v{__version__}")
         return 0
 
@@ -153,7 +155,9 @@ def main(argv: list[str] | None = None) -> int:
             invalid.append(raw)
 
     if invalid:
-        print(colorize(f"\n⚠ Warning: {len(invalid)} invalid ISBN(s) skipped:", "yellow"))
+        print(
+            colorize(f"\n⚠ Warning: {len(invalid)} invalid ISBN(s) skipped:", "yellow")
+        )
         for inv in invalid:
             print(f"  {inv}")
         print()
@@ -162,7 +166,9 @@ def main(argv: list[str] | None = None) -> int:
         print(colorize("Error: No valid ISBNs to look up.", "red"))
         return 1
 
-    print(colorize(f"\nLooking up {len(valid)} ISBN(s) via Open Library API...", "cyan"))
+    print(
+        colorize(f"\nLooking up {len(valid)} ISBN(s) via Open Library API...", "cyan")
+    )
 
     results = batch_lookup(valid)
     print_table(results, csv_path=args.csv)

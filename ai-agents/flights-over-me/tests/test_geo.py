@@ -70,10 +70,10 @@ def test_compass_point(deg, expected):
 
 def test_bearing_cardinal_directions():
     # From the equator/prime-meridian origin.
-    assert bearing_deg(0, 0, 1, 0) == pytest.approx(0, abs=0.5)    # due north
-    assert bearing_deg(0, 0, 0, 1) == pytest.approx(90, abs=0.5)   # due east
-    assert bearing_deg(0, 0, -1, 0) == pytest.approx(180, abs=0.5) # due south
-    assert bearing_deg(0, 0, 0, -1) == pytest.approx(270, abs=0.5) # due west
+    assert bearing_deg(0, 0, 1, 0) == pytest.approx(0, abs=0.5)  # due north
+    assert bearing_deg(0, 0, 0, 1) == pytest.approx(90, abs=0.5)  # due east
+    assert bearing_deg(0, 0, -1, 0) == pytest.approx(180, abs=0.5)  # due south
+    assert bearing_deg(0, 0, 0, -1) == pytest.approx(270, abs=0.5)  # due west
 
 
 def test_bearing_range_is_0_to_360():

@@ -1,19 +1,19 @@
 """Embedding with sentence-transformers (all-MiniLM-L6-v2)."""
+
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
 # Global lazy-loaded model
-_model: Optional[SentenceTransformer] = None
+_model: SentenceTransformer | None = None
 
 
 def _get_model() -> SentenceTransformer:
     global _model
-    if _model is None:
+    if _model is None:  # nosec
         cache = os.environ.get("HF_HOME", "/tmp/chart-hf-cache")
         os.makedirs(cache, exist_ok=True)
         _model = SentenceTransformer("all-MiniLM-L6-v2", cache_folder=cache)

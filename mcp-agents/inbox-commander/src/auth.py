@@ -25,7 +25,7 @@ GMAIL_SCOPES = [
     "https://www.googleapis.com/auth/gmail.send",
 ]
 
-TOKEN_URI = "https://oauth2.googleapis.com/token"
+TOKEN_URI = "https://oauth2.googleapis.com/token"  # nosec
 
 
 def _credentials_from_env() -> Credentials | None:
@@ -68,7 +68,7 @@ def get_credentials() -> Credentials:
         raise RuntimeError(
             "No Gmail credentials found. Set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET "
             "and GMAIL_REFRESH_TOKEN in .env, or drop credentials.json in the "
-            "project root and run `python -m src.auth` once to generate token.json."
+            "project root and run `python -m src.auth` once to generate token.json.",
         )
     _refresh(creds)
     return creds
@@ -80,9 +80,11 @@ def run_interactive_auth() -> Credentials:
         raise RuntimeError(
             "credentials.json not found in the project root. Download it from "
             "Google Cloud Console (APIs & Services > Credentials > OAuth client, "
-            "Desktop app) and retry."
+            "Desktop app) and retry.",
         )
-    flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS_PATH), GMAIL_SCOPES)
+    flow = InstalledAppFlow.from_client_secrets_file(
+        str(CREDENTIALS_PATH), GMAIL_SCOPES
+    )
     creds = flow.run_local_server(port=0, prompt="consent")
     TOKEN_PATH.write_text(creds.to_json())
     print(f"Saved OAuth token to {TOKEN_PATH}")

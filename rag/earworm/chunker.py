@@ -6,9 +6,10 @@ chunk boundary is inserted. Each chunk is 500-1000 chars, respecting
 paragraph boundaries when possible.
 """
 
-from sentence_transformers import SentenceTransformer
-import numpy as np
 import re
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -23,7 +24,8 @@ def _split_sentences(text: str) -> list[str]:
 
 
 def _sentence_embeddings(
-    sentences: list[str], model: SentenceTransformer
+    sentences: list[str],
+    model: SentenceTransformer,
 ) -> np.ndarray:
     """Compute embeddings for a list of sentences."""
     if not sentences:
@@ -54,6 +56,7 @@ def chunk_transcript(
 
     Returns:
         List of dicts with keys: text, start_char, end_char.
+
     """
     if model is None:
         model = SentenceTransformer("all-MiniLM-L6-v2")
@@ -81,7 +84,7 @@ def chunk_transcript(
     current_len = 0
 
     for i, (sentence, emb, (start, end)) in enumerate(
-        zip(sentences, embeddings, offsets)
+        zip(sentences, embeddings, offsets),
     ):
         candidate_len = current_len + len(sentence) + 1  # +1 for space
 
@@ -90,9 +93,7 @@ def chunk_transcript(
             sim = _cosine_similarity(embeddings[i - 1], emb)
 
             # Force break if adding this sentence would exceed max_chars
-            force_break = (candidate_len > max_chars) and (
-                current_len >= min_chars
-            )
+            force_break = (candidate_len > max_chars) and (current_len >= min_chars)
 
             # Semantic break: low similarity and we have enough content
             semantic_break = (sim < threshold) and (current_len >= min_chars)
@@ -104,7 +105,7 @@ def chunk_transcript(
                         "text": chunk_text,
                         "start_char": current_start,
                         "end_char": current_start + len(chunk_text),
-                    }
+                    },
                 )
                 current_sentences = []
                 current_start = start
@@ -121,7 +122,7 @@ def chunk_transcript(
                 "text": chunk_text,
                 "start_char": current_start,
                 "end_char": current_start + len(chunk_text),
-            }
+            },
         )
 
     # Merge very small trailing chunks into previous

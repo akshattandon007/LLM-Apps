@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
-import pytest
-
 from mood_mixtape.curator import analyze_mood, curate_mixtape
 from mood_mixtape.models import Track
 
@@ -29,6 +27,7 @@ def _mock_openai(return_values: list[dict]) -> MagicMock:
 
     Args:
         return_values: List of dicts to return in order for each .create() call.
+
     """
     mock_client = MagicMock()
     mock_client.chat.completions.create.side_effect = [
@@ -45,7 +44,13 @@ class TestAnalyzeMood:
         expected = {
             "mood": "melancholic nostalgia",
             "description": "A bittersweet longing for the past with a touch of sadness",
-            "search_keywords": ["nostalgic", "melancholic", "acoustic", "slow tempo", "reflective"],
+            "search_keywords": [
+                "nostalgic",
+                "melancholic",
+                "acoustic",
+                "slow tempo",
+                "reflective",
+            ],
             "genres": ["indie folk", "singer-songwriter", "ambient"],
         }
         client = _mock_openai([expected])
@@ -88,14 +93,54 @@ class TestCurateMixtape:
             "cover_art_description": "A bright yellow sun rising over green hills with musical notes floating in the air",
             "vibe_description": "Pure joy and optimism \u2014 the perfect soundtrack for a perfect day",
             "songs": [
-                {"index": 1, "title": "Happy Song", "artist": "Happy Artist", "why_it_fits": "Instant mood booster"},
-                {"index": 2, "title": "Here Comes the Sun", "artist": "Beatles", "why_it_fits": "Optimism anthem"},
-                {"index": 3, "title": "Happy", "artist": "Pharrell", "why_it_fits": "Smile when this plays"},
-                {"index": 4, "title": "Don't Stop Believin'", "artist": "Journey", "why_it_fits": "Uplifting classic"},
-                {"index": 5, "title": "Sunny Day", "artist": "Sun Artist", "why_it_fits": "Light feel-good track"},
-                {"index": 6, "title": "Dancing Queen", "artist": "Abba", "why_it_fits": "Joyful energy"},
-                {"index": 7, "title": "Good Vibes", "artist": "Vibe Master", "why_it_fits": "Carefree mood"},
-                {"index": 8, "title": "Beautiful Morning", "artist": "Morning Glory", "why_it_fits": "Fresh start energy"},
+                {
+                    "index": 1,
+                    "title": "Happy Song",
+                    "artist": "Happy Artist",
+                    "why_it_fits": "Instant mood booster",
+                },
+                {
+                    "index": 2,
+                    "title": "Here Comes the Sun",
+                    "artist": "Beatles",
+                    "why_it_fits": "Optimism anthem",
+                },
+                {
+                    "index": 3,
+                    "title": "Happy",
+                    "artist": "Pharrell",
+                    "why_it_fits": "Smile when this plays",
+                },
+                {
+                    "index": 4,
+                    "title": "Don't Stop Believin'",
+                    "artist": "Journey",
+                    "why_it_fits": "Uplifting classic",
+                },
+                {
+                    "index": 5,
+                    "title": "Sunny Day",
+                    "artist": "Sun Artist",
+                    "why_it_fits": "Light feel-good track",
+                },
+                {
+                    "index": 6,
+                    "title": "Dancing Queen",
+                    "artist": "Abba",
+                    "why_it_fits": "Joyful energy",
+                },
+                {
+                    "index": 7,
+                    "title": "Good Vibes",
+                    "artist": "Vibe Master",
+                    "why_it_fits": "Carefree mood",
+                },
+                {
+                    "index": 8,
+                    "title": "Beautiful Morning",
+                    "artist": "Morning Glory",
+                    "why_it_fits": "Fresh start energy",
+                },
             ],
         }
         mood_response = {
@@ -106,7 +151,9 @@ class TestCurateMixtape:
         }
 
         client = _mock_openai([mixtape_response, mood_response])
-        mixtape = curate_mixtape("Feeling incredibly happy and optimistic", tracks, client=client)
+        mixtape = curate_mixtape(
+            "Feeling incredibly happy and optimistic", tracks, client=client
+        )
 
         assert mixtape.playlist_name == "Sunshine State of Mind"
         assert len(mixtape.songs) == 8
@@ -116,20 +163,22 @@ class TestCurateMixtape:
 
     def test_empty_track_list_returns_no_songs(self):
         """Should handle empty track list gracefully."""
-        client = _mock_openai([
-            {
-                "playlist_name": "Empty Playlist",
-                "cover_art_description": "Minimalist design with silence",
-                "vibe_description": "Quiet contemplation",
-                "songs": [],
-            },
-            {
-                "mood": "quiet reflective",
-                "description": "A calm, contemplative state",
-                "search_keywords": ["calm", "quiet", "reflective"],
-                "genres": ["ambient", "classical"],
-            },
-        ])
+        client = _mock_openai(
+            [
+                {
+                    "playlist_name": "Empty Playlist",
+                    "cover_art_description": "Minimalist design with silence",
+                    "vibe_description": "Quiet contemplation",
+                    "songs": [],
+                },
+                {
+                    "mood": "quiet reflective",
+                    "description": "A calm, contemplative state",
+                    "search_keywords": ["calm", "quiet", "reflective"],
+                    "genres": ["ambient", "classical"],
+                },
+            ]
+        )
 
         mixtape = curate_mixtape("Quiet and reflective", [], client=client)
         assert mixtape.playlist_name == "Empty Playlist"
@@ -143,25 +192,39 @@ class TestCurateMixtape:
             Track(title="Song C", artist="Artist C"),
         ]
 
-        client = _mock_openai([
-            {
-                "playlist_name": "Test Playlist",
-                "cover_art_description": "Abstract shapes",
-                "vibe_description": "Test vibe",
-                "songs": [
-                    {"index": 1, "title": "Song A", "artist": "Artist A", "why_it_fits": "Fits the mood perfectly"},
-                    {"index": 2, "title": "Song B", "artist": "Artist B", "why_it_fits": "Great energy match"},
-                ],
-            },
-            {
-                "mood": "energetic",
-                "description": "High energy state",
-                "search_keywords": ["energetic", "upbeat", "fast"],
-                "genres": ["rock", "electronic"],
-            },
-        ])
+        client = _mock_openai(
+            [
+                {
+                    "playlist_name": "Test Playlist",
+                    "cover_art_description": "Abstract shapes",
+                    "vibe_description": "Test vibe",
+                    "songs": [
+                        {
+                            "index": 1,
+                            "title": "Song A",
+                            "artist": "Artist A",
+                            "why_it_fits": "Fits the mood perfectly",
+                        },
+                        {
+                            "index": 2,
+                            "title": "Song B",
+                            "artist": "Artist B",
+                            "why_it_fits": "Great energy match",
+                        },
+                    ],
+                },
+                {
+                    "mood": "energetic",
+                    "description": "High energy state",
+                    "search_keywords": ["energetic", "upbeat", "fast"],
+                    "genres": ["rock", "electronic"],
+                },
+            ]
+        )
 
         mixtape = curate_mixtape("Energetic", tracks, client=client)
 
         for song in mixtape.songs:
-            assert song.why_it_fits, f"Song '{song.title}' is missing 'why it fits' explanation"
+            assert song.why_it_fits, (
+                f"Song '{song.title}' is missing 'why it fits' explanation"
+            )

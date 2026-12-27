@@ -1,6 +1,7 @@
 """ClipRef — CLI entry point for `python -m clipref`."""
 
-from clipref.cli import main
 import sys
+
+from clipref.cli import main
 
 sys.exit(main())

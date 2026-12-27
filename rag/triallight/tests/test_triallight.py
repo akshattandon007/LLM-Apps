@@ -1,14 +1,11 @@
-"""
-Tests for triallight — plain-language clinical trial assistant.
-"""
+"""Tests for triallight — plain-language clinical trial assistant."""
+
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 # Add project root to path so we can import src.* as a package
 _PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
@@ -18,7 +15,6 @@ if _PROJECT_ROOT not in sys.path:
 from src.clinicaltrials import parse_studies, search_studies
 from src.geo import format_location_query
 from src.models import EligibilityCriterion, Location, StudyProtocol, StudyStatus
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # SAMPLE DATA (matches real ClinicalTrials.gov v2 API structure)
@@ -39,14 +35,17 @@ SAMPLE_API_RESPONSE = {
                     "completionDateStruct": {"date": "2026-06-30"},
                 },
                 "sponsorCollaboratorsModule": {
-                    "leadSponsor": {"name": "University of California", "class": "OTHER"}
+                    "leadSponsor": {
+                        "name": "University of California",
+                        "class": "OTHER",
+                    },
                 },
                 "descriptionModule": {
                     "briefSummary": "This study evaluates the efficacy of metformin in managing blood glucose levels.",
                     "detailedDescription": "A 12-month randomized controlled trial across 5 US sites.",
                 },
                 "conditionsModule": {
-                    "conditions": ["Type 2 Diabetes", "Insulin Resistance"]
+                    "conditions": ["Type 2 Diabetes", "Insulin Resistance"],
                 },
                 "designModule": {
                     "studyType": "INTERVENTIONAL",
@@ -63,7 +62,7 @@ SAMPLE_API_RESPONSE = {
                         "Pregnant or nursing\n"
                         "Severe kidney disease\n"
                         "History of diabetic ketoacidosis\n"
-                    )
+                    ),
                 },
                 "contactsLocationsModule": {
                     "locations": [
@@ -71,12 +70,12 @@ SAMPLE_API_RESPONSE = {
                             "city": "San Francisco",
                             "state": "California",
                             "country": "United States",
-                        }
-                    ]
+                        },
+                    ],
                 },
-            }
-        }
-    ]
+            },
+        },
+    ],
 }
 
 SAMPLE_EMPTY_RESPONSE = {"studies": []}
@@ -85,6 +84,7 @@ SAMPLE_EMPTY_RESPONSE = {"studies": []}
 # ═══════════════════════════════════════════════════════════════════════
 # TESTS
 # ═══════════════════════════════════════════════════════════════════════
+
 
 class TestParseStudies:
     """parse_studies should convert API JSON to StudyProtocol objects."""
@@ -123,7 +123,9 @@ class TestParseStudies:
 
     def test_parse_unknown_status(self):
         resp = json.loads(json.dumps(SAMPLE_API_RESPONSE))
-        resp["studies"][0]["protocolSection"]["statusModule"]["overallStatus"] = "SOME_STATUS"
+        resp["studies"][0]["protocolSection"]["statusModule"]["overallStatus"] = (
+            "SOME_STATUS"
+        )
         studies = parse_studies(resp)
         assert studies[0].status == StudyStatus.UNKNOWN
 

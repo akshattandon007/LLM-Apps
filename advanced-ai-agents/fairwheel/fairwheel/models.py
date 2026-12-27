@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass
@@ -13,20 +12,20 @@ class VehicleQuery:
     year: int
     make: str
     model: str
-    budget: Optional[float] = None          # what the buyer is willing to pay
-    annual_miles: int = 12_000              # miles driven per year
-    fuel_price: float = 3.50                # $ per gallon
-    family_size: int = 1                    # affects safety priority
-    commute_miles: Optional[int] = None     # daily one-way commute (optional)
+    budget: float | None = None  # what the buyer is willing to pay
+    annual_miles: int = 12_000  # miles driven per year
+    fuel_price: float = 3.50  # $ per gallon
+    family_size: int = 1  # affects safety priority
+    commute_miles: int | None = None  # daily one-way commute (optional)
 
 
 @dataclass
 class SafetyReport:
-    overall_rating: Optional[float] = None      # 0-5 stars
-    front_rating: Optional[float] = None
-    side_rating: Optional[float] = None
+    overall_rating: float | None = None  # 0-5 stars
+    front_rating: float | None = None
+    side_rating: float | None = None
     vehicle_description: str = ""
-    source: str = "live"                        # "live" or "simulated"
+    source: str = "live"  # "live" or "simulated"
     error: str = ""
 
 
@@ -67,11 +66,11 @@ class ComplaintReport:
 
 @dataclass
 class CostReport:
-    combined_mpg: Optional[float] = None
-    city_mpg: Optional[float] = None
-    highway_mpg: Optional[float] = None
-    annual_fuel_cost: Optional[float] = None
-    five_year_fuel_cost: Optional[float] = None
+    combined_mpg: float | None = None
+    city_mpg: float | None = None
+    highway_mpg: float | None = None
+    annual_fuel_cost: float | None = None
+    five_year_fuel_cost: float | None = None
     source: str = "live"
     error: str = ""
 
@@ -85,8 +84,8 @@ class CostReport:
 
 @dataclass
 class DealVerdict:
-    verdict: str = "WAIT"                       # WORTH IT | WAIT | AVOID
-    score: float = 0.0                          # 0-100 weighted score
+    verdict: str = "WAIT"  # WORTH IT | WAIT | AVOID
+    score: float = 0.0  # 0-100 weighted score
     reasons: list[str] = field(default_factory=list)
     talking_points: list[str] = field(default_factory=list)
     scores_by_factor: dict = field(default_factory=dict)

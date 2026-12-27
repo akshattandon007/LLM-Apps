@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import os
 import tempfile
 import unittest
-from pathlib import Path
-from unittest import mock
 
-from src.models import DreamEntry, DreamInterpretation
 from src import journal
+from src.models import DreamEntry, DreamInterpretation
 
 
 class TestJournal(unittest.TestCase):
@@ -33,9 +30,15 @@ class TestJournal(unittest.TestCase):
         self.assertEqual(loaded[0].dream_text, "Test dream")
 
     def test_search_by_text(self):
-        e1 = DreamEntry(dream_text="Flying over mountains", interpretation=DreamInterpretation(
-            interpretation="Freedom", symbols=["sky"], mood="peaceful", themes=["freedom"]
-        ))
+        e1 = DreamEntry(
+            dream_text="Flying over mountains",
+            interpretation=DreamInterpretation(
+                interpretation="Freedom",
+                symbols=["sky"],
+                mood="peaceful",
+                themes=["freedom"],
+            ),
+        )
         e2 = DreamEntry(dream_text="Swimming in the ocean")
         journal.save_entry(e1)
         journal.save_entry(e2)
@@ -48,9 +51,15 @@ class TestJournal(unittest.TestCase):
         self.assertEqual(len(results), 1)
 
     def test_search_by_symbol(self):
-        entry = DreamEntry(dream_text="Strange dream", interpretation=DreamInterpretation(
-            interpretation="Complex analysis", symbols=["door", "light"], mood="mysterious", themes=["transition"]
-        ))
+        entry = DreamEntry(
+            dream_text="Strange dream",
+            interpretation=DreamInterpretation(
+                interpretation="Complex analysis",
+                symbols=["door", "light"],
+                mood="mysterious",
+                themes=["transition"],
+            ),
+        )
         journal.save_entry(entry)
         results = journal.search_entries("door")
         self.assertEqual(len(results), 1)
@@ -77,10 +86,16 @@ class TestJournal(unittest.TestCase):
 
     def test_compute_stats_with_entries(self):
         interp1 = DreamInterpretation(
-            interpretation="Analysis", symbols=["flying", "sky"], mood="peaceful", themes=["freedom"]
+            interpretation="Analysis",
+            symbols=["flying", "sky"],
+            mood="peaceful",
+            themes=["freedom"],
         )
         interp2 = DreamInterpretation(
-            interpretation="Analysis2", symbols=["water", "flying"], mood="anxious", themes=["emotion"]
+            interpretation="Analysis2",
+            symbols=["water", "flying"],
+            mood="anxious",
+            themes=["emotion"],
         )
         journal.save_entry(DreamEntry(dream_text="Dream A", interpretation=interp1))
         journal.save_entry(DreamEntry(dream_text="Dream B", interpretation=interp2))

@@ -1,7 +1,7 @@
 """Tests for the Cancellation Agent."""
 
-from subs_sleuth.models import Subscription, CancellationGuide
-from subs_sleuth.cancel_agent import research_cancellation, _known_cancellation
+from subs_sleuth.cancel_agent import _known_cancellation, research_cancellation
+from subs_sleuth.models import CancellationGuide, Subscription
 
 
 class TestCancelAgent:

@@ -10,7 +10,6 @@ output readable.
 
 from __future__ import annotations
 
-import math
 import re
 
 from src.models import Recipe, ScaledRecipe
@@ -65,7 +64,9 @@ def _get_measure(ingredient: tuple[str, str]) -> str:
     return ingredient[1] if len(ingredient) > 1 else ""
 
 
-def scale_recipe(recipe: Recipe, target_servings: int, original_servings: int = 4) -> ScaledRecipe:
+def scale_recipe(
+    recipe: Recipe, target_servings: int, original_servings: int = 4
+) -> ScaledRecipe:
     """Scale a recipe to target servings.
 
     Args:
@@ -75,6 +76,7 @@ def scale_recipe(recipe: Recipe, target_servings: int, original_servings: int = 
 
     Returns:
         ScaledRecipe with recalculated ingredient measures.
+
     """
     if target_servings <= 0:
         raise ValueError("Target servings must be positive.")
@@ -117,8 +119,7 @@ def format_scaled(sr: ScaledRecipe) -> str:
     ]
     for name, measure in sr.scaled_ingredients:
         lines.append(f"  - {measure} {name}".strip())
-    lines.append("")
-    lines.append("Instructions:")
+    lines.extend(("", "Instructions:"))
     if sr.instructions:
         steps = [s.strip() for s in sr.instructions.split("\r\n") if s.strip()]
         for i, step in enumerate(steps, 1):

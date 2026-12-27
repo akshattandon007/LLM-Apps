@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import json
-import urllib.request
 import urllib.error
-from datetime import date, datetime, timezone
+import urllib.request
+from datetime import UTC, date, datetime
 
-from .models import Location, Location, SurfDay, SurfReport
+from .models import Location, SurfDay, SurfReport
 
 MARINE_URL = (
     "https://marine-api.open-meteo.com/v1/marine"
@@ -28,17 +28,34 @@ WEATHER_URL = (
 
 # WMO weather codes → description
 WMO_CODES: dict[int, str] = {
-    0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-    45: "Foggy", 48: "Depositing rime fog",
-    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
-    56: "Light freezing drizzle", 57: "Dense freezing drizzle",
-    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
-    66: "Light freezing rain", 67: "Heavy freezing rain",
-    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow",
+    0: "Clear",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Foggy",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    56: "Light freezing drizzle",
+    57: "Dense freezing drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    66: "Light freezing rain",
+    67: "Heavy freezing rain",
+    71: "Slight snow",
+    73: "Moderate snow",  # nosec
+    75: "Heavy snow",
     77: "Snow grains",
-    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
-    85: "Slight snow showers", 86: "Heavy snow showers",
-    95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail",
+    80: "Slight rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    85: "Slight snow showers",
+    86: "Heavy snow showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with slight hail",
+    99: "Thunderstorm with heavy hail",
 }
 
 
@@ -55,15 +72,40 @@ def _wind_dir_label(deg: int | None) -> str:
     """Convert degrees to compass direction."""
     if deg is None:
         return "N/A"
-    dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-            "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+    dirs = [
+        "N",
+        "NNE",
+        "NE",
+        "ENE",
+        "E",
+        "ESE",
+        "SE",
+        "SSE",
+        "S",
+        "SSW",
+        "SW",
+        "WSW",
+        "W",
+        "WNW",
+        "NW",
+        "NNW",
+    ]
     idx = round(deg / 22.5) % 16
     return dirs[idx]
 
 
 def _compass_to_deg(label: str) -> float | None:
     """Convert simple compass direction to approximate degrees (for score)."""
-    mapping = {"N": 0, "NE": 45, "E": 90, "SE": 135, "S": 180, "SW": 225, "W": 270, "NW": 315}
+    mapping = {
+        "N": 0,
+        "NE": 45,
+        "E": 90,
+        "SE": 135,
+        "S": 180,
+        "SW": 225,
+        "W": 270,
+        "NW": 315,
+    }
     return mapping.get(label)
 
 
@@ -76,10 +118,9 @@ def _wave_origin_angle(wave_dir: int | None, wind_dir: int | None) -> str:
         diff = 360 - diff
     if diff <= 45:
         return "onshore"
-    elif diff <= 135:
+    if diff <= 135:
         return "cross-shore"
-    else:
-        return "offshore"
+    return "offshore"
 
 
 def _compute_score(day: SurfDay) -> tuple[float, str, str]:
@@ -89,7 +130,6 @@ def _compute_score(day: SurfDay) -> tuple[float, str, str]:
     notes = []
     wave_h = day.wave_height_m
     period_s = day.wave_period_s
-    swell_h = day.swell_height_m
 
     # Wave height scoring
     if wave_h is not None:
@@ -163,11 +203,15 @@ def _compute_score(day: SurfDay) -> tuple[float, str, str]:
 
 def fetch_report(location: Location, days: int = 5) -> SurfReport:
     """Fetch marine + weather data and return a full SurfReport."""
-    report = SurfReport(location=location, generated=datetime.now(timezone.utc).isoformat())
+    report = SurfReport(location=location, generated=datetime.now(UTC).isoformat())
 
     # Fetch data in parallel (simple sequential — two calls is fast)
-    marine = _fetch_json(MARINE_URL.format(lat=location.lat, lon=location.lon, days=days))
-    weather = _fetch_json(WEATHER_URL.format(lat=location.lat, lon=location.lon, days=days))
+    marine = _fetch_json(
+        MARINE_URL.format(lat=location.lat, lon=location.lon, days=days)
+    )
+    weather = _fetch_json(
+        WEATHER_URL.format(lat=location.lat, lon=location.lon, days=days)
+    )
 
     if not marine:
         # Return empty report

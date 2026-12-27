@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from src.models import GroupPhoto, RoastCard, Roast, Tone
-from src.tones import TONE_MAP, list_tones
-from src.roaster import Roaster
 from src.card import format_card
+from src.models import GroupPhoto, RoastCard
+from src.roaster import Roaster
+from src.tones import TONE_MAP, list_tones
 
 
 class TestTones:

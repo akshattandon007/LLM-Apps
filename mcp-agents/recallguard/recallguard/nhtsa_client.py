@@ -4,7 +4,7 @@ All endpoints are zero-auth (public API). Rate limiting is per-IP;
 this client keeps a shared httpx client with polite timeouts.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -20,6 +20,7 @@ TIMEOUT = 15.0  # seconds
 @dataclass
 class RecallRecord:
     """A single vehicle recall returned by the NHTSA API."""
+
     manufacturer: str
     nhtsa_campaign_number: str
     report_received_date: str
@@ -70,7 +71,7 @@ class RecallRecord:
             f"   Vehicle: {self.model_year} {self.make} {self.model}",
             f"   Component: {self.component}",
             f"   Reported: {self.report_received_date}",
-            f"",
+            "",
             f"   ⚠ Summary: {self.summary}",
             f"   ❗ Consequence: {self.consequence}",
             f"   ✅ Remedy: {self.remedy}",
@@ -147,7 +148,10 @@ class NhtsaClient:
     # ── recall lookup endpoints ──────────────────────────────────────────
 
     def check_vehicle_recalls(
-        self, make: str, model: str, model_year: str
+        self,
+        make: str,
+        model: str,
+        model_year: str,
     ) -> list[RecallRecord]:
         """Look up recalls for a specific vehicle."""
         resp = self._client.get(

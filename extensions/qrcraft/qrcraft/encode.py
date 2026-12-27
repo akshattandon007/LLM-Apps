@@ -2,17 +2,16 @@
 
 import io
 import sys
-from typing import Optional
 
 import qrcode
 from qrcode.image.pil import PilImage
-from qrcode.image.styledpil import StyledPilImage
 
 # ── Public API ─────────────────────────────────────────────────────────────
 
+
 def encode(
     data: str,
-    output: Optional[str] = None,
+    output: str | None = None,
     *,
     box_size: int = 10,
     border: int = 4,
@@ -46,11 +45,14 @@ def encode(
     -------
     str
         Path to the saved image, or ``"(stdout)"`` for ASCII mode.
+
     """
-    ec_map = {"L": qrcode.constants.ERROR_CORRECT_L,
-              "M": qrcode.constants.ERROR_CORRECT_M,
-              "Q": qrcode.constants.ERROR_CORRECT_Q,
-              "H": qrcode.constants.ERROR_CORRECT_H}
+    ec_map = {
+        "L": qrcode.constants.ERROR_CORRECT_L,
+        "M": qrcode.constants.ERROR_CORRECT_M,
+        "Q": qrcode.constants.ERROR_CORRECT_Q,
+        "H": qrcode.constants.ERROR_CORRECT_H,
+    }
     ec = ec_map.get(error_correction.upper(), qrcode.constants.ERROR_CORRECT_M)
 
     qr = qrcode.QRCode(
@@ -92,15 +94,17 @@ def encode_many(items: list[str], output_dir: str = ".", **kwargs) -> list[str]:
     Returns the list of created paths.
     """
     import os
+
     paths = []
     for i, item in enumerate(items):
-        path = os.path.join(output_dir, f"qr-{i+1}.png")
+        path = os.path.join(output_dir, f"qr-{i + 1}.png")
         encode(item, output=path, **kwargs)
         paths.append(path)
     return paths
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────
+
 
 def _print_ascii(qr) -> None:
     """Render the QR matrix as an ASCII block using Unicode upper-half blocks."""

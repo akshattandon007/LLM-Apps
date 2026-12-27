@@ -9,22 +9,20 @@ from pathlib import Path
 # Make project importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from secretscope.scanner import (
-    scan_file,
-    scan_directory,
-    scan_staged,
-    Finding,
-)
-from secretscope.patterns import PATTERNS, CATEGORIES
-from secretscope.entropy import (
-    shannon_entropy,
-    high_entropy_strings,
-)
-from secretscope.reporter import report_plain, exit_code
-
-import pytest
 import re
 
+import pytest
+from secretscope.entropy import (
+    high_entropy_strings,
+    shannon_entropy,
+)
+from secretscope.patterns import CATEGORIES, PATTERNS
+from secretscope.reporter import exit_code, report_plain
+from secretscope.scanner import (
+    Finding,
+    scan_directory,
+    scan_file,
+)
 
 # ═══════════════════════════════════════════════════
 # Pattern detection tests
@@ -45,32 +43,39 @@ class TestPatternDetection:
                 "GitHub PAT (fine-grained)",
             ),
             ("glpat-aaaaaaaaaaaaaaaaaaaa", "GitLab PAT"),
-            ("-----BEGIN RSA PRIVATE KEY-----", "SSH Private Key (RSA/DSA/ECDSA/Ed25519)"),
-            ("-----BEGIN OPENSSH PRIVATE KEY-----", "SSH Private Key (RSA/DSA/ECDSA/Ed25519)"),
+            (
+                "-----BEGIN RSA PRIVATE KEY-----",
+                "SSH Private Key (RSA/DSA/ECDSA/Ed25519)",
+            ),
+            (
+                "-----BEGIN OPENSSH PRIVATE KEY-----",
+                "SSH Private Key (RSA/DSA/ECDSA/Ed25519)",
+            ),
             ("AIza12345678901234567890123456789012345", "Google API Key"),
-            ("SG.abc123def456ghi789jkl012mno345pqr678", "Twilio / SendGrid / Mailgun Key"),
+            (
+                "SG.abc123def456ghi789jkl012mno345pqr678",
+                "Twilio / SendGrid / Mailgun Key",
+            ),
         ],
     )
     def test_detects_secret(self, sample, expected_name):
         """Check that the expected pattern triggers on a known secret format."""
-        import re
-
         found = False
         for pname, regex, _severity, _desc in PATTERNS:
-            if pname == expected_name:
-                if regex.search(sample):
-                    found = True
-                    break
+            if pname == expected_name and regex.search(sample):
+                found = True
+                break
         assert found, f"Pattern '{expected_name}' did not match '{sample}'"
 
     def test_stripe_live_key_detection(self):
         """Stripe live keys constructed at runtime should be detected."""
         prefix = "sk_live_"  # built at runtime to avoid GitHub push protection
         key = prefix + "x" * 28
-        import re
         for pname, regex, _sev, _desc in PATTERNS:
             if pname == "Stripe Live Key":
-                assert regex.search(key), f"Stripe Live Key pattern failed to match '{key[:20]}...'"
+                assert regex.search(key), (
+                    f"Stripe Live Key pattern failed to match '{key[:20]}...'"
+                )
                 return
         pytest.fail("Stripe Live Key pattern not found in PATTERNS")
 
@@ -85,16 +90,13 @@ class TestPatternDetection:
             "ghp_ is just text",
         ]
         # Ensure none trigger HIGH/CRITICAL patterns
-        import re
 
-        high_sev_names = {
-            n for n, r, s, d in PATTERNS if s in ("HIGH", "CRITICAL")
-        }
+        {n for n, r, s, d in PATTERNS if s in ("HIGH", "CRITICAL")}
         for text in safe_strings:
             for pname, regex, sev, _desc in PATTERNS:
                 if sev in ("HIGH", "CRITICAL") and regex.search(text):
                     pytest.fail(
-                        f"Safe text '{text}' matched HIGH pattern '{pname}'"
+                        f"Safe text '{text}' matched HIGH pattern '{pname}'",
                     )
 
 
@@ -104,16 +106,17 @@ class TestScanFile:
     def test_scan_clean_file(self):
         """A file with no secrets should return zero findings."""
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".py", delete=False
+            encoding="utf-8",
+            mode="w",
+            suffix=".py",
+            delete=False,
         ) as f:
             f.write("# clean python file\nx = 42\nprint(x)\n")
             fpath = f.name
         try:
             findings = scan_file(Path(fpath))
             # Should have 0 findings but may have entropy matches on '42' etc
-            high_sev = [
-                f for f in findings if f.severity in ("CRITICAL", "HIGH")
-            ]
+            high_sev = [f for f in findings if f.severity in ("CRITICAL", "HIGH")]
             assert len(high_sev) == 0, f"Unexpected findings: {findings}"
         finally:
             os.unlink(fpath)
@@ -121,12 +124,15 @@ class TestScanFile:
     def test_scan_with_secret(self):
         """A file containing a known secret format should detect it."""
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".env", delete=False
+            encoding="utf-8",
+            mode="w",
+            suffix=".env",
+            delete=False,
         ) as f:
             f.write(
-                'AWS_ACCESS_KEY_ID=AKIA1234567890123456\n'
-                'AWS_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n'
-                'SAFE_VAR=hello\n'
+                "AWS_ACCESS_KEY_ID=AKIA1234567890123456\n"
+                "AWS_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n"
+                "SAFE_VAR=hello\n",
             )
             fpath = f.name
         try:
@@ -141,7 +147,9 @@ class TestScanFile:
     def test_scan_binary_skipped(self):
         """Binary files should be skipped without error."""
         with tempfile.NamedTemporaryFile(
-            mode="wb", suffix=".bin", delete=False
+            mode="wb",
+            suffix=".bin",
+            delete=False,
         ) as f:
             f.write(b"\x00\x01\x02\x03\x04")
             fpath = f.name
@@ -190,7 +198,7 @@ class TestReporter:
                 pattern_name="AWS Client ID",
                 severity="HIGH",
                 description="AWS key test",
-            )
+            ),
         ]
         output = report_plain(findings, json_out=True)
         data = json.loads(output)
@@ -211,7 +219,7 @@ class TestReporter:
                 match_text="secret",
                 pattern_name="Test",
                 severity="MEDIUM",
-            )
+            ),
         ]
         assert exit_code(findings) > 0
 
@@ -262,9 +270,9 @@ class TestScanDirectory:
             # Should detect GitHub PAT
             pat_names = {f.pattern_name for f in findings}
             # The entropy detector may also catch random strings
-            assert any(
-                "GitHub" in n for n in pat_names
-            ), f"Expected GitHub PAT pattern. Got: {pat_names}"
+            assert any("GitHub" in n for n in pat_names), (
+                f"Expected GitHub PAT pattern. Got: {pat_names}"
+            )
 
 
 class TestListPatterns:

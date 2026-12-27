@@ -26,7 +26,9 @@ MAX_MINUTES = 240.0
 
 def wpm_for_mode(mode: str) -> int:
     """Pick a words-per-minute rate for ``mode`` ('read' or 'listen')."""
-    return LISTEN_WPM if str(mode).lower() in {"listen", "audio", "podcast"} else READ_WPM
+    return (
+        LISTEN_WPM if str(mode).lower() in {"listen", "audio", "podcast"} else READ_WPM
+    )
 
 
 def estimate_seconds(words: int, wpm: int, overhead: int = 0) -> int:
@@ -48,7 +50,7 @@ def words_for_seconds(seconds: int, wpm: int) -> int:
         return 0
     if wpm <= 0:
         raise ValueError("wpm must be positive")
-    return max(1, int(round(seconds / 60 * wpm)))
+    return max(1, round(seconds / 60 * wpm))
 
 
 def clamp_minutes(minutes: float) -> float:
@@ -57,14 +59,14 @@ def clamp_minutes(minutes: float) -> float:
         value = float(minutes)
     except (TypeError, ValueError):
         raise ValueError(f"minutes must be a number, got {minutes!r}") from None
-    if value != value or value in (float("inf"), float("-inf")):
+    if value != value or value in (float("inf"), float("-inf")):  # noqa: PLR0124
         raise ValueError("minutes must be finite")
     return max(MIN_MINUTES, min(MAX_MINUTES, value))
 
 
 def format_duration(seconds: int) -> str:
     """Render seconds as ``m:ss`` (or ``h:mm:ss`` past the hour)."""
-    seconds = max(0, int(round(seconds)))
+    seconds = max(0, seconds)
     minutes, sec = divmod(seconds, 60)
     hours, minutes = divmod(minutes, 60)
     if hours:
@@ -96,8 +98,8 @@ class PacingProfile:
         sum exactly to the total.
         """
         total_seconds = max(0, int(total_seconds))
-        warm = int(round(total_seconds * self.warmup))
-        wind = int(round(total_seconds * self.winddown))
+        warm = round(total_seconds * self.warmup)
+        wind = round(total_seconds * self.winddown)
         core = total_seconds - warm - wind
         return {"warm-up": warm, "core": core, "wind-down": wind}
 

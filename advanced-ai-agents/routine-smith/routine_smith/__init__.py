@@ -11,10 +11,14 @@
 __version__ = "1.0.0"
 __author__ = "RoutineSmith Team"
 
+from .models import DailyRoutine, Goal, GoalCategory, RoutineTask, UserProfile
 from .orchestrator import RoutineSmithOrchestrator
-from .models import UserProfile, Goal, DailyRoutine, RoutineTask, GoalCategory
 
 __all__ = [
+    "DailyRoutine",
+    "Goal",
+    "GoalCategory",
     "RoutineSmithOrchestrator",
-    "UserProfile", "Goal", "DailyRoutine", "RoutineTask", "GoalCategory",
+    "RoutineTask",
+    "UserProfile",
 ]

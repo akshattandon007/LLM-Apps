@@ -1,8 +1,8 @@
 """End-to-end CLI tests: index → ask → dates → list → clear."""
+
 from pathlib import Path
 
 import pytest
-
 from schoolsift.cli import main
 
 
@@ -38,7 +38,9 @@ def test_cli_full_flow(tmp_path: Path, sample_folder: Path, capsys):
 
 def test_cli_ask_without_index_errors(tmp_path: Path, capsys):
     with pytest.raises(SystemExit) as exc:
-        main(["ask", "when is the science fair", "--store", str(tmp_path / "none.json")])
+        main(
+            ["ask", "when is the science fair", "--store", str(tmp_path / "none.json")]
+        )
     assert exc.value.code == 1
     out = capsys.readouterr().err
     assert "No index found" in out
@@ -46,7 +48,14 @@ def test_cli_ask_without_index_errors(tmp_path: Path, capsys):
 
 def test_cli_index_missing_folder_errors(tmp_path: Path, capsys):
     with pytest.raises(SystemExit) as exc:
-        main(["index", str(tmp_path / "does-not-exist"), "--store", str(tmp_path / "x.json")])
+        main(
+            [
+                "index",
+                str(tmp_path / "does-not-exist"),
+                "--store",
+                str(tmp_path / "x.json"),
+            ]
+        )
     assert exc.value.code == 1
     out = capsys.readouterr().err
     assert "Not a folder" in out

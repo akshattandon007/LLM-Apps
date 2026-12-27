@@ -5,15 +5,12 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-import pytest
-
+from src.genres import discover_by_genre, normalize_genre_input
 from src.models import ScheduleEntry, Show
-from src.schedule import whats_on_right_now, whats_on_tonight, daily_schedule
-from src.search import search_show, search_by_genre
 from src.recommendations import find_similar_shows
-from src.genres import normalize_genre_input, discover_by_genre
+from src.schedule import daily_schedule, whats_on_right_now, whats_on_tonight
+from src.search import search_by_genre, search_show
 from src.tvmaze import TVMazeClient
-
 
 # ── Model tests ───────────────────────────────────────────────────────────
 
@@ -31,7 +28,9 @@ class TestShowModel:
         assert show.schedule_time == "21:00"
         assert show.schedule_days == ["Thursday"]
 
-    def test_from_schedule_episode(self, mock_schedule_data: list[dict[str, Any]]) -> None:
+    def test_from_schedule_episode(
+        self, mock_schedule_data: list[dict[str, Any]]
+    ) -> None:
         entry = mock_schedule_data[0]
         show = Show.from_schedule_episode(entry)
         assert show.name == "Cosmic Frontiers"
@@ -100,7 +99,12 @@ class TestNormalizeGenre:
         assert normalize_genre_input("comedy") == ["Comedy", "Anime"]
 
     def test_exact_genre(self) -> None:
-        assert normalize_genre_input("drama") == ["Drama", "Romance", "Medical", "Legal"]
+        assert normalize_genre_input("drama") == [
+            "Drama",
+            "Romance",
+            "Medical",
+            "Legal",
+        ]
 
     def test_sci_fi(self) -> None:
         result = normalize_genre_input("sci-fi")
@@ -225,7 +229,9 @@ class TestSearchByGenre:
 
 
 class TestFindSimilarShows:
-    def test_returns_string(self, mock_show_data: dict[str, Any], mock_shows_page: list[dict[str, Any]]) -> None:
+    def test_returns_string(
+        self, mock_show_data: dict[str, Any], mock_shows_page: list[dict[str, Any]]
+    ) -> None:
         client = MagicMock(spec=TVMazeClient)
         client.show_by_name.return_value = mock_show_data
         client.shows_page.return_value = mock_shows_page
@@ -247,9 +253,11 @@ class TestServerBootstrap:
     def test_server_imports(self) -> None:
         """server.py imports should work without errors."""
         import sys
+
         sys.path.insert(0, "/data/LLM-Apps/mcp-agents/what-to-watch")
         try:
-            from server import app, call_tool, list_tools
+            from server import app
+
             assert app is not None
         finally:
             sys.path.pop(0)

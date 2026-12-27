@@ -5,7 +5,6 @@ Uses the free Nager.Date API (https://date.nager.at), no API key required.
 
 import json
 import urllib.request
-import urllib.error
 from typing import Any
 
 BASE_URL = "https://date.nager.at/api/v3"

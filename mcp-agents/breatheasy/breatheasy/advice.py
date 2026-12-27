@@ -26,64 +26,92 @@ class AqiBand:
 #: US EPA AQI bands — https://www.airnow.gov/aqi/aqi-basics/
 EPA_BANDS: tuple[AqiBand, ...] = (
     AqiBand(
-        "Good", 0, 50, "#00E400", "Good",
-        "Air quality is good — enjoy the outdoors.", "🌳",
+        "Good",
+        0,
+        50,
+        "#00E400",
+        "Good",
+        "Air quality is good — enjoy the outdoors.",
+        "🌳",
     ),
     AqiBand(
-        "Moderate", 51, 100, "#FFFF00", "Moderate",
+        "Moderate",
+        51,
+        100,
+        "#FFFF00",
+        "Moderate",
         "Unusually sensitive people should consider reducing prolonged "
-        "outdoor exertion.", "🙂",
+        "outdoor exertion.",
+        "🙂",
     ),
     AqiBand(
-        "Unhealthy for Sensitive Groups", 101, 150, "#FF7E00",
+        "Unhealthy for Sensitive Groups",
+        101,
+        150,
+        "#FF7E00",
         "Unhealthy for Sensitive Groups",
         "Children, older adults, and people with heart or lung disease "
-        "should reduce prolonged outdoor exertion.", "😷",
+        "should reduce prolonged outdoor exertion.",
+        "😷",
     ),
     AqiBand(
-        "Unhealthy", 151, 200, "#FF0000", "Unhealthy",
-        "Everyone should reduce prolonged or heavy outdoor exertion.", "🚨",
+        "Unhealthy",
+        151,
+        200,
+        "#FF0000",
+        "Unhealthy",
+        "Everyone should reduce prolonged or heavy outdoor exertion.",
+        "🚨",
     ),
     AqiBand(
-        "Very Unhealthy", 201, 300, "#8F3F97", "Very Unhealthy",
-        "Health alert — avoid outdoor exertion.", "☣️",
+        "Very Unhealthy",
+        201,
+        300,
+        "#8F3F97",
+        "Very Unhealthy",
+        "Health alert — avoid outdoor exertion.",
+        "☣️",
     ),
     AqiBand(
-        "Hazardous", 301, None, "#7E0023", "Hazardous",
-        "Emergency conditions — stay indoors and keep windows shut.", "💀",
+        "Hazardous",
+        301,
+        None,
+        "#7E0023",
+        "Hazardous",
+        "Emergency conditions — stay indoors and keep windows shut.",
+        "💀",
     ),
 )
 
 
-def aqi_band(value: float | int | None) -> AqiBand | None:
+def aqi_band(value: float | None) -> AqiBand | None:
     """Return the EPA band for an AQI value (None when data is missing)."""
     if value is None:
         return None
     v = int(value)
-    if v < 0:
-        v = 0
+    v = max(v, 0)
     for band in EPA_BANDS:
         if band.high is None or v <= band.high:
             return band
     return EPA_BANDS[-1]
 
 
-def aqi_category(value: float | int | None) -> str | None:
+def aqi_category(value: float | None) -> str | None:
     band = aqi_band(value)
     return band.category if band else None
 
 
-def aqi_advice(value: float | int | None) -> str | None:
+def aqi_advice(value: float | None) -> str | None:
     band = aqi_band(value)
     return band.advice if band else None
 
 
-def aqi_emoji(value: float | int | None) -> str | None:
+def aqi_emoji(value: float | None) -> str | None:
     band = aqi_band(value)
     return band.emoji if band else None
 
 
-def aqi_color(value: float | int | None) -> str | None:
+def aqi_color(value: float | None) -> str | None:
     band = aqi_band(value)
     return band.color if band else None
 
@@ -123,7 +151,7 @@ POLLEN_TYPES: tuple[tuple[str, str], ...] = (
 )
 
 
-def pollen_bucket(value: float | int | None) -> str:
+def pollen_bucket(value: float | None) -> str:
     """Map a pollen concentration (P/m³) to none/low/medium/high."""
     if value is None:
         return "none"

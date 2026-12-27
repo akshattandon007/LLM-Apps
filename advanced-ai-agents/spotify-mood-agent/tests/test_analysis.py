@@ -1,16 +1,13 @@
-"""
-Tests for audio feature analysis and trajectory detection.
-"""
+"""Tests for audio feature analysis and trajectory detection."""
 
 import pytest
 
-from src.analysis.audio_features import analyse_session, _compute_stats, _top_genres
-from src.analysis.trajectory import compute_trajectory, _linear_slope, _volatility
+from src.analysis.audio_features import _compute_stats, _top_genres, analyse_session
+from src.analysis.trajectory import _linear_slope, _volatility, compute_trajectory
 from src.spotify.models import Artist, AudioFeatures, RecentlyPlayedSession, Track
-from tests.fixtures.mock_spotify import MOCK_AUDIO_FEATURES
-
 
 # ─── Helpers ────────────────────────────────────────────────────────────────
+
 
 def make_track(
     track_id: str,
@@ -36,7 +33,9 @@ def make_track(
         time_signature=4,
     )
     artist = Artist(id="a1", name="Test Artist", genres=genres or [])
-    return Track(id=track_id, name=name, artists=[artist], album_name="Test Album", audio_features=af)
+    return Track(
+        id=track_id, name=name, artists=[artist], album_name="Test Album", audio_features=af
+    )
 
 
 def make_session(tracks: list[Track]) -> RecentlyPlayedSession:
@@ -44,6 +43,7 @@ def make_session(tracks: list[Track]) -> RecentlyPlayedSession:
 
 
 # ─── AudioFeatures tests ─────────────────────────────────────────────────────
+
 
 class TestComputeStats:
     def test_basic_stats(self):
@@ -114,6 +114,7 @@ class TestAnalyseSession:
 
 
 # ─── Trajectory tests ─────────────────────────────────────────────────────────
+
 
 class TestLinearSlope:
     def test_increasing(self):

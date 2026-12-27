@@ -1,16 +1,14 @@
 """Document loader: PDF ingestion with PyMuPDF, OCR fallback via tesserocr, metadata extraction."""
+
 from __future__ import annotations
 
-import os
 import re
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import fitz  # PyMuPDF
 
 from src.models import DocumentType
-
 
 # ---------- helpers ----------
 
@@ -39,7 +37,9 @@ _MED_PATTERNS = [
     r"(?i)\b(tetanus|tdap|influenza|flu\s*shot|covid|pneumococcal|hpv|hepatitis)\b",
 ]
 
-_VALUE_PATTERN = r"(\d+\.?\d*)\s*(mg/dL|ng/mL|pg/mL|mmol/L|%|g/dL|mEq/L|IU/L|U/L|mm3|cells/µL)"
+_VALUE_PATTERN = (
+    r"(\d+\.?\d*)\s*(mg/dL|ng/mL|pg/mL|mmol/L|%|g/dL|mEq/L|IU/L|U/L|mm3|cells/µL)"
+)
 
 
 def extract_dates(text: str) -> list[str]:
@@ -52,16 +52,14 @@ def extract_dates(text: str) -> list[str]:
 def extract_labs(text: str) -> list[str]:
     labs: set[str] = set()
     for pat in _LAB_PATTERNS:
-        for m in re.finditer(pat, text):
-            labs.add(m.group(0).lower().strip())
+        labs.update(m.group(0).lower().strip() for m in re.finditer(pat, text))
     return sorted(labs)
 
 
 def extract_medications(text: str) -> list[str]:
     meds: set[str] = set()
     for pat in _MED_PATTERNS:
-        for m in re.finditer(pat, text):
-            meds.add(m.group(0).lower().strip())
+        meds.update(m.group(0).lower().strip() for m in re.finditer(pat, text))
     return sorted(meds)
 
 
@@ -77,28 +75,44 @@ def classify_document_type(text: str, name: str = "") -> DocumentType:
     text_lower = text.lower()
 
     # Check by name first
-    if any(kw in name_lower for kw in ["lab", "result", "blood", "panel", "lipid", "metabolic"]):
+    if any(
+        kw in name_lower
+        for kw in ["lab", "result", "blood", "panel", "lipid", "metabolic"]
+    ):
         return DocumentType.LAB_RESULT
-    if any(kw in name_lower for kw in ["immunization", "vaccine", "vaccination", "shot"]):
+    if any(
+        kw in name_lower for kw in ["immunization", "vaccine", "vaccination", "shot"]
+    ):
         return DocumentType.IMMUNIZATION
-    if any(kw in name_lower for kw in ["doctor", "note", "physical", "assessment", "progress"]):
+    if any(
+        kw in name_lower
+        for kw in ["doctor", "note", "physical", "assessment", "progress"]
+    ):
         return DocumentType.DOCTOR_NOTE
     if any(kw in name_lower for kw in ["discharge", "summary", "hospital"]):
         return DocumentType.DISCHARGE_SUMMARY
 
     # Fall back to content
-    if any(kw in text_lower for kw in ["lab result", "test result", "reference range", "lipid panel"]):
+    if any(
+        kw in text_lower
+        for kw in ["lab result", "test result", "reference range", "lipid panel"]
+    ):
         return DocumentType.LAB_RESULT
-    if any(kw in text_lower for kw in ["immunization", "vaccine", "vaccination", "tetanus"]):
+    if any(
+        kw in text_lower for kw in ["immunization", "vaccine", "vaccination", "tetanus"]
+    ):
         return DocumentType.IMMUNIZATION
     if any(kw in text_lower for kw in ["discharge", "hospital course", "admission"]):
         return DocumentType.DISCHARGE_SUMMARY
-    if any(kw in text_lower for kw in ["physical exam", "assessment", "plan", "diagnosis"]):
+    if any(
+        kw in text_lower for kw in ["physical exam", "assessment", "plan", "diagnosis"]
+    ):
         return DocumentType.DOCTOR_NOTE
     return DocumentType.OTHER
 
 
 # ---------- PDF extraction ----------
+
 
 def extract_text_with_pymupdf(path: str) -> str:
     """Extract text from PDF using PyMuPDF, preserving section headers."""
@@ -114,8 +128,9 @@ def extract_text_with_pymupdf(path: str) -> str:
 
 def extract_text_with_ocr(path: str) -> str:
     """Fallback OCR using tesserocr on each page image."""
-    from PIL import Image
     import io
+
+    from PIL import Image
     from tesserocr import PyTessBaseAPI
 
     doc = fitz.open(path)
@@ -144,6 +159,7 @@ def load_document(path: str) -> dict[str, Any]:
 
     Returns:
         dict with keys: text, doc_type, doc_name, dates, medications, labs, values
+
     """
     path_obj = Path(path)
     name = path_obj.name
@@ -151,7 +167,6 @@ def load_document(path: str) -> dict[str, Any]:
 
     if ext in (".jpg", ".jpeg", ".png"):
         # Image-based OCR via tesserocr
-        from PIL import Image
         from tesserocr import PyTessBaseAPI
 
         api = PyTessBaseAPI()
@@ -166,7 +181,7 @@ def load_document(path: str) -> dict[str, Any]:
             # OCR fallback for scanned documents
             text = extract_text_with_ocr(path)
     elif ext == ".txt":
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
     else:
         raise ValueError(f"Unsupported file type: {ext}")

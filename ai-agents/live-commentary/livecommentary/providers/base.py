@@ -8,7 +8,6 @@ language, voice, the polling loop — works unchanged.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import List
 
 from ..models import MatchEvent, MatchState, MatchSummary
 
@@ -23,17 +22,17 @@ class MatchProvider(ABC):
         """Return the current snapshot (score, clock, status) of a match."""
 
     @abstractmethod
-    def get_events(self, match_id: str) -> List[MatchEvent]:
+    def get_events(self, match_id: str) -> list[MatchEvent]:
         """Return every event known so far, oldest first.
 
         The runner deduplicates using ``MatchEvent.id``, so returning the full
         list every poll is fine and expected.
         """
 
-    def discover(self, query: str = "") -> List[MatchSummary]:
+    def discover(self, query: str = "") -> list[MatchSummary]:
         """Find matches matching a free-text query (optional)."""
         raise NotImplementedError(
-            f"{self.name} does not support discovery; pass an explicit match id"
+            f"{self.name} does not support discovery; pass an explicit match id",
         )
 
     def poll_interval(self) -> float:

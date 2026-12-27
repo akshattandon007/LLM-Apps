@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.models import Country, IssueType, OmbudsmanInfo
+from src.models import IssueType, OmbudsmanInfo
 
 # ---------------------------------------------------------------------------
 # Simulated ombudsman database

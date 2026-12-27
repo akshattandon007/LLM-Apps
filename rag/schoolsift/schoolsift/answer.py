@@ -5,6 +5,7 @@ best-matching sentence from the retrieved passages, always shown with the
 source document and page, plus any dates/deadlines found. Deterministic,
 offline, and impossible to hallucinate.
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -56,33 +57,40 @@ def _best_sentence(text: str, qterms: set[str], min_len: int = 25) -> str:
     return clean_whitespace(min(candidates, key=tie_key))
 
 
-def build_answer(store, question: str, hits: list[dict],
-                 today: date | None = None, max_quotes: int = 3) -> str:
+def build_answer(
+    store,
+    question: str,
+    hits: list[dict],
+    today: date | None = None,
+    max_quotes: int = 3,
+) -> str:
     """Compose the final answer text shown to the user."""
     lines = [f"Q: {question}"]
     if not hits:
-        lines.append("I couldn't find anything relevant in the indexed documents.")
-        lines.append("Try rephrasing, or index more files with:")
-        lines.append("  python3 -m schoolsift index <folder>")
+        lines.extend(
+            (
+                "I couldn't find anything relevant in the indexed documents.",
+                "Try rephrasing, or index more files with:",
+                "  python3 -m schoolsift index <folder>",
+            )
+        )
         return "\n".join(lines)
 
     qterms = set(terms(question))
     top = hits[0]
     answer_sentence = _best_sentence(top["chunk"]["text"], qterms)
-    lines.append(f"A: {answer_sentence}")
-    lines.append(f"   — {_cite(top)}")
-    lines.append("")
-
-    lines.append("Supporting passages:")
+    lines.extend(
+        (f"A: {answer_sentence}", f"   — {_cite(top)}", "", "Supporting passages:")
+    )
     for h in hits[:max_quotes]:
-        lines.append(f"- {_cite(h)}: \"{_snippet(h['chunk']['text'])}\"")
+        lines.append(f'- {_cite(h)}: "{_snippet(h["chunk"]["text"])}"')
 
     dates = extract_dates(
-        " ".join(h["chunk"]["text"] for h in hits), today=today
+        " ".join(h["chunk"]["text"] for h in hits),
+        today=today,
     )
     if dates:
-        lines.append("")
-        lines.append("Key dates found in those passages:")
+        lines.extend(("", "Key dates found in those passages:"))
         seen: set[str] = set()
         for d in dates:
             if d.iso in seen:

@@ -1,11 +1,8 @@
-"""
-BillSplice CLI — interactive bill splitting from the terminal.
-"""
+"""BillSplice CLI — interactive bill splitting from the terminal."""
 
 import argparse
 import sys
 from decimal import Decimal, InvalidOperation
-from typing import List
 
 from .models import Bill, Item, Person
 from .splitter import split_bill
@@ -35,7 +32,10 @@ def run_interactive() -> None:
             item_name, price_str = name_part.rsplit(",", 1)
             price = Decimal(price_str.strip())
             bill.items.append(Item(name=item_name.strip(), price=price, shared=shared))
-            print(f"   ✓ {item_name.strip()} — ${price:.2f}" + (" (shared)" if shared else ""))
+            print(
+                f"   ✓ {item_name.strip()} — ${price:.2f}"
+                + (" (shared)" if shared else "")
+            )
         except InvalidOperation:
             print("   ⚠  Invalid price. Try again.")
 
@@ -57,13 +57,13 @@ def run_interactive() -> None:
 
     # Assign items to people
     personal_items = {p.name: [] for p in bill.people}
-    shared_items_names = {i.name for i in bill.items if i.shared}
+    {i.name for i in bill.items if i.shared}
 
     print("\n🔗 Assign NON-SHARED items to people:")
     for item in bill.items:
         if item.shared:
             continue
-        print(f"\n   Who had \"{item.name}\" (${item.price:.2f})?")
+        print(f'\n   Who had "{item.name}" (${item.price:.2f})?')
         for i, p in enumerate(bill.people, 1):
             print(f"   {i}. {p.name}")
         choice = input("   Enter number or name: ").strip()
@@ -134,6 +134,7 @@ def run_interactive() -> None:
 def run_quick(args: argparse.Namespace) -> None:
     """Run the quick non-interactive mode with command-line args."""
     from .models import Bill, Item, Person
+
     bill = Bill()
     bill.tax_percent = Decimal(str(args.tax))
     bill.tip_percent = Decimal(str(args.tip))
@@ -142,7 +143,10 @@ def run_quick(args: argparse.Namespace) -> None:
     names = args.names.split(",")
     prices = [Decimal(p) for p in args.prices.split(",")]
     if len(names) != len(prices):
-        print("Error: --names and --prices must have the same number of items.", file=sys.stderr)
+        print(
+            "Error: --names and --prices must have the same number of items.",
+            file=sys.stderr,
+        )
         sys.exit(1)
     for n, p in zip(names, prices):
         bill.items.append(Item(name=n.strip(), price=p))
@@ -173,12 +177,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="BillSplice — Split restaurant/group bills effortlessly.",
     )
-    parser.add_argument("--quick", action="store_true",
-                        help="Quick mode (non-interactive)")
+    parser.add_argument(
+        "--quick", action="store_true", help="Quick mode (non-interactive)"
+    )
     parser.add_argument("--names", help="Comma-separated item names (quick mode)")
     parser.add_argument("--prices", help="Comma-separated item prices (quick mode)")
     parser.add_argument("--people", help="Comma-separated person names (quick mode)")
-    parser.add_argument("--assign", help="Comma-separated person-per-item assignments (quick mode)")
+    parser.add_argument(
+        "--assign", help="Comma-separated person-per-item assignments (quick mode)"
+    )
     parser.add_argument("--tax", type=float, default=0.0, help="Tax percent")
     parser.add_argument("--tip", type=float, default=0.0, help="Tip percent")
     args = parser.parse_args()

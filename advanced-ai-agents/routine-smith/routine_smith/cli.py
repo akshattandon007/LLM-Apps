@@ -6,19 +6,16 @@ Usage:
   routinesmith --report          Generate daily report from last run
 """
 
-import sys
 import json
 import os
-from datetime import date
+import sys
 
 from .orchestrator import RoutineSmithOrchestrator
-
 
 REPORT_FILE = None  # Will be set in interactive mode
 
 
 def main():
-    global REPORT_FILE
     args = sys.argv[1:]
 
     orchestrator = RoutineSmithOrchestrator()
@@ -29,7 +26,7 @@ def main():
         # Load last report
         last_report = os.path.join(os.path.dirname(__file__), "last_routine.json")
         if os.path.exists(last_report):
-            with open(last_report) as f:
+            with open(last_report, encoding="utf-8") as f:
                 data = json.load(f)
             print(f"\n  Last Routine Report ({data.get('date', 'unknown')}):")
             print(f"  Score: {data.get('score', 'N/A')}/100")
@@ -56,24 +53,32 @@ def main():
     print("\n  💡 Tip: Say these aloud every morning for the first week:")
     for task in routine.tasks[:3]:
         if task.cue_trigger:
-            print(f"     \"When {task.cue_trigger}, I will {task.label}.\"")
+            print(f'     "When {task.cue_trigger}, I will {task.label}."')
         else:
-            print(f"     \"At {task.start_time.strftime('%H:%M')}, I will {task.label}.\"")
+            print(
+                f'     "At {task.start_time.strftime("%H:%M")}, I will {task.label}."'
+            )
 
     # Save report
-    report_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "last_routine.json")
-    with open(report_path, "w") as f:
-        json.dump({
-            "date": routine.date,
-            "score": round(routine.score, 1),
-            "task_count": len(routine.tasks),
-            "time_used": routine.total_used_minutes,
-            "time_available": routine.total_available_minutes,
-            "vetoes": len(orchestrator.vetoes),
-            "adjustments": len(orchestrator.adjustments),
-        }, f, indent=2)
+    report_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "last_routine.json"
+    )
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "date": routine.date,
+                "score": round(routine.score, 1),
+                "task_count": len(routine.tasks),
+                "time_used": routine.total_used_minutes,
+                "time_available": routine.total_available_minutes,
+                "vetoes": len(orchestrator.vetoes),
+                "adjustments": len(orchestrator.adjustments),
+            },
+            f,
+            indent=2,
+        )
 
-    print(f"  📁 Report saved to last_routine.json")
+    print("  📁 Report saved to last_routine.json")
     print()
 
 

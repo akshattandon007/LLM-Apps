@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec
 
 from ..api import HTTPError, get_text
 from ..models import CostReport, VehicleQuery
@@ -13,7 +13,12 @@ VEHICLE_URL = "https://www.fueleconomy.gov/ws/rest/vehicle/{vehicle_id}"
 
 
 def _simulate(query: VehicleQuery, error: str) -> CostReport:
-    seed = int(hashlib.sha256(f"{query.year}{query.make}{query.model}".lower().encode()).hexdigest(), 16)
+    seed = int(
+        hashlib.sha256(
+            f"{query.year}{query.make}{query.model}".lower().encode()
+        ).hexdigest(),
+        16,
+    )
     combined_mpg = round(18 + (seed % 20) + (seed % 5) / 2, 1)  # 18-37.5 mpg band
     report = CostReport(
         combined_mpg=combined_mpg,
@@ -22,12 +27,13 @@ def _simulate(query: VehicleQuery, error: str) -> CostReport:
         source="simulated",
         error=error,
     )
-    report.compute_fuel_costs(query.annual_miles, query.fuel_price)
+    report.compute_fuel_costs(query.annual_miles, query.fuel_price)  # nosec
     return report
 
 
 def _parse_mpg(xml_text: str) -> dict:
     root = ET.fromstring(xml_text)
+
     def field(name: str):
         node = root.find(name)
         if node is None or node.text is None:
@@ -37,12 +43,20 @@ def _parse_mpg(xml_text: str) -> dict:
             return val if val >= 0 else None
         except ValueError:
             return None
-    return {"city": field("city08"), "highway": field("highway08"), "combined": field("comb08")}
+
+    return {
+        "city": field("city08"),
+        "highway": field("highway08"),
+        "combined": field("comb08"),
+    }
 
 
 def run(query: VehicleQuery) -> CostReport:
     try:
-        menu_xml = get_text(MENU_URL, params={"year": query.year, "make": query.make, "model": query.model})
+        menu_xml = get_text(
+            MENU_URL,
+            params={"year": query.year, "make": query.make, "model": query.model},
+        )
         menu_root = ET.fromstring(menu_xml)
         vehicle_id = None
         for item in menu_root.iter("menuItem"):

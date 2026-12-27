@@ -1,21 +1,24 @@
 """Tests for PortMatch."""
 
-import json
 import os
 import sys
 import unittest
-from unittest.mock import patch
 
 # Add project root to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from portmatch.database import lookup_country, search_countries, list_countries, DEVICE_PRESETS
+from portmatch.database import (
+    DEVICE_PRESETS,
+    list_countries,
+    lookup_country,
+    search_countries,
+)
 from portmatch.matcher import (
     CountryInfo,
     Device,
-    resolve_device,
-    match_device,
     get_plug_description,
+    match_device,
+    resolve_device,
 )
 
 
@@ -68,7 +71,7 @@ class TestDatabase(unittest.TestCase):
         self.assertIn("laptop-charger", DEVICE_PRESETS)
         self.assertIn("hair-dryer", DEVICE_PRESETS)
         # All presets have required fields
-        for key, preset in DEVICE_PRESETS.items():
+        for preset in DEVICE_PRESETS.values():
             self.assertIn("name", preset)
             self.assertIn("plug_type", preset)
             self.assertIn("voltage_min", preset)
@@ -113,7 +116,9 @@ class TestMatcher(unittest.TestCase):
 
     def test_resolve_device_custom(self):
         """Resolve a custom device name."""
-        device = resolve_device("My Fancy Kettle", plug_type="G", voltage_min=220, voltage_max=240)
+        device = resolve_device(
+            "My Fancy Kettle", plug_type="G", voltage_min=220, voltage_max=240
+        )
         self.assertEqual(device.name, "My Fancy Kettle")
         self.assertEqual(device.plug_type, "G")
         self.assertEqual(device.voltage_min, 220)
@@ -186,36 +191,42 @@ class TestCLI(unittest.TestCase):
     def test_list_countries_cli(self):
         """--list-countries produces output."""
         from portmatch.cli import run
+
         exit_code = run(["--list-countries"])
         self.assertEqual(exit_code, 0)
 
     def test_search_cli(self):
         """--search finds countries."""
         from portmatch.cli import run
+
         exit_code = run(["--search", "kingdom"])
         self.assertEqual(exit_code, 0)
 
     def test_version_cli(self):
         """--version shows version."""
         from portmatch.cli import run
+
         exit_code = run(["--version"])
         self.assertEqual(exit_code, 0)
 
     def test_unknown_country(self):
         """Unknown country returns exit code 1."""
         from portmatch.cli import run
+
         exit_code = run(["atlantis"])
         self.assertEqual(exit_code, 1)
 
     def test_basic_country_lookup(self):
         """Country lookup without devices prints info."""
         from portmatch.cli import run
+
         exit_code = run(["thailand"])
         self.assertEqual(exit_code, 0)
 
     def test_country_with_devices(self):
         """Country with devices shows match results."""
         from portmatch.cli import run
+
         exit_code = run(["thailand", "--devices", "phone-charger", "hair-dryer"])
         self.assertEqual(exit_code, 0)
 

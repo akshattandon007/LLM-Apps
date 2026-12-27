@@ -1,5 +1,4 @@
-"""
-Statistical aggregation of Spotify audio features across a track set.
+"""Statistical aggregation of Spotify audio features across a track set.
 Produces structured summaries fed to the Claude agent.
 """
 
@@ -7,7 +6,6 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass
-from typing import Optional
 
 from src.spotify.models import RecentlyPlayedSession, Track
 
@@ -54,16 +52,16 @@ class AudioFeatureSummary:
     tempo: FeatureStats
     loudness: FeatureStats
 
-    avg_mode: float          # fraction of tracks in Major
-    top_genres: list[str]    # top 5 genres by frequency
+    avg_mode: float  # fraction of tracks in Major
+    top_genres: list[str]  # top 5 genres by frequency
     track_count: int
     explicit_fraction: float
 
     # Temporal windows (if timestamps are available)
-    first_half_valence: Optional[float] = None
-    second_half_valence: Optional[float] = None
-    first_half_energy: Optional[float] = None
-    second_half_energy: Optional[float] = None
+    first_half_valence: float | None = None
+    second_half_valence: float | None = None
+    first_half_energy: float | None = None
+    second_half_energy: float | None = None
 
     @property
     def mood_direction(self) -> str:
@@ -73,7 +71,7 @@ class AudioFeatureSummary:
         delta = self.second_half_valence - self.first_half_valence
         if delta > 0.08:
             return "up"
-        elif delta < -0.08:
+        if delta < -0.08:
             return "down"
         return "stable"
 
@@ -130,7 +128,7 @@ def _top_genres(tracks: list[Track], top_n: int = 5) -> list[str]:
     return [g for g, _ in sorted(counts.items(), key=lambda x: -x[1])[:top_n]]
 
 
-def _half_mean(values: list[float]) -> tuple[Optional[float], Optional[float]]:
+def _half_mean(values: list[float]) -> tuple[float | None, float | None]:
     """Split a list in half and return mean of each half."""
     if len(values) < 4:
         return None, None
@@ -139,14 +137,14 @@ def _half_mean(values: list[float]) -> tuple[Optional[float], Optional[float]]:
 
 
 def analyse_session(session: RecentlyPlayedSession) -> AudioFeatureSummary:
-    """
-    Compute a full AudioFeatureSummary for a listening session.
+    """Compute a full AudioFeatureSummary for a listening session.
 
     Args:
         session: The recently played session with tracks.
 
     Returns:
         AudioFeatureSummary with per-feature stats and genre data.
+
     """
     tracks_with_features = session.tracks_with_features
     if not tracks_with_features:
@@ -172,7 +170,7 @@ def analyse_session(session: RecentlyPlayedSession) -> AudioFeatureSummary:
         tempo=_compute_stats(collect("tempo")),
         loudness=_compute_stats(collect("loudness")),
         avg_mode=statistics.mean(
-            [t.audio_features.mode for t in tracks_with_features]  # type: ignore[union-attr]
+            [t.audio_features.mode for t in tracks_with_features],  # type: ignore[union-attr]
         ),
         top_genres=_top_genres(tracks_with_features),
         track_count=len(tracks_with_features),

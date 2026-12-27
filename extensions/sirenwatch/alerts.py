@@ -1,5 +1,4 @@
-"""
-NWS API client for SirenWatch.
+"""NWS API client for SirenWatch.
 
 Uses the public National Weather Service API (api.weather.gov).
 No API key required — free for non-commercial use.
@@ -7,11 +6,9 @@ See: https://www.weather.gov/documentation/services-web-api
 """
 
 import json
-import urllib.request
 import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Optional
 
 
 class NWS_APIError(Exception):
@@ -21,17 +18,18 @@ class NWS_APIError(Exception):
 @dataclass
 class Alert:
     """A single NWS alert."""
+
     id: str
     event: str
-    headline: Optional[str] = None
-    description: Optional[str] = None
-    instruction: Optional[str] = None
+    headline: str | None = None
+    description: str | None = None
+    instruction: str | None = None
     severity: str = "Unknown"
     area: str = ""
-    expires: Optional[str] = None
-    sender_name: Optional[str] = None
-    response_type: Optional[str] = None
-    urgency: Optional[str] = None
+    expires: str | None = None
+    sender_name: str | None = None
+    response_type: str | None = None
+    urgency: str | None = None
     categories: list[str] = field(default_factory=list)
 
     @classmethod
@@ -57,7 +55,7 @@ NWS_BASE = "https://api.weather.gov"
 _USER_AGENT = "SirenWatch/1.0 (emergency alert checker; sirenwatch@local)"
 
 
-def _nws_get(path: str, params: Optional[dict] = None) -> dict:
+def _nws_get(path: str, params: dict | None = None) -> dict:
     """Make a GET request to the NWS API."""
     if params:
         qs = "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in params.items())
@@ -73,7 +71,7 @@ def _nws_get(path: str, params: Optional[dict] = None) -> dict:
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:  # nosec
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")[:500]
@@ -85,8 +83,7 @@ def _nws_get(path: str, params: Optional[dict] = None) -> dict:
 
 
 def fetch_alerts_by_point(lat: float, lng: float) -> list[Alert]:
-    """
-    Fetch active alerts near a geographic point.
+    """Fetch active alerts near a geographic point.
     Uses the NWS /alerts/active?point= endpoint.
     """
     data = _nws_get("/alerts/active", params={"point": f"{lat},{lng}"})
@@ -95,8 +92,7 @@ def fetch_alerts_by_point(lat: float, lng: float) -> list[Alert]:
 
 
 def fetch_alerts_by_zone(zone_id: str) -> list[Alert]:
-    """
-    Fetch active alerts for a specific NWS forecast zone.
+    """Fetch active alerts for a specific NWS forecast zone.
     Zone IDs look like 'CAZ511' (county/forecast zone).
     """
     data = _nws_get(f"/alerts/active/zone/{zone_id}")
@@ -105,8 +101,7 @@ def fetch_alerts_by_zone(zone_id: str) -> list[Alert]:
 
 
 def fetch_all_active_alerts() -> list[Alert]:
-    """
-    Fetch ALL currently active alerts across the US.
+    """Fetch ALL currently active alerts across the US.
     Returns a list of Alert objects.
     """
     data = _nws_get("/alerts/active")
@@ -114,9 +109,8 @@ def fetch_all_active_alerts() -> list[Alert]:
     return [Alert.from_nws_dict(f) for f in features]
 
 
-def fetch_alert_by_id(alert_id: str) -> Optional[Alert]:
-    """
-    Fetch a single alert by its NWS ID.
+def fetch_alert_by_id(alert_id: str) -> Alert | None:
+    """Fetch a single alert by its NWS ID.
     Returns None if not found.
     """
     try:

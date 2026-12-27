@@ -10,8 +10,9 @@ import json
 import os
 import sqlite3
 import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from .models import Plan
 
@@ -100,7 +101,9 @@ class Store:
     def recently_served(self, days: int = DEFAULT_RETENTION_DAYS) -> set[str]:
         cutoff = time.time() - days * 86400
         with self._connect() as conn:
-            rows = conn.execute("SELECT url FROM served WHERE served_at >= ?", (cutoff,))
+            rows = conn.execute(
+                "SELECT url FROM served WHERE served_at >= ?", (cutoff,)
+            )
             return {r["url"] for r in rows}
 
     def history(self, limit: int = 10) -> list[dict[str, Any]]:
@@ -133,7 +136,7 @@ class Store:
                         for seg in payload.get("segments", [])
                         for item in seg.get("items", [])
                     ],
-                }
+                },
             )
         return out
 

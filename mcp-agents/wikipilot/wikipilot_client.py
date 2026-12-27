@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-USER_AGENT = "WikiPilotMCP/1.0 (MCP server; +https://github.com/akshattandon007/LLM-Apps)"
+USER_AGENT = (
+    "WikiPilotMCP/1.0 (MCP server; +https://github.com/akshattandon007/LLM-Apps)"
+)
 API_BASE = "https://en.wikipedia.org/api/rest_v1"
 WIKI_BASE = "https://en.wikipedia.org/w/api.php"
 
@@ -33,7 +35,7 @@ def _fetch(url: str, *, max_bytes: int = 512_000, timeout: int = 15) -> dict[str
 
     Raises ArticleNotFound on 404, WikipediaError on other failures.
     """
-    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})  # nosec
     try:
         with urlopen(req, timeout=timeout) as resp:
             raw = resp.read(max_bytes)
@@ -48,7 +50,9 @@ def _fetch(url: str, *, max_bytes: int = 512_000, timeout: int = 15) -> dict[str
         raise WikipediaError(f"Parse error: {exc}") from exc
 
 
-def _fetch_legacy(params: dict[str, str], *, max_bytes: int = 512_000) -> dict[str, Any]:
+def _fetch_legacy(
+    params: dict[str, str], *, max_bytes: int = 512_000
+) -> dict[str, Any]:
     """Fetch from the legacy action=query API (for search / categories / extracts)."""
     params["format"] = "json"
     qs = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
@@ -76,6 +80,7 @@ def _resolve_title(title: str) -> str | None:
 # Public helpers
 # ---------------------------------------------------------------------------
 
+
 def search_articles(query: str, *, limit: int = 10) -> list[dict[str, Any]]:
     """Search Wikipedia articles by keyword.
 
@@ -85,22 +90,27 @@ def search_articles(query: str, *, limit: int = 10) -> list[dict[str, Any]]:
 
     Returns:
         List of {title, page_id, snippet, url}.
+
     """
-    data = _fetch_legacy({
-        "action": "query",
-        "list": "search",
-        "srsearch": query,
-        "srlimit": str(min(max(limit, 1), 50)),
-        "srprop": "snippet",
-    })
+    data = _fetch_legacy(
+        {
+            "action": "query",
+            "list": "search",
+            "srsearch": query,
+            "srlimit": str(min(max(limit, 1), 50)),
+            "srprop": "snippet",
+        }
+    )
     results: list[dict[str, Any]] = []
     for hit in data.get("query", {}).get("search", []):
-        results.append({
-            "title": hit.get("title", ""),
-            "page_id": hit.get("pageid", 0),
-            "snippet": _strip_html(hit.get("snippet", "")),
-            "url": f"https://en.wikipedia.org/wiki/{quote(hit.get('title', '').replace(' ', '_'))}",
-        })
+        results.append(
+            {
+                "title": hit.get("title", ""),
+                "page_id": hit.get("pageid", 0),
+                "snippet": _strip_html(hit.get("snippet", "")),
+                "url": f"https://en.wikipedia.org/wiki/{quote(hit.get('title', '').replace(' ', '_'))}",
+            }
+        )
     return results
 
 
@@ -112,6 +122,7 @@ def get_summary(title: str) -> dict[str, Any]:
 
     Returns:
         Dict with keys: title, extract, thumbnail_url, url, page_id.
+
     """
     page = quote(title.replace(" ", "_"))
     data = _fetch(f"{API_BASE}/page/summary/{page}")
@@ -135,6 +146,7 @@ def get_article(title: str) -> dict[str, Any]:
 
     Returns:
         Dict with keys: title, content, url, page_id.
+
     """
     page = title.replace(" ", "_")
     # First get metadata via summary
@@ -146,14 +158,17 @@ def get_article(title: str) -> dict[str, Any]:
         summary = {"title": title, "url": "", "page_id": 0}
 
     # Get full extract in plain text
-    data = _fetch_legacy({
-        "action": "query",
-        "titles": page,
-        "prop": "extracts",
-        "explaintext": "1",
-        "exlimit": "1",
-        "exintro": "0",
-    }, max_bytes=1_000_000)
+    data = _fetch_legacy(
+        {
+            "action": "query",
+            "titles": page,
+            "prop": "extracts",
+            "explaintext": "1",
+            "exlimit": "1",
+            "exintro": "0",
+        },
+        max_bytes=1_000_000,
+    )
 
     pages_data = data.get("query", {}).get("pages", {})
     content = ""
@@ -175,6 +190,7 @@ def get_random_article() -> dict[str, Any]:
 
     Returns:
         Same shape as get_summary().
+
     """
     data = _fetch(f"{API_BASE}/page/random/summary")
     return {
@@ -186,26 +202,33 @@ def get_random_article() -> dict[str, Any]:
     }
 
 
-def on_this_day(*, month: int | None = None, day: int | None = None) -> list[dict[str, Any]]:
+def on_this_day(
+    *, month: int | None = None, day: int | None = None
+) -> list[dict[str, Any]]:
     """Get historical events that happened on a given date.
 
     Defaults to the current date in UTC if month/day are omitted.
 
     Returns:
         List of {year, description, url} events.
+
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     m = month if month is not None else now.month
     d = day if day is not None else now.day
     # onthisday feed events are large; use a generous limit
     data = _fetch(f"{API_BASE}/feed/onthisday/events/{m}/{d}", max_bytes=2_000_000)
     events: list[dict[str, Any]] = []
     for ev in data.get("events", []):
-        events.append({
-            "year": ev.get("year", 0),
-            "description": _strip_html(ev.get("text", "")),
-            "url": (ev.get("content_urls") or {}).get("desktop", {}).get("page", ""),
-        })
+        events.append(
+            {
+                "year": ev.get("year", 0),
+                "description": _strip_html(ev.get("text", "")),
+                "url": (ev.get("content_urls") or {})
+                .get("desktop", {})
+                .get("page", ""),
+            }
+        )
     return events
 
 
@@ -221,17 +244,20 @@ def get_related_articles(title: str, *, limit: int = 5) -> list[dict[str, Any]]:
 
     Returns:
         List of {title, url} dicts.
+
     """
     page = title.replace(" ", "_")
     # Use prop=linkshere to find pages that link to this article
-    data = _fetch_legacy({
-        "action": "query",
-        "titles": page,
-        "generator": "links",
-        "gpllimit": str(min(max(limit, 1), 50)),
-        "prop": "info",
-        "inprop": "url",
-    })
+    data = _fetch_legacy(
+        {
+            "action": "query",
+            "titles": page,
+            "generator": "links",
+            "gpllimit": str(min(max(limit, 1), 50)),
+            "prop": "info",
+            "inprop": "url",
+        }
+    )
 
     pages = data.get("query", {}).get("pages", {})
     results: list[dict[str, Any]] = []
@@ -240,10 +266,15 @@ def get_related_articles(title: str, *, limit: int = 5) -> list[dict[str, Any]]:
             # Skip the source page itself
             if pg.get("title", "").lower() == title.lower():
                 continue
-            results.append({
-                "title": pg.get("title", ""),
-                "url": pg.get("fullurl", f"https://en.wikipedia.org/wiki/{quote(pg.get('title', '').replace(' ', '_'))}"),
-            })
+            results.append(
+                {
+                    "title": pg.get("title", ""),
+                    "url": pg.get(
+                        "fullurl",
+                        f"https://en.wikipedia.org/wiki/{quote(pg.get('title', '').replace(' ', '_'))}",
+                    ),
+                }
+            )
 
     return results[:limit]
 
@@ -256,18 +287,21 @@ def get_article_categories(title: str) -> list[str]:
 
     Returns:
         Sorted list of category names (without the 'Category:' prefix).
+
     """
     page = title.replace(" ", "_")
-    data = _fetch_legacy({
-        "action": "query",
-        "titles": page,
-        "prop": "categories",
-        "cllimit": "max",
-    })
+    data = _fetch_legacy(
+        {
+            "action": "query",
+            "titles": page,
+            "prop": "categories",
+            "cllimit": "max",
+        }
+    )
     pages = data.get("query", {}).get("pages", {})
 
     # Check if article exists
-    for pid, pg in pages.items():
+    for pid in pages:
         if pid == "-1":
             raise ArticleNotFound(f"Article not found: {title}")
 
@@ -276,7 +310,7 @@ def get_article_categories(title: str) -> list[str]:
         for cat in page_data.get("categories", []):
             cat_title = cat.get("title", "")
             if cat_title.startswith("Category:"):
-                categories.append(cat_title[len("Category:"):])
+                categories.append(cat_title[len("Category:") :])
             else:
                 categories.append(cat_title)
     return sorted(categories)
@@ -285,6 +319,7 @@ def get_article_categories(title: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
 
 def _strip_html(text: str) -> str:
     """Remove HTML tags and decode common entities."""

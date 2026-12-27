@@ -6,9 +6,9 @@ Each utterance has: speaker, timestamp_start, timestamp_end, text.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 
 @dataclass
@@ -25,7 +25,7 @@ class Utterance:
 #           [01:23:45] Mike: Some text here
 _TXT_LINE_RE = re.compile(
     r"^\[(?P<start>[\d:.]+)\](?:\s*[-–]\s*\[(?P<end>[\d:.]+)\])?\s*"
-    r"(?P<speaker>[A-Za-z][A-Za-z0-9_\- ]+?):\s*(?P<text>.+)$"
+    r"(?P<speaker>[A-Za-z][A-Za-z0-9_\- ]+?):\s*(?P<text>.+)$",
 )
 
 
@@ -70,7 +70,9 @@ def _srt_time_to_hms(s: str) -> str:
     s = s.replace(",", ".") if "," in s else s
     parts = s.strip().split(":")
     if len(parts) == 3:
-        return f"{int(parts[0]):02d}:{int(parts[1]):02d}:{int(parts[2].split('.')[0]):02d}"
+        return (
+            f"{int(parts[0]):02d}:{int(parts[1]):02d}:{int(parts[2].split('.')[0]):02d}"
+        )
     return s
 
 
@@ -158,7 +160,9 @@ _VTT_TIMESTAMP_RE = re.compile(r"(\d{2}:\d{2}:\d{2}\.\d{3})")
 def _vtt_time_to_hms(s: str) -> str:
     parts = s.strip().split(":")
     if len(parts) == 3:
-        return f"{int(parts[0]):02d}:{int(parts[1]):02d}:{int(parts[2].split('.')[0]):02d}"
+        return (
+            f"{int(parts[0]):02d}:{int(parts[1]):02d}:{int(parts[2].split('.')[0]):02d}"
+        )
     return s
 
 
@@ -208,6 +212,7 @@ def parse_vtt(text: str) -> Iterator[Utterance]:
 
 
 # ── Dispatcher ─────────────────────────────────────────────────────────────
+
 
 def load_transcript(file_path: str | Path) -> list[Utterance]:
     """Auto-detect format and load a transcript file into utterances.

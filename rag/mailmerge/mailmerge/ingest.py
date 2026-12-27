@@ -2,11 +2,9 @@
 
 import hashlib
 import mailbox
-import os
 import re
-import sys
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
 
 from .models import EmailChunk, EmailMetadata
 
@@ -29,14 +27,14 @@ def extract_text_from_email(msg: mailbox.mboxMessage) -> str:
                 if payload:
                     try:
                         parts.append(payload.decode("utf-8", errors="replace"))
-                    except Exception:
+                    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                         parts.append(payload.decode("latin-1", errors="replace"))
         return "\n".join(parts)
     payload = msg.get_payload(decode=True)
     if payload:
         try:
             return payload.decode("utf-8", errors="replace")
-        except Exception:
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             return payload.decode("latin-1", errors="replace")
     return ""
 
@@ -45,11 +43,19 @@ def parse_mbox(path: str | Path) -> Generator[EmailMetadata, None, None]:
     """Yield EmailMetadata for every message in an mbox file."""
     mbox = mailbox.mbox(str(path))
     for msg in mbox:
-        mid = msg.get("Message-ID", "") or hashlib.md5(
-            (msg.get("Subject", "") + msg.get("Date", "")).encode()
-        ).hexdigest()
+        mid = (
+            msg.get("Message-ID", "")
+            or hashlib.md5(
+                (msg.get("Subject", "") + msg.get("Date", "")).encode(),
+                usedforsecurity=False,
+            ).hexdigest()
+        )
         labels_raw = msg.get("X-Gmail-Labels", msg.get("X-Keywords", ""))
-        labels = [l.strip() for l in labels_raw.split(",") if l.strip()] if labels_raw else []
+        labels = (
+            [l.strip() for l in labels_raw.split(",") if l.strip()]
+            if labels_raw
+            else []
+        )
         yield EmailMetadata(
             message_id=mid,
             subject=msg.get("Subject", "(no subject)"),
@@ -64,7 +70,11 @@ def parse_mbox(path: str | Path) -> Generator[EmailMetadata, None, None]:
 # ── Chunking ────────────────────────────────────────────────────────────────
 
 
-def chunk_text(text: str, chunk_size: int = DEFAULT_CHUNK_SIZE, overlap: int = DEFAULT_CHUNK_OVERLAP) -> list[str]:
+def chunk_text(
+    text: str,
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> list[str]:
     """Split text into overlapping chunks at paragraph/sentence boundaries."""
     # Normalise whitespace
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -124,12 +134,20 @@ def chunk_emails(
 ) -> Generator[EmailChunk, None, None]:
     """Parse an mbox file and yield EmailChunk objects."""
     mbox = mailbox.mbox(str(mbox_path))
-    for idx, msg in enumerate(mbox):
-        meta_msg_id = msg.get("Message-ID", "") or hashlib.md5(
-            (msg.get("Subject", "") + msg.get("Date", "")).encode()
-        ).hexdigest()
+    for msg in mbox:
+        meta_msg_id = (
+            msg.get("Message-ID", "")
+            or hashlib.md5(
+                (msg.get("Subject", "") + msg.get("Date", "")).encode(),
+                usedforsecurity=False,
+            ).hexdigest()
+        )
         labels_raw = msg.get("X-Gmail-Labels", msg.get("X-Keywords", ""))
-        labels = [l.strip() for l in labels_raw.split(",") if l.strip()] if labels_raw else []
+        labels = (
+            [l.strip() for l in labels_raw.split(",") if l.strip()]
+            if labels_raw
+            else []
+        )
         meta = EmailMetadata(
             message_id=meta_msg_id,
             subject=msg.get("Subject", "(no subject)"),
@@ -145,7 +163,7 @@ def chunk_emails(
 
         text_chunks = chunk_text(body, chunk_size, overlap)
         for ci, tc in enumerate(text_chunks):
-            unique = hashlib.md5(f"{meta_msg_id}:{ci}:{tc[:50]}".encode()).hexdigest()
+            unique = hashlib.md5(f"{meta_msg_id}:{ci}:{tc[:50]}".encode(), usedforsecurity=False).hexdigest()
             yield EmailChunk(
                 metadata=meta,
                 chunk_index=ci,

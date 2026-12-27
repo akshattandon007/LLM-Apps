@@ -10,17 +10,21 @@ Agent negotiation flow:
 Each step produces AgentMessages to track inter-agent communication.
 """
 
-from datetime import date, datetime
-from typing import Optional
+from datetime import date
 
-from .models import (
-    UserProfile, Goal, GoalCategory, DailyRoutine, RoutineTask, AgentMessage,
-)
-from .agents.time_auditor import TimeAuditor
+from .agents.energy_matcher import EnergyMatcher
 from .agents.goal_aligner import GoalAligner
 from .agents.habit_architect import HabitArchitect
-from .agents.energy_matcher import EnergyMatcher
+from .agents.time_auditor import TimeAuditor
 from .agents.wind_down_planner import WindDownPlanner
+from .models import (
+    AgentMessage,
+    DailyRoutine,
+    Goal,
+    GoalCategory,
+    RoutineTask,
+    UserProfile,
+)
 
 
 class RoutineSmithOrchestrator:
@@ -35,7 +39,7 @@ class RoutineSmithOrchestrator:
         self.conversation_log: list[AgentMessage] = []
         self.vetoes: list[str] = []
         self.adjustments: list[str] = []
-        self.profile: Optional[UserProfile] = None
+        self.profile: UserProfile | None = None
         self.goals: list[Goal] = []
 
     def run_full_pipeline(self, quick_mode: bool = False) -> DailyRoutine:
@@ -58,11 +62,15 @@ class RoutineSmithOrchestrator:
         pockets, messages = self.time_auditor.audit(self.profile)
         self.conversation_log.extend(messages)
 
-        print(f"  ⏰ Time Auditor: Found {len(pockets)} time pockets "
-              f"({sum(p.duration_minutes for p in pockets)} free minutes)")
+        print(
+            f"  ⏰ Time Auditor: Found {len(pockets)} time pockets "
+            f"({sum(p.duration_minutes for p in pockets)} free minutes)"
+        )
 
         # Step 2: Goal Aligner
-        tasks, messages = self.goal_aligner.goals_to_tasks(self.goals, pockets, self.profile)
+        tasks, messages = self.goal_aligner.goals_to_tasks(
+            self.goals, pockets, self.profile
+        )
         self.conversation_log.extend(messages)
 
         for msg in messages:
@@ -73,7 +81,9 @@ class RoutineSmithOrchestrator:
 
         # Step 3: Habit Architect
         cues = self.habit_architect.identify_cues(self.profile)
-        habits, messages = self.habit_architect.design_habit_stacks(self.goals, self.profile, cues)
+        habits, messages = self.habit_architect.design_habit_stacks(
+            self.goals, self.profile, cues
+        )
         self.conversation_log.extend(messages)
 
         # Merge habits into tasks (habits replace the base task for that goal)
@@ -82,25 +92,32 @@ class RoutineSmithOrchestrator:
         print(f"  🧱 Habit Architect: {len(habits)} habit stacks designed")
 
         # Step 4: Energy Matcher
-        matched_tasks, messages = self.energy_matcher.match_all_tasks(tasks, pockets, self.profile)
+        matched_tasks, messages = self.energy_matcher.match_all_tasks(
+            tasks, pockets, self.profile
+        )
         self.conversation_log.extend(messages)
 
         for msg in messages:
             if msg.message_type == "veto":
                 self.vetoes.append(msg.content)
 
-        print(f"  ⚡ Energy Matcher: {len(matched_tasks)} tasks placed in optimal energy windows")
+        print(
+            f"  ⚡ Energy Matcher: {len(matched_tasks)} tasks placed in optimal energy windows"
+        )
 
         # Step 5: Wind-Down Planner
-        wind_down, messages = self.wind_down_planner.design_wind_down(self.profile, self.goals, matched_tasks)
+        wind_down, messages = self.wind_down_planner.design_wind_down(
+            self.profile, self.goals, matched_tasks
+        )
         self.conversation_log.extend(messages)
 
         # Place wind-down tasks in the bedtime pocket
-        bedtime_pocket = next((p for p in pockets if p.label == "Bedtime Wind-Down"), None)
+        bedtime_pocket = next(
+            (p for p in pockets if p.label == "Bedtime Wind-Down"), None
+        )
         if bedtime_pocket:
             for wd in wind_down:
-                if wd.start_time < bedtime_pocket.start:
-                    wd.start_time = bedtime_pocket.start
+                wd.start_time = max(wd.start_time, bedtime_pocket.start)
 
         all_tasks = matched_tasks + wind_down
 
@@ -114,7 +131,9 @@ class RoutineSmithOrchestrator:
 
         routine = DailyRoutine(
             date=date.today().isoformat(),
-            tasks=sorted(all_tasks, key=lambda t: (t.start_time.hour, t.start_time.minute)),
+            tasks=sorted(
+                all_tasks, key=lambda t: (t.start_time.hour, t.start_time.minute)
+            ),
             total_used_minutes=total_used,
             total_available_minutes=total_avail,
             score=score,
@@ -124,7 +143,9 @@ class RoutineSmithOrchestrator:
 
         return routine
 
-    def _merge_habits(self, tasks: list[RoutineTask], habits: list[RoutineTask]) -> list[RoutineTask]:
+    def _merge_habits(
+        self, tasks: list[RoutineTask], habits: list[RoutineTask]
+    ) -> list[RoutineTask]:
         """Merge habit stacks into the task list, replacing tasks when habit stacks exist for the same goal."""
         habit_goal_refs = {h.goal_ref for h in habits if h.goal_ref}
         result = []
@@ -136,7 +157,9 @@ class RoutineSmithOrchestrator:
             else:
                 result.append(task)
         # Add any habits whose goal_ref wasn't in tasks
-        result.extend(h for h in habits if h.goal_ref not in {t.goal_ref for t in tasks})
+        result.extend(
+            h for h in habits if h.goal_ref not in {t.goal_ref for t in tasks}
+        )
         return result
 
     def _calculate_score(self, tasks: list[RoutineTask], goals: list[Goal]) -> float:
@@ -147,7 +170,7 @@ class RoutineSmithOrchestrator:
         score = 50.0  # Start at midpoint
 
         # + for goal coverage
-        goal_categories_covered = set(t.category.value for t in tasks)
+        goal_categories_covered = {t.category.value for t in tasks}
         score += len(goal_categories_covered) * 5
 
         # + for habit stacking
@@ -164,8 +187,11 @@ class RoutineSmithOrchestrator:
             score -= 10
 
         # Check for balance
-        categories = set(t.category for t in tasks)
-        if GoalCategory.FITNESS in categories and GoalCategory.MINDFULNESS in categories:
+        categories = {t.category for t in tasks}
+        if (
+            GoalCategory.FITNESS in categories
+            and GoalCategory.MINDFULNESS in categories
+        ):
             score += 5  # Balanced mind + body
         if GoalCategory.LEARNING in categories and GoalCategory.CREATIVE in categories:
             score += 3  # Input + output balance
@@ -191,14 +217,18 @@ class RoutineSmithOrchestrator:
             icon = self._category_icon(task.category)
             stack_marker = " 🔗" if task.is_habit_stack else ""
             cue_note = f" (after {task.cue_trigger})" if task.cue_trigger else ""
-            print(f"  {icon} {task.start_time.strftime('%H:%M')} — {task.label} ({task.duration_minutes}min){stack_marker}{cue_note}")
+            print(
+                f"  {icon} {task.start_time.strftime('%H:%M')} — {task.label} ({task.duration_minutes}min){stack_marker}{cue_note}"
+            )
             if task.notes:
                 print(f"     💬 {task.notes[:120]}")
 
         print(f"\n  {'─' * 50}")
         print(f"  📊 Score: {routine.score:.0f}/100")
-        print(f"  ⏱  {routine.total_used_minutes} min used of {routine.total_available_minutes} min available"
-              f" ({routine.total_used_minutes / routine.total_available_minutes * 100:.0f}% utilization)")
+        print(
+            f"  ⏱  {routine.total_used_minutes} min used of {routine.total_available_minutes} min available"
+            f" ({routine.total_used_minutes / routine.total_available_minutes * 100:.0f}% utilization)"
+        )
 
         if self.vetoes:
             print(f"  🚫 {len(self.vetoes)} vetoes recorded")
@@ -208,17 +238,18 @@ class RoutineSmithOrchestrator:
         print(f"  {'─' * 50}")
 
         # Show implementation intentions
-        print(f"\n  📋 Your Implementation Intentions (read aloud):")
+        print("\n  📋 Your Implementation Intentions (read aloud):")
         for task in routine.tasks[:5]:  # Top 5
             if task.cue_trigger:
                 print(f"    • When {task.cue_trigger}, I will {task.label}.")
             else:
-                print(f"    • At {task.start_time.strftime('%H:%M')}, I will {task.label}.")
+                print(
+                    f"    • At {task.start_time.strftime('%H:%M')}, I will {task.label}."
+                )
 
         print()
 
     def _category_icon(self, category) -> str:
-        import sys
         icons = {
             "fitness": "💪",
             "learning": "📚",
@@ -231,7 +262,9 @@ class RoutineSmithOrchestrator:
             "finance": "💰",
             "other": "📌",
         }
-        return icons.get(category.value if hasattr(category, 'value') else str(category), "📌")
+        return icons.get(
+            category.value if hasattr(category, "value") else str(category), "📌"
+        )
 
     def show_negotiation_log(self):
         """Display the inter-agent negotiation log."""
@@ -246,7 +279,7 @@ class RoutineSmithOrchestrator:
             }.get(msg.message_type, "📨")
             print(f"  {msg_type_icon} {direction}: {msg.content[:150]}")
 
-    def log_completion(self, task_label: str, routine: DailyRoutine) -> Optional[str]:
+    def log_completion(self, task_label: str, routine: DailyRoutine) -> str | None:
         """Log that a task was completed, returning an adjustment message if appropriate."""
         for task in routine.tasks:
             if task.label == task_label and not task.completed:
@@ -257,13 +290,17 @@ class RoutineSmithOrchestrator:
     def generate_report(self, routine: DailyRoutine) -> str:
         """Generate a plain-text report for end-of-day."""
         lines = []
-        lines.append(f"RoutineSmith — Daily Report for {routine.date}")
-        lines.append(f"{'─' * 40}")
-        lines.append(f"Score: {routine.score:.0f}/100")
-        lines.append(f"Tasks planned: {len(routine.tasks)}")
-        lines.append(f"Time used: {routine.total_used_minutes} min")
-        lines.append(f"Categories covered: {len(set(t.category.value for t in routine.tasks))}")
-        lines.append(f"Agents consulted: 5")
-        lines.append(f"Vetoes: {len(self.vetoes)}")
-        lines.append(f"Adjustments: {len(self.adjustments)}")
+        lines.extend(
+            (
+                f"RoutineSmith — Daily Report for {routine.date}",
+                f"{'─' * 40}",
+                f"Score: {routine.score:.0f}/100",
+                f"Tasks planned: {len(routine.tasks)}",
+                f"Time used: {routine.total_used_minutes} min",
+                f"Categories covered: {len({t.category.value for t in routine.tasks})}",
+                "Agents consulted: 5",
+                f"Vetoes: {len(self.vetoes)}",
+                f"Adjustments: {len(self.adjustments)}",
+            )
+        )
         return "\n".join(lines)

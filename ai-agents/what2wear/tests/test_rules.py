@@ -1,7 +1,7 @@
 """Tests for What2Wear outfit rules engine."""
 
-from what2wear.models import OutfitSuggestion, WeatherData
-from what2wear.rules import _adjust_for_rain, _adjust_for_snow, _adjust_for_uv, _adjust_for_wind, find_band, generate_outfit
+from what2wear.models import WeatherData
+from what2wear.rules import find_band, generate_outfit
 
 
 def test_find_band_freezing():
@@ -65,7 +65,9 @@ def test_generate_outfit_rain():
     )
     outfit = generate_outfit(weather)
     assert "umbrella" in outfit.accessories
-    assert "rain" in outfit.outerwear.lower() or "waterproof" in outfit.outerwear.lower()
+    assert (
+        "rain" in outfit.outerwear.lower() or "waterproof" in outfit.outerwear.lower()
+    )
 
 
 def test_generate_outfit_high_uv():
@@ -135,5 +137,5 @@ def test_deduplication():
     )
     outfit = generate_outfit(weather)
     # Check no duplicate entries
-    assert len(outfit.accessories) == len(set(a.lower() for a in outfit.accessories))
-    assert len(outfit.notes) == len(set(n.lower() for n in outfit.notes))
+    assert len(outfit.accessories) == len({a.lower() for a in outfit.accessories})
+    assert len(outfit.notes) == len({n.lower() for n in outfit.notes})

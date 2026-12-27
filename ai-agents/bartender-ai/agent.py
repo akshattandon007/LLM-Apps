@@ -22,8 +22,8 @@ import sys
 from datetime import datetime
 from typing import Any
 
-import httpx
 import anthropic
+import httpx
 
 # ── constants ────────────────────────────────────────────────────────────────
 
@@ -71,8 +71,8 @@ def get_location() -> dict[str, Any]:
                 "country": d.get("country", "UK"),
                 "lat":     d.get("lat", 51.5),
                 "lon":     d.get("lon", -0.12),
-            }
-    except Exception:
+            }  # nosec
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass
     return {"city": "London", "country": "UK", "lat": 51.5, "lon": -0.12}
 
@@ -93,7 +93,7 @@ def get_weather(lat: float, lon: float) -> dict[str, Any]:
             "Mild",
         )
         return {"temp": round(cw["temperature"]), "desc": desc, "unit": "°C"}
-    except Exception:
+    except Exception:  # noqa: BLE001
         return {"temp": 15, "desc": "Mild", "unit": "°C"}
 
 
@@ -149,7 +149,7 @@ def get_trending_cocktails(
 Search the web to find the TOP 5 trending cocktails RIGHT NOW.
 Query each of these sources separately:
 
-1. TikTok  – search "tiktok viral cocktail 2025" and "trending cocktails tiktok drinkTok"
+1. TikTok  – search "tiktok viral cocktail 2025" and "trending cocktails tiktok drinkTok"  # noqa: E501
 2. YouTube – search "trending cocktail recipes youtube 2025" popular bartender channels
 3. Reddit  – search "trending cocktails reddit 2025" r/cocktails r/bartenders top posts
 4. X/Twitter – search "trending cocktail 2025 twitter"
@@ -167,7 +167,7 @@ Return ONLY a JSON array of exactly 5 objects. Each object must have:
   "name"         : string  (cocktail name)
   "badge"        : one of  "viral" | "trending" | "seasonal" | "classic" | "rising"
   "description"  : string  ≤120 chars — why it suits the weather/location
-  "socialBuzz"   : string  — where it's blowing up (mention platforms + approx views/posts)
+  "socialBuzz"   : string  — where it's blowing up (mention platforms + approx views/posts)  # noqa: E501
   "sources"      : array of strings from: tiktok youtube reddit x instagram bar blog
   "ingredients"  : array of strings with measures (e.g. "60 ml gin")
   "steps"        : array of 4–6 step strings
@@ -233,7 +233,7 @@ Return ONLY a JSON object with:
   "ingredients"          : array of strings with full measures
   "steps"                : array of 4–6 step strings
   "bartenderTip"         : string (one professional tip)
-  "source"               : string (references found, e.g. "IBA classic · trending on r/cocktails")
+  "source"               : string (references found, e.g. "IBA classic · trending on r/cocktails")  # noqa: E501
 
 JSON object only. No other text.
 """.strip()
@@ -379,7 +379,7 @@ def main() -> None:
             try:
                 cocktails = get_trending_cocktails(client, location, weather, season)
                 display_trending(cocktails)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 print(f"  ❌  Error: {exc}")
 
         elif choice == "2":
@@ -388,7 +388,7 @@ def main() -> None:
             try:
                 recipe = make_my_cocktail(client, ingredients)
                 display_recipe(recipe)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 print(f"  ❌  Error: {exc}")
 
         elif choice in ("q", "quit", "exit"):

@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 import pytest
-
-from pathlib import Path
-
 from pydantic import ValidationError
-
 from src.eras import ERAS, all_eras, get_era_by_decade
 from src.gallery import build_gallery, build_photo_time_machine_output
 from src.models import EraStyle, EraTransformation, PhotoTimeMachineOutput
 from src.transformer import transform_photo
-
 
 # ── Eras tests ───────────────────────────────────────────────────────────────
 
@@ -89,7 +84,8 @@ class TestModels:
         assert t.output_image is None
 
     def test_photo_time_machine_output_valid(
-        self, sample_transformations: list[EraTransformation]
+        self,
+        sample_transformations: list[EraTransformation],
     ):
         output = PhotoTimeMachineOutput(
             original_name="test.jpg",
@@ -134,7 +130,8 @@ class TestTransformer:
         assert decades == expected
 
     def test_simulate_mode_description_includes_filter(
-        self, mock_photo_path: str
+        self,
+        mock_photo_path: str,
     ):
         results = transform_photo(mock_photo_path, simulate=True)
         assert "Filter applied" in results[0].description
@@ -145,7 +142,8 @@ class TestTransformer:
 
 class TestGallery:
     def test_build_gallery_returns_string(
-        self, sample_transformations: list[EraTransformation]
+        self,
+        sample_transformations: list[EraTransformation],
     ):
         output = PhotoTimeMachineOutput(
             original_name="test.jpg",
@@ -157,7 +155,8 @@ class TestGallery:
         assert len(gallery) > 100
 
     def test_gallery_includes_all_eras(
-        self, sample_transformations: list[EraTransformation]
+        self,
+        sample_transformations: list[EraTransformation],
     ):
         output = PhotoTimeMachineOutput(
             original_name="test.jpg",
@@ -170,7 +169,8 @@ class TestGallery:
             assert era.caption in gallery
 
     def test_gallery_includes_original_name(
-        self, sample_transformations: list[EraTransformation]
+        self,
+        sample_transformations: list[EraTransformation],
     ):
         output = PhotoTimeMachineOutput(
             original_name="my_selfie.png",
@@ -181,10 +181,13 @@ class TestGallery:
         assert "my_selfie.png" in gallery
 
     def test_build_photo_time_machine_output(
-        self, mock_photo_path: str, sample_transformations: list[EraTransformation]
+        self,
+        mock_photo_path: str,
+        sample_transformations: list[EraTransformation],
     ):
         output = build_photo_time_machine_output(
-            mock_photo_path, sample_transformations
+            mock_photo_path,
+            sample_transformations,
         )
         assert output.original_name == mock_photo_path
         assert len(output.eras) == 6
@@ -199,7 +202,8 @@ class TestIntegration:
         """Run transform + gallery assembly end-to-end with simulated data."""
         transformations = transform_photo(mock_photo_path, simulate=True)
         output = build_photo_time_machine_output(
-            mock_photo_path, transformations
+            mock_photo_path,
+            transformations,
         )
         gallery = build_gallery(output)
         assert "1950s" in gallery

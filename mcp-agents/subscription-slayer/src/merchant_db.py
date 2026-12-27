@@ -4,7 +4,6 @@ Maps merchant names to metadata: category, typical price, cancellation details.
 """
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from src.models import Category, Frequency
 
@@ -86,7 +85,12 @@ MERCHANT_DB: dict[str, MerchantInfo] = {
             category=Category.STREAMING,
             typical_price=14.99,
             frequency=Frequency.MONTHLY,
-            aliases=["amazon prime", "prime video", "amazon.com/prime", "amazon digital"],
+            aliases=[
+                "amazon prime",
+                "prime video",
+                "amazon.com/prime",
+                "amazon digital",
+            ],
             cancellation_url="https://www.amazon.com/gp/help/customer/display.html?nodeId=201910370",
             cancellation_process="Account > Prime > Manage Membership > End Membership. Access until end of paid period.",
             notes="$14.99/mo or $139/yr. Includes video, music, shipping, photo storage.",
@@ -141,7 +145,12 @@ MERCHANT_DB: dict[str, MerchantInfo] = {
             name="Google Drive",
             category=Category.CLOUD,
             typical_price=1.99,
-            aliases=["google drive", "google one", "google storage", "google workspace"],
+            aliases=[
+                "google drive",
+                "google one",
+                "google storage",
+                "google workspace",
+            ],
             cancellation_url="https://one.google.com/cancel",
             cancellation_process="Google One > Settings > Manage membership > Cancel. Downgrades at end of billing period.",
             notes="100GB $1.99/mo, 200GB $2.99/mo, 2TB $9.99/mo",
@@ -159,7 +168,13 @@ MERCHANT_DB: dict[str, MerchantInfo] = {
             name="Adobe Creative Cloud",
             category=Category.SOFTWARE,
             typical_price=54.99,
-            aliases=["adobe cc", "adobe creative cloud", "adobe photoshop", "adobe", "adobe.com"],
+            aliases=[
+                "adobe cc",
+                "adobe creative cloud",
+                "adobe photoshop",
+                "adobe",
+                "adobe.com",
+            ],
             cancellation_url="https://account.adobe.com/plans",
             cancellation_process="Account > Manage Plan > Cancel. Adobe charges early termination fee (50% of remaining contract) for annual plans.",
             notes="Photography $9.99/mo, All Apps $54.99/mo. Annual commitment with early termination fee.",
@@ -256,7 +271,7 @@ for merchant_name, info in MERCHANT_DB.items():
     ALIAS_MAP[merchant_name] = merchant_name
 
 
-def resolve_merchant(description: str) -> tuple[Optional[str], Optional[MerchantInfo]]:
+def resolve_merchant(description: str) -> tuple[str | None, MerchantInfo | None]:
     """Resolve a transaction description to a known merchant.
 
     Returns (canonical_name, merchant_info) or (None, None) if unknown.
@@ -276,7 +291,7 @@ def resolve_merchant(description: str) -> tuple[Optional[str], Optional[Merchant
     return None, None
 
 
-def get_cancellation_for(service_name: str) -> Optional[dict]:
+def get_cancellation_for(service_name: str) -> dict | None:
     """Get cancellation details for a known service."""
     name_lower = service_name.lower().strip()
     info = MERCHANT_DB.get(name_lower)

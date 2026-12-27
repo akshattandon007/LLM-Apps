@@ -1,11 +1,12 @@
 """Expense Agent — categorizes spending, calculates surplus, finds savings."""
 
-from models import FinancialProfile, Expense, ExpenseCategory
+from models import Expense, ExpenseCategory, FinancialProfile
 
 
 class ExpenseAgent:
     """Analyzes expenses: categorization, essential vs discretionary split,
-    savings opportunities."""
+    savings opportunities.
+    """
 
     def __init__(self):
         self.name = "ExpenseAgent"
@@ -17,9 +18,11 @@ class ExpenseAgent:
         discretionary_total = total_expenses - essential_total
         surplus = profile.total_income_net_monthly() - total_expenses
 
-        print(f"  [ExpenseAgent] ${total_expenses:,.0f}/mo expenses "
-              f"(${essential_total:,.0f} essential + ${discretionary_total:,.0f} discretionary) "
-              f"→ ${surplus:,.0f}/mo surplus")
+        print(
+            f"  [ExpenseAgent] ${total_expenses:,.0f}/mo expenses "
+            f"(${essential_total:,.0f} essential + ${discretionary_total:,.0f} discretionary) "
+            f"→ ${surplus:,.0f}/mo surplus"
+        )
         return profile
 
     def parse_expense_line(self, text: str) -> Expense:
@@ -34,33 +37,38 @@ class ExpenseAgent:
         essential = True
 
         import re
-        amounts = re.findall(r'\$?([\d,]+(?:\.\d+)?)', text.replace(',', ''))
+
+        amounts = re.findall(r"\$?([\d,]+(?:\.\d+)?)", text.replace(",", ""))
         if amounts:
             amount = float(amounts[0])
 
         tl = text.lower()
-        if any(w in tl for w in ['rent', 'mortgage', 'housing']):
+        if any(w in tl for w in ["rent", "mortgage", "housing"]):
             category = ExpenseCategory.HOUSING
             essential = True
-        elif any(w in tl for w in ['grocer', 'food', 'dining', 'restaurant', 'meal']):
+        elif any(w in tl for w in ["grocer", "food", "dining", "restaurant", "meal"]):
             category = ExpenseCategory.FOOD
-            essential = 'grocer' in tl or 'food' in tl
-        elif any(w in tl for w in ['transit', 'uber', 'lyft', 'gas', 'fuel', 'car', 'metro']):
+            essential = "grocer" in tl or "food" in tl
+        elif any(
+            w in tl for w in ["transit", "uber", "lyft", "gas", "fuel", "car", "metro"]
+        ):
             category = ExpenseCategory.TRANSPORT
             essential = True
-        elif any(w in tl for w in ['electric', 'water', 'internet', 'phone', 'utility']):
+        elif any(
+            w in tl for w in ["electric", "water", "internet", "phone", "utility"]
+        ):
             category = ExpenseCategory.UTILITIES
             essential = True
-        elif any(w in tl for w in ['health', 'insurance', 'doctor', 'medic']):
+        elif any(w in tl for w in ["health", "insurance", "doctor", "medic"]):
             category = ExpenseCategory.HEALTHCARE
             essential = True
-        elif any(w in tl for w in ['netflix', 'spotify', 'subscription', 'entertain']):
+        elif any(w in tl for w in ["netflix", "spotify", "subscription", "entertain"]):
             category = ExpenseCategory.ENTERTAINMENT
             essential = False
-        elif any(w in tl for w in ['debt', 'loan', 'credit card', 'payment']):
+        elif any(w in tl for w in ["debt", "loan", "credit card", "payment"]):
             category = ExpenseCategory.DEBT
             essential = True
-        elif any(w in tl for w in ['saving', 'invest', '401k', 'ira']):
+        elif any(w in tl for w in ["saving", "invest", "401k", "ira"]):
             category = ExpenseCategory.SAVINGS
             essential = True
 

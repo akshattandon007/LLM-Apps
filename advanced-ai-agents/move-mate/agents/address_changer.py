@@ -1,6 +1,6 @@
 """Address Changer Agent — lists entities to notify about address change."""
 
-from models import MoveDetails, AddressChangeInfo
+from models import AddressChangeInfo, MoveDetails
 
 
 def run(details: MoveDetails) -> AddressChangeInfo:
@@ -57,7 +57,7 @@ def run(details: MoveDetails) -> AddressChangeInfo:
 
     if details.is_renting:
         info.other.append(
-            "Landlord / property manager — provide forwarding address for deposit return"
+            "Landlord / property manager — provide forwarding address for deposit return",
         )
 
     return info

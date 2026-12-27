@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -10,18 +9,21 @@ from pydantic import BaseModel, Field
 
 class ParkActivity(BaseModel):
     """An activity available at a park."""
+
     id: str
     name: str
 
 
 class ParkTopic(BaseModel):
     """A topic associated with a park."""
+
     id: str
     name: str
 
 
 class ParkAddress(BaseModel):
     """A physical or mailing address for a park."""
+
     type: str = ""
     line1: str = ""
     line2: str = ""
@@ -34,18 +36,21 @@ class ParkAddress(BaseModel):
 
 class ParkPhone(BaseModel):
     """A phone number for a park."""
+
     phone_number: str = ""
     description: str = ""
 
 
 class ParkEmail(BaseModel):
     """An email address for a park."""
+
     email_address: str = ""
     description: str = ""
 
 
 class OperatingHour(BaseModel):
     """Operating hours for a park or facility."""
+
     name: str = ""
     description: str = ""
     standard_hours: dict[str, Any] = {}
@@ -54,6 +59,7 @@ class OperatingHour(BaseModel):
 
 class Park(BaseModel):
     """A national park or NPS-managed site."""
+
     id: str
     park_code: str = Field(alias="parkCode")
     full_name: str = Field(alias="fullName")
@@ -80,6 +86,7 @@ class Park(BaseModel):
 
 class ParkAlert(BaseModel):
     """A safety alert or closure notice for a park."""
+
     id: str
     title: str
     description: str = ""
@@ -93,6 +100,7 @@ class ParkAlert(BaseModel):
 
 class CampgroundAmenities(BaseModel):
     """Amenities available at a campground."""
+
     toilets: list[str] = []
     showers: list[str] = []
     potable_water: list[str] = Field(default=[], alias="potableWater")
@@ -100,13 +108,16 @@ class CampgroundAmenities(BaseModel):
     camp_store: str = Field(default="", alias="campStore")
     firewood_for_sale: str = Field(default="", alias="firewoodForSale")
     ice_available_for_sale: str = Field(default="", alias="iceAvailableForSale")
-    staff_or_volunteer_host_onsite: str = Field(default="", alias="staffOrVolunteerHostOnsite")
+    staff_or_volunteer_host_onsite: str = Field(
+        default="", alias="staffOrVolunteerHostOnsite"
+    )
 
     model_config = {"populate_by_name": True}
 
 
 class CampgroundFee(BaseModel):
     """Fee for using a campground."""
+
     cost: str = ""
     description: str = ""
     title: str = ""
@@ -114,6 +125,7 @@ class CampgroundFee(BaseModel):
 
 class Campground(BaseModel):
     """A campground within a park."""
+
     id: str
     name: str = ""
     park_code: str = Field(alias="parkCode")
@@ -135,6 +147,7 @@ class Campground(BaseModel):
 
 class ParkEvent(BaseModel):
     """An event happening at a park."""
+
     id: str
     title: str = ""
     description: str = ""
@@ -155,6 +168,7 @@ class ParkEvent(BaseModel):
 
 class NPSResponse(BaseModel):
     """Generic wrapper for NPS API paginated responses."""
+
     total: str
     limit: str
     start: str

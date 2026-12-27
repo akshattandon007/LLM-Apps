@@ -4,9 +4,8 @@
 import json
 import os
 import sys
-import tempfile
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add parent to path for import
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,11 +20,13 @@ class TestDatamuse(unittest.TestCase):
     def test_fetch_related_words_similar(self, mock_urlopen):
         """Test fetching similar words."""
         mock_response = MagicMock()
-        mock_response.read.return_value = json.dumps([
-            {"word": "serendipity", "score": 100},
-            {"word": "luck", "score": 85},
-            {"word": "chance", "score": 72},
-        ]).encode()
+        mock_response.read.return_value = json.dumps(
+            [
+                {"word": "serendipity", "score": 100},
+                {"word": "luck", "score": 85},
+                {"word": "chance", "score": 72},
+            ]
+        ).encode()
         mock_response.__enter__.return_value = mock_response
         mock_urlopen.return_value = mock_response
 
@@ -51,18 +52,22 @@ class TestWiktionary(unittest.TestCase):
         """Test fetching etymology returns expected structure."""
         # Mock parse API response
         parse_mock = MagicMock()
-        parse_mock.read.return_value = json.dumps({
-            "parse": {
-                "text": {"*": "<div><p>From Old English <i>word</i></p></div>"}
+        parse_mock.read.return_value = json.dumps(
+            {
+                "parse": {
+                    "text": {"*": "<div><p>From Old English <i>word</i></p></div>"},
+                },
             }
-        }).encode()
+        ).encode()
         parse_mock.__enter__.return_value = parse_mock
 
         # Mock REST API response
         rest_mock = MagicMock()
-        rest_mock.read.return_value = json.dumps({
-            "en": [{"definition": "A unit of language"}]
-        }).encode()
+        rest_mock.read.return_value = json.dumps(
+            {
+                "en": [{"definition": "A unit of language"}],
+            }
+        ).encode()
         rest_mock.__enter__.return_value = rest_mock
 
         # First call = parse, second = rest
@@ -76,9 +81,13 @@ class TestWiktionary(unittest.TestCase):
     def test_fetch_etymology_not_found(self, mock_urlopen):
         """Test handling of non-existent word."""
         from urllib.error import HTTPError
+
         mock_urlopen.side_effect = HTTPError(
-            "https://en.wiktionary.org/w/api.php", 404,
-            "Not Found", {}, None
+            "https://en.wiktionary.org/w/api.php",
+            404,
+            "Not Found",
+            {},
+            None,
         )
         result = etymolog.fetch_etymology("xyznonexistent123")
         self.assertIn("etymology", result)
@@ -89,7 +98,10 @@ class TestFallbackNarrative(unittest.TestCase):
 
     def test_fallback_basic(self):
         """Test fallback generates structured output."""
-        etymology = {"etymology": "From Old English cild.", "definitions": ["A young person"]}
+        etymology = {
+            "etymology": "From Old English cild.",
+            "definitions": ["A young person"],
+        }
         related = {
             "similar": [{"word": "kid", "score": 90}],
             "rhymes": [{"word": "wild", "score": 80}],
@@ -130,9 +142,10 @@ class TestCLI(unittest.TestCase):
     def test_no_word_shows_help(self):
         """Test running without arguments."""
         # Should print help and exit
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(SystemExit):  # noqa: SIM117
             with patch("sys.stdin.read", return_value=""):
                 from etymolog import main
+
                 with patch("sys.argv", ["etymolog"]):
                     main()
 

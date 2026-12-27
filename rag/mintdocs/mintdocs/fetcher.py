@@ -1,11 +1,8 @@
 """Fetch SEC filings from EDGAR API."""
 
-import json
 import re
 import time
 from datetime import date
-from pathlib import Path
-from typing import Optional
 
 import httpx
 
@@ -148,7 +145,7 @@ class Fetcher:
                     "filing_date": filed_at,
                     "accession_number": accession,
                     "primary_doc": self._get_primary_doc(source),
-                }
+                },
             )
 
         return results[:quarters]
@@ -229,7 +226,7 @@ class Fetcher:
                     filing_date=filing_date,
                     accession_number=r["accession_number"],
                     primary_doc=r["primary_doc"],
-                )
+                ),
             )
         return metadata_list
 
@@ -238,7 +235,10 @@ class Fetcher:
     # ------------------------------------------------------------------
 
     def _simulate_search_results(
-        self, ticker: str, forms: list[str], quarters: int
+        self,
+        ticker: str,
+        forms: list[str],
+        quarters: int,
     ) -> list[dict]:
         """Generate fake but realistic-looking search results."""
         cik = self.resolve_cik(ticker)
@@ -276,7 +276,7 @@ class Fetcher:
                         f"{SEC_BASE}/Archives/edgar/data/{cik}/"
                         f"{acc_clean}/{acc_clean}.txt"
                     ),
-                }
+                },
             )
         return results
 

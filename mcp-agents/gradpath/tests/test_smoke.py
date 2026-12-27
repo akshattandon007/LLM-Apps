@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import pytest
-
-from src.searcher import find_colleges
-from src.profile import college_profile
 from src.comparer import compare_colleges
 from src.earnings import earnings_by_program
+from src.profile import college_profile
+from src.searcher import find_colleges
 
 
 @pytest.mark.asyncio
@@ -86,7 +85,8 @@ async def test_college_profile_not_found() -> None:
 async def test_compare_colleges() -> None:
     """Comparison shows two colleges side by side."""
     result = await compare_colleges(
-        "State University of Technology", "Preston Liberal Arts College"
+        "State University of Technology",
+        "Preston Liberal Arts College",
     )
     assert "State University of Technology" in result
     assert "Preston Liberal Arts College" in result
@@ -105,7 +105,9 @@ async def test_compare_colleges_one_not_found() -> None:
 @pytest.mark.asyncio
 async def test_earnings_by_program() -> None:
     """Earnings lookup returns an estimate for known data."""
-    result = await earnings_by_program("Metro Technical Institute", "Information Technology")
+    result = await earnings_by_program(
+        "Metro Technical Institute", "Information Technology"
+    )
     assert "Metro Technical Institute" in result
     assert "Information Technology" in result
 
@@ -114,7 +116,8 @@ async def test_earnings_by_program() -> None:
 async def test_earnings_by_program_unlisted_field() -> None:
     """Earnings lookup for an unlisted field still returns overall data."""
     result = await earnings_by_program(
-        "Riverside Community College", "Astrophysics"
+        "Riverside Community College",
+        "Astrophysics",
     )
     assert "Riverside Community College" in result
     assert "Astrophysics" in result

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-planet_tracker.py — Track any planet with live data + orbital milestones.
+"""planet_tracker.py — Track any planet with live data + orbital milestones.
 
 Usage:
     python scripts/planet_tracker.py <planet>
@@ -9,12 +8,13 @@ Usage:
     python scripts/planet_tracker.py all
 """
 
+import argparse
 import os
 import sys
-import argparse
+
 import anthropic
 
-PLANET_TRACKER_SYSTEM = """You are an expert planetary scientist and mission tracker with access to the latest data.
+PLANET_TRACKER_SYSTEM = """You are an expert planetary scientist and mission tracker with access to the latest data.  # noqa: E501
 
 When asked about a planet, provide a structured report with these sections:
 
@@ -39,14 +39,15 @@ When asked about a planet, provide a structured report with these sections:
 - Current sky position (constellation, magnitude if visible)
 - Next best viewing opportunity for amateur astronomers
 
-Always search for the most current mission status data. Be precise with dates and figures.
+Always search for the most current mission status data. Be precise with dates and figures.  # noqa: E501
 Use vivid descriptions that convey the alien wonder of this world.
 """
 
 
-def track_planet(planet_name: str, client: anthropic.Anthropic, extra_facts: bool = False) -> str:
+def track_planet(
+    planet_name: str, client: anthropic.Anthropic, extra_facts: bool = False
+) -> str:
     """Query the agent for comprehensive planet tracking data."""
-
     query = f"Give me a full tracking report for {planet_name}. Include current missions, upcoming missions, orbital milestones, and the most amazing recent discoveries. Search for the very latest 2024-2025 data."
 
     if extra_facts:
@@ -71,14 +72,20 @@ def track_planet(planet_name: str, client: anthropic.Anthropic, extra_facts: boo
         tool_results = []
         for block in response.content:
             if hasattr(block, "type") and block.type == "tool_use":
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": "Search completed.",
-                })
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": "Search completed.",
+                    }
+                )
 
-        messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": tool_results})
+        messages.extend(
+            (
+                {"role": "assistant", "content": response.content},
+                {"role": "user", "content": tool_results},
+            )
+        )
 
         response = client.messages.create(
             model="claude-opus-4-5",
@@ -99,7 +106,6 @@ def track_planet(planet_name: str, client: anthropic.Anthropic, extra_facts: boo
 
 def track_all_planets(client: anthropic.Anthropic) -> str:
     """Get a solar system-wide mission overview."""
-
     query = """Give me a current solar system mission status overview. 
     For each planet (Mercury through Neptune) plus dwarf planets, list:
     - Any active spacecraft/missions
@@ -124,13 +130,19 @@ def track_all_planets(client: anthropic.Anthropic) -> str:
         tool_results = []
         for block in response.content:
             if hasattr(block, "type") and block.type == "tool_use":
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": "Search completed.",
-                })
-        messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": tool_results})
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": "Search completed.",
+                    }
+                )
+        messages.extend(
+            (
+                {"role": "assistant", "content": response.content},
+                {"role": "user", "content": tool_results},
+            )
+        )
         response = client.messages.create(
             model="claude-opus-4-5",
             max_tokens=6000,
@@ -148,8 +160,16 @@ def track_all_planets(client: anthropic.Anthropic) -> str:
 
 
 VALID_PLANETS = {
-    "mercury", "venus", "earth", "mars", "jupiter",
-    "saturn", "uranus", "neptune", "pluto", "all"
+    "mercury",
+    "venus",
+    "earth",
+    "mars",
+    "jupiter",
+    "saturn",
+    "uranus",
+    "neptune",
+    "pluto",
+    "all",
 }
 
 
@@ -192,7 +212,7 @@ Examples:
     client = anthropic.Anthropic(api_key=api_key)
 
     print("\n" + "═" * 60)
-    print(f"  🪐  COSMOS Planet Tracker")
+    print("  🪐  COSMOS Planet Tracker")
     print(f"  Target: {planet.title()}")
     print("═" * 60)
 

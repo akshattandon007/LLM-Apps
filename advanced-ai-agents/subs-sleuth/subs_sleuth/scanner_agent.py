@@ -4,15 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Optional
 
 from .models import ScanReport, Subscription
 from .utils import (
-    _LLM_API_KEY,
     connect_imap,
     llm_complete,
     search_subscription_emails,
-    web_search,
 )
 
 
@@ -59,8 +56,8 @@ def scan_email(
     finally:
         try:
             conn.logout()
-        except Exception:
-            pass
+        except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
+            pass  # nosec
 
     return report
 

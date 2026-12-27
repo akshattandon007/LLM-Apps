@@ -1,5 +1,4 @@
-"""
-TallyUp — Group expense splitter.
+"""TallyUp — Group expense splitter.
 Settle shared expenses with the minimum number of transactions.
 """
 

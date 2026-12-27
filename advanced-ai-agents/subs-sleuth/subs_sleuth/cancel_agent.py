@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .models import CancellationGuide, Subscription
 from .utils import llm_complete, web_search
 
@@ -57,6 +55,7 @@ def research_cancellation(sub: Subscription) -> CancellationGuide:
     result = llm_complete(system_prompt, user_prompt)
 
     import json
+
     try:
         data = json.loads(result)
         guide.cancellation_method = data.get("method", "website")

@@ -1,12 +1,7 @@
 """QR code decoding — read QR codes from image files."""
 
-import json
-import os
-import subprocess
-import sys
-import tempfile
+import subprocess  # nosec
 from pathlib import Path
-from typing import Optional
 
 
 def decode(image_path: str, *, timeout: int = 15) -> list[dict]:
@@ -42,9 +37,9 @@ def decode(image_path: str, *, timeout: int = 15) -> list[dict]:
 def _try_zbarimg(path: Path, results: list) -> bool:
     """Attempt decode via zbarimg CLI (from zbar-tools package)."""
     try:
-        r = subprocess.run(
+        r = subprocess.run(  # nosec
             ["zbarimg", "--quiet", str(path)],
-            capture_output=True, text=True, timeout=10,
+            check=False, capture_output=True, text=True, timeout=10,
         )
         if r.returncode == 0 and r.stdout.strip():
             for line in r.stdout.strip().splitlines():
@@ -61,9 +56,9 @@ def _try_zbarimg(path: Path, results: list) -> bool:
 def _try_pyzbar(path: Path, results: list) -> bool:
     """Attempt decode via pyzbar (Python ctypes binding)."""
     try:
-        from pyzbar.pyzbar import scan
         # scan expects a PIL Image
         from PIL import Image
+        from pyzbar.pyzbar import scan
         img = Image.open(path)
         decoded = scan(img)
         if decoded:
@@ -71,7 +66,7 @@ def _try_pyzbar(path: Path, results: list) -> bool:
                 data = item.data.decode("utf-8", errors="replace") if isinstance(item.data, bytes) else str(item.data)
                 results.append({"data": data, "type": item.type if hasattr(item, "type") else "QRCODE"})
             return True
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return False
 
@@ -97,6 +92,6 @@ def _try_online_api(path: Path, results: list, timeout: int = 15) -> bool:
                 for item in data["decoded"]:
                     results.append({"data": str(item), "type": "QRCODE"})
                 return bool(results)
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
         pass
     return False

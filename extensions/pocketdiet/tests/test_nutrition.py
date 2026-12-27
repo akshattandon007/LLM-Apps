@@ -1,18 +1,17 @@
 """Unit tests for nutrition verdict rules — NO network calls."""
 
-import sys
 import os
+import sys
 
 # Ensure the project root is on sys.path so pocketdiet is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-import json
 
 from pocketdiet.nutrition import (
-    parse_nutriments,
-    get_serving_values,
-    generate_verdicts,
     format_verdicts,
+    generate_verdicts,
+    get_serving_values,
+    parse_nutriments,
 )
 
 # =========================================================================
@@ -230,7 +229,8 @@ class TestGenerateVerdicts:
 
     def test_verdict_boundary_exact(self):
         """Exact 15 g sugars is moderate (not bad), exact 15 g protein is
-        fair (not good)."""
+        fair (not good).
+        """
         v = generate_verdicts(_make_nutriments(sugars=15))
         vv = {v["label"]: v for v in v}
         assert vv["Sugars"]["level"] == "warning"

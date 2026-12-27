@@ -78,7 +78,9 @@ def correlate_events(evidence: Evidence) -> list[Correlation]:
         d
         for d in evidence.deployments
         if d.status == "deployed"
-        and (alert.timestamp - _minutes(DEPLOY_WINDOW_MINUTES)) <= d.timestamp <= alert.timestamp
+        and (alert.timestamp - _minutes(DEPLOY_WINDOW_MINUTES))
+        <= d.timestamp
+        <= alert.timestamp
     ]
     if recent:
         d = max(recent, key=lambda x: x.timestamp)
@@ -93,24 +95,32 @@ def correlate_events(evidence: Evidence) -> list[Correlation]:
                 ),
                 confidence=0.9,
                 evidence_refs=[f"deploy:{d.sha}"],
-            )
+            ),
         )
 
     # 2. Error-log burst near the alert.
-    error_logs = [l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")]
+    error_logs = [
+        l for l in evidence.logs if l.level.upper() in ("ERROR", "CRITICAL", "FATAL")
+    ]
     if len(error_logs) >= ERROR_LOG_MIN_COUNT:
         correlations.append(
             Correlation(
                 kind="log_error_burst",
                 description=f"{len(error_logs)} error-level log entries near the alert time",
                 confidence=0.8,
-                evidence_refs=[f"log:{l.timestamp.isoformat()}" for l in error_logs[:3]],
-            )
+                evidence_refs=[
+                    f"log:{l.timestamp.isoformat()}" for l in error_logs[:3]
+                ],
+            ),
         )
 
     # 3. Metric anomaly: an error/saturation metric above threshold.
     anomaly_metric = next(
-        (m for m in evidence.metrics if "error" in m.name.lower() or "saturation" in m.name.lower()),
+        (
+            m
+            for m in evidence.metrics
+            if "error" in m.name.lower() or "saturation" in m.name.lower()
+        ),
         None,
     )
     if anomaly_metric is not None and anomaly_metric.value > ERROR_METRIC_THRESHOLD:
@@ -123,7 +133,7 @@ def correlate_events(evidence: Evidence) -> list[Correlation]:
                 ),
                 confidence=0.85,
                 evidence_refs=[f"metric:{anomaly_metric.name}"],
-            )
+            ),
         )
 
     return correlations
@@ -139,7 +149,8 @@ def _minutes(n: int):
 
 
 def _rank_hypotheses(
-    evidence: Evidence, correlations: list[Correlation]
+    evidence: Evidence,
+    correlations: list[Correlation],
 ) -> list[tuple[str, float, str]]:
     """Score candidate root-cause hypotheses from the correlations."""
     kinds = {c.kind for c in correlations}
@@ -154,18 +165,22 @@ def _rank_hypotheses(
             (
                 "Recent deployment introduced a regression",
                 0.9,
-                "A deployment landed inside the alert window and error symptoms started "
-                "shortly after; rollback is the fastest mitigation.",
-            )
+                (
+                    "A deployment landed inside the alert window and error symptoms started "
+                    "shortly after; rollback is the fastest mitigation."
+                ),
+            ),
         )
     if "metric_anomaly" in kinds and "deployment_overlap" not in kinds:
         hypotheses.append(
             (
                 "Load/capacity degradation",
                 0.8,
-                "Error/saturation metrics are elevated with no matching deployment, "
-                "suggesting a capacity or traffic issue.",
-            )
+                (
+                    "Error/saturation metrics are elevated with no matching deployment, "
+                    "suggesting a capacity or traffic issue."
+                ),
+            ),
         )
     if dependency_signal:
         hypotheses.append(
@@ -173,7 +188,7 @@ def _rank_hypotheses(
                 "Downstream dependency failure",
                 0.7,
                 "Logs show timeouts / connection resets pointing at an upstream dependency.",
-            )
+            ),
         )
     if "log_error_burst" in kinds:
         hypotheses.append(
@@ -181,7 +196,7 @@ def _rank_hypotheses(
                 "Application-level defect",
                 0.6,
                 "A burst of application errors correlates with the alert window.",
-            )
+            ),
         )
     if not correlations:
         hypotheses.append(
@@ -189,7 +204,7 @@ def _rank_hypotheses(
                 "No clear signal — possibly transient or a monitoring false positive",
                 0.4,
                 "No deployment, log, or metric correlation was found for this alert.",
-            )
+            ),
         )
     hypotheses.sort(key=lambda h: h[1], reverse=True)
     return hypotheses[:3]
@@ -203,22 +218,32 @@ def _simulate_rca(alert: Alert, evidence: Evidence) -> RootCause:
     correlations = correlate_events(evidence)
     hypotheses = _rank_hypotheses(evidence, correlations)
 
-    top = hypotheses[0] if hypotheses else ("Unknown cause", 0.1, "Insufficient evidence.")
+    top = (
+        hypotheses[0]
+        if hypotheses
+        else ("Unknown cause", 0.1, "Insufficient evidence.")
+    )
     hypothesis, score, why = top
 
     related = monitor.find_similar(alert)
-    related_ids = [r.get("incident", {}).get("id", "") for r in related if r.get("incident")]
+    related_ids = [
+        r.get("incident", {}).get("id", "") for r in related if r.get("incident")
+    ]
 
     steps = [
-        f"[gather] Collected {len(evidence.logs)} log entries, "
-        f"{len(evidence.metrics)} metric samples, {len(evidence.deployments)} deployments",
+        (
+            f"[gather] Collected {len(evidence.logs)} log entries, "
+            f"{len(evidence.metrics)} metric samples, {len(evidence.deployments)} deployments"
+        ),
         f"[correlate] Found {len(correlations)} correlation(s): "
         + (", ".join(c.kind for c in correlations) if correlations else "none"),
         f"[hypothesize] Ranked {len(hypotheses)} candidate(s); top: {hypothesis} ({score:.2f})",
         f"[decide] Confidence {min(score, 0.95):.2f} — {hypothesis}. {why}",
     ]
     if related_ids:
-        steps.append(f"[memory] {len(related_ids)} similar past incident(s) matched this service")
+        steps.append(
+            f"[memory] {len(related_ids)} similar past incident(s) matched this service"
+        )
 
     return RootCause(
         incident_id=alert.id,

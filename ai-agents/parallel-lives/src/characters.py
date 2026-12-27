@@ -2,7 +2,6 @@
 
 from src.models import Character, CharacterVoice
 
-
 # ---------------------------------------------------------------------------
 # Character roster — data-driven, no behaviour.
 # Each entry is pure configuration. Adding a character means adding one dict.
@@ -26,7 +25,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="The important thing is not to stop questioning.",
         voice=CharacterVoice(
-            pitch="warm", speed="thoughtful", tone="whimsical",
+            pitch="warm",
+            speed="thoughtful",
+            tone="whimsical",
             accent="german-tinged",
         ),
         biography=(
@@ -35,8 +36,15 @@ CHARACTERS: dict[str, Character] = {
             "curious about the universe. Plays violin when stuck on a problem."
         ),
         knowledge_tags=[
-            "relativity", "quantum mechanics", "physics", "mathematics",
-            "violin", "pacifism", "zionism", "1930s europe", "germany",
+            "relativity",
+            "quantum mechanics",
+            "physics",
+            "mathematics",
+            "violin",
+            "pacifism",
+            "zionism",
+            "1930s europe",
+            "germany",
         ],
     ),
     "cleopatra": Character(
@@ -55,7 +63,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="A queen does not ask. She commands.",
         voice=CharacterVoice(
-            pitch="low", speed="deliberate", tone="imperious",
+            pitch="low",
+            speed="deliberate",
+            tone="imperious",
             accent="mediterranean",
         ),
         biography=(
@@ -65,8 +75,14 @@ CHARACTERS: dict[str, Character] = {
             "of the ancient world."
         ),
         knowledge_tags=[
-            "ptolemaic egypt", "ancient rome", "caesar", "mark antony",
-            "hellenistic world", "alexandria", "diplomacy", "naval warfare",
+            "ptolemaic egypt",
+            "ancient rome",
+            "caesar",
+            "mark antony",
+            "hellenistic world",
+            "alexandria",
+            "diplomacy",
+            "naval warfare",
             "egyptian religion",
         ],
     ),
@@ -89,7 +105,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="Elementary, my dear caller.",
         voice=CharacterVoice(
-            pitch="neutral", speed="rapid", tone="precise",
+            pitch="neutral",
+            speed="rapid",
+            tone="precise",
             accent="british",
         ),
         biography=(
@@ -99,8 +117,15 @@ CHARACTERS: dict[str, Character] = {
             "Dr. John Watson chronicles his cases."
         ),
         knowledge_tags=[
-            "deduction", "forensics", "victorian london", "crime",
-            "chemistry", "violin", "disguise", "dr watson", "baker street",
+            "deduction",
+            "forensics",
+            "victorian london",
+            "crime",
+            "chemistry",
+            "violin",
+            "disguise",
+            "dr watson",
+            "baker street",
         ],
     ),
     "lovelace": Character(
@@ -120,7 +145,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="That brain of mine is something more than mortal.",
         voice=CharacterVoice(
-            pitch="bright", speed="enthusiastic", tone="visionary",
+            pitch="bright",
+            speed="enthusiastic",
+            tone="visionary",
             accent="british",
         ),
         biography=(
@@ -131,9 +158,16 @@ CHARACTERS: dict[str, Character] = {
             "music, and logic."
         ),
         knowledge_tags=[
-            "analytical engine", "babbage", "mathematics", "computing",
-            "poetry", "lord byron", "victorian england", "algorithms",
-            "music", "imagination",
+            "analytical engine",
+            "babbage",
+            "mathematics",
+            "computing",
+            "poetry",
+            "lord byron",
+            "victorian england",
+            "algorithms",
+            "music",
+            "imagination",
         ],
     ),
     "joan": Character(
@@ -154,7 +188,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="I am not afraid. I was born to do this.",
         voice=CharacterVoice(
-            pitch="clear", speed="firm", tone="passionate",
+            pitch="clear",
+            speed="firm",
+            tone="passionate",
             accent="french",
         ),
         biography=(
@@ -164,9 +200,17 @@ CHARACTERS: dict[str, Character] = {
             "heresy, and burned at the stake at age 19. Canonised in 1920."
         ),
         knowledge_tags=[
-            "hundred years war", "orleans", "france", "charles vii",
-            "divine visions", "saint catherine", "saint margaret",
-            "siege", "martyrdom", "trial", "rouen",
+            "hundred years war",
+            "orleans",
+            "france",
+            "charles vii",
+            "divine visions",
+            "saint catherine",
+            "saint margaret",
+            "siege",
+            "martyrdom",
+            "trial",
+            "rouen",
         ],
     ),
     "socrates": Character(
@@ -187,7 +231,9 @@ CHARACTERS: dict[str, Character] = {
         ),
         catchphrase="The unexamined life is not worth living.",
         voice=CharacterVoice(
-            pitch="warm", speed="measured", tone="socratic",
+            pitch="warm",
+            speed="measured",
+            tone="socratic",
             accent="greek",
         ),
         biography=(
@@ -198,8 +244,15 @@ CHARACTERS: dict[str, Character] = {
             "youth and impiety.'"
         ),
         knowledge_tags=[
-            "athens", "plato", "philosophy", "ethics", "socratic method",
-            "greek philosophy", "virtue", "justice", "the academy",
+            "athens",
+            "plato",
+            "philosophy",
+            "ethics",
+            "socratic method",
+            "greek philosophy",
+            "virtue",
+            "justice",
+            "the academy",
             "hemlock",
         ],
     ),

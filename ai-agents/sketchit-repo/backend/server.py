@@ -1,5 +1,4 @@
-"""
-SketchIt Backend Server
+"""SketchIt Backend Server
 ------------------------
 A Flask server that acts as a secure proxy between the SketchIt browser
 extension and the Anthropic Claude API. It injects a senior UI/UX designer
@@ -67,14 +66,13 @@ def health():
             # True if the server has a fallback key. The extension may still
             # send its own key per-request, which takes precedence.
             "api_key_configured": bool(ENV_API_KEY),
-        }
+        },
     )
 
 
 @app.route("/validate_key", methods=["POST", "OPTIONS"])
 def validate_key():
-    """
-    Test whether an API key is valid by making a tiny request to Claude.
+    """Test whether an API key is valid by making a tiny request to Claude.
     Called from the settings UI when the user saves a key, so they get
     instant feedback rather than discovering the key is bad at send-time.
     """
@@ -95,7 +93,7 @@ def validate_key():
             messages=[{"role": "user", "content": "hi"}],
         )
         return jsonify({"valid": True})
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         err_str = str(e).lower()
         is_auth = any(
             t in err_str for t in ("authentication", "invalid api key", "401", "unauthorized")
@@ -104,14 +102,13 @@ def validate_key():
             {
                 "valid": False,
                 "error": "Invalid API key." if is_auth else f"Error: {e}",
-            }
+            },
         ), (401 if is_auth else 502)
 
 
 @app.route("/chat", methods=["POST", "OPTIONS"])
 def chat():
-    """
-    Main endpoint. Receives:
+    """Main endpoint. Receives:
       {
         "prompt": str,
         "page_html": str,
@@ -143,13 +140,13 @@ def chat():
                     "on the server."
                 ),
                 "error_code": "missing_api_key",
-            }
+            },
         ), 401
 
     # Build a client for this request. Cheap — it's just a thin wrapper.
     try:
         client = Anthropic(api_key=effective_key)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return jsonify({"error": f"Invalid API key configuration: {e}"}), 400
 
     if not prompt:
@@ -164,7 +161,7 @@ def chat():
         truncated = True
 
     log.info(
-        f"Request: url={page_url} prompt={prompt[:80]!r} html_len={len(page_html)} truncated={truncated}"
+        f"Request: url={page_url} prompt={prompt[:80]!r} html_len={len(page_html)} truncated={truncated}",  # noqa: E501
     )
 
     # Build the messages. The history is a list of {"role","content"} entries.
@@ -204,7 +201,7 @@ def chat():
                 {
                     "error": "Invalid API key. Check your key in SketchIt settings.",
                     "error_code": "invalid_api_key",
-                }
+                },
             ), 401
         return jsonify({"error": f"Claude API error: {e}"}), 502
 
@@ -220,8 +217,7 @@ def chat():
     if raw_text.startswith("```"):
         # remove the first fence line
         raw_text = raw_text.split("\n", 1)[1] if "\n" in raw_text else raw_text
-        if raw_text.endswith("```"):
-            raw_text = raw_text[:-3]
+        raw_text = raw_text.removesuffix("```")
         raw_text = raw_text.strip()
         # if it started with ```json, the first line removal already handled it
 
@@ -240,14 +236,14 @@ def chat():
                     {
                         "error": "Model did not return valid JSON.",
                         "raw": raw_text[:2000],
-                    }
+                    },
                 ), 502
         else:
             return jsonify(
                 {
                     "error": "Model did not return valid JSON.",
                     "raw": raw_text[:2000],
-                }
+                },
             ), 502
 
     # Basic shape validation
@@ -256,7 +252,7 @@ def chat():
             {
                 "error": "Response missing 'operations' list.",
                 "raw": parsed,
-            }
+            },
         ), 502
 
     log.info(f"Returning {len(parsed['operations'])} operations")

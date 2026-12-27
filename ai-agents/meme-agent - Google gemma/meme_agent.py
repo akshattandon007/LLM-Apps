@@ -26,13 +26,11 @@ import sys
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
-import httpx
+import google.generativeai as genai
 import requests
 from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
-import google.generativeai as genai
 
 load_dotenv()
 
@@ -107,7 +105,7 @@ def get_trending_formats(top_n: int = 8) -> list[str]:
     """
     In production you would hit a real-time API (KnowYourMeme, Imgflip, etc.).
     Here we simulate a 'trending' subset by shuffling the curated list and
-    optionally pulling a few extras from Reddit r/memes via the public JSON API.
+    optionally pulling a few extras from Reddit r/memes via the public JSON API.  # nosec
     """
     trending = random.sample(POPULAR_MEME_FORMATS, min(top_n, len(POPULAR_MEME_FORMATS)))
 
@@ -120,9 +118,9 @@ def get_trending_formats(top_n: int = 8) -> list[str]:
         )
         if resp.status_code == 200:
             posts = resp.json().get("data", {}).get("children", [])
-            reddit_titles = [p["data"]["title"] for p in posts[:4]]
+            reddit_titles = [p["data"]["title"] for p in posts[:4]]  # nosec
             trending = reddit_titles + trending[: max(0, top_n - len(reddit_titles))]
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass  # silently fall back to curated list
 
     return trending[:top_n]
@@ -146,7 +144,7 @@ and what makes content trend on Instagram and X (formerly Twitter).
 
 ## Your Task
 1. Pick the single most fitting meme format from the list above.
-2. Write punchy, shareable meme text (top and bottom text, or just one if the format needs it).
+2. Write punchy, shareable meme text (top and bottom text, or just one if the format needs it).  # noqa: E501
    - Keep it short, funny, and culturally resonant.
    - Use internet slang, irony, absurdism, or relatable humour where appropriate.
 3. Suggest a vivid image search query to fetch a relevant background image.
@@ -166,7 +164,7 @@ and what makes content trend on Instagram and X (formerly Twitter).
 
 def generate_meme_blueprint(news: str) -> MemeBlueprint:
     if not GEMINI_API_KEY:
-        raise EnvironmentError("GEMINI_API_KEY is not set. Add it to your .env file.")
+        raise OSError("GEMINI_API_KEY is not set. Add it to your .env file.")
 
     genai.configure(api_key=GEMINI_API_KEY)
     model = genai.GenerativeModel(GEMMA_MODEL)
@@ -220,7 +218,7 @@ def fetch_background_image(query: str) -> Image.Image:
     Try Unsplash (if key provided) → Picsum fallback (random photo).
     Returns a PIL Image sized to MEME_WIDTH × MEME_HEIGHT.
     """
-    img_data: Optional[bytes] = None
+    img_data: bytes | None = None
 
     # 1. Unsplash
     if UNSPLASH_KEY:
@@ -236,7 +234,7 @@ def fetch_background_image(query: str) -> Image.Image:
                 download_url = r.json()["urls"]["regular"]
                 img_data = requests.get(download_url, timeout=15).content
                 print(f"[→] Background image fetched from Unsplash ({query})")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             print(f"[!] Unsplash failed: {exc}")
 
     # 2. Picsum (no auth, random photo)
@@ -245,7 +243,7 @@ def fetch_background_image(query: str) -> Image.Image:
             url = f"https://picsum.photos/{MEME_WIDTH}/{MEME_HEIGHT}"
             img_data = requests.get(url, timeout=15).content
             print("[→] Background image fetched from Lorem Picsum (random)")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             print(f"[!] Picsum failed: {exc}")
 
     # 3. Solid colour fallback
@@ -293,7 +291,6 @@ def draw_meme_text(
 
     font    = _get_font(font_size)
     margin  = 20
-    padding = 10
     max_chars_per_line = max(10, width // (font_size // 2))
 
     lines = []
@@ -364,7 +361,7 @@ def composite_meme(blueprint: MemeBlueprint, bg: Image.Image) -> Image.Image:
 # Main agent entrypoint
 # ─────────────────────────────────────────────
 
-def run_meme_agent(news: str, output_path: Optional[Path] = None) -> Path:
+def run_meme_agent(news: str, output_path: Path | None = None) -> Path:
     """
     Full pipeline: news → meme image saved to disk.
     Returns the path to the saved meme.

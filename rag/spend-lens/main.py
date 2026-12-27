@@ -1,5 +1,4 @@
-"""
-main.py
+"""main.py
 ───────
 Entry point for SpendLens — RAG-powered personal finance agent.
 
@@ -21,7 +20,6 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import List, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -35,16 +33,18 @@ load_dotenv()
 # Add src/ to path
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from document_loader import load_transactions, transactions_to_documents  # noqa: E402
-from vector_store import build_vector_store, get_retriever, load_vector_store  # noqa: E402
-from rag_chain import build_rag_chain, SpendLensAgent  # noqa: E402
-from analytics import (  # noqa: E402
+from typing import Annotated
+
+from analytics import (
     category_breakdown,
-    monthly_totals,
-    top_merchants,
     detect_subscriptions,
+    monthly_totals,
     spending_summary,
+    top_merchants,
 )
+from document_loader import load_transactions, transactions_to_documents
+from rag_chain import SpendLensAgent, build_rag_chain
+from vector_store import build_vector_store, get_retriever
 
 # ─── Global state ─────────────────────────────────────────────────────────────
 
@@ -64,7 +64,7 @@ app.add_middleware(
 )
 
 # Global state (shared across requests)
-_agent: Optional[SpendLensAgent] = None
+_agent: SpendLensAgent | None = None
 _transactions: list = []
 _indexed: bool = False
 
@@ -97,6 +97,7 @@ def run_ingestion(file_paths: list[Path]):
     global _agent, _transactions, _indexed
 
     from rich.console import Console
+
     console = Console()
 
     # 1. Load all transactions
@@ -124,7 +125,7 @@ def run_ingestion(file_paths: list[Path]):
     else:
         console.print(
             "[yellow]⚠  ANTHROPIC_API_KEY not set — RAG Q&A disabled. "
-            "Analytics still work.[/yellow]"
+            "Analytics still work.[/yellow]",
         )
         _agent = None
 
@@ -137,13 +138,17 @@ def run_ingestion(file_paths: list[Path]):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "indexed": _indexed, "transaction_count": len(_transactions)}
+    return {
+        "status": "ok",
+        "indexed": _indexed,
+        "transaction_count": len(_transactions),
+    }
 
 
 @app.post("/ingest")
-async def ingest(file: UploadFile = File(...)):
+async def ingest(file: Annotated[UploadFile, File()]):
     """Upload a bank/credit-card statement (PDF or CSV) and index it."""
-    global _agent, _transactions, _indexed
+    global _agent, _indexed
 
     suffix = Path(file.filename or "unknown").suffix.lower()
     if suffix not in (".pdf", ".csv"):
@@ -169,13 +174,15 @@ async def ingest(file: UploadFile = File(...)):
 
         _indexed = True
 
-        return JSONResponse({
-            "status": "ok",
-            "transactions_loaded": len(txs),
-            "total_transactions": len(_transactions),
-            "file": file.filename,
-        })
-    except Exception as exc:
+        return JSONResponse(
+            {
+                "status": "ok",
+                "transactions_loaded": len(txs),
+                "total_transactions": len(_transactions),
+                "file": file.filename,
+            }
+        )
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(500, f"Ingestion failed: {exc}")
     finally:
         tmp_path.unlink(missing_ok=True)
@@ -185,7 +192,9 @@ async def ingest(file: UploadFile = File(...)):
 async def chat(req: ChatRequest):
     """Ask a natural-language question about your spending."""
     if not _indexed:
-        raise HTTPException(400, "No data indexed. Upload a statement first via /ingest.")
+        raise HTTPException(
+            400, "No data indexed. Upload a statement first via /ingest."
+        )
     if not _agent:
         raise HTTPException(400, "RAG not available. Set ANTHROPIC_API_KEY in .env.")
 
@@ -195,19 +204,21 @@ async def chat(req: ChatRequest):
             answer=result["answer"],
             sources=result["sources"],
         )
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(500, f"RAG query failed: {exc}")
 
 
 @app.get("/stats", response_model=StatsResponse)
 async def stats(
-    category_filter: Optional[str] = None,
+    category_filter: str | None = None,
     top_merchants_n: int = 10,
-    period_days: Optional[int] = 30,
+    period_days: int | None = 30,
 ):
     """Get spending analytics: categories, monthly trends, top merchants, subscriptions."""
     if not _transactions:
-        raise HTTPException(400, "No data indexed. Upload a statement first via /ingest.")
+        raise HTTPException(
+            400, "No data indexed. Upload a statement first via /ingest."
+        )
 
     txs = _transactions
     if category_filter:
@@ -268,7 +279,7 @@ def run_cli(args: argparse.Namespace):
                 "[bold]No statement files provided.[/bold]\n"
                 "Usage: python main.py --cli --files path/to/statement.csv",
                 border_style="yellow",
-            )
+            ),
         )
         return
 
@@ -305,20 +316,22 @@ def run_cli(args: argparse.Namespace):
             break
 
         if user_input.lower() == "/help":
-            console.print(Panel(
-                "[bold]Commands:[/bold]\n"
-                "  [cyan]/stats[/cyan]   — Show spending summary\n"
-                "  [cyan]/cats[/cyan]    — Show category breakdown\n"
-                "  [cyan]/subs[/cyan]    — Detect subscriptions\n"
-                "  [cyan]/reset[/cyan]   — Clear conversation history\n"
-                "  [cyan]/quit[/cyan]    — Exit",
-                border_style="cyan",
-            ))
+            console.print(
+                Panel(
+                    "[bold]Commands:[/bold]\n"
+                    "  [cyan]/stats[/cyan]   — Show spending summary\n"
+                    "  [cyan]/cats[/cyan]    — Show category breakdown\n"
+                    "  [cyan]/subs[/cyan]    — Detect subscriptions\n"
+                    "  [cyan]/reset[/cyan]   — Clear conversation history\n"
+                    "  [cyan]/quit[/cyan]    — Exit",
+                    border_style="cyan",
+                )
+            )
             continue
 
         if user_input.lower() == "/stats":
             s = spending_summary(_transactions)
-            console.print(f"\n[bold]Spending Summary[/bold]")
+            console.print("\n[bold]Spending Summary[/bold]")
             console.print(f"Total spent: ${s['total_spent']:.2f}")
             console.print(f"Total income: ${s['total_income']:.2f}")
             console.print(f"Daily avg: ${s['daily_average']:.2f}")
@@ -336,11 +349,13 @@ def run_cli(args: argparse.Namespace):
             subs = detect_subscriptions(_transactions)
             console.print("\n[bold]Detected Subscriptions[/bold]")
             for s in subs["subscriptions"]:
-                conf_color = {"high": "red", "medium": "yellow", "low": "dim"}.get(s["confidence"], "")
+                conf_color = {"high": "red", "medium": "yellow", "low": "dim"}.get(
+                    s["confidence"], ""
+                )
                 console.print(
                     f"  [{conf_color}]${s['amount']:.2f}[/{conf_color}] "
                     f"{s['merchant']} — {s['occurrences']}× "
-                    f"({s['confidence']} confidence)"
+                    f"({s['confidence']} confidence)",
                 )
             continue
 
@@ -353,14 +368,14 @@ def run_cli(args: argparse.Namespace):
         console.print("\n[dim]Retrieving transactions and generating answer…[/dim]")
         try:
             result = _agent.ask(user_input)
-        except Exception as exc:
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             console.print(f"[red]Error: {exc}[/red]")
             continue
 
         console.print("\n" + Rule("[bold blue]SpendLens[/bold blue]"))
         try:
             console.print(Markdown(result["answer"]))
-        except Exception:
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             console.print(result["answer"])
 
         console.print(Rule())
@@ -370,25 +385,33 @@ def run_cli(args: argparse.Namespace):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SpendLens — RAG-powered personal finance agent")
+    parser = argparse.ArgumentParser(
+        description="SpendLens — RAG-powered personal finance agent"
+    )
     parser.add_argument(
-        "--cli", action="store_true",
+        "--cli",
+        action="store_true",
         help="Run in interactive CLI mode (default: start FastAPI server)",
     )
     parser.add_argument(
-        "--files", nargs="+",
+        "--files",
+        nargs="+",
         help="Statement files to ingest (PDF or CSV)",
     )
     parser.add_argument(
-        "--host", default="0.0.0.0",
+        "--host",
+        default="0.0.0.0",  # nosec
         help="Host for FastAPI server (default: 0.0.0.0)",
     )
     parser.add_argument(
-        "--port", type=int, default=8000,
+        "--port",
+        type=int,
+        default=8000,
         help="Port for FastAPI server (default: 8000)",
     )
     parser.add_argument(
-        "--ingest-on-start", nargs="+",
+        "--ingest-on-start",
+        nargs="+",
         help="Files to ingest immediately on server start",
     )
     args = parser.parse_args()
@@ -401,6 +424,7 @@ def main():
             run_ingestion([Path(f) for f in args.ingest_on_start])
 
         import uvicorn
+
         uvicorn.run(app, host=args.host, port=args.port)
 
 

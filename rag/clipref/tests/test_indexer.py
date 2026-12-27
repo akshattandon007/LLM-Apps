@@ -1,8 +1,5 @@
 """Tests for ClipRef indexer."""
 
-import pytest
-from pathlib import Path
-
 from clipref import indexer
 
 

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
-from .models import StorySession, StoryNode
 from .engine import StoryEngine
+from .models import StoryNode, StorySession
 
 
 def _resolve_saves_dir() -> Path:
@@ -25,7 +24,10 @@ def cmd_new(args: argparse.Namespace) -> None:
     print("=" * 60)
 
     title = args.title or input("\n📖 Story title: ").strip()
-    genre = args.genre or input("🎭 Genre (fantasy/sci-fi/mystery/horror/romance/adventure): ").strip()
+    genre = (
+        args.genre
+        or input("🎭 Genre (fantasy/sci-fi/mystery/horror/romance/adventure): ").strip()
+    )
     setting = args.setting or input("🏰 Setting: ").strip()
     characters = args.characters or input("👥 Main characters: ").strip()
     premise = args.premise or input("📝 Premise / starting hook: ").strip()
@@ -108,8 +110,10 @@ def cmd_list(args: argparse.Namespace) -> None:
         try:
             session = StorySession.load(str(sp))
             print(f"  [{sp.stem}] {session.title} ({session.genre})")
-            print(f"       Chapters: {len(session.nodes)}  |  Created: {session.created_at[:10]}")
-        except Exception:
+            print(
+                f"       Chapters: {len(session.nodes)}  |  Created: {session.created_at[:10]}"
+            )
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"  [{sp.stem}] <corrupt save>")
 
 
@@ -141,7 +145,11 @@ def _get_choice(node: StoryNode) -> int | None:
     """Prompt the user to pick a choice. Returns index or None for save & quit."""
     while True:
         try:
-            raw = input(f"Enter choice (1-{len(node.choices)}, 's' to save & quit): ").strip().lower()
+            raw = (
+                input(f"Enter choice (1-{len(node.choices)}, 's' to save & quit): ")
+                .strip()
+                .lower()
+            )
             if raw == "s":
                 return None
             choice = int(raw) - 1
@@ -160,7 +168,9 @@ def _find_node_by_id(session: StorySession, node_id: int) -> StoryNode | None:
     return None
 
 
-def _save_and_continue(session: StorySession, engine: StoryEngine, args: argparse.Namespace) -> None:
+def _save_and_continue(
+    session: StorySession, engine: StoryEngine, args: argparse.Namespace
+) -> None:
     """Save the session and loop through the story."""
     saves_dir = _resolve_saves_dir()
     save_path = saves_dir / f"{session.title.lower().replace(' ', '-')[:40]}.json"
@@ -234,10 +244,19 @@ Examples:
     # Shared engine options
     for p in [new_p, cont_p]:
         p.add_argument("--api-key", help="LLM API key (default: $LLM_API_KEY)")
-        p.add_argument("--api-base", default="https://openrouter.ai/api/v1", help="API base URL")
+        p.add_argument(
+            "--api-base", default="https://openrouter.ai/api/v1", help="API base URL"
+        )
         p.add_argument("--model", default="openai/gpt-4o-mini", help="Model name")
-        p.add_argument("--max-tokens", type=int, default=2048, help="Max tokens per chapter")
-        p.add_argument("--temperature", type=float, default=0.9, help="Generation temperature (0-2)")
+        p.add_argument(
+            "--max-tokens", type=int, default=2048, help="Max tokens per chapter"
+        )
+        p.add_argument(
+            "--temperature",
+            type=float,
+            default=0.9,
+            help="Generation temperature (0-2)",
+        )
 
     args = parser.parse_args()
     args.func(args)

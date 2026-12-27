@@ -1,5 +1,4 @@
-"""
-fuel-tracker — MCP server for fuel/gas price data.
+"""fuel-tracker — MCP server for fuel/gas price data.
 
 Provides tools to look up national average fuel prices per country
 and station-level prices near a location, via the free FuelWide API
@@ -18,7 +17,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
-
 from mcp.server.mcpserver import MCPServer
 
 # ---------------------------------------------------------------------------
@@ -38,11 +36,13 @@ USER_AGENT = "fuel-tracker-mcp/1.0"
 class FuelWideClient:
     """Thread‑safe HTTP client for the FuelWide public API."""
 
-    _client: httpx.Client = field(default_factory=lambda: httpx.Client(
-        base_url=FUELWIDE_BASE,
-        headers={"User-Agent": USER_AGENT},
-        timeout=TIMEOUT_S,
-    ))
+    _client: httpx.Client = field(
+        default_factory=lambda: httpx.Client(
+            base_url=FUELWIDE_BASE,
+            headers={"User-Agent": USER_AGENT},
+            timeout=TIMEOUT_S,
+        )
+    )
 
     # ------------------------------------------------------------------
     # National averages
@@ -87,7 +87,8 @@ class FuelWideClient:
         if sort:
             params["sort"] = sort
         resp = self._client.get(
-            f"/api/stations/{country}", params=params
+            f"/api/stations/{country}",
+            params=params,
         )
         resp.raise_for_status()
         return resp.json()
@@ -162,13 +163,13 @@ def get_fuel_prices() -> str:
     description="Get detailed fuel price data for a specific country by ISO‑3166‑1 alpha‑2 code (e.g. DE, FR, US, GB, IT, ES).",
 )
 def get_country_fuel_prices(country_code: str) -> str:
-    """
-    Return fuel prices for one country.
+    """Return fuel prices for one country.
 
     Parameters
     ----------
     country_code : str
         Two‑letter ISO‑3166‑1 alpha‑2 country code (e.g. "DE", "US", "GB").
+
     """
     client = _get_client()
     try:
@@ -196,8 +197,7 @@ def get_nearby_stations(
     radius_km: int = 25,
     fuel_type: str | None = None,
 ) -> str:
-    """
-    Return station‑level fuel prices near a geographic coordinate.
+    """Return station‑level fuel prices near a geographic coordinate.
 
     Parameters
     ----------
@@ -211,6 +211,7 @@ def get_nearby_stations(
         Search radius in kilometres (default 25).
     fuel_type : str | None
         Optional fuel grade filter (e.g. "euro95", "diesel").
+
     """
     client = _get_client()
     try:
@@ -238,13 +239,15 @@ def get_nearby_stations(
         address = s.get("address", "")
         dist = s.get("distance_km", "")
         prices = s.get("prices", {})
-        price_str = " | ".join(
-            f"{k}: {v}€" for k, v in prices.items()
-        ) if isinstance(prices, dict) else str(prices)
+        price_str = (
+            " | ".join(f"{k}: {v}€" for k, v in prices.items())
+            if isinstance(prices, dict)
+            else str(prices)
+        )
         lines.append(
             f"- **{brand}** ({address})"
             + (f" [{dist} km]" if dist else "")
-            + f"\n  {price_str}"
+            + f"\n  {price_str}",
         )
 
     if len(stations) > 50:
@@ -256,6 +259,7 @@ def get_nearby_stations(
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     """Run as stdio MCP server, or as a quick CLI demo with --country."""

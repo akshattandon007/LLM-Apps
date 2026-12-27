@@ -1,12 +1,9 @@
-"""
-RiskAdvisor Agent — Flags unfair terms, auto-renewal traps, hidden fees,
+"""RiskAdvisor Agent — Flags unfair terms, auto-renewal traps, hidden fees,
 and generates questions the user should ask before signing.
 """
 
 import json
 import re
-from typing import Optional
-
 
 # High-risk flag patterns used for rule-based fallback
 RISK_PATTERNS = {
@@ -65,17 +62,22 @@ def _rule_based_risk(clause_text: str) -> tuple[list[str], float, str]:
                 if flag_name not in flags:
                     flags.append(flag_name)
                     total_score += 0.3
-                    explanations.append(f"Contains {flag_name.replace('_', ' ')} language")
+                    explanations.append(
+                        f"Contains {flag_name.replace('_', ' ')} language"
+                    )
                 break
 
     score = min(total_score, 1.0)
-    explanation = "; ".join(explanations) if explanations else "No specific high-risk patterns detected."
+    explanation = (
+        "; ".join(explanations)
+        if explanations
+        else "No specific high-risk patterns detected."
+    )
     return flags, score, explanation
 
 
 class RiskAdvisor:
-    """
-    Agent 3: Assesses risk of each clause and flags problematic terms.
+    """Agent 3: Assesses risk of each clause and flags problematic terms.
     Generates questions the user should ask before signing.
     """
 
@@ -84,9 +86,10 @@ class RiskAdvisor:
         self.model = model
         self._llm_available = bool(api_key)
 
-    def assess(self, clauses: list[dict], translations: list[dict], document: str) -> list[dict]:
-        """
-        Assess risk for each clause.
+    def assess(
+        self, clauses: list[dict], translations: list[dict], document: str
+    ) -> list[dict]:
+        """Assess risk for each clause.
 
         Args:
             clauses: Extracted clauses from ClauseExtractor
@@ -95,6 +98,7 @@ class RiskAdvisor:
 
         Returns:
             List of risk dicts with keys: score, flags, explanation
+
         """
         results = []
         for i, clause in enumerate(clauses):
@@ -114,18 +118,21 @@ class RiskAdvisor:
 
         try:
             from openai import OpenAI
+
             client = OpenAI(api_key=self.api_key)
 
-            text_for_analysis = f"Original: {clause_text[:1500]}\nPlain language: {plain_text[:800]}"
+            text_for_analysis = (
+                f"Original: {clause_text[:1500]}\nPlain language: {plain_text[:800]}"
+            )
 
-            prompt = f"""You are a consumer-protection legal advisor. Analyze this clause and assess its risk to the person SIGNING the document (NOT the drafter).
+            prompt = f"""You are a consumer-protection legal advisor. Analyze this clause and assess its risk to the person SIGNING the document (NOT the drafter).  # noqa: E501
 
 Return JSON with:
   "risk_score": float 0.0 (totally fair) to 1.0 (extremely risky),
-  "flags": array of applicable flags from: auto_renewal, binding_arbitration, unilateral_amendment, hidden_fee, non_compete, liability_waiver, early_termination_fee, automatic_data_sharing, indemnification, jurisdiction,
+  "flags": array of applicable flags from: auto_renewal, binding_arbitration, unilateral_amendment, hidden_fee, non_compete, liability_waiver, early_termination_fee, automatic_data_sharing, indemnification, jurisdiction,  # noqa: E501
   "explanation": 1-2 sentence plain-English explanation of why this is (or isn't) risky
 
-Only flag genuine risks. If the clause is standard and fair, return score 0.1 and empty flags.
+Only flag genuine risks. If the clause is standard and fair, return score 0.1 and empty flags.  # noqa: E501
 
 TEXT:
 {text_for_analysis}
@@ -136,7 +143,10 @@ Respond ONLY valid JSON — no markdown, no backticks, no extra text.
             response = client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You assess legal clause risk for consumers. Return only valid JSON."},
+                    {
+                        "role": "system",
+                        "content": "You assess legal clause risk for consumers. Return only valid JSON.",
+                    },
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0.1,
@@ -144,8 +154,8 @@ Respond ONLY valid JSON — no markdown, no backticks, no extra text.
             )
 
             raw = response.choices[0].message.content.strip()
-            raw = re.sub(r'^```(?:json)?\s*', '', raw)
-            raw = re.sub(r'\s*```$', '', raw)
+            raw = re.sub(r"^```(?:json)?\s*", "", raw)
+            raw = re.sub(r"\s*```$", "", raw)
 
             result = json.loads(raw)
             return {
@@ -154,7 +164,9 @@ Respond ONLY valid JSON — no markdown, no backticks, no extra text.
                 "explanation": result.get("explanation", ""),
             }
 
-        except Exception as e:
-            print(f"  ⚠️ LLM risk assessment failed ({e}), falling back to rule-based...")
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+            print(
+                f"  ⚠️ LLM risk assessment failed ({e}), falling back to rule-based..."
+            )
             flags, score, explanation = _rule_based_risk(clause_text)
             return {"score": score, "flags": flags, "explanation": explanation}

@@ -7,14 +7,13 @@ returning structured results.
 from __future__ import annotations
 
 import os
-import subprocess
+import subprocess  # nosec
 import time
-from typing import Optional
 
 from src.models import TestResult
 
 
-def find_test_command(repo_dir: str) -> Optional[str]:
+def find_test_command(repo_dir: str) -> str | None:
     """Detect the test framework and return the run command.
 
     Checks in order: pytest.ini, setup.py/test, Makefile/test, tox.ini.
@@ -36,9 +35,9 @@ def find_test_command(repo_dir: str) -> Optional[str]:
 
     # Default: try pytest, fall back to python -m unittest
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec
             ["pytest", "--version"],
-            cwd=repo_dir,
+            check=False, cwd=repo_dir,
             capture_output=True,
             text=True,
             timeout=10,
@@ -60,6 +59,7 @@ def run_tests(repo_dir: str, timeout: int = 120) -> TestResult:
 
     Returns:
         TestResult with pass/fail info.
+
     """
     test_cmd = find_test_command(repo_dir)
     if test_cmd is None:
@@ -68,9 +68,9 @@ def run_tests(repo_dir: str, timeout: int = 120) -> TestResult:
     start = time.time()
 
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec
             test_cmd.split(),
-            cwd=repo_dir,
+            check=False, cwd=repo_dir,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -92,6 +92,7 @@ def run_tests(repo_dir: str, timeout: int = 120) -> TestResult:
             if "passed" in line and "failed" in line and "error" in line:
                 # e.g. "3 passed, 1 failed in 2.34s"
                 import re
+
                 passed_match = re.search(r"(\d+)\s+passed", line)
                 failed_match = re.search(r"(\d+)\s+failed", line)
                 error_match = re.search(r"(\d+)\s+error", line)
@@ -126,7 +127,7 @@ def run_tests(repo_dir: str, timeout: int = 120) -> TestResult:
             total=total,
             passed_count=passed_count,
             failed_count=failed_count,
-            errors=errors if errors else [],
+            errors=errors or [],
             output=output[:5000],  # Truncate long output
             duration_seconds=round(duration, 2),
         )
@@ -138,8 +139,8 @@ def run_tests(repo_dir: str, timeout: int = 120) -> TestResult:
             total=0,
             passed_count=0,
             failed_count=0,
-            errors=["Test suite timed out after {} seconds".format(timeout)],
-            output="Timed out after {}s".format(timeout),
+            errors=[f"Test suite timed out after {timeout} seconds"],
+            output=f"Timed out after {timeout}s",
             duration_seconds=round(duration, 2),
         )
     except FileNotFoundError as e:

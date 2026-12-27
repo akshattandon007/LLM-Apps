@@ -1,11 +1,12 @@
 """Tests for SavingsCalculatorAgent."""
 
-import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from billsage.calculator import SavingsCalculatorAgent
-from billsage.models import BillDetails, AlternativePlan, ServiceType
+from billsage.models import AlternativePlan, BillDetails, ServiceType
 
 
 class TestSavingsCalculator:

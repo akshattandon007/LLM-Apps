@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from src.analyzer import analyze
 from src.models import Transcript, TranscriptLine
 from src.patterns import detect_energy_peaks, detect_repeated_phrases
@@ -47,8 +45,10 @@ class TestAnalyzer:
         """Common filler words are detected."""
         transcript = Transcript(
             lines=[
-                TranscriptLine(speaker="A", text="Actually, like, you know, I mean um hi."),
-            ]
+                TranscriptLine(
+                    speaker="A", text="Actually, like, you know, I mean um hi."
+                ),
+            ],
         )
         result = analyze(transcript)
         assert result.filler_words_total > 0

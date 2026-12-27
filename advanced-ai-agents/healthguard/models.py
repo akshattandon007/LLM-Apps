@@ -1,18 +1,17 @@
 """Shared data models for HealthGuard multi-agent system."""
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 
-class Severity(str, Enum):
+class Severity(StrEnum):
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
     SEVERE = "severe"
 
 
-class Urgency(str, Enum):
+class Urgency(StrEnum):
     ROUTINE = "routine"
     SOON = "soon"
     URGENT = "urgent"
@@ -22,17 +21,19 @@ class Urgency(str, Enum):
 @dataclass
 class DrugInfo:
     """Information about a single drug."""
+
     name: str
-    rxcui: Optional[str] = None
-    generic_name: Optional[str] = None
+    rxcui: str | None = None
+    generic_name: str | None = None
     brand_names: list[str] = field(default_factory=list)
-    drug_class: Optional[str] = None
+    drug_class: str | None = None
     source: str = "live"
 
 
 @dataclass
 class InteractionResult:
     """Result of a pairwise drug interaction check."""
+
     drug_a: str
     drug_b: str
     severity: Severity = Severity.LOW
@@ -45,6 +46,7 @@ class InteractionResult:
 @dataclass
 class SymptomAssessment:
     """Assessment of a reported symptom."""
+
     symptom: str
     possible_conditions: list[str] = field(default_factory=list)
     urgency: Urgency = Urgency.ROUTINE
@@ -56,6 +58,7 @@ class SymptomAssessment:
 @dataclass
 class ConditionInfo:
     """Information about a medical condition."""
+
     name: str
     description: str = ""
     symptoms: list[str] = field(default_factory=list)
@@ -68,6 +71,7 @@ class ConditionInfo:
 @dataclass
 class HealthReport:
     """Final compiled health report combining all agent findings."""
+
     drug_interactions: list[InteractionResult] = field(default_factory=list)
     symptom_assessments: list[SymptomAssessment] = field(default_factory=list)
     condition_info: list[ConditionInfo] = field(default_factory=list)

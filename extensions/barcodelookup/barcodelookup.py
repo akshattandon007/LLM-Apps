@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-BarcodeLookup — Look up grocery/consumer product info from barcodes
+"""BarcodeLookup — Look up grocery/consumer product info from barcodes
 using the Open Food Facts API. No API key required, completely free.
 
 Usage:
@@ -15,9 +14,8 @@ import json
 import os
 import sys
 import time
-import urllib.request
 import urllib.error
-from datetime import datetime, timezone
+import urllib.request
 
 # ── Configuration ──────────────────────────────────────────────────────────
 
@@ -61,8 +59,12 @@ class Product:
 
     def format_basic(self) -> str:
         lines = []
-        lines.append(f"📦 {self.product_name or 'Unknown Product'}")
-        lines.append(f"   Barcode: {self.barcode}")
+        lines.extend(
+            (
+                f"📦 {self.product_name or 'Unknown Product'}",
+                f"   Barcode: {self.barcode}",
+            )
+        )
         if self.brands:
             lines.append(f"   Brand:   {self.brands}")
         if self.quantity:
@@ -83,14 +85,14 @@ class Product:
         if self.ecoscore_grade:
             lines.append(f"   🌱 Eco-Score: {self.ecoscore_grade.upper()}")
         if self.has_ingredients:
-            lines.append(f"\n   📋 Ingredients:")
+            lines.append("\n   📋 Ingredients:")
             # Wrap ingredients text
             ing = self.ingredients_text
             while ing:
                 lines.append(f"      {ing[:80]}")
                 ing = ing[80:]
         if self.nutriments:
-            lines.append(f"\n   📊 Nutrition (per 100g/ml):")
+            lines.append("\n   📊 Nutrition (per 100g/ml):")
             nutri_map = {
                 "energy-kcal_100g": "Energy",
                 "fat_100g": "Fat",
@@ -146,7 +148,7 @@ def cache_get(barcode: str) -> dict | None:
     if not os.path.isfile(path):
         return None
     try:
-        with open(path, "r") as f:
+        with open(path, encoding="utf-8") as f:
             entry = json.load(f)
         age = time.time() - entry.get("cached_at", 0)
         if age > CACHE_TTL:
@@ -163,7 +165,7 @@ def cache_set(barcode: str, data: dict):
     path = _cache_path(barcode)
     entry = {"cached_at": time.time(), "data": data}
     try:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(entry, f)
     except OSError:
         pass  # Cache failure is non-fatal
@@ -184,8 +186,7 @@ def cache_clear():
 
 
 def lookup_barcode(barcode: str, use_cache: bool = True) -> dict | None:
-    """
-    Look up a barcode via Open Food Facts API.
+    """Look up a barcode via Open Food Facts API.
     Returns parsed JSON on success, None on failure.
     """
     # Normalize barcode: strip whitespace
@@ -198,7 +199,7 @@ def lookup_barcode(barcode: str, use_cache: bool = True) -> dict | None:
             return cached
 
     # Build request
-    url = OPENFOODFACTS_API.format(barcode=barcode)
+    url = OPENFOODFACTS_API.format(barcode=barcode)  # nosec
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
 
     try:
@@ -237,10 +238,14 @@ def lookup_product(barcode: str, use_cache: bool = True) -> Product | None:
 def format_compare(product_a: Product, product_b: Product) -> str:
     """Format a side-by-side comparison of two products."""
     lines = []
-    lines.append("=" * 72)
-    lines.append(f"{'':^35}{'│':^5}{'':^35}")
-    lines.append(f"  {product_a.product_name or 'Product A':<33}│  {product_b.product_name or 'Product B':<33}")
-    lines.append(f"  {'─'*33}│{'─'*34}")
+    lines.extend(
+        (
+            "=" * 72,
+            f"{'':^35}{'│':^5}{'':^35}",
+            f"  {product_a.product_name or 'Product A':<33}│  {product_b.product_name or 'Product B':<33}",
+            f"  {'─' * 33}│{'─' * 34}",
+        )
+    )
 
     def fmt_val(val, suffix=""):
         return f"{val}{suffix}" if val else "—"
@@ -250,8 +255,11 @@ def format_compare(product_a: Product, product_b: Product) -> str:
         ("Size", product_a.quantity, product_b.quantity),
         ("Nutri-Score", product_a.nutriscore_display, product_b.nutriscore_display),
         ("NOVA Group", product_a.nova_group or "—", product_b.nova_group or "—"),
-        ("Eco-Score", product_a.ecoscore_grade.upper() if product_a.ecoscore_grade else "—",
-         product_b.ecoscore_grade.upper() if product_b.ecoscore_grade else "—"),
+        (
+            "Eco-Score",
+            product_a.ecoscore_grade.upper() if product_a.ecoscore_grade else "—",
+            product_b.ecoscore_grade.upper() if product_b.ecoscore_grade else "—",
+        ),
     ]
     for label, val_a, val_b in rows:
         lines.append(f"  {label:<15} {fmt_val(val_a):<17}│ {fmt_val(val_b):<17}")
@@ -267,8 +275,7 @@ def format_compare(product_a: Product, product_b: Product) -> str:
         ("Protein (g)", "proteins_100g", "g"),
         ("Salt (g)", "salt_100g", "g"),
     ]
-    lines.append(f"  {'─'*33}│{'─'*34}")
-    lines.append(f"  {'Nutrition per 100g':<33}│")
+    lines.extend((f"  {'─' * 33}│{'─' * 34}", f"  {'Nutrition per 100g':<33}│"))
     for label, key, unit in keys:
         va = product_a.nutriments.get(key)
         vb = product_b.nutriments.get(key)
@@ -278,10 +285,21 @@ def format_compare(product_a: Product, product_b: Product) -> str:
 
     # Ingredients (first 120 chars each)
     if product_a.has_ingredients or product_b.has_ingredients:
-        lines.append(f"  {'─'*33}│{'─'*34}")
-        lines.append(f"  {'Ingredients (first 120 chars)':<33}│")
-        ing_a = product_a.ingredients_text[:120] + ("…" if len(product_a.ingredients_text) > 120 else "") if product_a.has_ingredients else "—"
-        ing_b = product_b.ingredients_text[:120] + ("…" if len(product_b.ingredients_text) > 120 else "") if product_b.has_ingredients else "—"
+        lines.extend(
+            (f"  {'─' * 33}│{'─' * 34}", f"  {'Ingredients (first 120 chars)':<33}│")
+        )
+        ing_a = (
+            product_a.ingredients_text[:120]
+            + ("…" if len(product_a.ingredients_text) > 120 else "")
+            if product_a.has_ingredients
+            else "—"
+        )
+        ing_b = (
+            product_b.ingredients_text[:120]
+            + ("…" if len(product_b.ingredients_text) > 120 else "")
+            if product_b.has_ingredients
+            else "—"
+        )
         lines.append(f"  {ing_a:<33}│ {ing_b:<33}")
 
     lines.append("=" * 72)
@@ -301,14 +319,21 @@ def main():
         ),
     )
     parser.add_argument("barcodes", nargs="*", help="Barcode number(s) to look up")
-    parser.add_argument("--compare", nargs=2, metavar=("BARCODE_A", "BARCODE_B"),
-                        help="Compare two products side by side")
-    parser.add_argument("--json", action="store_true",
-                        help="Output as JSON instead of formatted text")
-    parser.add_argument("--no-cache", action="store_true",
-                        help="Skip cache and fetch fresh data")
-    parser.add_argument("--cache-clear", action="store_true",
-                        help="Clear all cached lookups")
+    parser.add_argument(
+        "--compare",
+        nargs=2,
+        metavar=("BARCODE_A", "BARCODE_B"),
+        help="Compare two products side by side",
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="Output as JSON instead of formatted text"
+    )
+    parser.add_argument(
+        "--no-cache", action="store_true", help="Skip cache and fetch fresh data"
+    )
+    parser.add_argument(
+        "--cache-clear", action="store_true", help="Clear all cached lookups"
+    )
 
     args = parser.parse_args()
 

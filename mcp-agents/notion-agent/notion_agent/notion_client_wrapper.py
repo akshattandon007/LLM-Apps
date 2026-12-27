@@ -12,12 +12,14 @@ We deliberately keep the surface small. Anything Notion-specific and weird
 (rich text arrays, block type discriminators, pagination cursors) lives here
 so the agent layer stays clean.
 """
+
 from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any, Iterator
+from typing import Any
 
 from notion_client import Client
 from notion_client.errors import APIResponseError
@@ -138,7 +140,9 @@ class NotionClientWrapper:
             blocks=blocks,
         )
 
-    def _iter_blocks(self, block_id: str, depth: int = 0, max_depth: int = 3) -> Iterator[dict[str, Any]]:
+    def _iter_blocks(
+        self, block_id: str, depth: int = 0, max_depth: int = 3
+    ) -> Iterator[dict[str, Any]]:
         """Recursively yield every block beneath `block_id` (depth-first).
 
         We cap depth to keep pathological nesting from blowing up the crawler.
@@ -210,11 +214,13 @@ class NotionClientWrapper:
         )
         hits: list[dict[str, Any]] = []
         for result in response.get("results", []):
-            hits.append({
-                "page_id": result.get("id", ""),
-                "title": self._extract_title(result),
-                "url": result.get("url", ""),
-            })
+            hits.append(
+                {
+                    "page_id": result.get("id", ""),
+                    "title": self._extract_title(result),
+                    "url": result.get("url", ""),
+                }
+            )
         return hits
 
     # ----------------------------------------------------------------- writes
@@ -236,21 +242,23 @@ class NotionClientWrapper:
                 "object": "block",
                 "type": "heading_2",
                 "heading_2": {
-                    "rich_text": [{"type": "text", "text": {"content": heading}}]
+                    "rich_text": [{"type": "text", "text": {"content": heading}}],
                 },
-            }
+            },
         ]
         if body:
             # Split long bodies across multiple paragraph blocks — Notion caps
             # a single rich_text content at 2000 chars.
             for chunk in _split_for_notion(body, limit=1900):
-                children.append({
-                    "object": "block",
-                    "type": "paragraph",
-                    "paragraph": {
-                        "rich_text": [{"type": "text", "text": {"content": chunk}}]
-                    },
-                })
+                children.append(
+                    {
+                        "object": "block",
+                        "type": "paragraph",
+                        "paragraph": {
+                            "rich_text": [{"type": "text", "text": {"content": chunk}}],
+                        },
+                    }
+                )
         return self._client.blocks.children.append(block_id=pid, children=children)
 
     # ---------------------------------------------------------------- helpers
@@ -258,7 +266,8 @@ class NotionClientWrapper:
     @staticmethod
     def _extract_title(page_obj: dict[str, Any]) -> str:
         """Notion pages can store their title in several places depending on
-        whether they're workspace pages or database rows."""
+        whether they're workspace pages or database rows.
+        """
         props = page_obj.get("properties", {})
         # Most pages have a "title" property.
         for prop in props.values():

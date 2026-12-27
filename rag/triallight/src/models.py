@@ -1,17 +1,16 @@
-"""
-triallight — Plain-language clinical trial assistant.
+"""triallight — Plain-language clinical trial assistant.
 
 RAG pipeline: search ClinicalTrials.gov → retrieve full study records
 → LLM-augment into plain-language eligibility & summary.
 """
+
 from __future__ import annotations
 
 import enum
 from dataclasses import dataclass, field
-from typing import Optional
 
 
-class StudyStatus(str, enum.Enum):
+class StudyStatus(enum.StrEnum):
     RECRUITING = "RECRUITING"
     ACTIVE_NOT_RECRUITING = "ACTIVE_NOT_RECRUITING"
     ENROLLING_BY_INVITATION = "ENROLLING_BY_INVITATION"
@@ -75,6 +74,6 @@ class PubMedArticle:
 @dataclass
 class SearchResult:
     query: str
-    location: Optional[str]
+    location: str | None
     studies: list[StudyProtocol]
     recent_articles: list[PubMedArticle] = field(default_factory=list)

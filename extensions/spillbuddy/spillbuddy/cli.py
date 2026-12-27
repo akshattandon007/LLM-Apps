@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from . import __version__
-from .data import lookup, list_stains, list_fabrics, STAIN_DB
+from .data import STAIN_DB, list_fabrics, list_stains, lookup
 
 
 def format_result(result: dict) -> str:
@@ -67,7 +67,9 @@ def cmd_interactive(_args: argparse.Namespace) -> None:
             print()
             continue
 
-        fabric = input(f"On what fabric? ({', '.join(list_fabrics())}): ").strip().lower()
+        fabric = (
+            input(f"On what fabric? ({', '.join(list_fabrics())}): ").strip().lower()
+        )
         if fabric in ("quit", "exit", "q"):
             break
 
@@ -90,7 +92,9 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="Example: spillbuddy lookup 'red wine' cotton",
     )
     parser.add_argument(
-        "--version", action="version", version=f"SpillBuddy v{__version__}"
+        "--version",
+        action="version",
+        version=f"SpillBuddy v{__version__}",
     )
 
     sub = parser.add_subparsers(dest="command", help="Available commands")

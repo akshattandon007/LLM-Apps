@@ -2,8 +2,9 @@
 
 API docs: https://open-meteo.com/en/docs
 """
+
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 import requests
@@ -16,11 +17,12 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 @dataclass
 class DayWeather:
     """Weather summary for a single day of the trip."""
+
     date: date
     temp_max_c: float
     temp_min_c: float
     precipitation_mm: float
-    weather_code: int      # WMO weather code
+    weather_code: int  # WMO weather code
     uv_index_max: float
     wind_speed_max_kmh: float
     daylight_hours: float
@@ -155,21 +157,23 @@ class WeatherClient:
         for i, day_str in enumerate(times):
             day = date.fromisoformat(day_str)
             if date_from <= day <= date_to:
-                results.append(DayWeather(
-                    date=day,
-                    temp_max_c=t_max[i] if i < len(t_max) else 0.0,
-                    temp_min_c=t_min[i] if i < len(t_min) else 0.0,
-                    precipitation_mm=precip[i] if i < len(precip) else 0.0,
-                    weather_code=codes[i] if i < len(codes) else 0,
-                    uv_index_max=uv[i] if i < len(uv) else 0.0,
-                    wind_speed_max_kmh=wind[i] if i < len(wind) else 0.0,
-                    daylight_hours=(
-                        daylight[i] / 3600.0 if i < len(daylight) else 0.0
-                    ),
-                ))
+                results.append(
+                    DayWeather(
+                        date=day,
+                        temp_max_c=t_max[i] if i < len(t_max) else 0.0,
+                        temp_min_c=t_min[i] if i < len(t_min) else 0.0,
+                        precipitation_mm=precip[i] if i < len(precip) else 0.0,
+                        weather_code=codes[i] if i < len(codes) else 0,
+                        uv_index_max=uv[i] if i < len(uv) else 0.0,
+                        wind_speed_max_kmh=wind[i] if i < len(wind) else 0.0,
+                        daylight_hours=(
+                            daylight[i] / 3600.0 if i < len(daylight) else 0.0
+                        ),
+                    )
+                )
 
         if not results:
             raise ForecastError(
-                f"No forecast data available for {date_from}–{date_to}"
+                f"No forecast data available for {date_from}–{date_to}",
             )
         return results

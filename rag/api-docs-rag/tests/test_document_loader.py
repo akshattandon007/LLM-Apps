@@ -1,5 +1,4 @@
-"""
-tests/test_document_loader.py
+"""tests/test_document_loader.py
 ──────────────────────────────
 Unit tests for the document_loader module.
 Uses unittest.mock to avoid real HTTP calls.
@@ -22,6 +21,7 @@ from document_loader import (
 
 # ── _clean_text ───────────────────────────────────────────────────────────────
 
+
 def test_clean_text_collapses_whitespace():
     raw = "  Hello  \n\n  World  \n   "
     result = _clean_text(raw)
@@ -38,6 +38,7 @@ def test_clean_text_removes_short_lines():
 
 
 # ── _same_domain ──────────────────────────────────────────────────────────────
+
 
 def test_same_domain_true():
     assert _same_domain(
@@ -63,6 +64,7 @@ SAMPLE_HTML = """
   <a href="/docs/graph-api/#section">Anchor</a>
 </body></html>
 """
+
 
 def test_collect_links_stays_on_domain():
     base = "https://developers.facebook.com/docs/"
@@ -93,13 +95,14 @@ CONTENT_HTML = """
   <nav>Navigation links here</nav>
   <main>
     <h1>Graph API</h1>
-    <p>The Graph API is the primary way to read and write to the Facebook social graph.</p>
+    <p>The Graph API is the primary way to read and write to the Facebook social graph.</p>  # noqa: E501
     <p>To use it, send HTTP requests to the endpoint.</p>
   </main>
   <footer>Footer content</footer>
 </body>
 </html>
 """
+
 
 def test_extract_text_contains_main_content():
     text = _extract_text_from_html(CONTENT_HTML, "https://example.com")

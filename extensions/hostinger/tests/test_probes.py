@@ -6,12 +6,8 @@ without external tools or network access.
 
 from __future__ import annotations
 
-import asyncio
 import json
-import re
 from unittest.mock import AsyncMock, patch
-
-import pytest
 
 from hostinger.models import ProbeResult
 from hostinger.probes import (
@@ -49,10 +45,10 @@ class TestRunCmd:
     async def test_timeout(self, mock_spawn):
         """Timeout returns rc=-1."""
         proc = AsyncMock()
-        proc.communicate.side_effect = asyncio.TimeoutError()
+        proc.communicate.side_effect = TimeoutError()
         mock_spawn.return_value = proc
 
-        rc, out, err = await _run_cmd(["sleep", "99"], timeout=1)
+        rc, _out, err = await _run_cmd(["sleep", "99"], timeout=1)
         assert rc == -1
         assert err == "TIMEOUT"
 
@@ -61,7 +57,7 @@ class TestRunCmd:
         """FileNotFoundError returns rc=-2."""
         mock_spawn.side_effect = FileNotFoundError()
 
-        rc, out, err = await _run_cmd(["nonexistent_tool"])
+        rc, _out, err = await _run_cmd(["nonexistent_tool"])
         assert rc == -2
         assert err == "COMMAND_NOT_FOUND"
 
@@ -202,7 +198,7 @@ class TestPingProbe:
 
     @patch("hostinger.probes._run_cmd")
     async def test_macos_stddev(self, mock_run_cmd):
-        """macOS reports stddev instead of mdev."""
+        """MacOS reports stddev instead of mdev."""
         macos_out = self._PING_OK_LINUX.replace("mdev", "stddev")
         mock_run_cmd.return_value = (0, macos_out, "")
         result = await probe_ping("example.com")
@@ -227,7 +223,7 @@ class TestPingProbe:
 class TestPortProbe:
     @patch("hostinger.probes._run_cmd")
     async def test_open_via_nc(self, mock_run_cmd):
-        """nc reports port open (exit 0)."""
+        """Nc reports port open (exit 0)."""
         mock_run_cmd.return_value = (0, "", "succeeded!")
         result = await probe_port("example.com", 80)
         assert result.status == "OPEN"
@@ -235,7 +231,7 @@ class TestPortProbe:
 
     @patch("hostinger.probes._run_cmd")
     async def test_closed_via_nc(self, mock_run_cmd):
-        """nc reports port closed (exit 1)."""
+        """Nc reports port closed (exit 1)."""
         mock_run_cmd.return_value = (1, "", "connection refused")
         result = await probe_port("example.com", 81)
         assert result.status == "CLOSED"
@@ -375,16 +371,29 @@ class TestRunAllProbes:
         mock_dns.return_value = ProbeResult("DNS", "OK", "1.2.3.4", {})
         mock_ping.return_value = ProbeResult("Ping", "OK", "min 10 ms", {})
         mock_port.side_effect = lambda host, port, **kw: ProbeResult(
-            f"Port {port}", "OPEN", f"Port {port} open", {}
+            f"Port {port}",
+            "OPEN",
+            f"Port {port} open",
+            {},
         )
         mock_http.side_effect = lambda host, scheme, **kw: ProbeResult(
-            f"HTTP {scheme}", "OK", "200", {}
+            f"HTTP {scheme}",
+            "OK",
+            "200",
+            {},
         )
 
         results = await run_all_probes("example.com")
 
         names = [r.probe for r in results]
-        assert names == ["DNS", "Ping", "Port 80", "Port 443", "HTTP http", "HTTP https"]
+        assert names == [
+            "DNS",
+            "Ping",
+            "Port 80",
+            "Port 443",
+            "HTTP http",
+            "HTTP https",
+        ]
         assert len(results) == 6
 
     @patch("hostinger.probes.probe_ping")
@@ -399,10 +408,16 @@ class TestRunAllProbes:
         """IP address skips DNS probe."""
         mock_ping.return_value = ProbeResult("Ping", "OK", "min 10 ms", {})
         mock_port.side_effect = lambda host, port, **kw: ProbeResult(
-            f"Port {port}", "OPEN", f"Port {port} open", {}
+            f"Port {port}",
+            "OPEN",
+            f"Port {port} open",
+            {},
         )
         mock_http.side_effect = lambda host, scheme, **kw: ProbeResult(
-            f"HTTP {scheme}", "OK", "200", {}
+            f"HTTP {scheme}",
+            "OK",
+            "200",
+            {},
         )
 
         results = await run_all_probes("192.168.1.1")

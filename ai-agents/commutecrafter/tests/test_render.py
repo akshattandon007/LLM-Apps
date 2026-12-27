@@ -11,7 +11,9 @@ from commutecrafter.render import plan_json
 
 
 def make_sched(seconds=300, fraction=1.0, words=1150):
-    item = ContentItem(title="T", source="wikipedia", url="u", words=words, category="culture")
+    item = ContentItem(
+        title="T", source="wikipedia", url="u", words=words, category="culture"
+    )
     return ScheduledItem(item=item, seconds=seconds, segment="core", fraction=fraction)
 
 

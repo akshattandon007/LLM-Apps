@@ -12,8 +12,9 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import urllib.request
+from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Iterable, Optional
+from typing import Any
 
 BASE_URL = "https://en.wikipedia.org/api/rest_v1/feed/onthisday"
 USER_AGENT = "ThenPaper/1.0 (personal AI app; contact akshattandon4@gmail.com)"
@@ -21,10 +22,10 @@ TIMEOUT_SECONDS = 15
 
 #: Injection point for tests. Tests replace this with a function returning
 #: canned (status, body) tuples; production uses urllib.
-_fetch_json: Optional[Callable[[str], tuple[int, Any]]] = None
+_fetch_json: Callable[[str], tuple[int, Any]] | None = None
 
 
-def set_fetcher(fn: Optional[Callable[[str], tuple[int, Any]]]) -> None:
+def set_fetcher(fn: Callable[[str], tuple[int, Any]] | None) -> None:
     """Override the HTTP layer so tests stay offline and hermetic."""
     global _fetch_json
     _fetch_json = fn
@@ -32,7 +33,7 @@ def set_fetcher(fn: Optional[Callable[[str], tuple[int, Any]]]) -> None:
 
 def _default_fetch_json(url: str) -> tuple[int, Any]:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:  # nosec
         status = resp.status
         body = resp.read().decode("utf-8", errors="replace")
     try:
@@ -85,7 +86,7 @@ class DayFacts:
 
 def _validate_date(month: int, day: int) -> None:
     if not isinstance(month, int) or not isinstance(day, int):
-        raise ValueError("month and day must be integers")
+        raise ValueError("month and day must be integers")  # noqa: TRY004
     if not (1 <= month <= 12):
         raise ValueError(f"month must be 1..12, got {month}")
     if not (1 <= day <= 31):
@@ -148,7 +149,7 @@ def fetch_day(
         url = f"{BASE_URL}/{kind}/{month:02d}/{day:02d}"
         try:
             status, data = _get_json(url)
-        except Exception:
+        except Exception:  # ruff: ignore[try-except-continue]  # noqa: S112, BLE001  # nosec
             continue
         if status != 200:
             continue

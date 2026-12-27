@@ -5,8 +5,8 @@ Uses mock clients injected via conftest.setup_mocks() — no real network calls.
 
 from __future__ import annotations
 
-import sys
 import os
+import sys
 
 # Ensure project root is on sys.path so imports from src/ work
 _proj_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -25,8 +25,9 @@ from src.models import (
 )
 from src.planner import plan_query
 from src.reporter import format_report
-from src.searchers import search_all, search_web, search_arxiv, search_hn, search_blogs
+from src.searchers import search_all, search_arxiv, search_blogs, search_hn, search_web
 from src.synthesizer import synthesize
+
 from tests.conftest import (
     MOCK_ALL_RESULTS,
     MOCK_ARXIV_RESULTS,
@@ -34,10 +35,6 @@ from tests.conftest import (
     MOCK_EXTRACTED,
     MOCK_HN_RESULTS,
     MOCK_WEB_RESULTS,
-    MockCrossReference,
-    MockExtractor,
-    MockPlanner,
-    MockSearcher,
     MockSynthesizer,
     setup_mocks,
     teardown_mocks,
@@ -62,14 +59,15 @@ def check(name: str, condition: bool, detail: str = ""):
 
 
 def section(title: str):
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f" {title}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
 
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 def test_mock_planner():
     """Planner returns sub-questions when mock is injected."""
@@ -100,7 +98,7 @@ def test_mock_web_search():
 
 
 def test_mock_arxiv_search():
-    """arXiv searcher returns mock results."""
+    """ArXiv searcher returns mock results."""
     setup_mocks()
     results = search_arxiv("test")
     teardown_mocks()
@@ -145,10 +143,11 @@ def test_mock_extractor():
     teardown_mocks()
     check("returns list", isinstance(extracted, list))
     if extracted:
-        check("has ExtractedContent items",
-              all(isinstance(e, ExtractedContent) for e in extracted))
-        check("has content text",
-              all(len(e.content) > 0 for e in extracted))
+        check(
+            "has ExtractedContent items",
+            all(isinstance(e, ExtractedContent) for e in extracted),
+        )
+        check("has content text", all(len(e.content) > 0 for e in extracted))
 
 
 def test_cross_reference():
@@ -217,7 +216,9 @@ def test_reporter():
     report = ResearchReport(
         title="Test Report",
         query="test query",
-        sub_questions=[SubQuestion(question="What is X?", intent="Background", priority=1)],
+        sub_questions=[
+            SubQuestion(question="What is X?", intent="Background", priority=1)
+        ],
         executive_summary="Summary text.",
         sections=[],
         sources_count=2,
@@ -248,7 +249,9 @@ def test_reporter_full():
         ],
         cross_reference=CrossReferenceResult(
             consensus_points=["C1"],
-            contradictions=[{"claim": "X vs Y", "supporting": ["X"], "challenging": ["Y"]}],
+            contradictions=[
+                {"claim": "X vs Y", "supporting": ["X"], "challenging": ["Y"]}
+            ],
             gaps=["G1"],
             cross_referenced_sources=3,
         ),
@@ -273,7 +276,10 @@ def test_full_pipeline_mocked():
     md = format_report(report)
     teardown_mocks()
 
-    check("all phases produce output", bool(subs and results and extracted and xref and report))
+    check(
+        "all phases produce output",
+        bool(subs and results and extracted and xref and report),
+    )
     check("report has content", len(report.sections) > 0 or len(report.citations) > 0)
     check("markdown is non-empty", len(md) > 100)
 
@@ -307,11 +313,11 @@ if __name__ == "__main__":
         section(name)
         try:
             fn()
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             _failed += 1
             print(f"  ERROR {name} — {e}")
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f" Results: {_passed} passed, {_failed} failed")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     sys.exit(1 if _failed > 0 else 0)

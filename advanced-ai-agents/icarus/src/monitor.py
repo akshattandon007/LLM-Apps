@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,7 @@ def get_db_path() -> Path:
 
 
 def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def record_incident(
@@ -64,7 +64,9 @@ def load_incidents(db_path: str | Path | None = None) -> list[dict[str, Any]]:
     return records
 
 
-def find_similar(alert: Alert, db_path: str | Path | None = None, limit: int = 3) -> list[dict[str, Any]]:
+def find_similar(
+    alert: Alert, db_path: str | Path | None = None, limit: int = 3
+) -> list[dict[str, Any]]:
     """Find past incidents that match the alert's service and severity."""
     records = load_incidents(db_path)
     scored: list[tuple[int, dict[str, Any]]] = []
@@ -92,6 +94,6 @@ def recent_learnings(alert: Alert, db_path: str | Path | None = None) -> list[st
         inc = r.get("incident", {})
         rc = r.get("root_cause", {})
         summaries.append(
-            f"{inc.get('title', 'Unknown')} — resolved with: {rc.get('summary', 'no summary')}"
+            f"{inc.get('title', 'Unknown')} — resolved with: {rc.get('summary', 'no summary')}",
         )
     return summaries

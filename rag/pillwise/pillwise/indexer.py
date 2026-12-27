@@ -1,9 +1,9 @@
 """Build and query a FAISS index over drug label chunks using sentence-transformers."""
 
-import pickle
-import numpy as np
+import pickle  # nosec
 from pathlib import Path
-from typing import Optional
+
+import numpy as np
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -11,6 +11,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 def get_embedder(model_name: str = "all-MiniLM-L6-v2"):
     """Load a sentence-transformers model lazily."""
     from sentence_transformers import SentenceTransformer
+
     print(f"Loading embedding model: {model_name} ...")
     return SentenceTransformer(model_name)
 
@@ -25,6 +26,7 @@ def build_index(
 
     Returns:
         (index, chunk_texts, metadata_list)
+
     """
     import faiss
 
@@ -35,15 +37,22 @@ def build_index(
         print("Loading existing index from disk...")
         index = faiss.read_index(str(index_path))
         with open(meta_path, "rb") as f:
-            meta = pickle.load(f)
+            meta = pickle.load(f)  # nosec
         return index, meta["texts"], meta["metadata"]
 
     print(f"Building index over {len(chunks)} chunks...")
     model = get_embedder(model_name)
     texts = [c["text"] for c in chunks]
-    metadata = [{"drug_id": c["drug_id"], "drug_name": c["drug_name"],
-                  "field": c["field"], "field_label": c["field_label"],
-                  "source": c["source"]} for c in chunks]
+    metadata = [
+        {
+            "drug_id": c["drug_id"],
+            "drug_name": c["drug_name"],
+            "field": c["field"],
+            "field_label": c["field_label"],
+            "source": c["source"],
+        }
+        for c in chunks
+    ]
 
     embeddings = model.encode(texts, show_progress_bar=True, normalize_embeddings=True)
     dim = embeddings.shape[1]
@@ -61,8 +70,9 @@ def build_index(
     return index, texts, metadata
 
 
-def search(index, texts, metadata, query: str, k: int = 5,
-           model_name: str = "all-MiniLM-L6-v2") -> list[dict]:
+def search(
+    index, texts, metadata, query: str, k: int = 5, model_name: str = "all-MiniLM-L6-v2"
+) -> list[dict]:
     """Search the index for chunks relevant to the query.
 
     Returns list of dicts with text, metadata, and relevance score.
@@ -75,9 +85,11 @@ def search(index, texts, metadata, query: str, k: int = 5,
     for score, idx in zip(scores[0], indices[0]):
         if idx < 0 or idx >= len(texts):
             continue
-        results.append({
-            "text": texts[idx],
-            "score": float(score),
-            **metadata[idx],
-        })
+        results.append(
+            {
+                "text": texts[idx],
+                "score": float(score),
+                **metadata[idx],
+            }
+        )
     return results

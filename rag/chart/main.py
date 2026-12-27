@@ -1,15 +1,14 @@
 """Chart RAG — FastAPI server entry point."""
+
 from __future__ import annotations
 
 import os
 import uuid
 from pathlib import Path
-from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
 from src.chunker import chunk_document
 from src.document_loader import load_document
 from src.embedder import embed_texts
@@ -110,7 +109,7 @@ async def ingest_directory(directory: str):
             try:
                 result = _ingest_file(str(f))
                 results.append(result)
-            except Exception as e:
+            except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 results.append(
                     IngestResponse(
                         doc_id="error",
@@ -118,14 +117,13 @@ async def ingest_directory(directory: str):
                         doc_type=DocumentType.OTHER,
                         chunk_count=0,
                         message=f"Error: {e}",
-                    )
+                    ),
                 )
     return results
 
 
 @app.post("/query", response_model=QueryResponse)
 async def query(req: QueryRequest):
-    global api_key
     return answer_question(
         question=req.question,
         vector_store=vector_store,
@@ -143,4 +141,5 @@ async def reset():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

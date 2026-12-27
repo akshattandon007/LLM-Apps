@@ -1,8 +1,8 @@
 """Tests for the scheduler."""
 
 import unittest
+
 from bingeplanner.scheduler import find_overlapping_slots, parse_time
-from bingeplanner.models import TimeSlot
 
 
 class TestParseTime(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestParseTime(unittest.TestCase):
 class TestFindOverlappingSlots(unittest.TestCase):
     def test_single_friend_returns_slots(self):
         availability = {
-            "Alice": [("Monday", "20:00", "22:00")]
+            "Alice": [("Monday", "20:00", "22:00")],
         }
         slots = find_overlapping_slots(availability)
         self.assertEqual(len(slots), 1)

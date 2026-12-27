@@ -1,9 +1,8 @@
-"""
-Tests for TallyUp core logic.
-"""
+"""Tests for TallyUp core logic."""
 
 from decimal import Decimal
-from tallyup.core import Expense, compute_balances, settle_debts, format_report
+
+from tallyup.core import Expense, compute_balances, format_report, settle_debts
 
 
 def test_balances_simple():
@@ -14,11 +13,15 @@ def test_balances_simple():
             amount=Decimal("40.00"),
             paid_by="Alice",
             participants=["Alice", "Bob"],
-        )
+        ),
     ]
     balances = compute_balances(expenses)
-    assert balances["Alice"] == Decimal("20.00"), f"Expected 20.00, got {balances['Alice']}"
-    assert balances["Bob"] == Decimal("-20.00"), f"Expected -20.00, got {balances['Bob']}"
+    assert balances["Alice"] == Decimal("20.00"), (
+        f"Expected 20.00, got {balances['Alice']}"
+    )
+    assert balances["Bob"] == Decimal("-20.00"), (
+        f"Expected -20.00, got {balances['Bob']}"
+    )
 
 
 def test_balances_three_people():
@@ -29,12 +32,18 @@ def test_balances_three_people():
             amount=Decimal("30.00"),
             paid_by="Alice",
             participants=["Alice", "Bob", "Carol"],
-        )
+        ),
     ]
     balances = compute_balances(expenses)
-    assert balances["Alice"] == Decimal("20.00"), f"Expected 20.00, got {balances['Alice']}"
-    assert balances["Bob"] == Decimal("-10.00"), f"Expected -10.00, got {balances['Bob']}"
-    assert balances["Carol"] == Decimal("-10.00"), f"Expected -10.00, got {balances['Carol']}"
+    assert balances["Alice"] == Decimal("20.00"), (
+        f"Expected 20.00, got {balances['Alice']}"
+    )
+    assert balances["Bob"] == Decimal("-10.00"), (
+        f"Expected -10.00, got {balances['Bob']}"
+    )
+    assert balances["Carol"] == Decimal("-10.00"), (
+        f"Expected -10.00, got {balances['Carol']}"
+    )
 
 
 def test_settle_simple():
@@ -45,7 +54,7 @@ def test_settle_simple():
             amount=Decimal("15.00"),
             paid_by="Alice",
             participants=["Bob"],
-        )
+        ),
     ]
     settlements = settle_debts(expenses)
     assert len(settlements) == 1
@@ -122,7 +131,7 @@ def test_settle_uneven_split():
             amount=Decimal("50.00"),
             paid_by="Alice",
             participants=["Alice", "Bob"],
-        )
+        ),
     ]
     settlements = settle_debts(expenses)
     assert len(settlements) == 1
@@ -138,7 +147,7 @@ def test_format_report():
             amount=Decimal("40.00"),
             paid_by="Alice",
             participants=["Alice", "Bob"],
-        )
+        ),
     ]
     settlements = settle_debts(expenses)
     report = format_report(expenses, settlements)
@@ -156,7 +165,7 @@ def test_balances_rounding():
             amount=Decimal("10.00"),
             paid_by="Alice",
             participants=["Alice", "Bob", "Carol"],
-        )
+        ),
     ]
     settlements = settle_debts(expenses)
     # Each of Bob and Carol owes Alice approx $3.33
@@ -178,6 +187,6 @@ def test_single_person_pays_self():
             amount=Decimal("5.00"),
             paid_by="Alice",
             participants=["Alice"],
-        )
+        ),
     ]
     assert settle_debts(expenses) == []

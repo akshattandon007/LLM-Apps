@@ -5,16 +5,17 @@ for the principal (digest, ROTA assignment, stale-DM nudge) and either:
 - DMs the principal directly (digests/nudges are FOR the principal), or
 - Queues a message for approval (operational posts TO channels).
 """
+
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Awaitable
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from .approval_queue import ApprovalQueue
 from .memory import Store
 from .slack_mcp_client import SlackMCPClient
-
 
 log = logging.getLogger(__name__)
 
@@ -66,20 +67,24 @@ class Actions:
     async def rota_reminder(self, payload: dict[str, Any]) -> None:
         """Draft a channel mention for the next person in the ROTA."""
         rota_name = payload.get("rota_name")
-        template = payload.get("template",
-            "Reminder: please update the pre-pulse by end of day. You're up this week, <@{user}>. :pray:")
+        template = payload.get(
+            "template",
+            "Reminder: please update the pre-pulse by end of day. You're up this week, <@{user}>. :pray:",
+        )
         if not rota_name:
             log.warning("rota_reminder missing rota_name")
             return
 
         nxt = self.store.next_rota(rota_name)
         if not nxt:
-            await self._notify_owner(f":warning: ROTA `{rota_name}` not found or empty.")
+            await self._notify_owner(
+                f":warning: ROTA `{rota_name}` not found or empty."
+            )
             return
         user, channel = nxt
         draft = template.format(user=user)
 
-        send_at = datetime.now(timezone.utc) + timedelta(minutes=16)
+        send_at = datetime.now(UTC) + timedelta(minutes=16)
         approval_id = self.approvals.enqueue(
             channel=channel,
             draft_text=draft,
@@ -99,7 +104,7 @@ class Actions:
     async def stale_dm_scan(self, payload: dict[str, Any]) -> None:
         """Find DMs >24h old with no reply from the principal and nudge."""
         hours = payload.get("hours", 24)
-        cutoff = (datetime.utcnow() - timedelta(hours=hours)).isoformat()
+        cutoff = (datetime.now(tz=UTC) - timedelta(hours=hours)).isoformat()
         stale = self.store.stale_dms(cutoff)
         if not stale:
             return
@@ -127,9 +132,9 @@ class Actions:
             return
         drafted = await self._summarise(
             f"Draft a Slack message for channel {channel}. {prompt}. "
-            f"Output only the message body — no preamble."
+            f"Output only the message body — no preamble.",
         )
-        send_at = datetime.now(timezone.utc) + timedelta(minutes=16)
+        send_at = datetime.now(UTC) + timedelta(minutes=16)
         approval_id = self.approvals.enqueue(
             channel=channel,
             draft_text=drafted,

@@ -6,9 +6,6 @@ Or:        python -m sunguard.server
 
 from __future__ import annotations
 
-import sys
-from datetime import datetime
-
 from mcp.server.fastmcp import FastMCP
 
 from sunguard.models import (
@@ -21,17 +18,16 @@ from sunguard.models import (
     SunSafetyResult,
 )
 from sunguard.weather import (
+    aqi_risk_level,
     calculate_burn_time,
     calculate_heat_index,
     geocode,
     get_air_quality,
     get_heat_advisories,
     get_uv_forecast,
-    aqi_risk_level,
     heat_index_risk,
     overall_risk,
     uv_risk_level,
-    NWSAlert,
 )
 
 mcp = FastMCP(
@@ -47,6 +43,7 @@ mcp = FastMCP(
 # Helper
 # ---------------------------------------------------------------------------
 
+
 def _resolve_location(zip_or_city: str) -> tuple[str, float, float]:
     """Resolve a location string to (name, lat, lon)."""
     geo = geocode(zip_or_city)
@@ -58,30 +55,30 @@ def _build_recommendation(risk: RiskLevel, domain: str = "sun") -> str:
     if risk == RiskLevel.LOW:
         if domain == "sun":
             return "Low UV — minimal sun protection needed. Enjoy your day!"
-        elif domain == "heat":
+        if domain == "heat":
             return "No heat concerns. Stay hydrated."
-        elif domain == "aqi":
+        if domain == "aqi":
             return "Air quality is good. Enjoy outdoor activities."
     elif risk == RiskLevel.MODERATE:
         if domain == "sun":
             return "Moderate UV — wear sunscreen SPF 15+, hat, and sunglasses."
-        elif domain == "heat":
+        if domain == "heat":
             return "Moderate heat — drink water and take breaks in shade."
-        elif domain == "aqi":
+        if domain == "aqi":
             return "Air quality is moderate. Sensitive groups should limit prolonged exertion."
     elif risk == RiskLevel.HIGH:
         if domain == "sun":
             return "High UV — seek shade 10am-4pm, wear SPF 30+, hat, and protective clothing."
-        elif domain == "heat":
+        if domain == "heat":
             return "High heat index — limit outdoor activity, stay hydrated."
-        elif domain == "aqi":
+        if domain == "aqi":
             return "Unhealthy for sensitive groups. Limit prolonged outdoor exertion."
     elif risk == RiskLevel.VERY_HIGH:
         if domain == "sun":
             return "Very high UV — avoid midday sun, SPF 50+, protective clothing, sunglasses."
-        elif domain == "heat":
+        if domain == "heat":
             return "Very high heat — avoid strenuous activity, stay in A/C if possible."
-        elif domain == "aqi":
+        if domain == "aqi":
             return "Unhealthy air quality. Everyone should limit outdoor exertion."
     elif risk == RiskLevel.EXTREME:
         return "EXTREME — avoid outdoor activity. Stay indoors, keep hydrated."
@@ -92,6 +89,7 @@ def _build_recommendation(risk: RiskLevel, domain: str = "sun") -> str:
 # Tools
 # ---------------------------------------------------------------------------
 
+
 @mcp.tool()
 def sun_safety(zip_or_city: str) -> SunSafetyResult:
     """Combined UV + heat + AQI verdict for today. Provides a summary with risk level and recommendation."""
@@ -99,7 +97,7 @@ def sun_safety(zip_or_city: str) -> SunSafetyResult:
 
     uv = get_uv_forecast(lat, lon)
     aq = get_air_quality(lat, lon)
-    heat_adv = get_heat_advisories(lat, lon)
+    get_heat_advisories(lat, lon)
 
     uv_r = uv_risk_level(uv.max_uv)
     aqi_r = aqi_risk_level(aq.aqi)
@@ -116,7 +114,7 @@ def sun_safety(zip_or_city: str) -> SunSafetyResult:
         parts.append(_build_recommendation(RiskLevel(uv_r), "sun"))
         if heat_r in ("high", "very_high", "extreme"):
             parts.append(_build_recommendation(RiskLevel(heat_r), "heat"))
-        if aqi_r in ("high",):
+        if aqi_r == "high":
             parts.append(_build_recommendation(RiskLevel(aqi_r), "aqi"))
 
     source = "live" if uv.source == "live" else "simulated"
@@ -253,7 +251,7 @@ def outdoor_plan(zip_or_city: str, activity: str, time: str) -> OutdoorPlanResul
 
     # Parse requested hour from time string
     try:
-        hour = int(time.split(":")[0])
+        hour = int(time.split(":", maxsplit=1)[0])
     except (ValueError, IndexError):
         hour = 12
 
@@ -303,6 +301,7 @@ def outdoor_plan(zip_or_city: str, activity: str, time: str) -> OutdoorPlanResul
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     """Run the MCP server."""

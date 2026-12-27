@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import List, Optional
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 
-class Expression(str, Enum):
+class Expression(StrEnum):
     """Detected facial expressions."""
 
     SMILING = "smiling"
@@ -20,7 +20,7 @@ class Expression(str, Enum):
     AWKWARD = "awkward"
 
 
-class Outfit(str, Enum):
+class Outfit(StrEnum):
     """Detected outfit types."""
 
     CASUAL = "casual"
@@ -33,7 +33,7 @@ class Outfit(str, Enum):
     UNKNOWN = "unknown"
 
 
-class Vibe(str, Enum):
+class Vibe(StrEnum):
     """Overall vibe of a person."""
 
     CONFIDENT = "confident"
@@ -47,7 +47,7 @@ class Vibe(str, Enum):
     BACKGROUND_CHARACTER = "background character"
 
 
-class Arrangement(str, Enum):
+class Arrangement(StrEnum):
     """Position in the photo arrangement."""
 
     FRONT_CENTER = "front center"
@@ -60,7 +60,7 @@ class Arrangement(str, Enum):
     CROWDED_OUT = "crowded out"
 
 
-class RoastTarget(str, Enum):
+class RoastTarget(StrEnum):
     """What the roast targets."""
 
     EXPRESSION = "expression"
@@ -76,7 +76,7 @@ class Tone(BaseModel):
     name: str
     description: str
     vibe: str
-    example_phrases: List[str] = Field(default_factory=list)
+    example_phrases: list[str] = Field(default_factory=list)
     intensity: int = Field(ge=1, le=10)
 
 
@@ -97,8 +97,8 @@ class Roast(BaseModel):
 
     person: Person
     tone: str
-    targets: List[RoastTarget]
-    lines: List[str] = Field(default_factory=list)
+    targets: list[RoastTarget]
+    lines: list[str] = Field(default_factory=list)
     insult: str = ""
     final_verdict: str = ""
 
@@ -107,7 +107,7 @@ class GroupPhoto(BaseModel):
     """A group photo with detected people."""
 
     title: str = "Untitled Group"
-    people: List[Person] = Field(default_factory=list)
+    people: list[Person] = Field(default_factory=list)
     setting: str = ""
     total_count: int = 0
 
@@ -118,6 +118,6 @@ class RoastCard(BaseModel):
     title: str
     tone: Tone
     group: GroupPhoto
-    roasts: List[Roast] = Field(default_factory=list)
+    roasts: list[Roast] = Field(default_factory=list)
     group_roast: str = ""
     footer: str = ""

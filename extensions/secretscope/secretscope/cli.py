@@ -6,12 +6,12 @@ import sys
 from pathlib import Path
 
 from secretscope import __version__
+from secretscope.reporter import exit_code, report_plain
 from secretscope.scanner import (
+    Finding,
     scan_directory,
     scan_staged,
-    Finding,
 )
-from secretscope.reporter import report_plain, exit_code
 
 
 def _resolve_target(path_str: str) -> Path:
@@ -79,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     # ── list-patterns ────────────────────────────────────────────────
-    list_p = sub.add_parser(
+    sub.add_parser(
         "list-patterns",
         help="List all secret patterns secretscope can detect",
     )
@@ -89,7 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def do_list_patterns() -> None:
     """Print all detection patterns."""
-    from secretscope.patterns import PATTERNS, CATEGORIES
+    from secretscope.patterns import CATEGORIES, PATTERNS
 
     print("\n🔍 secretscope — detection patterns\n")
     print(f"{'Pattern':40s} {'Severity':12s} Description")
@@ -126,14 +126,14 @@ def main() -> None:
             findings = scan_file(target, enable_entropy)
         else:
             findings = scan_directory(
-                target, enable_entropy, args.workers
+                target,
+                enable_entropy,
+                args.workers,
             )
 
     # Filter by entropy threshold
     if args.no_entropy:
-        findings = [
-            f for f in findings if f.pattern_name != "High-Entropy String"
-        ]
+        findings = [f for f in findings if f.pattern_name != "High-Entropy String"]
 
     # Deduplicate findings (same file, same line, same pattern)
     seen: set[tuple[str, int, str, str]] = set()
@@ -147,14 +147,13 @@ def main() -> None:
 
     # Sort by severity then file path
     sev_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-    findings.sort(key=lambda f: (sev_order.get(f.severity, 99), f.file_path, f.line_number))
+    findings.sort(
+        key=lambda f: (sev_order.get(f.severity, 99), f.file_path, f.line_number)
+    )
 
     print(report_plain(findings, json_out=args.json))
 
-    if args.exit_code:
-        ec = exit_code(findings)
-    else:
-        ec = 0
+    ec = exit_code(findings) if args.exit_code else 0
 
     sys.exit(ec)
 

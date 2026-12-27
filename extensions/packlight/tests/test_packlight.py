@@ -1,37 +1,47 @@
 """Tests for Pack Light."""
+
 from pathlib import Path
 
-import yaml
 import pytest
-
-from packlight.weather import DayWeather, WeatherClient, WMO_CODES
-from packlight.packer import PackingEngine, PackItem
+import yaml
+from packlight.packer import PackingEngine
+from packlight.weather import WMO_CODES, DayWeather
 
 
 @pytest.fixture
 def sample_days():
     """Return a sample 3-day trip: Tokyo, mix of hot and rainy."""
     from datetime import date
+
     return [
         DayWeather(
             date=date(2026, 10, 15),
-            temp_max_c=28.0, temp_min_c=20.0,
-            precipitation_mm=0.0, weather_code=0,
-            uv_index_max=6.0, wind_speed_max_kmh=15.0,
+            temp_max_c=28.0,
+            temp_min_c=20.0,
+            precipitation_mm=0.0,
+            weather_code=0,
+            uv_index_max=6.0,
+            wind_speed_max_kmh=15.0,
             daylight_hours=11.0,
         ),
         DayWeather(
             date=date(2026, 10, 16),
-            temp_max_c=29.0, temp_min_c=21.0,
-            precipitation_mm=5.0, weather_code=61,
-            uv_index_max=5.5, wind_speed_max_kmh=20.0,
+            temp_max_c=29.0,
+            temp_min_c=21.0,
+            precipitation_mm=5.0,
+            weather_code=61,
+            uv_index_max=5.5,
+            wind_speed_max_kmh=20.0,
             daylight_hours=10.5,
         ),
         DayWeather(
             date=date(2026, 10, 17),
-            temp_max_c=26.0, temp_min_c=19.0,
-            precipitation_mm=2.0, weather_code=80,
-            uv_index_max=4.0, wind_speed_max_kmh=35.0,
+            temp_max_c=26.0,
+            temp_min_c=19.0,
+            precipitation_mm=2.0,
+            weather_code=80,
+            uv_index_max=4.0,
+            wind_speed_max_kmh=35.0,
             daylight_hours=10.0,
         ),
     ]
@@ -41,12 +51,16 @@ def sample_days():
 def cold_days():
     """Return a cold winter trip."""
     from datetime import date
+
     return [
         DayWeather(
             date=date(2026, 12, 20),
-            temp_max_c=-2.0, temp_min_c=-8.0,
-            precipitation_mm=3.0, weather_code=73,
-            uv_index_max=1.0, wind_speed_max_kmh=25.0,
+            temp_max_c=-2.0,
+            temp_min_c=-8.0,
+            precipitation_mm=3.0,
+            weather_code=73,
+            uv_index_max=1.0,
+            wind_speed_max_kmh=25.0,
             daylight_hours=6.0,
         ),
     ]
@@ -62,18 +76,28 @@ class TestWeatherClient:
     def test_dayweather_weather_label(self):
         """weather_label returns correct string for known codes."""
         d = DayWeather(
-            date=None, temp_max_c=0, temp_min_c=0,
-            precipitation_mm=0, weather_code=0,
-            uv_index_max=0, wind_speed_max_kmh=0, daylight_hours=0,
+            date=None,
+            temp_max_c=0,
+            temp_min_c=0,
+            precipitation_mm=0,
+            weather_code=0,
+            uv_index_max=0,
+            wind_speed_max_kmh=0,
+            daylight_hours=0,
         )
         assert d.weather_label == "Clear"
 
     def test_dayweather_unknown_code(self):
         """weather_label falls back to code number for unknown codes."""
         d = DayWeather(
-            date=None, temp_max_c=0, temp_min_c=0,
-            precipitation_mm=0, weather_code=999,
-            uv_index_max=0, wind_speed_max_kmh=0, daylight_hours=0,
+            date=None,
+            temp_max_c=0,
+            temp_min_c=0,
+            precipitation_mm=0,
+            weather_code=999,
+            uv_index_max=0,
+            wind_speed_max_kmh=0,
+            daylight_hours=0,
         )
         assert "999" in d.weather_label
 
@@ -145,7 +169,7 @@ class TestPackingEngine:
         """The bundled rules.yaml should be readable and valid YAML."""
         path = Path(__file__).parent.parent / "rules.yaml"
         assert path.exists(), "rules.yaml not found"
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
         assert "rules" in data, "rules.yaml missing 'rules' key"
         assert len(data["rules"]) > 0, "rules.yaml has no rules"
@@ -153,20 +177,32 @@ class TestPackingEngine:
     def test_engine_loads_custom_rules(self, tmp_path):
         """Engine should load rules from a custom file."""
         from datetime import date
+
         custom = tmp_path / "my_rules.yaml"
-        custom.write_text(yaml.dump({
-            "rules": [{
-                "item": "Custom item",
-                "category": "Test",
-                "conditions": {"trip_days": 1},
-                "reason": "always pack",
-            }],
-        }))
+        custom.write_text(
+            yaml.dump(
+                {
+                    "rules": [
+                        {
+                            "item": "Custom item",
+                            "category": "Test",
+                            "conditions": {"trip_days": 1},
+                            "reason": "always pack",
+                        }
+                    ],
+                }
+            )
+        )
         engine = PackingEngine(str(custom))
         day = DayWeather(
-            date=date(2026, 10, 15), temp_max_c=20, temp_min_c=15,
-            precipitation_mm=0, weather_code=0, uv_index_max=0,
-            wind_speed_max_kmh=0, daylight_hours=12,
+            date=date(2026, 10, 15),
+            temp_max_c=20,
+            temp_min_c=15,
+            precipitation_mm=0,
+            weather_code=0,
+            uv_index_max=0,
+            wind_speed_max_kmh=0,
+            daylight_hours=12,
         )
         items = engine.generate([day])
         item_names = [i.item for i in items]

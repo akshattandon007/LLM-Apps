@@ -1,6 +1,5 @@
 """Tests for PillWise fetcher module."""
 
-import json
 import sys
 from pathlib import Path
 
@@ -8,7 +7,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from pillwise.fetcher import _extract_field, prepare_chunks, USEFUL_FIELDS
+from pillwise.fetcher import USEFUL_FIELDS, _extract_field, prepare_chunks
 
 
 def test_extract_field_simple_value():
@@ -40,7 +39,7 @@ def test_prepare_chunks_creates_chunks():
             "openfda.brand_name": "TestDrug",
             "indications_and_usage": "Used for testing purposes only.",
             "adverse_reactions": "May cause test failure. Rare but serious.",
-        }
+        },
     ]
     chunks = prepare_chunks(records)
     assert len(chunks) >= 2  # At least 2 fields with text
@@ -54,7 +53,7 @@ def test_prepare_chunks_short_text_skipped():
         {
             "openfda.brand_name": "TestDrug",
             "indications_and_usage": "X",  # Too short
-        }
+        },
     ]
     chunks = prepare_chunks(records)
     assert len(chunks) == 0  # "X" is < 10 chars
@@ -66,7 +65,7 @@ def test_prepare_chunks_metadata():
         {
             "openfda.brand_name": "TestBrand",
             "warnings": "This is a test warning that should be long enough to pass the length check.",
-        }
+        },
     ]
     chunks = prepare_chunks(records)
     assert len(chunks) == 1

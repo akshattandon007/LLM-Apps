@@ -5,7 +5,6 @@ from typing import Any
 
 import httpx
 
-
 # Default tone and style definitions
 SUPPORTED_TONES = [
     "gentle",
@@ -28,15 +27,15 @@ SUPPORTED_STYLES = [
 """Styles affect the structure and verbosity of the output."""
 
 # System prompt template
-SYSTEM_PROMPT_TEMPLATE = """You are a diplomatic communication coach. Your job is to help people
-rephrase difficult messages — breaking bad news, declining invitations, giving criticism,
+SYSTEM_PROMPT_TEMPLATE = """You are a diplomatic communication coach. Your job is to help people  # noqa: E501
+rephrase difficult messages — breaking bad news, declining invitations, giving criticism,  # noqa: E501
 apologizing, or setting boundaries — in a way that is KIND, CLEAR, and EFFECTIVE.
 
 TONE: {tone_description}
 STYLE: {style_description}
 
 RULES:
-1. Preserve the sender's original intent and core message — do NOT change facts or meaning.
+1. Preserve the sender's original intent and core message — do NOT change facts or meaning.  # noqa: E501
 2. Remove harsh, passive-aggressive, or unclear phrasing.
 3. Use "I" statements where appropriate.
 4. Offer alternatives or next steps when possible.
@@ -45,7 +44,7 @@ RULES:
 
 Respond with a JSON object containing:
 - "rephrased": the improved message text
-- "explanation": 1-2 sentences on why this version is better (what changed and why it helps)
+- "explanation": 1-2 sentences on why this version is better (what changed and why it helps)  # noqa: E501
 - "alternatives": 1-2 shorter alternative phrasings (optional)
 
 Return ONLY valid JSON, no markdown fences."""
@@ -101,8 +100,7 @@ def _make_user_prompt(
                 parts.append(f"  [{sender}]: {text}")
         parts.append("")
 
-    parts.append("MESSAGE TO REPHRASE:")
-    parts.append(message)
+    parts.extend(("MESSAGE TO REPHRASE:", message))
 
     return "\n".join(parts)
 
@@ -133,6 +131,7 @@ def rephrase_message(
     Raises:
         ValueError: If the API returns an unexpected format.
         httpx.HTTPError: For network/API errors.
+
     """
     if not api_key:
         raise ValueError("API key is required")

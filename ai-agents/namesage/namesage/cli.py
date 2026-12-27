@@ -40,7 +40,7 @@ def main() -> None:
 
     try:
         data = asyncio.run(fetch_all(name))
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"❌ Error fetching data: {exc}", file=sys.stderr)
         sys.exit(1)
 
@@ -52,7 +52,7 @@ def main() -> None:
             gender_data=data.get("gender", {}),
             nationality_data=data.get("nationality", {}),
             rhymes=data.get("rhymes", []),
-        )
+        ),
     )
     data["llm_profile"] = llm_profile
 

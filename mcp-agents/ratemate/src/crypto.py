@@ -84,12 +84,20 @@ async def coin_info(coin_id: str) -> dict | None:
         return {
             "name": data.get("name"),
             "symbol": data.get("symbol", "").upper(),
-            "current_price_usd": data.get("market_data", {}).get("current_price", {}).get("usd"),
+            "current_price_usd": data.get("market_data", {})
+            .get("current_price", {})
+            .get("usd"),
             "market_cap_rank": data.get("market_data", {}).get("market_cap_rank"),
-            "total_volume_usd": data.get("market_data", {}).get("total_volume", {}).get("usd"),
+            "total_volume_usd": data.get("market_data", {})
+            .get("total_volume", {})
+            .get("usd"),
             "high_24h_usd": data.get("market_data", {}).get("high_24h", {}).get("usd"),
             "low_24h_usd": data.get("market_data", {}).get("low_24h", {}).get("usd"),
-            "price_change_24h_pct": data.get("market_data", {}).get("price_change_percentage_24h"),
+            "price_change_24h_pct": data.get("market_data", {}).get(
+                "price_change_percentage_24h"
+            ),
             "all_time_high_usd": data.get("market_data", {}).get("ath", {}).get("usd"),
-            "description": (data.get("description", {}) or {}).get("en", "")[:500] if data.get("description") else "",
+            "description": (data.get("description", {}) or {}).get("en", "")[:500]
+            if data.get("description")
+            else "",
         }

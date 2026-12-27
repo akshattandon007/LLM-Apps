@@ -1,5 +1,4 @@
-"""
-src/document_loader.py
+"""src/document_loader.py
 ──────────────────────
 Statement ingestion pipeline for SpendLens.
 
@@ -10,12 +9,10 @@ into searchable LangChain Documents for embedding.
 
 from __future__ import annotations
 
-import io
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
 
 import pandas as pd
 from langchain_core.documents import Document
@@ -32,9 +29,9 @@ console = Console()
 class Transaction:
     """Single financial transaction in normalised form."""
 
-    date: str               # YYYY-MM-DD
-    description: str         # Cleaned merchant / payee text
-    amount: float            # Negative = debit, positive = credit
+    date: str  # YYYY-MM-DD
+    description: str  # Cleaned merchant / payee text
+    amount: float  # Negative = debit, positive = credit
     category: str = "Uncategorised"
     source_file: str = ""
     raw_row: dict = field(default_factory=dict)
@@ -97,10 +94,10 @@ def _parse_date(raw: str) -> str:
         "%d/%m/%Y",
         "%d-%m-%Y",
         "%Y/%m/%d",
-        "%b %d, %Y",   # Jan 15, 2025
-        "%B %d, %Y",   # January 15, 2025
-        "%d %b %Y",    # 15 Jan 2025
-        "%d %B %Y",    # 15 January 2025
+        "%b %d, %Y",  # Jan 15, 2025
+        "%B %d, %Y",  # January 15, 2025
+        "%d %b %Y",  # 15 Jan 2025
+        "%d %B %Y",  # 15 January 2025
         "%m-%d-%Y",
         "%m-%d-%y",
     ]
@@ -120,64 +117,174 @@ def _clean_description(raw: str) -> str:
     # Collapse multiple spaces
     raw = re.sub(r"\s+", " ", raw)
     # Strip common prefix noise
-    raw = re.sub(r"^(DEBIT CARD PURCHASE|ACH DEBIT|POS|PURCHASE)\s+", "", raw, flags=re.I)
+    raw = re.sub(
+        r"^(DEBIT CARD PURCHASE|ACH DEBIT|POS|PURCHASE)\s+",
+        "",
+        raw,
+        flags=re.IGNORECASE,
+    )
     return raw.strip()
 
 
 # Known category keywords for auto-classification
 CATEGORY_KEYWORDS = {
     "Dining": [
-        r"restaurant", r"cafe", r"coffee", r"starbucks", r"dunkin", r"mcdonald",
-        r"burger", r"pizza", r"doordash", r"ubereats", r"grubhub", r"diner",
-        r"bistro", r"tavern", r"bar\b", r"pub\b", r"chipotle", r"wendy",
-        r"taco\s?bell", r"subway", r"panera", r"sushi", r"thai",
+        r"restaurant",
+        r"cafe",
+        r"coffee",
+        r"starbucks",
+        r"dunkin",
+        r"mcdonald",
+        r"burger",
+        r"pizza",
+        r"doordash",
+        r"ubereats",
+        r"grubhub",
+        r"diner",
+        r"bistro",
+        r"tavern",
+        r"bar\b",
+        r"pub\b",
+        r"chipotle",
+        r"wendy",
+        r"taco\s?bell",
+        r"subway",
+        r"panera",
+        r"sushi",
+        r"thai",
     ],
     "Groceries": [
-        r"grocery", r"supermarket", r"whole\s?foods", r"trader\s?joes",
-        r"kroger", r"safeway", r"publix", r"aldi", r"costco", r"sams\s?club",
-        r"walmart", r"target", r"market", r"fresh",
+        r"grocery",
+        r"supermarket",
+        r"whole\s?foods",
+        r"trader\s?joes",
+        r"kroger",
+        r"safeway",
+        r"publix",
+        r"aldi",
+        r"costco",
+        r"sams\s?club",
+        r"walmart",
+        r"target",
+        r"market",
+        r"fresh",
     ],
     "Transport": [
-        r"uber", r"lyft", r"gas\s?station", r"shell\b", r"bp\b", r"exxon",
-        r"chevron", r"fuel", r"parking", r"toll", r"transit", r"metro",
-        r"amtrak", r"airline", r"united\s?air", r"delta\s?air", r"southwest",
+        r"uber",
+        r"lyft",
+        r"gas\s?station",
+        r"shell\b",
+        r"bp\b",
+        r"exxon",
+        r"chevron",
+        r"fuel",
+        r"parking",
+        r"toll",
+        r"transit",
+        r"metro",
+        r"amtrak",
+        r"airline",
+        r"united\s?air",
+        r"delta\s?air",
+        r"southwest",
     ],
     "Shopping": [
-        r"amazon", r"ebay", r"etsy", r"shop", r"store", r"retail",
-        r"nike", r"adidas", r"zara", r"h&m", r"uniqlo", r"gap\b",
-        r"apple\s?(store|\.com|pay)?", r"best\s?buy",
+        r"amazon",
+        r"ebay",
+        r"etsy",
+        r"shop",
+        r"store",
+        r"retail",
+        r"nike",
+        r"adidas",
+        r"zara",
+        r"h&m",
+        r"uniqlo",
+        r"gap\b",
+        r"apple\s?(store|\.com|pay)?",
+        r"best\s?buy",
     ],
     "Entertainment": [
-        r"netflix", r"spotify", r"hulu", r"disney\+", r"hbo", r"prime\s?video",
-        r"youtube", r"cinema", r"theatre", r"theater", r"concert",
-        r"ticketmaster", r"stubhub", r"game", r"steam",
+        r"netflix",
+        r"spotify",
+        r"hulu",
+        r"disney\+",
+        r"hbo",
+        r"prime\s?video",
+        r"youtube",
+        r"cinema",
+        r"theatre",
+        r"theater",
+        r"concert",
+        r"ticketmaster",
+        r"stubhub",
+        r"game",
+        r"steam",
     ],
     "Utilities": [
-        r"electric", r"gas\s?(bill|co)", r"water", r"internet", r"comcast",
-        r"xfinity", r"verizon", r"at&t", r"t-mobile", r"spectrum",
-        r"utility", r"sewer", r"trash",
+        r"electric",
+        r"gas\s?(bill|co)",
+        r"water",
+        r"internet",
+        r"comcast",
+        r"xfinity",
+        r"verizon",
+        r"at&t",
+        r"t-mobile",
+        r"spectrum",
+        r"utility",
+        r"sewer",
+        r"trash",
     ],
     "Housing": [
-        r"rent", r"mortgage", r"hoa", r"property\s?(tax|mgmt)", r"maintenance",
+        r"rent",
+        r"mortgage",
+        r"hoa",
+        r"property\s?(tax|mgmt)",
+        r"maintenance",
     ],
     "Healthcare": [
-        r"pharmacy", r"cvs", r"walgreens", r"doctor", r"hospital",
-        r"clinic", r"dental", r"vision", r"medical", r"prescription",
+        r"pharmacy",
+        r"cvs",
+        r"walgreens",
+        r"doctor",
+        r"hospital",
+        r"clinic",
+        r"dental",
+        r"vision",
+        r"medical",
+        r"prescription",
         r"insurance.*(?:health|medical|dental)",
     ],
     "Subscriptions": [
-        r"subscription", r"monthly", r"membership", r"recurring",
-        r"apple\.com/bill", r"google\s?.*subscription", r"microsoft\s?\d{2}",
-        r"patreon", r"onlyfans", r"substack",
+        r"subscription",
+        r"monthly",
+        r"membership",
+        r"recurring",
+        r"apple\.com/bill",
+        r"google\s?.*subscription",
+        r"microsoft\s?\d{2}",
+        r"patreon",
+        r"onlyfans",
+        r"substack",
     ],
     "Income": [
-        r"payroll", r"direct\s?deposit", r"salary", r"paycheck",
-        r"deposit\b", r"payment\s?received", r"venmo.*(?:received|in)",
+        r"payroll",
+        r"direct\s?deposit",
+        r"salary",
+        r"paycheck",
+        r"deposit\b",
+        r"payment\s?received",
+        r"venmo.*(?:received|in)",
         r"zelle.*(?:received|in)",
     ],
     "Transfer": [
-        r"transfer", r"zelle\s?(?:sent|out|payment)", r"venmo\s?(?:sent|out|payment)",
-        r"cash\s?app", r"withdrawal", r"atm",
+        r"transfer",
+        r"zelle\s?(?:sent|out|payment)",
+        r"venmo\s?(?:sent|out|payment)",
+        r"cash\s?app",
+        r"withdrawal",
+        r"atm",
     ],
 }
 
@@ -192,7 +299,7 @@ def _guess_category(description: str) -> str:
     return "Uncategorised"
 
 
-def parse_pdf_statement(file_path: str | Path) -> List[Transaction]:
+def parse_pdf_statement(file_path: str | Path) -> list[Transaction]:
     """Parse a PDF bank/credit-card statement into normalised transactions.
 
     Uses pdfplumber to extract tables from each page. Falls back to
@@ -200,7 +307,7 @@ def parse_pdf_statement(file_path: str | Path) -> List[Transaction]:
     """
     import pdfplumber
 
-    transactions: List[Transaction] = []
+    transactions: list[Transaction] = []
     file_path = Path(file_path)
     source = file_path.name
 
@@ -213,7 +320,7 @@ def parse_pdf_statement(file_path: str | Path) -> List[Transaction]:
             if tables:
                 for table in tables:
                     transactions.extend(
-                        _extract_transactions_from_table(table, source, page_num)
+                        _extract_transactions_from_table(table, source, page_num),
                     )
             else:
                 # Fall back to raw text
@@ -221,31 +328,33 @@ def parse_pdf_statement(file_path: str | Path) -> List[Transaction]:
                 if text:
                     console.print(
                         f"  [yellow]⚠  Page {page_num}: no tables found, "
-                        f"trying text extraction...[/yellow]"
+                        f"trying text extraction...[/yellow]",
                     )
                     transactions.extend(
-                        _extract_transactions_from_text(text, source, page_num)
+                        _extract_transactions_from_text(text, source, page_num),
                     )
 
     console.print(
-        f"  [green]✔[/green] Extracted {len(transactions)} transactions "
-        f"from {source}"
+        f"  [green]✔[/green] Extracted {len(transactions)} transactions from {source}",
     )
     return transactions
 
 
 def _extract_transactions_from_table(
-    table: list[list[str | None]], source: str, page_num: int,
-) -> List[Transaction]:
+    table: list[list[str | None]],
+    source: str,
+    page_num: int,
+) -> list[Transaction]:
     """Extract transactions from a pdfplumber table (list of rows)."""
-
     # Detect header row — look for date/description/amount keywords
     header_idx = -1
     for i, row in enumerate(table):
         if row is None:
             continue
         row_text = " ".join(str(c).lower() for c in row if c)
-        if any(kw in row_text for kw in ["date", "transaction", "description", "amount"]):
+        if any(
+            kw in row_text for kw in ["date", "transaction", "description", "amount"]
+        ):
             header_idx = i
             break
 
@@ -256,29 +365,53 @@ def _extract_transactions_from_table(
     # Map columns by header position
     headers = [str(c).lower().strip() if c else "" for c in table[header_idx]]
     date_col = next(
-        (i for i, h in enumerate(headers) if "date" in h), 0
+        (i for i, h in enumerate(headers) if "date" in h),
+        0,
     )
     desc_col = next(
-        (i for i, h in enumerate(headers) if any(k in h for k in ["desc", "trans", "payee", "merchant", "name"])), 1
+        (
+            i
+            for i, h in enumerate(headers)
+            if any(k in h for k in ["desc", "trans", "payee", "merchant", "name"])
+        ),
+        1,
     )
     amount_col = next(
-        (i for i, h in enumerate(headers) if "amount" in h), -1
+        (i for i, h in enumerate(headers) if "amount" in h),
+        -1,
     )
     if amount_col < 0:
         amount_col = next(
-            (i for i, h in enumerate(headers) if any(k in h for k in ["debit", "credit", "withdrawal", "deposit"])), -1
+            (
+                i
+                for i, h in enumerate(headers)
+                if any(k in h for k in ["debit", "credit", "withdrawal", "deposit"])
+            ),
+            -1,
         )
     if amount_col < 0:
         amount_col = 2  # fallback
 
     transactions = []
-    for row in table[header_idx + 1:]:
+    for row in table[header_idx + 1 :]:
         if row is None or all(c is None or str(c).strip() == "" for c in row):
             continue
         try:
-            raw_date = str(row[date_col]).strip() if date_col < len(row) and row[date_col] else ""
-            raw_desc = str(row[desc_col]).strip() if desc_col < len(row) and row[desc_col] else ""
-            raw_amount = str(row[amount_col]).strip() if amount_col < len(row) and row[amount_col] else "0"
+            raw_date = (
+                str(row[date_col]).strip()
+                if date_col < len(row) and row[date_col]
+                else ""
+            )
+            raw_desc = (
+                str(row[desc_col]).strip()
+                if desc_col < len(row) and row[desc_col]
+                else ""
+            )
+            raw_amount = (
+                str(row[amount_col]).strip()
+                if amount_col < len(row) and row[amount_col]
+                else "0"
+            )
 
             date = _parse_date(raw_date)
             if not date:
@@ -288,14 +421,19 @@ def _extract_transactions_from_table(
             amount = _parse_amount(raw_amount)
             category = _guess_category(description)
 
-            transactions.append(Transaction(
-                date=date,
-                description=description,
-                amount=amount,
-                category=category,
-                source_file=source,
-                raw_row={"page": page_num, "raw": {str(i): str(c) for i, c in enumerate(row) if c}},
-            ))
+            transactions.append(
+                Transaction(
+                    date=date,
+                    description=description,
+                    amount=amount,
+                    category=category,
+                    source_file=source,
+                    raw_row={
+                        "page": page_num,
+                        "raw": {str(i): str(c) for i, c in enumerate(row) if c},
+                    },
+                )
+            )
         except (IndexError, ValueError):
             continue
 
@@ -303,8 +441,10 @@ def _extract_transactions_from_table(
 
 
 def _extract_rows_without_header(
-    table: list[list[str | None]], source: str, page_num: int,
-) -> List[Transaction]:
+    table: list[list[str | None]],
+    source: str,
+    page_num: int,
+) -> list[Transaction]:
     """Heuristic extraction when no header row is found."""
     transactions = []
     for row in table:
@@ -326,7 +466,9 @@ def _extract_rows_without_header(
             if re.match(r"\d{1,2}[-/]\d{1,2}[-/]\d{2,4}", cell_str):
                 date_str = cell_str
             # Check for dollar amounts
-            elif re.match(r"^\$?-?\d[\d,]*\.\d{2}$", cell_str.replace("(", "-").replace(")", "")):
+            elif re.match(
+                r"^\$?-?\d[\d,]*\.\d{2}$", cell_str.replace("(", "-").replace(")", "")
+            ):
                 amount_str = cell_str
             else:
                 desc_parts.append(cell_str)
@@ -339,21 +481,25 @@ def _extract_rows_without_header(
         amount = _parse_amount(amount_str)
         category = _guess_category(description)
 
-        transactions.append(Transaction(
-            date=date,
-            description=description,
-            amount=amount,
-            category=category,
-            source_file=source,
-            raw_row={"page": page_num},
-        ))
+        transactions.append(
+            Transaction(
+                date=date,
+                description=description,
+                amount=amount,
+                category=category,
+                source_file=source,
+                raw_row={"page": page_num},
+            )
+        )
 
     return transactions
 
 
 def _extract_transactions_from_text(
-    text: str, source: str, page_num: int,
-) -> List[Transaction]:
+    text: str,
+    source: str,
+    page_num: int,
+) -> list[Transaction]:
     """Fallback: extract transactions from raw text using regex."""
     transactions = []
 
@@ -386,14 +532,16 @@ def _extract_transactions_from_text(
                 continue
 
             category = _guess_category(description)
-            transactions.append(Transaction(
-                date=date,
-                description=description,
-                amount=amount,
-                category=category,
-                source_file=source,
-                raw_row={"page": page_num},
-            ))
+            transactions.append(
+                Transaction(
+                    date=date,
+                    description=description,
+                    amount=amount,
+                    category=category,
+                    source_file=source,
+                    raw_row={"page": page_num},
+                )
+            )
 
     return transactions
 
@@ -401,7 +549,7 @@ def _extract_transactions_from_text(
 # ─── CSV parser ────────────────────────────────────────────────────────────────
 
 
-def parse_csv_statement(file_path: str | Path) -> List[Transaction]:
+def parse_csv_statement(file_path: str | Path) -> list[Transaction]:
     """Parse a CSV bank/credit-card statement into normalised transactions.
 
     Automatically detects column mapping by scanning headers for known
@@ -417,22 +565,43 @@ def parse_csv_statement(file_path: str | Path) -> List[Transaction]:
     # Auto-detect columns
     cols_lower = {c.lower().strip(): c for c in df.columns}
 
-    date_col = _find_column(cols_lower, ["date", "transaction date", "post date", "posted date", "posting date"])
-    desc_col = _find_column(cols_lower, [
-        "description", "desc", "merchant", "payee", "name", "transaction",
-        "memo", "narrative", "details",
-    ])
-    amount_col = _find_column(cols_lower, [
-        "amount", "transaction amount", "value", "sum",
-    ])
+    date_col = _find_column(
+        cols_lower,
+        ["date", "transaction date", "post date", "posted date", "posting date"],
+    )
+    desc_col = _find_column(
+        cols_lower,
+        [
+            "description",
+            "desc",
+            "merchant",
+            "payee",
+            "name",
+            "transaction",
+            "memo",
+            "narrative",
+            "details",
+        ],
+    )
+    amount_col = _find_column(
+        cols_lower,
+        [
+            "amount",
+            "transaction amount",
+            "value",
+            "sum",
+        ],
+    )
     debit_col = _find_column(cols_lower, ["debit", "debit amount", "withdrawal"])
-    credit_col = _find_column(cols_lower, ["credit", "credit amount", "deposit", "income"])
+    credit_col = _find_column(
+        cols_lower, ["credit", "credit amount", "deposit", "income"]
+    )
     category_col = _find_column(cols_lower, ["category", "tag", "label", "group"])
 
     if date_col is None or desc_col is None:
         raise ValueError(
             f"Could not auto-detect date/description columns in {source}. "
-            f"Available columns: {list(df.columns)}"
+            f"Available columns: {list(df.columns)}",
         )
 
     transactions = []
@@ -460,18 +629,19 @@ def parse_csv_statement(file_path: str | Path) -> List[Transaction]:
         else:
             category = _guess_category(description)
 
-        transactions.append(Transaction(
-            date=date,
-            description=description,
-            amount=amount,
-            category=category,
-            source_file=source,
-            raw_row=row.to_dict(),
-        ))
+        transactions.append(
+            Transaction(
+                date=date,
+                description=description,
+                amount=amount,
+                category=category,
+                source_file=source,
+                raw_row=row.to_dict(),
+            )
+        )
 
     console.print(
-        f"  [green]✔[/green] Extracted {len(transactions)} transactions "
-        f"from {source}"
+        f"  [green]✔[/green] Extracted {len(transactions)} transactions from {source}",
     )
     return transactions
 
@@ -492,7 +662,7 @@ def _find_column(cols_lower: dict, candidates: list[str]) -> str | None:
 # ─── Unified loader entry point ───────────────────────────────────────────────
 
 
-def load_transactions(file_path: str | Path) -> List[Transaction]:
+def load_transactions(file_path: str | Path) -> list[Transaction]:
     """Load transactions from a statement file (PDF or CSV).
 
     Auto-detects file type by extension.
@@ -502,28 +672,26 @@ def load_transactions(file_path: str | Path) -> List[Transaction]:
 
     if suffix == ".pdf":
         return parse_pdf_statement(file_path)
-    elif suffix in (".csv", ".tsv", ".txt"):
+    if suffix in (".csv", ".tsv", ".txt"):
         return parse_csv_statement(file_path)
-    else:
-        raise ValueError(
-            f"Unsupported file type: {suffix}. "
-            f"Supported formats: .pdf, .csv"
-        )
+    raise ValueError(
+        f"Unsupported file type: {suffix}. Supported formats: .pdf, .csv",
+    )
 
 
 # ─── Chunking for RAG ─────────────────────────────────────────────────────────
 
 
 def transactions_to_documents(
-    transactions: List[Transaction],
+    transactions: list[Transaction],
     group_by_month: bool = True,
-) -> List[Document]:
+) -> list[Document]:
     """Convert a list of Transactions into LangChain Documents ready for embedding.
 
     Groups transactions by month and creates a document per month,
     then each individual transaction is a document too for fine-grained retrieval.
     """
-    documents: List[Document] = []
+    documents: list[Document] = []
 
     if group_by_month and transactions:
         # Group by month
@@ -542,28 +710,32 @@ def transactions_to_documents(
                 f"Total income/credits: ${total_credits:.2f}\n\n"
                 + "\n".join(tx.to_document_text() for tx in month_txs)
             )
-            documents.append(Document(
-                page_content=text,
-                metadata={
-                    "type": "monthly_summary",
-                    "month": month_key,
-                    "transaction_count": len(month_txs),
-                    "total_spent": abs(total_debits),
-                    "total_income": total_credits,
-                    "source_files": list(set(tx.source_file for tx in month_txs)),
-                },
-            ))
+            documents.append(
+                Document(
+                    page_content=text,
+                    metadata={
+                        "type": "monthly_summary",
+                        "month": month_key,
+                        "transaction_count": len(month_txs),
+                        "total_spent": abs(total_debits),
+                        "total_income": total_credits,
+                        "source_files": list({tx.source_file for tx in month_txs}),
+                    },
+                )
+            )
 
     # Individual transaction documents (for specific queries like "what's that $14.99 charge?")
     for tx in transactions:
-        documents.append(Document(
-            page_content=tx.to_document_text(),
-            metadata=tx.to_metadata(),
-        ))
+        documents.append(
+            Document(
+                page_content=tx.to_document_text(),
+                metadata=tx.to_metadata(),
+            )
+        )
 
     console.print(
         f"[bold green]✔  Created {len(documents)} searchable documents "
-        f"from {len(transactions)} transactions[/bold green]"
+        f"from {len(transactions)} transactions[/bold green]",
     )
     return documents
 
@@ -582,6 +754,7 @@ def load_and_chunk(
     Returns
     -------
     List of LangChain Documents ready for embedding.
+
     """
     all_transactions: list[Transaction] = []
 
@@ -597,7 +770,7 @@ def load_and_chunk(
             try:
                 txs = load_transactions(fp)
                 all_transactions.extend(txs)
-            except Exception as exc:
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 console.print(f"  [red]✗  Failed to load {fp}: {exc}[/red]")
             progress.advance(task)
 
@@ -606,7 +779,7 @@ def load_and_chunk(
 
     console.print(
         f"\n[bold green]✔  Loaded {len(all_transactions)} total transactions "
-        f"from {len(file_paths)} file(s).[/bold green]"
+        f"from {len(file_paths)} file(s).[/bold green]",
     )
 
     return transactions_to_documents(all_transactions, group_by_month=group_by_month)

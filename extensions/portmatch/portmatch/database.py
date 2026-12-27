@@ -2,7 +2,6 @@
 
 import json
 import os
-from typing import Optional
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 COUNTRIES_FILE = os.path.join(DATA_DIR, "countries.json")
@@ -16,7 +15,7 @@ def _load_countries() -> dict:
     global _countries_cache
     if _countries_cache is not None:
         return _countries_cache
-    with open(COUNTRIES_FILE, "r", encoding="utf-8") as f:
+    with open(COUNTRIES_FILE, encoding="utf-8") as f:
         data = json.load(f)
     _countries_cache = data["countries"]
     return _countries_cache
@@ -27,18 +26,20 @@ def list_countries() -> list[dict]:
     raw = _load_countries()
     result = []
     for cid, info in raw.items():
-        result.append({
-            "id": cid,
-            "name": info["name"],
-            "plug_types": info["plug_types"],
-            "voltage": info["voltage"],
-            "frequency": info["frequency"],
-        })
+        result.append(
+            {
+                "id": cid,
+                "name": info["name"],
+                "plug_types": info["plug_types"],
+                "voltage": info["voltage"],
+                "frequency": info["frequency"],
+            }
+        )
     result.sort(key=lambda x: x["name"])
     return result
 
 
-def lookup_country(query: str) -> Optional[dict]:
+def lookup_country(query: str) -> dict | None:
     """Find a country by name (exact or case-insensitive partial match).
 
     Args:
@@ -46,6 +47,7 @@ def lookup_country(query: str) -> Optional[dict]:
 
     Returns:
         Country dict with id, name, plug_types, voltage, frequency, or None.
+
     """
     raw = _load_countries()
     q = query.lower().strip().replace(" ", "-")

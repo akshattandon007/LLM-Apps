@@ -10,14 +10,14 @@ import base64
 import html as html_lib
 import re
 from email.message import EmailMessage
-from typing import Any, Dict, List
+from typing import Any
 
 from googleapiclient.discovery import build
 
 from . import auth
 
 
-def _headers_of(message: Dict[str, Any]) -> Dict[str, str]:
+def _headers_of(message: dict[str, Any]) -> dict[str, str]:
     payload = message.get("payload", {})
     return {h.get("name", ""): h.get("value", "") for h in payload.get("headers", [])}
 
@@ -32,7 +32,7 @@ def _strip_html(raw: str) -> str:
     return html_lib.unescape(re.sub(r"\s+", " ", text)).strip()
 
 
-def _extract_body(payload: Dict[str, Any]) -> str:
+def _extract_body(payload: dict[str, Any]) -> str:
     """Best-effort body extraction: prefer text/plain, fall back to stripped HTML."""
     body = payload.get("body", {})
     if payload.get("mimeType") == "text/plain" and body.get("data"):
@@ -55,14 +55,14 @@ class GmailClient:
 
     # ------------------------------------------------------------------ read
 
-    def search_threads(self, query: str, max_results: int = 10) -> List[Dict[str, Any]]:
+    def search_threads(self, query: str, max_results: int = 10) -> list[dict[str, Any]]:
         resp = (
             self.service.users()
             .threads()
             .list(userId="me", q=query or "", maxResults=max_results)
             .execute()
         )
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         for t in resp.get("threads", []):
             detail = (
                 self.service.users()
@@ -84,15 +84,15 @@ class GmailClient:
                     "date": headers.get("Date", ""),
                     "snippet": detail.get("snippet", ""),
                     "message_count": len(messages),
-                }
+                },
             )
         return results
 
-    def read_thread(self, thread_id: str) -> Dict[str, Any]:
+    def read_thread(self, thread_id: str) -> dict[str, Any]:
         detail = (
             self.service.users().threads().get(id=thread_id, format="full").execute()
         )
-        messages: List[Dict[str, Any]] = []
+        messages: list[dict[str, Any]] = []
         subject = ""
         for m in detail.get("messages", []):
             headers = _headers_of(m)
@@ -109,15 +109,19 @@ class GmailClient:
                     "date": headers.get("Date", ""),
                     "snippet": m.get("snippet", ""),
                     "body": _extract_body(m.get("payload", {})),
-                }
+                },
             )
         return {"thread_id": detail["id"], "subject": subject, "messages": messages}
 
     # ------------------------------------------------------------------ send
 
     def send_message(
-        self, thread_id: str, body: str, subject: str, to: str
-    ) -> Dict[str, Any]:
+        self,
+        thread_id: str,
+        body: str,
+        subject: str,
+        to: str,
+    ) -> dict[str, Any]:
         """Send a reply on an existing thread (keeps threading intact)."""
         detail = (
             self.service.users()
@@ -154,16 +158,18 @@ class GmailClient:
 
     # ----------------------------------------------------------- label/archive
 
-    def label_thread(self, thread_id: str, label: str) -> Dict[str, Any]:
+    def label_thread(self, thread_id: str, label: str) -> dict[str, Any]:
         label_id = self._resolve_label(label)
         self.service.users().threads().modify(
-            id=thread_id, body={"addLabelIds": [label_id]}
+            id=thread_id,
+            body={"addLabelIds": [label_id]},
         ).execute()
         return {"status": "labeled", "thread_id": thread_id, "label": label}
 
-    def archive_thread(self, thread_id: str) -> Dict[str, Any]:
+    def archive_thread(self, thread_id: str) -> dict[str, Any]:
         self.service.users().threads().modify(
-            id=thread_id, body={"removeLabelIds": ["INBOX"]}
+            id=thread_id,
+            body={"removeLabelIds": ["INBOX"]},
         ).execute()
         return {"status": "archived", "thread_id": thread_id}
 

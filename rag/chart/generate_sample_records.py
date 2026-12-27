@@ -1,12 +1,12 @@
 """Generate sample medical records (PDF + TXT) for testing Chart."""
+
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import (
     Paragraph,
     SimpleDocTemplate,
@@ -25,8 +25,12 @@ def generate_lab_results_march_2023():
 
     doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("Title2", parent=styles["Title"], fontSize=16, spaceAfter=20)
-    heading = ParagraphStyle("Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10)
+    title_style = ParagraphStyle(
+        "Title2", parent=styles["Title"], fontSize=16, spaceAfter=20
+    )
+    heading = ParagraphStyle(
+        "Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10
+    )
     normal = styles["Normal"]
 
     elements = [
@@ -53,17 +57,33 @@ def generate_lab_results_march_2023():
     ]
 
     table = Table(data, colWidths=[200, 100, 130, 80])
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 10),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7fafc")]),
-    ]))
-    elements.append(table)
-    elements.append(Spacer(1, 20))
-    elements.append(Paragraph("Notes: Fasting glucose and HbA1c indicate prediabetic range. Vitamin D deficiency noted. Recommend supplementation and dietary counseling.", normal))
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#f7fafc")],
+                ),
+            ]
+        )
+    )
+    elements.extend(
+        (
+            table,
+            Spacer(1, 20),
+            Paragraph(
+                "Notes: Fasting glucose and HbA1c indicate prediabetic range. Vitamin D deficiency noted. Recommend supplementation and dietary counseling.",
+                normal,
+            ),
+        )
+    )
 
     doc.build(elements)
 
@@ -88,7 +108,7 @@ eGFR                    > 60 mL/min > 60 mL/min         Normal
 Notes: Fasting glucose and HbA1c indicate prediabetic range.
 Vitamin D deficiency noted. Recommend supplementation and dietary counseling.
 """
-    with open(txt_path, "w") as f:
+    with open(txt_path, "w", encoding="utf-8") as f:
         f.write(txt_content)
 
     print(f"  Created: {pdf_path.name}")
@@ -102,8 +122,12 @@ def generate_lab_results_september_2023():
 
     doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("Title2", parent=styles["Title"], fontSize=16, spaceAfter=20)
-    heading = ParagraphStyle("Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10)
+    title_style = ParagraphStyle(
+        "Title2", parent=styles["Title"], fontSize=16, spaceAfter=20
+    )
+    heading = ParagraphStyle(
+        "Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10
+    )
     normal = styles["Normal"]
 
     elements = [
@@ -129,17 +153,33 @@ def generate_lab_results_september_2023():
     ]
 
     table = Table(data, colWidths=[200, 100, 130, 80])
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 10),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7fafc")]),
-    ]))
-    elements.append(table)
-    elements.append(Spacer(1, 20))
-    elements.append(Paragraph("Notes: Improvement in HbA1c (5.7% -> 5.4%), now within normal range. LDL decreased from 130 to 115 mg/dL. Vitamin D normalized with supplementation (22 -> 35 ng/mL). Continue current management.", normal))
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#f7fafc")],
+                ),
+            ]
+        )
+    )
+    elements.extend(
+        (
+            table,
+            Spacer(1, 20),
+            Paragraph(
+                "Notes: Improvement in HbA1c (5.7% -> 5.4%), now within normal range. LDL decreased from 130 to 115 mg/dL. Vitamin D normalized with supplementation (22 -> 35 ng/mL). Continue current management.",
+                normal,
+            ),
+        )
+    )
 
     doc.build(elements)
 
@@ -164,7 +204,7 @@ Notes: Improvement in HbA1c (5.7% -> 5.4%), now within normal range.
 LDL decreased from 130 to 115 mg/dL. Vitamin D normalized with
 supplementation (22 -> 35 ng/mL). Continue current management.
 """
-    with open(txt_path, "w") as f:
+    with open(txt_path, "w", encoding="utf-8") as f:
         f.write(txt_content)
 
     print(f"  Created: {pdf_path.name}")
@@ -178,8 +218,12 @@ def generate_doctor_note_annual_physical():
 
     doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("Title2", parent=styles["Title"], fontSize=16, spaceAfter=20)
-    heading = ParagraphStyle("Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10)
+    title_style = ParagraphStyle(
+        "Title2", parent=styles["Title"], fontSize=16, spaceAfter=20
+    )
+    heading = ParagraphStyle(
+        "Heading2", parent=styles["Heading2"], fontSize=13, spaceAfter=10
+    )
     normal = styles["Normal"]
 
     elements = [
@@ -189,33 +233,48 @@ def generate_doctor_note_annual_physical():
         Paragraph("Provider: Dr. Sarah Chen, MD", heading),
         Spacer(1, 12),
         Paragraph("History", heading),
-        Paragraph("Patient presents for annual physical. No acute complaints. "
-                  "Reports seasonal allergies in spring and fall, managed with over-the-counter "
-                  "cetirizine 10mg daily as needed. No new symptoms. "
-                  "Family history: father with type 2 diabetes, mother with hypertension.", normal),
+        Paragraph(
+            "Patient presents for annual physical. No acute complaints. "
+            "Reports seasonal allergies in spring and fall, managed with over-the-counter "
+            "cetirizine 10mg daily as needed. No new symptoms. "
+            "Family history: father with type 2 diabetes, mother with hypertension.",
+            normal,
+        ),
         Spacer(1, 8),
         Paragraph("Physical Exam", heading),
-        Paragraph("Vitals: BP 128/78, HR 72, Temp 98.6F, BMI 27.2. "
-                  "General: well-appearing, no distress. HEENT: normal. "
-                  "Cardiovascular: regular rate and rhythm, no murmurs. "
-                  "Respiratory: clear to auscultation bilaterally. "
-                  "Abdomen: soft, non-tender, no masses.", normal),
+        Paragraph(
+            "Vitals: BP 128/78, HR 72, Temp 98.6F, BMI 27.2. "
+            "General: well-appearing, no distress. HEENT: normal. "
+            "Cardiovascular: regular rate and rhythm, no murmurs. "
+            "Respiratory: clear to auscultation bilaterally. "
+            "Abdomen: soft, non-tender, no masses.",
+            normal,
+        ),
         Spacer(1, 8),
         Paragraph("Immunizations", heading),
-        Paragraph("Tetanus, diphtheria, pertussis (Tdap) booster administered on November 15, 2022. "
-                  "Influenza vaccine administered on November 15, 2022. "
-                  "Patient is up to date on all routine vaccinations.", normal),
+        Paragraph(
+            "Tetanus, diphtheria, pertussis (Tdap) booster administered on November 15, 2022. "
+            "Influenza vaccine administered on November 15, 2022. "
+            "Patient is up to date on all routine vaccinations.",
+            normal,
+        ),
         Spacer(1, 8),
         Paragraph("Assessment", heading),
-        Paragraph("1. Seasonal allergic rhinitis — stable, managed with OTC cetirizine.\n"
-                  "2. Overweight (BMI 27.2) — discussed diet and exercise.\n"
-                  "3. Prediabetes risk due to family history — advised glucose screening.", normal),
+        Paragraph(
+            "1. Seasonal allergic rhinitis — stable, managed with OTC cetirizine.\n"
+            "2. Overweight (BMI 27.2) — discussed diet and exercise.\n"
+            "3. Prediabetes risk due to family history — advised glucose screening.",
+            normal,
+        ),
         Spacer(1, 8),
         Paragraph("Plan", heading),
-        Paragraph("1. Continue cetirizine 10mg PO PRN for allergy symptoms.\n"
-                  "2. Ibuprofen 200mg PO PRN for mild pain, not to exceed 1200mg/day.\n"
-                  "3. Follow up in 6 months for repeat labs.\n"
-                  "4. Next annual physical scheduled for November 2023.", normal),
+        Paragraph(
+            "1. Continue cetirizine 10mg PO PRN for allergy symptoms.\n"
+            "2. Ibuprofen 200mg PO PRN for mild pain, not to exceed 1200mg/day.\n"
+            "3. Follow up in 6 months for repeat labs.\n"
+            "4. Next annual physical scheduled for November 2023.",
+            normal,
+        ),
     ]
 
     doc.build(elements)
@@ -251,7 +310,7 @@ Plan
 3. Follow up in 6 months for repeat labs.
 4. Next annual physical scheduled for November 2023.
 """
-    with open(txt_path, "w") as f:
+    with open(txt_path, "w", encoding="utf-8") as f:
         f.write(txt_content)
 
     print(f"  Created: {pdf_path.name}")

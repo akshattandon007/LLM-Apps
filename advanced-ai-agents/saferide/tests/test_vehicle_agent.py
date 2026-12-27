@@ -20,6 +20,7 @@ def test_severity_rating():
 
 def test_check_by_vin_api_error_fallback():
     """When NHTSA 500s, return an error VehicleCheck — not crashed."""
+
     def handler(request):
         return httpx.Response(500, json={"error": "Internal server error"})
 
@@ -34,6 +35,7 @@ def test_check_by_vin_api_error_fallback():
 
 def test_check_by_vin_no_records():
     """When NHTSA returns empty results, report clear status."""
+
     def handler(request):
         return httpx.Response(200, json={"results": [], "count": 0})
 
@@ -47,22 +49,26 @@ def test_check_by_vin_no_records():
 
 def test_check_by_vin_with_records():
     """When NHTSA returns recall records, parse them correctly."""
+
     def handler(request):
-        return httpx.Response(200, json={
-            "results": [
-                {
-                    "nhtsaCampaignNumber": "24V-001",
-                    "component": "Air Bags",
-                    "summary": "Front passenger airbag may not deploy",
-                    "consequence": "Increased injury risk",
-                    "remedy": "Replace sensor module",
-                    "reportReceivedDate": "2024-06-15",
-                    "make": "HONDA",
-                    "model": "CIVIC",
-                    "modelYear": 2019,
-                }
-            ]
-        })
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "nhtsaCampaignNumber": "24V-001",
+                        "component": "Air Bags",
+                        "summary": "Front passenger airbag may not deploy",
+                        "consequence": "Increased injury risk",
+                        "remedy": "Replace sensor module",
+                        "reportReceivedDate": "2024-06-15",
+                        "make": "HONDA",
+                        "model": "CIVIC",
+                        "modelYear": 2019,
+                    },
+                ],
+            },
+        )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         set_client(client)
@@ -77,6 +83,7 @@ def test_check_by_vin_with_records():
 
 def test_check_by_ymm_empty():
     """check_by_ymm with no results returns clear."""
+
     def handler(request):
         return httpx.Response(200, json={"results": [], "count": 0})
 

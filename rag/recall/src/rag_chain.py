@@ -10,29 +10,26 @@ Combines:
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from dotenv import load_dotenv
-
 from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
 
 from src.classifier import classify_intent, detect_speaker_mention
 from src.embedder import embed_chunks
+from src.models import AnswerResponse, ChunkResult, Intent
 from src.vector_store import VectorStore
-from src.models import Intent, AnswerResponse, ChunkResult
 
 load_dotenv()
 
 
 # ── Prompt templates ───────────────────────────────────────────────────────
 
-SYSTEM_PROMPT = """You are Recall, an AI assistant that answers questions about meeting transcripts. You have access to retrieved chunks from the meeting transcript.
+SYSTEM_PROMPT = """You are Recall, an AI assistant that answers questions about meeting transcripts. You have access to retrieved chunks from the meeting transcript.  # noqa: E501
 
-Each chunk has the format: [SPEAKER] utterance text, with metadata including speaker name, timestamp, and meeting title.
+Each chunk has the format: [SPEAKER] utterance text, with metadata including speaker name, timestamp, and meeting title.  # noqa: E501
 
-Your task is to answer the user's question based ONLY on the provided chunks. If the chunks don't contain enough information to answer, say so.
+Your task is to answer the user's question based ONLY on the provided chunks. If the chunks don't contain enough information to answer, say so.  # noqa: E501
 
 For each answer:
 1. Give a clear, plain-English answer
@@ -57,18 +54,17 @@ def build_rag_chain(
     vector_store: VectorStore,
     model_name: str = "claude-sonnet-4-20250514",
     temperature: float = 0.0,
-    api_key: Optional[str] = None,
+    api_key: str | None = None,
 ) -> dict:
     """Build and return RAG components.
 
     Returns a dict with keys: 'retrieve', 'generate', 'classify', 'answer'
     so the API can compose them flexibly.
     """
-
     api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
     if not api_key:
         raise ValueError(
-            "ANTHROPIC_API_KEY not set. Set it in .env or pass api_key."
+            "ANTHROPIC_API_KEY not set. Set it in .env or pass api_key.",
         )
 
     llm = ChatAnthropic(
@@ -77,17 +73,19 @@ def build_rag_chain(
         anthropic_api_key=api_key,
     )
 
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        ("human", HUMAN_TEMPLATE),
-    ])
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", SYSTEM_PROMPT),
+            ("human", HUMAN_TEMPLATE),
+        ]
+    )
 
     chain = prompt | llm
 
     def retrieve_fn(question: str, top_k: int = 5) -> list[ChunkResult]:
         """Retrieve top-k chunks, optionally filtered by intent or speaker."""
         intent = classify_intent(question)
-        speaker_hint = detect_speaker_mention(question)
+        detect_speaker_mention(question)
 
         # Embed the question
         query_emb = embed_chunks([question])
@@ -97,14 +95,16 @@ def build_rag_chain(
 
         chunk_results = []
         for chunk, score in results:
-            chunk_results.append(ChunkResult(
-                speaker=chunk.metadata.get("speaker", "?"),
-                text=chunk.metadata.get("text", chunk.text),
-                timestamp=chunk.metadata.get("timestamp_start", ""),
-                meeting=chunk.metadata.get("meeting_title", "Untitled"),
-                score=score,
-                intent=intent,
-            ))
+            chunk_results.append(
+                ChunkResult(
+                    speaker=chunk.metadata.get("speaker", "?"),
+                    text=chunk.metadata.get("text", chunk.text),
+                    timestamp=chunk.metadata.get("timestamp_start", ""),
+                    meeting=chunk.metadata.get("meeting_title", "Untitled"),
+                    score=score,
+                    intent=intent,
+                )
+            )
 
         return chunk_results
 
@@ -116,7 +116,7 @@ def build_rag_chain(
         context_lines = []
         for cr in chunk_results:
             context_lines.append(
-                f"[{cr.speaker}] ({cr.timestamp}) [{cr.meeting}]: {cr.text}"
+                f"[{cr.speaker}] ({cr.timestamp}) [{cr.meeting}]: {cr.text}",
             )
         context_str = "\n".join(context_lines)
 
@@ -126,12 +126,14 @@ def build_rag_chain(
             else ""
         )
 
-        result = chain.invoke({
-            "question": question,
-            "intent": intent,
-            "speaker_hint": speaker_hint_str,
-            "context": context_str,
-        })
+        result = chain.invoke(
+            {
+                "question": question,
+                "intent": intent,
+                "speaker_hint": speaker_hint_str,
+                "context": context_str,
+            }
+        )
 
         return result.content
 

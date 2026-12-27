@@ -1,13 +1,12 @@
 """ManualMate CLI — Click-based command line interface."""
 
 import sys
-from pathlib import Path
 
 import click
 from rich.console import Console
 from rich.markdown import Markdown
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 from manualmate.rag_engine import ManualMateRAG
 
@@ -40,7 +39,7 @@ def ingest(ctx, filepath):
     with console.status(f"Ingesting [bold]{filepath}[/bold]...", spinner="dots"):
         try:
             result = engine.ingest(filepath)
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             console.print(f"[red]Error ingesting file:[/red] {e}")
             sys.exit(1)
 
@@ -48,12 +47,16 @@ def ingest(ctx, filepath):
     console.print(f"   Chunks: {result.chunks}")
     console.print(f"   Characters: {result.characters:,}")
     console.print(f"   Time: {result.elapsed_seconds:.1f}s")
-    console.print("\nReady to answer questions. Run: [bold]manualmate ask \"your question\"[/bold]")
+    console.print(
+        '\nReady to answer questions. Run: [bold]manualmate ask "your question"[/bold]'
+    )
 
 
 @cli.command()
 @click.argument("question", nargs=-1, required=True)
-@click.option("--top-k", default=5, show_default=True, help="Number of chunks to retrieve.")
+@click.option(
+    "--top-k", default=5, show_default=True, help="Number of chunks to retrieve."
+)
 @click.pass_context
 def ask(ctx, question, top_k):
     """Ask a question about your ingested manuals."""
@@ -64,7 +67,7 @@ def ask(ctx, question, top_k):
         result = engine.ask(question_text, top_k=top_k)
 
     if not result.sources:
-        console.print(f"\n[yellow]No relevant documents found.[/yellow]")
+        console.print("\n[yellow]No relevant documents found.[/yellow]")
         console.print("Ingest a manual first: [bold]manualmate ingest <file>[/bold]")
         return
 
@@ -95,7 +98,9 @@ def list_(ctx):
         console.print("Ingest a manual: [bold]manualmate ingest <file>[/bold]")
         return
 
-    table = Table(title="Ingested Documents", show_header=True, header_style="bold cyan")
+    table = Table(
+        title="Ingested Documents", show_header=True, header_style="bold cyan"
+    )
     table.add_column("Document", style="cyan")
     table.add_column("Chunks", style="yellow", justify="right")
     for name, count in docs:

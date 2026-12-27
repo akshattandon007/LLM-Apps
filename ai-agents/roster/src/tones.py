@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List
 from src.models import Tone
-
 
 # ── Built-in tones ──────────────────────────────────────────────────────────
 
@@ -97,7 +95,7 @@ SELF_DEPRECATING = Tone(
 
 # ── Registry ────────────────────────────────────────────────────────────────
 
-BUILTIN_TONES: List[Tone] = [
+BUILTIN_TONES: list[Tone] = [
     SIBLINGS,
     COWORKERS,
     OLD_FRIENDS,
@@ -115,6 +113,6 @@ def get_tone(name: str) -> Tone:
     raise KeyError(f"Unknown tone '{name}'. Available: {list(TONE_MAP)}")
 
 
-def list_tones() -> List[Tone]:
+def list_tones() -> list[Tone]:
     """Return all built-in tones."""
     return BUILTIN_TONES

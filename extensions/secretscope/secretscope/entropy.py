@@ -2,7 +2,6 @@
 
 import math
 import re
-from typing import Optional
 
 # Skip these when checking entropy (too short, or known-safe patterns)
 _ENTROPY_MIN_CHARS = 14
@@ -50,7 +49,9 @@ def high_entropy_strings(
 
 
 def _is_obvious_false_positive(
-    token: str, _text: str, _start: int
+    token: str,
+    _text: str,
+    _start: int,
 ) -> bool:
     """Filter common false positives like UUIDs, hex color codes, versions."""
     # UUIDs (random but safe)
@@ -67,6 +68,4 @@ def _is_obvious_false_positive(
     if re.match(r"^\d+\.\d+\.\d+", token):
         return True
     # Base64 padding-only or too-simple patterns
-    if re.match(r"^=+$", token):
-        return True
-    return False
+    return bool(re.match(r"^=+$", token))

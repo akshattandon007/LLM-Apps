@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from rich.console import Console, Group
 from rich.panel import Panel
@@ -31,22 +32,34 @@ def _fit_badge(plan: Plan) -> Text:
     return Text(f"✘ off by {format_duration(abs(delta))}", style="bold red")
 
 
-def render_plan(plan: Plan, console: Console | None = None, show_summary: bool = True) -> None:
+def render_plan(
+    plan: Plan, console: Console | None = None, show_summary: bool = True
+) -> None:
     """Print a plan as three labelled tables with a header."""
     console = console or Console()
 
     header = Table.grid(padding=(0, 2))
     header.add_column(justify="right", style="dim")
     header.add_column()
-    header.add_row("window", f"[bold]{plan.minutes:g} min[/bold] ({format_duration(plan.target_seconds)})")
-    header.add_row("planned", f"[bold]{plan.total_seconds / 60:.1f} min[/bold] ({format_duration(plan.total_seconds)})")
-    header.add_row("mode", plan.mode + (f" · {plan.transport}" if plan.transport else ""))
+    header.add_row(
+        "window",
+        f"[bold]{plan.minutes:g} min[/bold] ({format_duration(plan.target_seconds)})",
+    )
+    header.add_row(
+        "planned",
+        f"[bold]{plan.total_seconds / 60:.1f} min[/bold] ({format_duration(plan.total_seconds)})",
+    )
+    header.add_row(
+        "mode", plan.mode + (f" · {plan.transport}" if plan.transport else "")
+    )
     header.add_row("status", _fit_badge(plan))
 
     blocks: list[Any] = [header]
     if plan.weather:
         blocks.append(Text(weather_note(plan.weather, plan.mode), style="dim"))
-    console.print(Panel(Group(*blocks), title="CommuteCrafter", border_style="blue", expand=False))
+    console.print(
+        Panel(Group(*blocks), title="CommuteCrafter", border_style="blue", expand=False)
+    )
 
     for segment in plan.segments:
         icon = SEGMENT_ICONS.get(segment.name, "•")
@@ -74,9 +87,15 @@ def render_plan(plan: Plan, console: Console | None = None, show_summary: bool =
             )
         console.print(table)
         for sched in segment.items:
-            console.print(f"   [dim]↳[/dim] {sched.item.url}", highlight=False, soft_wrap=True)
+            console.print(
+                f"   [dim]↳[/dim] {sched.item.url}", highlight=False, soft_wrap=True
+            )
             if sched.reason:
-                console.print(f"     [dim italic]{sched.reason}[/dim italic]", highlight=False, soft_wrap=True)
+                console.print(
+                    f"     [dim italic]{sched.reason}[/dim italic]",
+                    highlight=False,
+                    soft_wrap=True,
+                )
         console.print()
 
     if plan.warnings:
@@ -88,11 +107,13 @@ def render_plan(plan: Plan, console: Console | None = None, show_summary: bool =
         used = {s.item.source for s in plan.scheduled_items}
         console.print(
             f"[dim]{len(plan.scheduled_items)} items across {len(used)} source(s). "
-            f"Tolerance ±{plan.tolerance_seconds}s.[/dim]"
+            f"Tolerance ±{plan.tolerance_seconds}s.[/dim]",
         )
 
 
-def render_items(items: Sequence[ContentItem], console: Console | None = None, title: str = "Results") -> None:
+def render_items(
+    items: Sequence[ContentItem], console: Console | None = None, title: str = "Results"
+) -> None:
     console = console or Console()
     if not items:
         console.print("[yellow]No items found.[/yellow]")
@@ -114,7 +135,9 @@ def render_items(items: Sequence[ContentItem], console: Console | None = None, t
         console.print(f"   [dim]↳[/dim] {item.url}", highlight=False, soft_wrap=True)
 
 
-def render_history(rows: Sequence[dict[str, Any]], console: Console | None = None) -> None:
+def render_history(
+    rows: Sequence[dict[str, Any]], console: Console | None = None
+) -> None:
     console = console or Console()
     if not rows:
         console.print("[yellow]No plans yet. Run `commutecrafter plan`.[/yellow]")

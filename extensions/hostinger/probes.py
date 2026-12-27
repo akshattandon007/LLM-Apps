@@ -42,14 +42,15 @@ async def _run_cmd(
         )
         try:
             stdout, stderr = await asyncio.wait_for(
-                proc.communicate(), timeout=timeout
+                proc.communicate(),
+                timeout=timeout,
             )
             return (
                 proc.returncode if proc.returncode is not None else 0,
                 stdout.decode(errors="replace"),
                 stderr.decode(errors="replace"),
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             try:
                 proc.kill()
                 await proc.wait()
@@ -58,7 +59,7 @@ async def _run_cmd(
             return _RC_TIMEOUT, "", "TIMEOUT"
     except FileNotFoundError:
         return _RC_NOT_FOUND, "", "COMMAND_NOT_FOUND"
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _RC_ERROR, "", str(exc)
 
 
@@ -78,22 +79,34 @@ async def probe_dns(host: str) -> ProbeResult:
         )
     if code == _RC_TIMEOUT:
         return ProbeResult(
-            "DNS", "TIMEOUT", "DNS resolution timed out", {"error": "timeout"}
+            "DNS",
+            "TIMEOUT",
+            "DNS resolution timed out",
+            {"error": "timeout"},
         )
     if code < 0:
         return ProbeResult(
-            "DNS", "ERROR", f"dig failed: {stderr}", {"error": stderr}
+            "DNS",
+            "ERROR",
+            f"dig failed: {stderr}",
+            {"error": stderr},
         )
 
     # NXDOMAIN / SERVFAIL is reported via stderr
     stderr_lower = stderr.lower().replace("\n", " ")
     if "nxdomain" in stderr_lower:
         return ProbeResult(
-            "DNS", "FAIL", "NXDOMAIN \u2014 domain does not exist", {"ips": []}
+            "DNS",
+            "FAIL",
+            "NXDOMAIN \u2014 domain does not exist",
+            {"ips": []},
         )
     if "servfail" in stderr_lower:
         return ProbeResult(
-            "DNS", "FAIL", "SERVFAIL \u2014 DNS server error", {"ips": []}
+            "DNS",
+            "FAIL",
+            "SERVFAIL \u2014 DNS server error",
+            {"ips": []},
         )
 
     lines = [line.strip() for line in stdout.split("\n") if line.strip()]
@@ -106,13 +119,18 @@ async def probe_dns(host: str) -> ProbeResult:
             continue
         # Looks like an IP address
         if re.match(r"^[\d.]+$", line) or re.match(
-            r"^[0-9a-f:]+$", line, re.IGNORECASE
+            r"^[0-9a-f:]+$",
+            line,
+            re.IGNORECASE,
         ):
             ips.append(line)
 
     if not ips:
         return ProbeResult(
-            "DNS", "FAIL", "No A/AAAA records found", {"ips": [], "raw": lines}
+            "DNS",
+            "FAIL",
+            "No A/AAAA records found",
+            {"ips": [], "raw": lines},
         )
 
     return ProbeResult(
@@ -132,15 +150,21 @@ async def probe_ping(host: str, count: int = 3) -> ProbeResult:
     else:
         cmd = ["ping", "-c", str(count), "-W", "5", host]
 
-    code, stdout, stderr = await _run_cmd(cmd, timeout=20)
+    code, stdout, _stderr = await _run_cmd(cmd, timeout=20)
 
     if code == _RC_NOT_FOUND:
         return ProbeResult(
-            "Ping", "ERROR", "ping not available", {"error": "ping not found"}
+            "Ping",
+            "ERROR",
+            "ping not available",
+            {"error": "ping not found"},
         )
     if code == _RC_TIMEOUT:
         return ProbeResult(
-            "Ping", "TIMEOUT", "Ping timed out", {"error": "timeout"}
+            "Ping",
+            "TIMEOUT",
+            "Ping timed out",
+            {"error": "timeout"},
         )
 
     # ---- packet loss ----
@@ -166,16 +190,14 @@ async def probe_ping(host: str, count: int = 3) -> ProbeResult:
     )
     if rtt_match:
         rtt_min, rtt_avg, rtt_max, rtt_mdev = rtt_match.groups()
-        detail = (
-            f"min {rtt_min} / avg {rtt_avg} / max {rtt_max} \u00b1 {rtt_mdev} ms"
-        )
+        detail = f"min {rtt_min} / avg {rtt_avg} / max {rtt_max} \u00b1 {rtt_mdev} ms"
         rtt_data.update(
             {
                 "rtt_min_ms": float(rtt_min),
                 "rtt_avg_ms": float(rtt_avg),
                 "rtt_max_ms": float(rtt_max),
                 "rtt_mdev_ms": float(rtt_mdev),
-            }
+            },
         )
     else:
         # Windows-style or other format: try a looser pattern
@@ -194,7 +216,7 @@ async def probe_ping(host: str, count: int = 3) -> ProbeResult:
                     "rtt_min_ms": float(rtt_min),
                     "rtt_avg_ms": float(rtt_avg),
                     "rtt_max_ms": float(rtt_max),
-                }
+                },
             )
         else:
             detail = f"Reachable ({packet_loss}% loss)"
@@ -244,7 +266,8 @@ async def _probe_port_socket(host: str, port: int, timeout: int) -> ProbeResult:
     name = f"Port {port}"
     try:
         _, _ = await asyncio.wait_for(
-            asyncio.open_connection(host, port), timeout=timeout
+            asyncio.open_connection(host, port),
+            timeout=timeout,
         )
         return ProbeResult(
             name,
@@ -252,7 +275,7 @@ async def _probe_port_socket(host: str, port: int, timeout: int) -> ProbeResult:
             f"Port {port} is open",
             {"port": port, "open": True},
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return ProbeResult(
             name,
             "TIMEOUT",
@@ -285,10 +308,14 @@ async def probe_http(host: str, scheme: str = "http") -> ProbeResult:
         [
             "curl",
             "-s",
-            "-o", null_dev,
-            "-w", "%{http_code} %{time_total} %{content_type}",
-            "--connect-timeout", "10",
-            "--max-time", "15",
+            "-o",
+            null_dev,
+            "-w",
+            "%{http_code} %{time_total} %{content_type}",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "15",
             url,
         ],
         timeout=18,
@@ -296,7 +323,10 @@ async def probe_http(host: str, scheme: str = "http") -> ProbeResult:
 
     if code == _RC_NOT_FOUND:
         return ProbeResult(
-            label, "ERROR", "curl not available", {"error": "curl not found"}
+            label,
+            "ERROR",
+            "curl not available",
+            {"error": "curl not found"},
         )
     if code == _RC_TIMEOUT:
         return ProbeResult(
@@ -320,7 +350,7 @@ async def probe_http(host: str, scheme: str = "http") -> ProbeResult:
     time_total_str = parts[1] if len(parts) > 1 else "0"
     content_type_str = parts[2] if len(parts) > 2 else "unknown"
 
-    is_ok = status_code_str.startswith("2") or status_code_str.startswith("3")
+    is_ok = status_code_str.startswith(("2", "3"))
     status_label = "OK" if is_ok else "FAIL"
 
     return ProbeResult(
@@ -345,7 +375,7 @@ def _is_ip_address(host: str) -> bool:
         try:
             socket.inet_pton(family, host)
             return True
-        except (OSError, socket.error):
+        except OSError:
             continue
     return False
 
@@ -362,11 +392,15 @@ async def run_all_probes(host: str) -> list[ProbeResult]:
 
     if not skip_dns:
         tasks.append(probe_dns(host))
-    tasks.append(probe_ping(host))
-    tasks.append(probe_port(host, 80))
-    tasks.append(probe_port(host, 443))
-    tasks.append(probe_http(host, "http"))
-    tasks.append(probe_http(host, "https"))
+    tasks.extend(
+        (
+            probe_ping(host),
+            probe_port(host, 80),
+            probe_port(host, 443),
+            probe_http(host, "http"),
+            probe_http(host, "https"),
+        )
+    )
 
     results = await asyncio.gather(*tasks)
 

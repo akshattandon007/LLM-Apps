@@ -1,6 +1,5 @@
 """Smoke tests for Subscription Slayer."""
 
-import json
 import os
 import sys
 from datetime import date, timedelta
@@ -19,8 +18,7 @@ from src.categorizer import (
 )
 from src.merchant_db import MERCHANT_DB
 from src.models import CategorizedSub, Category, Charge, Frequency, Subscription
-from src.scanner import scan_statements, scan_statement_text
-
+from src.scanner import scan_statement_text, scan_statements
 
 # ── Scanner Tests ──────────────────────────────────────────────────────────
 
@@ -58,7 +56,9 @@ def test_scan_multi_column(multi_col_csv_path):
 
 def test_scan_csv_text():
     """Scan from raw CSV text."""
-    csv_text = "Date,Description,Amount\n2025-01-01,NETFLIX,15.49\n2025-02-01,NETFLIX,15.49"
+    csv_text = (
+        "Date,Description,Amount\n2025-01-01,NETFLIX,15.49\n2025-02-01,NETFLIX,15.49"
+    )
     result = scan_statement_text(csv_text)
     assert result.total_transactions == 2
     assert result.charges[0].merchant == "netflix"
@@ -161,14 +161,22 @@ def test_track_trials_categorized():
     """Trials that are about to convert are flagged."""
     subs = [
         CategorizedSub(
-            merchant="Duolingo Plus", amount=6.99, frequency=Frequency.MONTHLY,
-            category=Category.EDUCATION, annual_cost=83.88,
-            is_trial=True, trial_end=date.today() + timedelta(days=1),
+            merchant="Duolingo Plus",
+            amount=6.99,
+            frequency=Frequency.MONTHLY,
+            category=Category.EDUCATION,
+            annual_cost=83.88,
+            is_trial=True,
+            trial_end=date.today() + timedelta(days=1),
         ),
         CategorizedSub(
-            merchant="Calm", amount=14.99, frequency=Frequency.MONTHLY,
-            category=Category.FITNESS, annual_cost=179.88,
-            is_trial=True, trial_end=date.today() - timedelta(days=1),
+            merchant="Calm",
+            amount=14.99,
+            frequency=Frequency.MONTHLY,
+            category=Category.FITNESS,
+            annual_cost=179.88,
+            is_trial=True,
+            trial_end=date.today() - timedelta(days=1),
         ),
     ]
     warnings = track_trials(subs)
@@ -180,8 +188,11 @@ def test_track_trials_no_trials():
     """No active trials => appropriate message."""
     subs = [
         CategorizedSub(
-            merchant="Netflix", amount=15.49, frequency=Frequency.MONTHLY,
-            category=Category.STREAMING, annual_cost=185.88,
+            merchant="Netflix",
+            amount=15.49,
+            frequency=Frequency.MONTHLY,
+            category=Category.STREAMING,
+            annual_cost=185.88,
         ),
     ]
     warnings = track_trials(subs)
@@ -237,7 +248,9 @@ def test_charge_model():
 def test_subscription_model():
     """Subscription model creates correctly."""
     s = Subscription(
-        merchant="Spotify", amount=10.99, frequency=Frequency.MONTHLY,
+        merchant="Spotify",
+        amount=10.99,
+        frequency=Frequency.MONTHLY,
         last_seen=date(2025, 3, 1),
     )
     assert s.occurrences == 1
@@ -274,5 +287,6 @@ def test_server_imports():
         if "server" in key or "mcp.server" in key:
             del sys.modules[key]
     from server import mcp
+
     assert mcp is not None
     assert mcp.name == "subscription-slayer"

@@ -1,5 +1,4 @@
-"""
-ScannerAgent — Analyzes text for potential spoiler content.
+"""ScannerAgent — Analyzes text for potential spoiler content.
 
 Responsibilities:
 - Fetch show metadata from TVMaze API (episodes, cast)
@@ -8,15 +7,13 @@ Responsibilities:
 - Return structured findings with severity estimates
 """
 
-import re
-import urllib.request
-import urllib.parse
 import json
-from typing import Dict, List, Optional, Tuple
+import re
+import urllib.parse
+import urllib.request
 
 # Re-export from tracker for convenience
 from agents.tracker import TrackerAgent
-
 
 # TVMaze API base URL
 TVMAZE_SEARCH = "https://api.tvmaze.com/search/shows?q={}"
@@ -29,24 +26,29 @@ class ScannerAgent:
 
     def __init__(self, tracker: TrackerAgent):
         self.tracker = tracker
-        self._cache: Dict = {}  # Simple in-memory cache for API responses
+        self._cache: dict = {}  # Simple in-memory cache for API responses
 
     # ── API Helpers ──────────────────────────────────────────────
 
-    def _fetch_json(self, url: str) -> Optional[Dict]:
+    def _fetch_json(self, url: str) -> dict | None:
         """Fetch JSON from a URL with caching."""
         if url in self._cache:
             return self._cache[url]
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "SpoilerFree/1.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:  # nosec
                 data = json.loads(resp.read().decode("utf-8"))
                 self._cache[url] = data
                 return data
-        except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, OSError):
+        except (
+            urllib.error.URLError,
+            urllib.error.HTTPError,
+            json.JSONDecodeError,
+            OSError,
+        ):
             return None
 
-    def search_show(self, name: str) -> Optional[Dict]:
+    def search_show(self, name: str) -> dict | None:
         """Search TVMaze for a show by name. Returns first match."""
         url = TVMAZE_SEARCH.format(urllib.parse.quote(name))
         data = self._fetch_json(url)
@@ -54,13 +56,13 @@ class ScannerAgent:
             return data[0]["show"]
         return None
 
-    def get_episodes(self, show_id: int) -> List[Dict]:
+    def get_episodes(self, show_id: int) -> list[dict]:
         """Get all episodes for a show from TVMaze."""
         url = TVMAZE_EPISODES.format(show_id)
         data = self._fetch_json(url)
         return data if isinstance(data, list) else []
 
-    def get_cast(self, show_id: int) -> List[Dict]:
+    def get_cast(self, show_id: int) -> list[dict]:
         """Get cast for a show from TVMaze."""
         url = TVMAZE_CAST.format(show_id)
         data = self._fetch_json(url)
@@ -68,9 +70,8 @@ class ScannerAgent:
 
     # ── Spoiler Database ─────────────────────────────────────────
 
-    def build_spoiler_db(self) -> Dict[str, Dict]:
-        """
-        Build a spoiler database for all tracked shows.
+    def build_spoiler_db(self) -> dict[str, dict]:
+        """Build a spoiler database for all tracked shows.
 
         Returns:
             Dict mapping show key -> {
@@ -79,6 +80,7 @@ class ScannerAgent:
                 "unwatched_summaries": [episode summaries stripped of HTML],
                 "show_name": display name
             }
+
         """
         db = {}
         shows = self.tracker.get_all_shows()
@@ -153,9 +155,8 @@ class ScannerAgent:
 
     # ── Text Scanning ────────────────────────────────────────────
 
-    def scan(self, text: str, spoiler_db: Dict[str, Dict]) -> List[Dict]:
-        """
-        Scan text for potential spoiler content.
+    def scan(self, text: str, spoiler_db: dict[str, dict]) -> list[dict]:
+        """Scan text for potential spoiler content.
 
         Args:
             text: The text to analyze.
@@ -168,11 +169,12 @@ class ScannerAgent:
                 match: the matched text
                 severity: "major" | "mild"
                 context: surrounding sentence
+
         """
         findings = []
         text_lower = text.lower()
 
-        for key, db_entry in spoiler_db.items():
+        for db_entry in spoiler_db.values():
             show_name = db_entry["show_name"]
             found = db_entry.get("found", True)
             if not found:
@@ -185,27 +187,33 @@ class ScannerAgent:
             for title in db_entry["unwatched_episodes"]:
                 if title.lower() in text_lower:
                     context = self._extract_context(text, title)
-                    findings.append({
-                        "show": show_name,
-                        "type": "episode_title",
-                        "match": title,
-                        "severity": "major",
-                        "context": context,
-                    })
+                    findings.append(
+                        {
+                            "show": show_name,
+                            "type": "episode_title",
+                            "match": title,
+                            "severity": "major",
+                            "context": context,
+                        }
+                    )
 
             # ── Check for character names ──
             for char in db_entry["characters"]:
                 if char.lower() in text_lower:
                     # Check if character mention is near death/kill words → major
                     context = self._extract_context(text, char)
-                    severity = self._assess_character_severity(context, text_lower, char)
-                    findings.append({
-                        "show": show_name,
-                        "type": "character",
-                        "match": char,
-                        "severity": severity,
-                        "context": context,
-                    })
+                    severity = self._assess_character_severity(
+                        context, text_lower, char
+                    )
+                    findings.append(
+                        {
+                            "show": show_name,
+                            "type": "character",
+                            "match": char,
+                            "severity": severity,
+                            "context": context,
+                        }
+                    )
 
             # ── Check for plot summary fragments ──
             for summary in db_entry["unwatched_summaries"]:
@@ -214,13 +222,15 @@ class ScannerAgent:
                 for phrase in phrases:
                     if phrase.lower() in text_lower and len(phrase) > 10:
                         context = self._extract_context(text, phrase)
-                        findings.append({
-                            "show": show_name,
-                            "type": "plot_summary",
-                            "match": phrase[:60],
-                            "severity": "major",
-                            "context": context,
-                        })
+                        findings.append(
+                            {
+                                "show": show_name,
+                                "type": "plot_summary",
+                                "match": phrase[:60],
+                                "severity": "major",
+                                "context": context,
+                            }
+                        )
 
         # Deduplicate findings (same show + same type + similar match)
         return self._deduplicate(findings)
@@ -241,23 +251,45 @@ class ScannerAgent:
             # Find previous sentence end
             prev_period = text.rfind(".", 0, idx)
             prev_newline = text.rfind("\n", 0, idx)
-            start = max(prev_period + 1 if prev_period > start else start,
-                       prev_newline + 1 if prev_newline > start else start)
+            start = max(
+                prev_period + 1 if prev_period > start else start,
+                prev_newline + 1 if prev_newline > start else start,
+            )
 
         if end < len(text):
             next_period = text.find(".", idx + len(match))
             next_newline = text.find("\n", idx + len(match))
-            end = min(next_period + 1 if next_period > end and next_period != -1 else end,
-                     next_newline if next_newline > end and next_newline != -1 else end)
+            end = min(
+                next_period + 1 if next_period > end and next_period != -1 else end,
+                next_newline if next_newline > end and next_newline != -1 else end,
+            )
 
         return text[start:end].strip()
 
-    def _assess_character_severity(self, context: str, text_lower: str, char: str) -> str:
+    def _assess_character_severity(
+        self, context: str, text_lower: str, char: str
+    ) -> str:
         """Assess if a character mention is major (death/kill context) or mild."""
         death_keywords = [
-            "dies", "died", "dead", "death", "killed", "kills", "killing",
-            "murder", "murdered", "murders", "fatal", "fate", "sacrifice",
-            "betray", "betrayed", "betrayal", "poison", "stab", "shot",
+            "dies",
+            "died",
+            "dead",
+            "death",
+            "killed",
+            "kills",
+            "killing",
+            "murder",
+            "murdered",
+            "murders",
+            "fatal",
+            "fate",
+            "sacrifice",
+            "betray",
+            "betrayed",
+            "betrayal",
+            "poison",
+            "stab",
+            "shot",
         ]
         context_lower = context.lower()
         for kw in death_keywords:
@@ -265,20 +297,20 @@ class ScannerAgent:
                 return "major"
         return "mild"
 
-    def _extract_key_phrases(self, summary: str, max_phrases: int = 4) -> List[str]:
+    def _extract_key_phrases(self, summary: str, max_phrases: int = 4) -> list[str]:
         """Extract key phrases from a summary for matching.
 
         Returns short (20-40 char) overlapping fragments to catch partial
         references in user text.
         """
-        sentences = re.split(r'[.!?]+', summary)
+        sentences = re.split(r"[.!?]+", summary)
         phrases = []
         for s in sentences:
             s = s.strip()
             words = s.split()
             # Generate shorter overlapping phrases
             for i in range(0, len(words), 3):
-                chunk = " ".join(words[i:i+8])  # ~8 words = ~40-50 chars
+                chunk = " ".join(words[i : i + 8])  # ~8 words = ~40-50 chars
                 if 15 < len(chunk) < 65:
                     phrases.append(chunk)
                     if len(phrases) >= max_phrases:
@@ -288,7 +320,7 @@ class ScannerAgent:
                 phrases.append(s[:40])
         return phrases
 
-    def _deduplicate(self, findings: List[Dict]) -> List[Dict]:
+    def _deduplicate(self, findings: list[dict]) -> list[dict]:
         """Remove duplicate findings."""
         seen = set()
         unique = []

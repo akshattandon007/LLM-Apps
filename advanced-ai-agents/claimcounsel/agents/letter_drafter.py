@@ -1,12 +1,8 @@
-"""
-Letter Drafter Agent — Drafts formal insurance claim letters, appeal letters,
+"""Letter Drafter Agent — Drafts formal insurance claim letters, appeal letters,
 and follow-up correspondence based on policy details and claim circumstances.
 """
 
-from typing import Dict, Optional
-
 from utils.llm_utils import LLMClient, get_llm_client
-
 
 LETTER_SYSTEM = """You are a professional legal correspondence writer specializing in
 insurance claims. Write clear, formal, persuasive letters that include:
@@ -28,21 +24,18 @@ as placeholders where the user should fill in personal details."""
 
 
 class LetterDrafterAgent:
-    """
-    Agent 4: Drafts formal insurance correspondence.
-    """
+    """Agent 4: Drafts formal insurance correspondence."""
 
-    def __init__(self, llm_client: Optional[LLMClient] = None):
+    def __init__(self, llm_client: LLMClient | None = None):
         self.llm = llm_client or get_llm_client()
 
     def draft_letter(
         self,
         letter_type: str,
-        claim_info: Dict,
-        additional_instructions: Optional[str] = None,
+        claim_info: dict,
+        additional_instructions: str | None = None,
     ) -> str:
-        """
-        Draft an insurance claim letter.
+        """Draft an insurance claim letter.
 
         Args:
             letter_type: initial_claim | appeal | follow_up | request_info | complaint
@@ -52,11 +45,16 @@ class LetterDrafterAgent:
 
         Returns:
             Formatted letter text.
+
         """
         info_lines = "\n".join([f"  {k}: {v}" for k, v in claim_info.items()])
-        extra = f"\nAdditional instructions: {additional_instructions}" if additional_instructions else ""
+        extra = (
+            f"\nAdditional instructions: {additional_instructions}"
+            if additional_instructions
+            else ""
+        )
 
-        user_prompt = f"""Write a {letter_type.replace('_', ' ')} letter with these details:
+        user_prompt = f"""Write a {letter_type.replace("_", " ")} letter with these details:  # noqa: E501
 
 Claim Information:
 {info_lines}
@@ -78,7 +76,7 @@ Include a specific subject line. Format with sender/date blocks at top."""
         claim_type: str,
         incident_date: str,
         incident_description: str,
-        estimated_damages: Optional[str] = None,
+        estimated_damages: str | None = None,
     ) -> str:
         """Convenience method to draft a first notice of loss."""
         return self.draft_letter(
@@ -100,7 +98,7 @@ Include a specific subject line. Format with sender/date blocks at top."""
         claim_number: str,
         denial_reason: str,
         policy_basis: str,
-        additional_evidence: Optional[str] = None,
+        additional_evidence: str | None = None,
     ) -> str:
         """Draft an appeal letter for a denied claim."""
         return self.draft_letter(
@@ -115,7 +113,7 @@ Include a specific subject line. Format with sender/date blocks at top."""
             },
         )
 
-    def draft_follow_up(self, claim_info: Dict) -> str:
+    def draft_follow_up(self, claim_info: dict) -> str:
         """Draft a follow-up letter for a claim that's gone unanswered."""
         return self.draft_letter(
             letter_type="follow_up",

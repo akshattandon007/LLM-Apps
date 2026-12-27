@@ -1,6 +1,5 @@
-"""
-Configuration for courseRAG.
-"""
+"""Configuration for courseRAG."""
+
 import os
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""Remediation — propose and execute remediation plans, human-gated for destructive actions.
+"""Remediation — propose and execute remediation plans, human-gated for destructive actions.  # noqa: E501
 
 The workflow:
   1. propose_remediation(root_cause, evidence) -> RemediationPlan
@@ -12,11 +12,10 @@ approval via ``approve_action``.
 
 from __future__ import annotations
 
-from datetime import timezone
+from datetime import UTC
 from typing import Protocol
 
 from src.models import (
-    Alert,
     Deployment,
     Evidence,
     RemediationAction,
@@ -81,7 +80,11 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
         deploy = _latest_deployment(evidence)
         ver = ""
         if deploy and deploy.version:
-            ver = deploy.version if deploy.version.startswith("v") else f"v{deploy.version}"
+            ver = (
+                deploy.version
+                if deploy.version.startswith("v")
+                else f"v{deploy.version}"
+            )
         prev = "the previous stable version"
         plan.actions.append(
             RemediationAction(
@@ -94,7 +97,7 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                     "Deployment landed inside the alert window; rollback is the fastest "
                     "mitigation to restore SLO."
                 ),
-            )
+            ),
         )
         plan.actions.append(
             RemediationAction(
@@ -104,7 +107,7 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                 description="Disable the new payment gateway feature flag on checkout-service",
                 command="icarus flag off checkout-service new-payment-gateway",
                 rationale="Isolates the suspected feature without a full rollback of all changes.",
-            )
+            ),
         )
 
     if "metric_anomaly" in kinds and "deployment_overlap" not in kinds:
@@ -116,7 +119,7 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                 description=f"Scale up {alert.service} replicas to absorb load",
                 command=f"kubectl scale deployment/{alert.service} --replicas=5",
                 rationale="Metrics indicate capacity stress; scaling up can absorb the spike.",
-            )
+            ),
         )
         plan.actions.append(
             RemediationAction(
@@ -126,10 +129,13 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                 description=f"Restart unhealthy pods in {alert.service}",
                 command=f"kubectl rollout restart deployment/{alert.service}",
                 rationale="Restart clears transient process-level issues.",
-            )
+            ),
         )
 
-    if any("timeout" in l.message.lower() or "connection reset" in l.message.lower() for l in evidence.logs):
+    if any(
+        "timeout" in l.message.lower() or "connection reset" in l.message.lower()
+        for l in evidence.logs
+    ):
         plan.actions.append(
             RemediationAction(
                 id="act-dependency",
@@ -139,7 +145,7 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                 command="pagerduty: escalate to payment-gateway team",
                 rationale="Logs show downstream timeout / connection reset; the dependency team "
                 "should investigate.",
-            )
+            ),
         )
 
     # Fallback: if no specific actions yet, propose a restart.
@@ -152,7 +158,7 @@ def propose_remediation(root_cause: RootCause, evidence: Evidence) -> Remediatio
                 description=f"Restart {alert.service} pods as a generic mitigation",
                 command=f"kubectl rollout restart deployment/{alert.service}",
                 rationale="No strong signal; restart is a safe, non-destructive first step.",
-            )
+            ),
         )
 
     return plan
@@ -169,9 +175,12 @@ def approve_action(plan: RemediationPlan, action_id: str) -> RemediationAction:
     """
     for action in plan.actions:
         if action.id == action_id:
-            if action.status in (RemediationActionStatus.executed, RemediationActionStatus.skipped):
+            if action.status in (
+                RemediationActionStatus.executed,
+                RemediationActionStatus.skipped,
+            ):
                 raise ValueError(
-                    f"Cannot approve action {action_id}: already {action.status.value}"
+                    f"Cannot approve action {action_id}: already {action.status.value}",
                 )
             action.status = RemediationActionStatus.approved
             action.approved_at = _now()
@@ -191,7 +200,7 @@ def execute_action(plan: RemediationPlan, action_id: str) -> RemediationAction:
             if action.status != RemediationActionStatus.approved:
                 raise RuntimeError(
                     f"Action {action_id} is not approved — remediation is human-gated. "
-                    "Call approve_action() first."
+                    "Call approve_action() first.",
                 )
             executor = get_executor()
             executor.run(action.command, action.destructive)
@@ -202,6 +211,6 @@ def execute_action(plan: RemediationPlan, action_id: str) -> RemediationAction:
 
 
 def _now():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)

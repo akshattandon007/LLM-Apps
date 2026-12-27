@@ -1,17 +1,14 @@
-"""
-BreatheSmart MCP Agent — Air Quality & Pollen Intelligence Server.
+"""BreatheSmart MCP Agent — Air Quality & Pollen Intelligence Server.
 
 Exposes MCP tools for real-time air quality, pollen, and UV data
 using the free Open-Meteo Air Quality API (zero-auth, no key required).
 """
 
-import json
 import logging
-from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Any
 
 import requests
-import mcp.types as types
+from mcp import types
 from mcp.server import Server
 from mcp.server.models import InitializationOptions
 
@@ -69,7 +66,8 @@ UV_LEVELS = [
 
 # ── Helper Functions ─────────────────────────────────────────────────────
 
-def _classify(value: Optional[float], levels: list[tuple[int, int, str, str]]) -> dict:
+
+def _classify(value: float | None, levels: list[tuple[int, int, str, str]]) -> dict:
     """Classify a numeric value into a level label and emoji."""
     if value is None:
         return {"label": "N/A", "emoji": "⬜", "value": None}
@@ -83,7 +81,7 @@ def _fetch_air_quality(
     latitude: float,
     longitude: float,
     current_params: list[str],
-    hourly_params: Optional[list[str]] = None,
+    hourly_params: list[str] | None = None,
     forecast_days: int = 0,
 ) -> dict:
     """Fetch air quality data from Open-Meteo."""
@@ -102,7 +100,7 @@ def _fetch_air_quality(
     return resp.json()
 
 
-def _build_aqi_summary(aqi_value: Optional[float]) -> str:
+def _build_aqi_summary(aqi_value: float | None) -> str:
     """Build human-readable AQI description."""
     level = _classify(aqi_value, AQI_LEVELS)
     if aqi_value is None:
@@ -218,7 +216,8 @@ async def list_tools() -> list[types.Tool]:
 
 @server.call_tool()
 async def call_tool(
-    name: str, arguments: dict[str, Any]
+    name: str,
+    arguments: dict[str, Any],
 ) -> list[types.TextContent]:
     lat = arguments["latitude"]
     lon = arguments["longitude"]
@@ -226,39 +225,53 @@ async def call_tool(
     try:
         if name == "get_current_air_quality":
             return await _handle_current_air_quality(lat, lon)
-        elif name == "get_pollen_forecast":
+        if name == "get_pollen_forecast":
             days = arguments.get("days", DEFAULT_DAYS)
             return await _handle_pollen_forecast(lat, lon, days)
-        elif name == "get_uv_index":
+        if name == "get_uv_index":
             return await _handle_uv_index(lat, lon)
-        elif name == "get_health_summary":
+        if name == "get_health_summary":
             loc_name = arguments.get("location_name", "Your location")
             return await _handle_health_summary(lat, lon, loc_name)
-        else:
-            raise ValueError(f"Unknown tool: {name}")
+        raise ValueError(f"Unknown tool: {name}")
     except requests.RequestException as e:
         logger.error(f"API request failed: {e}")
-        return [types.TextContent(
-            type="text",
-            text=f"❌ Could not reach air quality data service. Please try again later.\n\nDetails: {e}",
-        )]
-    except Exception as e:
+        return [
+            types.TextContent(
+                type="text",
+                text=f"❌ Could not reach air quality data service. Please try again later.\n\nDetails: {e}",
+            )
+        ]
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.error(f"Unexpected error: {e}")
-        return [types.TextContent(
-            type="text",
-            text=f"❌ An unexpected error occurred: {e}",
-        )]
+        return [
+            types.TextContent(
+                type="text",
+                text=f"❌ An unexpected error occurred: {e}",
+            )
+        ]
 
 
 # ── Tool Handlers ────────────────────────────────────────────────────────
 
-async def _handle_current_air_quality(lat: float, lon: float) -> list[types.TextContent]:
+
+async def _handle_current_air_quality(
+    lat: float, lon: float
+) -> list[types.TextContent]:
     """Handle the current air quality tool."""
     data = _fetch_air_quality(
-        lat, lon,
-        current_params=["us_aqi", "european_aqi", "pm2_5", "pm10",
-                        "ozone", "nitrogen_dioxide", "sulphur_dioxide",
-                        "carbon_monoxide"],
+        lat,
+        lon,
+        current_params=[
+            "us_aqi",
+            "european_aqi",
+            "pm2_5",
+            "pm10",
+            "ozone",
+            "nitrogen_dioxide",
+            "sulphur_dioxide",
+            "carbon_monoxide",
+        ],
     )
     current = data.get("current", {})
 
@@ -269,7 +282,9 @@ async def _handle_current_air_quality(lat: float, lon: float) -> list[types.Text
 
     # US AQI
     aqi_level = _classify(us_aqi, AQI_LEVELS)
-    lines.append(f"**US AQI:** {aqi_level['emoji']} **{int(us_aqi) if us_aqi else 'N/A'}** — {aqi_level['label']}")
+    lines.append(
+        f"**US AQI:** {aqi_level['emoji']} **{int(us_aqi) if us_aqi else 'N/A'}** — {aqi_level['label']}"
+    )
 
     # European AQI
     if eu_aqi is not None:
@@ -284,32 +299,54 @@ async def _handle_current_air_quality(lat: float, lon: float) -> list[types.Text
 
     # PM2.5 WHO guideline: 15 μg/m³ 24h mean
     pm25 = current.get("pm2_5")
-    pm25_status = "🟢 Good" if pm25 is not None and pm25 < 15 else ("🟡 Elevated" if pm25 is not None else "N/A")
-    lines.append(f"| PM2.5 | {pm25 if pm25 is not None else 'N/A'} μg/m³ | {pm25_status} |")
+    pm25_status = (
+        "🟢 Good"
+        if pm25 is not None and pm25 < 15
+        else ("🟡 Elevated" if pm25 is not None else "N/A")
+    )
+    lines.append(
+        f"| PM2.5 | {pm25 if pm25 is not None else 'N/A'} μg/m³ | {pm25_status} |"
+    )
 
     # PM10 WHO guideline: 45 μg/m³ 24h mean
     pm10 = current.get("pm10")
-    pm10_status = "🟢 Good" if pm10 is not None and pm10 < 45 else ("🟡 Elevated" if pm10 is not None else "N/A")
-    lines.append(f"| PM10 | {pm10 if pm10 is not None else 'N/A'} μg/m³ | {pm10_status} |")
+    pm10_status = (
+        "🟢 Good"
+        if pm10 is not None and pm10 < 45
+        else ("🟡 Elevated" if pm10 is not None else "N/A")
+    )
+    lines.append(
+        f"| PM10 | {pm10 if pm10 is not None else 'N/A'} μg/m³ | {pm10_status} |"
+    )
 
     ozone = current.get("ozone")
     if ozone is not None:
-        ozone_status = "🟢 Normal" if ozone < 100 else ("🟡 Elevated" if ozone < 200 else "🔴 High")
+        ozone_status = (
+            "🟢 Normal"
+            if ozone < 100
+            else ("🟡 Elevated" if ozone < 200 else "🔴 High")
+        )
         lines.append(f"| Ozone (O₃) | {ozone} μg/m³ | {ozone_status} |")
 
     no2 = current.get("nitrogen_dioxide")
     if no2 is not None:
-        no2_status = "🟢 Good" if no2 < 40 else ("🟡 Elevated" if no2 < 200 else "🔴 High")
+        no2_status = (
+            "🟢 Good" if no2 < 40 else ("🟡 Elevated" if no2 < 200 else "🔴 High")
+        )
         lines.append(f"| NO₂ | {no2} μg/m³ | {no2_status} |")
 
     so2 = current.get("sulphur_dioxide")
     if so2 is not None:
-        so2_status = "🟢 Good" if so2 < 20 else ("🟡 Elevated" if so2 < 100 else "🔴 High")
+        so2_status = (
+            "🟢 Good" if so2 < 20 else ("🟡 Elevated" if so2 < 100 else "🔴 High")
+        )
         lines.append(f"| SO₂ | {so2} μg/m³ | {so2_status} |")
 
     co = current.get("carbon_monoxide")
     if co is not None:
-        co_status = "🟢 Good" if co < 4000 else ("🟡 Elevated" if co < 10000 else "🔴 High")
+        co_status = (
+            "🟢 Good" if co < 4000 else ("🟡 Elevated" if co < 10000 else "🔴 High")
+        )
         lines.append(f"| CO | {co} μg/m³ | {co_status} |")
 
     lines.append("")
@@ -321,12 +358,15 @@ async def _handle_current_air_quality(lat: float, lon: float) -> list[types.Text
     return [types.TextContent(type="text", text="\n".join(lines))]
 
 
-async def _handle_pollen_forecast(lat: float, lon: float, days: int) -> list[types.TextContent]:
+async def _handle_pollen_forecast(
+    lat: float, lon: float, days: int
+) -> list[types.TextContent]:
     """Handle the pollen forecast tool."""
     pollen_params = list(POLLEN_TYPES.keys())
 
     data = _fetch_air_quality(
-        lat, lon,
+        lat,
+        lon,
         current_params=pollen_params,
         hourly_params=pollen_params,
         forecast_days=days,
@@ -337,9 +377,13 @@ async def _handle_pollen_forecast(lat: float, lon: float, days: int) -> list[typ
     lines = ["## 🌿 Pollen Forecast\n"]
 
     # Current levels
-    lines.append("### Current Pollen Levels\n")
-    lines.append("| Pollen Type | Level | Status |")
-    lines.append("|-------------|-------|--------|")
+    lines.extend(
+        (
+            "### Current Pollen Levels\n",
+            "| Pollen Type | Level | Status |",
+            "|-------------|-------|--------|",
+        )
+    )
 
     has_current_pollen = False
     for param, display_name in POLLEN_TYPES.items():
@@ -347,7 +391,9 @@ async def _handle_pollen_forecast(lat: float, lon: float, days: int) -> list[typ
         if value is not None:
             has_current_pollen = True
             level = _classify(value, POLLEN_LEVELS)
-            lines.append(f"| {display_name} | {level['emoji']} {int(value)} grains/m³ | {level['label']} |")
+            lines.append(
+                f"| {display_name} | {level['emoji']} {int(value)} grains/m³ | {level['label']} |"
+            )
 
     if not has_current_pollen:
         lines.append("| — | No pollen data currently available | — |")
@@ -362,15 +408,23 @@ async def _handle_pollen_forecast(lat: float, lon: float, days: int) -> list[typ
         # For each pollen type, show the trend
         for param, display_name in POLLEN_TYPES.items():
             values = hourly.get(param, [])
-            if values and any(v is not None for v in values[:8]):  # Check if any non-None values
+            if values and any(
+                v is not None for v in values[:8]
+            ):  # Check if any non-None values
                 valid_vals = [v for v in values[:8] if v is not None]
                 if valid_vals:
                     avg = sum(valid_vals) / len(valid_vals)
                     level = _classify(avg, POLLEN_LEVELS)
-                    lines.append(f"- **{display_name}:** {level['emoji']} ~{int(avg)} grains/m³ ({level['label']})")
+                    lines.append(
+                        f"- **{display_name}:** {level['emoji']} ~{int(avg)} grains/m³ ({level['label']})"
+                    )
 
-    lines.append("")
-    lines.append("💡 *Pollen counts vary by time of day — levels are typically highest mid-morning and early evening.*")
+    lines.extend(
+        (
+            "",
+            "💡 *Pollen counts vary by time of day — levels are typically highest mid-morning and early evening.*",
+        )
+    )
 
     return [types.TextContent(type="text", text="\n".join(lines))]
 
@@ -378,7 +432,8 @@ async def _handle_pollen_forecast(lat: float, lon: float, days: int) -> list[typ
 async def _handle_uv_index(lat: float, lon: float) -> list[types.TextContent]:
     """Handle the UV index tool."""
     data = _fetch_air_quality(
-        lat, lon,
+        lat,
+        lon,
         current_params=["us_aqi", "uv_index", "uv_index_clear_sky"],
     )
     current = data.get("current", {})
@@ -391,7 +446,9 @@ async def _handle_uv_index(lat: float, lon: float) -> list[types.TextContent]:
 
     if uv is not None:
         level = _classify(uv, UV_LEVELS)
-        lines.append(f"**Current UV Index:** {level['emoji']} **{uv}** — {level['label']}")
+        lines.append(
+            f"**Current UV Index:** {level['emoji']} **{uv}** — {level['label']}"
+        )
 
         sun_protection_map = {
             "Low": "No protection needed. Enjoy the day!",
@@ -401,32 +458,62 @@ async def _handle_uv_index(lat: float, lon: float) -> list[types.TextContent]:
             "Extreme": "🚨 Stay indoors if possible. Extreme burn risk in minutes.",
         }
 
-        lines.append("")
-        lines.append(f"**Sun Protection Recommendation:**")
-        lines.append(sun_protection_map.get(level["label"], "Use standard sun protection."))
+        lines.extend(
+            (
+                "",
+                "**Sun Protection Recommendation:**",
+                sun_protection_map.get(level["label"], "Use standard sun protection."),
+            )
+        )
     else:
-        lines.append("UV index data currently unavailable for this location (nighttime or polar region).")
+        lines.append(
+            "UV index data currently unavailable for this location (nighttime or polar region)."
+        )
 
     if uv_clear is not None:
-        lines.append("")
-        lines.append(f"*Clear-sky UV Index estimate: {uv_clear} (what it would be without cloud cover)*")
+        lines.extend(
+            (
+                "",
+                f"*Clear-sky UV Index estimate: {uv_clear} (what it would be without cloud cover)*",
+            )
+        )
 
     if us_aqi is not None:
-        lines.append("")
-        lines.append(f"**🌬️ US AQI:** {int(us_aqi)} — {_classify(us_aqi, AQI_LEVELS)['label']}")
+        lines.extend(
+            (
+                "",
+                f"**🌬️ US AQI:** {int(us_aqi)} — {_classify(us_aqi, AQI_LEVELS)['label']}",
+            )
+        )
 
     return [types.TextContent(type="text", text="\n".join(lines))]
 
 
-async def _handle_health_summary(lat: float, lon: float, location_name: str) -> list[types.TextContent]:
+async def _handle_health_summary(
+    lat: float, lon: float, location_name: str
+) -> list[types.TextContent]:
     """Handle the all-in-one health summary tool."""
     data = _fetch_air_quality(
-        lat, lon,
-        current_params=["us_aqi", "european_aqi", "pm2_5", "pm10",
-                        "ozone", "nitrogen_dioxide", "sulphur_dioxide",
-                        "carbon_monoxide", "uv_index", "uv_index_clear_sky",
-                        "grass_pollen", "birch_pollen", "alder_pollen",
-                        "olive_pollen", "ragweed_pollen", "mugwort_pollen"],
+        lat,
+        lon,
+        current_params=[
+            "us_aqi",
+            "european_aqi",
+            "pm2_5",
+            "pm10",
+            "ozone",
+            "nitrogen_dioxide",
+            "sulphur_dioxide",
+            "carbon_monoxide",
+            "uv_index",
+            "uv_index_clear_sky",
+            "grass_pollen",
+            "birch_pollen",
+            "alder_pollen",
+            "olive_pollen",
+            "ragweed_pollen",
+            "mugwort_pollen",
+        ],
     )
     current = data.get("current", {})
 
@@ -437,16 +524,24 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
 
     # ── Air Quality ──
     aqi_level = _classify(us_aqi, AQI_LEVELS)
-    lines.append(f"### Air Quality  {'🟢' if aqi_level['label'] == 'Good' else '🟡' if aqi_level['label'] == 'Moderate' else '🔴'}")
-    lines.append(f"**AQI:** {aqi_level['emoji']} **{int(us_aqi) if us_aqi else 'N/A'}** — {aqi_level['label']}")
+    lines.extend(
+        (
+            f"### Air Quality  {'🟢' if aqi_level['label'] == 'Good' else '🟡' if aqi_level['label'] == 'Moderate' else '🔴'}",
+            f"**AQI:** {aqi_level['emoji']} **{int(us_aqi) if us_aqi else 'N/A'}** — {aqi_level['label']}",
+        )
+    )
 
     # Key pollutants
     pm25 = current.get("pm2_5")
     pm10 = current.get("pm10")
     if pm25 is not None:
-        lines.append(f"- **PM2.5:** {pm25} μg/m³ {'✅ within WHO guideline' if pm25 < 15 else '⚠️ above WHO guideline (15)'}")
+        lines.append(
+            f"- **PM2.5:** {pm25} μg/m³ {'✅ within WHO guideline' if pm25 < 15 else '⚠️ above WHO guideline (15)'}"
+        )
     if pm10 is not None:
-        lines.append(f"- **PM10:** {pm10} μg/m³ {'✅ within WHO guideline' if pm10 < 45 else '⚠️ above WHO guideline (45)'}")
+        lines.append(
+            f"- **PM10:** {pm10} μg/m³ {'✅ within WHO guideline' if pm10 < 45 else '⚠️ above WHO guideline (45)'}"
+        )
 
     lines.append("")
 
@@ -457,7 +552,9 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
         value = current.get(param)
         if value is not None and value > 0:
             level = _classify(value, POLLEN_LEVELS)
-            active_pollen.append(f"- **{display_name}:** {level['emoji']} {int(value)} grains/m³ ({level['label']})")
+            active_pollen.append(
+                f"- **{display_name}:** {level['emoji']} {int(value)} grains/m³ ({level['label']})"
+            )
 
     if active_pollen:
         lines.extend(active_pollen)
@@ -469,7 +566,9 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
     lines.append("### UV Index  ☀️")
     if uv is not None:
         uv_level = _classify(uv, UV_LEVELS)
-        lines.append(f"**UV Index:** {uv_level['emoji']} **{uv}** — {uv_level['label']}")
+        lines.append(
+            f"**UV Index:** {uv_level['emoji']} **{uv}** — {uv_level['label']}"
+        )
         if uv >= 3:
             lines.append("🛡️ Sun protection needed (SPF 30+, shade, sunglasses).")
         else:
@@ -488,13 +587,21 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
         risks.append("UV index is high or extreme")
     if active_pollen:
         # Check if any pollen is High or Very High
-        for _, display_name in POLLEN_TYPES.items():
-            value = current.get(list(POLLEN_TYPES.keys())[list(POLLEN_TYPES.values()).index(display_name)]) if display_name in POLLEN_TYPES.values() else None
+        for display_name in POLLEN_TYPES.values():
+            value = (
+                current.get(
+                    list(POLLEN_TYPES.keys())[
+                        list(POLLEN_TYPES.values()).index(display_name)
+                    ]
+                )
+                if display_name in POLLEN_TYPES.values()
+                else None
+            )
         for param, display_name in POLLEN_TYPES.items():
             value = current.get(param)
             if value is not None:
                 level = _classify(value, POLLEN_LEVELS)
-                if level['label'] in ("High", "Very High"):
+                if level["label"] in ("High", "Very High"):
                     risks.append(f"High {display_name.lower()} pollen levels")
 
     if not risks:
@@ -502,7 +609,7 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
     elif len(risks) == 1:
         verdict = f"⚠️ **Moderate caution.** {risks[0]}."
     else:
-        verdict = f"🔴 **Take precautions.** " + "; ".join(risks) + "."
+        verdict = "🔴 **Take precautions.** " + "; ".join(risks) + "."
 
     lines.append(verdict)
 
@@ -511,10 +618,11 @@ async def _handle_health_summary(lat: float, lon: float, location_name: str) -> 
 
 # ── Main Entry Point ─────────────────────────────────────────────────────
 
+
 def main() -> None:
     """Run the BreatheSmart MCP server via stdio transport."""
-    import mcp.server.stdio
     import anyio
+    import mcp.server.stdio
 
     async def _run():
         async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):

@@ -2,33 +2,32 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class Recipe(BaseModel):
     """A recipe returned by TheMealDB.
-    
+
     Uses extra='allow' to preserve raw TheMealDB fields (strIngredient1..20,
     strMeasure1..20) that don't map to named fields.
     """
+
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     id: str = Field(alias="idMeal")
     name: str = Field(alias="strMeal")
-    category: Optional[str] = Field(default=None, alias="strCategory")
-    area: Optional[str] = Field(default=None, alias="strArea")
-    instructions: Optional[str] = Field(default=None, alias="strInstructions")
-    tags: Optional[str] = Field(default=None, alias="strTags")
-    image: Optional[str] = Field(default=None, alias="strMealThumb")
-    youtube: Optional[str] = Field(default=None, alias="strYoutube")
-    source: Optional[str] = Field(default=None, alias="strSource")
+    category: str | None = Field(default=None, alias="strCategory")
+    area: str | None = Field(default=None, alias="strArea")
+    instructions: str | None = Field(default=None, alias="strInstructions")
+    tags: str | None = Field(default=None, alias="strTags")
+    image: str | None = Field(default=None, alias="strMealThumb")
+    youtube: str | None = Field(default=None, alias="strYoutube")
+    source: str | None = Field(default=None, alias="strSource")
 
     @property
     def ingredients(self) -> list[tuple[str, str]]:
         """Extract ingredient-measure pairs from the raw response.
-        
+
         Raw TheMealDB fields like strIngredient1 live in model_extra
         (because extra='allow' keeps them) rather than __dict__.
         """
@@ -45,16 +44,18 @@ class Recipe(BaseModel):
 
 class Ingredient(BaseModel):
     """Single ingredient returned by TheMealDB lookup."""
+
     model_config = ConfigDict(populate_by_name=True)
 
-    id: Optional[str] = Field(default=None, alias="idIngredient")
+    id: str | None = Field(default=None, alias="idIngredient")
     name: str = Field(alias="strIngredient")
-    description: Optional[str] = Field(default=None, alias="strDescription")
-    type: Optional[str] = Field(default=None, alias="strType")
+    description: str | None = Field(default=None, alias="strDescription")
+    type: str | None = Field(default=None, alias="strType")
 
 
 class Substitution(BaseModel):
     """An ingredient swap suggestion."""
+
     ingredient: str
     substitutes: list[str]
     notes: str = ""
@@ -62,6 +63,7 @@ class Substitution(BaseModel):
 
 class SeasonalProduce(BaseModel):
     """Produce available in a given month and region."""
+
     month: str
     region: str
     fruits: list[str]
@@ -70,6 +72,7 @@ class SeasonalProduce(BaseModel):
 
 class MealPlanDay(BaseModel):
     """A single day in a meal plan."""
+
     day: int
     meal: str
     recipe_id: str
@@ -78,6 +81,7 @@ class MealPlanDay(BaseModel):
 
 class MealPlan(BaseModel):
     """Multi-day meal plan."""
+
     days: int
     preferences: str = ""
     restrictions: str = ""
@@ -86,6 +90,7 @@ class MealPlan(BaseModel):
 
 class ScaledRecipe(BaseModel):
     """A recipe scaled to a given number of servings."""
+
     original_id: str
     original_servings: int
     target_servings: int

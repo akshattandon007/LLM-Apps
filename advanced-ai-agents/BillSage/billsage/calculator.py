@@ -4,9 +4,7 @@ This agent takes the current bill details and a list of alternative plans,
 then calculates annual savings, switching costs, and break-even periods.
 """
 
-from typing import Optional
-
-from .models import BillDetails, AlternativePlan, SavingsAnalysis
+from .models import AlternativePlan, BillDetails, SavingsAnalysis
 
 
 class SavingsCalculatorAgent:
@@ -15,7 +13,9 @@ class SavingsCalculatorAgent:
     def __init__(self):
         self.name = "Savings Calculator Agent"
 
-    def analyze(self, bill: BillDetails, alternatives: list[AlternativePlan]) -> SavingsAnalysis:
+    def analyze(
+        self, bill: BillDetails, alternatives: list[AlternativePlan]
+    ) -> SavingsAnalysis:
         """Compare current bill against alternatives and compute savings."""
         current_monthly = bill.effective_monthly
         current_annual = current_monthly * 12
@@ -44,12 +44,14 @@ class SavingsCalculatorAgent:
 
             alt.estimated_annual_cost = effective_alt_monthly * 12
 
-            scored_alts.append({
-                "alt": alt,
-                "monthly_saving": monthly_saving,
-                "annual_saving": annual_saving,
-                "score": annual_saving,  # Simple: higher annual savings = better
-            })
+            scored_alts.append(
+                {
+                    "alt": alt,
+                    "monthly_saving": monthly_saving,
+                    "annual_saving": annual_saving,
+                    "score": annual_saving,  # Simple: higher annual savings = better
+                }
+            )
 
         # Sort by savings (highest first)
         scored_alts.sort(key=lambda x: x["annual_saving"], reverse=True)
@@ -82,7 +84,9 @@ class SavingsCalculatorAgent:
 
         return analysis
 
-    def _generate_recommendation(self, bill: BillDetails, analysis: SavingsAnalysis) -> str:
+    def _generate_recommendation(
+        self, bill: BillDetails, analysis: SavingsAnalysis
+    ) -> str:
         """Generate a plain-language recommendation."""
         if analysis.max_annual_savings <= 0:
             return (

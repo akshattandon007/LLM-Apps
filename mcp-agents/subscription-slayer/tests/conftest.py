@@ -1,14 +1,9 @@
 """Fixtures with mock bank data for testing Subscription Slayer."""
 
-import csv
-import io
 from datetime import date, timedelta
-from typing import Any
 
 import pytest
-
-from src.models import Charge, CategorizedSub, Category, Frequency, Subscription
-
+from src.models import CategorizedSub, Category, Charge, Frequency, Subscription
 
 SAMPLE_CSV_HEADER = "Date,Description,Amount"
 SAMPLE_CSV_DATA = """\
@@ -76,15 +71,49 @@ def sample_charges() -> list[Charge]:
     """Pre-built charge list for testing detection/categorization."""
     today = date.today()
     return [
-        Charge(date=today - timedelta(days=60), description="Spotify Premium", amount=10.99, merchant="spotify"),
-        Charge(date=today - timedelta(days=30), description="Spotify Premium", amount=10.99, merchant="spotify"),
-        Charge(date=today, description="Spotify Premium", amount=10.99, merchant="spotify"),
-        Charge(date=today - timedelta(days=60), description="Netflix", amount=15.49, merchant="netflix"),
-        Charge(date=today - timedelta(days=30), description="Netflix", amount=15.49, merchant="netflix"),
+        Charge(
+            date=today - timedelta(days=60),
+            description="Spotify Premium",
+            amount=10.99,
+            merchant="spotify",
+        ),
+        Charge(
+            date=today - timedelta(days=30),
+            description="Spotify Premium",
+            amount=10.99,
+            merchant="spotify",
+        ),
+        Charge(
+            date=today, description="Spotify Premium", amount=10.99, merchant="spotify"
+        ),
+        Charge(
+            date=today - timedelta(days=60),
+            description="Netflix",
+            amount=15.49,
+            merchant="netflix",
+        ),
+        Charge(
+            date=today - timedelta(days=30),
+            description="Netflix",
+            amount=15.49,
+            merchant="netflix",
+        ),
         Charge(date=today, description="Netflix", amount=15.49, merchant="netflix"),
-        Charge(date=today - timedelta(days=60), description="Disney+", amount=7.99, merchant="disney+"),
-        Charge(date=today - timedelta(days=30), description="Disney+", amount=7.99, merchant="disney+"),
-        Charge(date=today - timedelta(days=60), description="Gas Station", amount=38.50),
+        Charge(
+            date=today - timedelta(days=60),
+            description="Disney+",
+            amount=7.99,
+            merchant="disney+",
+        ),
+        Charge(
+            date=today - timedelta(days=30),
+            description="Disney+",
+            amount=7.99,
+            merchant="disney+",
+        ),
+        Charge(
+            date=today - timedelta(days=60), description="Gas Station", amount=38.50
+        ),
         Charge(date=today, description="Grocery Store", amount=52.10),
     ]
 
@@ -92,24 +121,62 @@ def sample_charges() -> list[Charge]:
 @pytest.fixture
 def sample_subscriptions() -> list[Subscription]:
     return [
-        Subscription(merchant="Spotify", amount=10.99, frequency=Frequency.MONTHLY,
-                     first_seen=date(2025, 1, 1), last_seen=date(2025, 3, 1), occurrences=3),
-        Subscription(merchant="Netflix", amount=15.49, frequency=Frequency.MONTHLY,
-                     first_seen=date(2025, 1, 15), last_seen=date(2025, 3, 15), occurrences=3),
-        Subscription(merchant="Disney+", amount=7.99, frequency=Frequency.MONTHLY,
-                     first_seen=date(2025, 1, 10), last_seen=date(2025, 3, 10), occurrences=3),
+        Subscription(
+            merchant="Spotify",
+            amount=10.99,
+            frequency=Frequency.MONTHLY,
+            first_seen=date(2025, 1, 1),
+            last_seen=date(2025, 3, 1),
+            occurrences=3,
+        ),
+        Subscription(
+            merchant="Netflix",
+            amount=15.49,
+            frequency=Frequency.MONTHLY,
+            first_seen=date(2025, 1, 15),
+            last_seen=date(2025, 3, 15),
+            occurrences=3,
+        ),
+        Subscription(
+            merchant="Disney+",
+            amount=7.99,
+            frequency=Frequency.MONTHLY,
+            first_seen=date(2025, 1, 10),
+            last_seen=date(2025, 3, 10),
+            occurrences=3,
+        ),
     ]
 
 
 @pytest.fixture
 def sample_categorized() -> list[CategorizedSub]:
     return [
-        CategorizedSub(merchant="Spotify", amount=10.99, frequency=Frequency.MONTHLY,
-                       category=Category.MUSIC, annual_cost=131.88),
-        CategorizedSub(merchant="Netflix", amount=15.49, frequency=Frequency.MONTHLY,
-                       category=Category.STREAMING, annual_cost=185.88),
-        CategorizedSub(merchant="Disney+", amount=7.99, frequency=Frequency.MONTHLY,
-                       category=Category.STREAMING, annual_cost=95.88),
-        CategorizedSub(merchant="Apple Music", amount=10.99, frequency=Frequency.MONTHLY,
-                       category=Category.MUSIC, annual_cost=131.88),
+        CategorizedSub(
+            merchant="Spotify",
+            amount=10.99,
+            frequency=Frequency.MONTHLY,
+            category=Category.MUSIC,
+            annual_cost=131.88,
+        ),
+        CategorizedSub(
+            merchant="Netflix",
+            amount=15.49,
+            frequency=Frequency.MONTHLY,
+            category=Category.STREAMING,
+            annual_cost=185.88,
+        ),
+        CategorizedSub(
+            merchant="Disney+",
+            amount=7.99,
+            frequency=Frequency.MONTHLY,
+            category=Category.STREAMING,
+            annual_cost=95.88,
+        ),
+        CategorizedSub(
+            merchant="Apple Music",
+            amount=10.99,
+            frequency=Frequency.MONTHLY,
+            category=Category.MUSIC,
+            annual_cost=131.88,
+        ),
     ]

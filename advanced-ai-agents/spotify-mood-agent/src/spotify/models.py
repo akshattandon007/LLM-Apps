@@ -1,11 +1,8 @@
-"""
-Pydantic models for Spotify API responses and internal data structures.
-"""
+"""Pydantic models for Spotify API responses and internal data structures."""
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -58,11 +55,11 @@ class Track(BaseModel):
     name: str
     artists: list[Artist]
     album_name: str
-    album_release_year: Optional[int] = None
+    album_release_year: int | None = None
     popularity: int = Field(ge=0, le=100, default=0)
     explicit: bool = False
-    audio_features: Optional[AudioFeatures] = None
-    played_at: Optional[datetime] = None
+    audio_features: AudioFeatures | None = None
+    played_at: datetime | None = None
 
     @property
     def primary_artist(self) -> str:
@@ -92,14 +89,10 @@ class RecentlyPlayedSession(BaseModel):
 
     @property
     def total_duration_minutes(self) -> float:
-        return sum(
-            t.audio_features.duration_minutes
-            for t in self.tracks
-            if t.audio_features
-        )
+        return sum(t.audio_features.duration_minutes for t in self.tracks if t.audio_features)
 
     @property
-    def time_span_hours(self) -> Optional[float]:
+    def time_span_hours(self) -> float | None:
         timestamps = [t.played_at for t in self.tracks if t.played_at]
         if len(timestamps) < 2:
             return None
@@ -135,7 +128,7 @@ class MoodReport(BaseModel):
     recommendations: list[str]  # 2–3 song recommendations
 
     tracks_analysed: int
-    session_duration_hours: Optional[float] = None
+    session_duration_hours: float | None = None
 
     @field_validator("confidence")
     @classmethod

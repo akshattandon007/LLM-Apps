@@ -2,13 +2,11 @@
 
 import json
 import os
-import re
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from .doc_loader import load_document, chunk_text
+from .doc_loader import chunk_text, load_document
 
 # ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -18,7 +16,8 @@ def _get_openai_client():
     from openai import OpenAI
 
     return OpenAI(
-        api_key=os.environ.get("OPENAI_API_KEY") or os.environ.get("OPENROUTER_API_KEY"),
+        api_key=os.environ.get("OPENAI_API_KEY")
+        or os.environ.get("OPENROUTER_API_KEY"),
         base_url=os.environ.get(
             "OPENAI_BASE_URL",
             os.environ.get("OPENROUTER_BASE_URL", "https://api.openai.com/v1"),
@@ -46,10 +45,10 @@ class VectorStore:
         self.embeddings_file = self.store_dir / "embeddings.npy"
         self.docs_file = self.store_dir / "docs.json"
 
-        self.chunks: List[str] = []
-        self.doc_sources: List[str] = []  # source file per chunk
-        self.embeddings: Optional[np.ndarray] = None
-        self._documents: Dict[str, str] = {}  # filepath -> original text
+        self.chunks: list[str] = []
+        self.doc_sources: list[str] = []  # source file per chunk
+        self.embeddings: np.ndarray | None = None
+        self._documents: dict[str, str] = {}  # filepath -> original text
 
         self._load()
 
@@ -67,7 +66,7 @@ class VectorStore:
 
     def _save(self):
         self.chunks_file.write_text(
-            json.dumps({"chunks": self.chunks, "sources": self.doc_sources})
+            json.dumps({"chunks": self.chunks, "sources": self.doc_sources}),
         )
         if self.embeddings is not None:
             np.save(str(self.embeddings_file), self.embeddings)
@@ -81,11 +80,14 @@ class VectorStore:
     def chunk_count(self) -> int:
         return len(self.chunks)
 
-    def list_docs(self) -> List[str]:
+    def list_docs(self) -> list[str]:
         return list(self._documents.keys())
 
     def add_chunks(
-        self, new_chunks: List[str], source: str, new_embeddings: np.ndarray
+        self,
+        new_chunks: list[str],
+        source: str,
+        new_embeddings: np.ndarray,
     ):
         """Add chunks and their embeddings to the store."""
         if self.embeddings is None:
@@ -102,7 +104,9 @@ class VectorStore:
         abs_path = os.path.abspath(filepath)
 
         # Find which chunk indices belong to this doc
-        indices = [i for i, s in enumerate(self.doc_sources) if s == filepath or s == abs_path]
+        indices = [
+            i for i, s in enumerate(self.doc_sources) if s == filepath or s == abs_path
+        ]
         has_doc_entry = filepath in self._documents or abs_path in self._documents
 
         if not indices and not has_doc_entry:
@@ -128,7 +132,9 @@ class VectorStore:
         self._save()
         return True
 
-    def search(self, query_embedding: np.ndarray, top_k: int = DEFAULT_TOP_K) -> List[Tuple[str, float, int]]:
+    def search(
+        self, query_embedding: np.ndarray, top_k: int = DEFAULT_TOP_K
+    ) -> list[tuple[str, float, int]]:
         """Return top-k (chunk_text, score, index) by cosine similarity."""
         if self.embeddings is None or self.embeddings.shape[0] == 0:
             return []
@@ -147,16 +153,13 @@ class VectorStore:
         k = min(top_k, len(scores))
         top_indices = np.argsort(scores)[-k:][::-1]
 
-        return [
-            (self.chunks[i], float(scores[i]), int(i))
-            for i in top_indices
-        ]
+        return [(self.chunks[i], float(scores[i]), int(i)) for i in top_indices]
 
     def store_doc_text(self, filepath: str, text: str):
         self._documents[filepath] = text
         self.docs_file.write_text(json.dumps(self._documents))
 
-    def get_doc_text(self, filepath: str) -> Optional[str]:
+    def get_doc_text(self, filepath: str) -> str | None:
         return self._documents.get(filepath)
 
 
@@ -183,7 +186,7 @@ class GardenRAG:
             self._client = _get_openai_client()
         return self._client
 
-    def ingest(self, filepath: str) -> Dict:
+    def ingest(self, filepath: str) -> dict:
         """Load, chunk, embed, and store a document.
 
         Returns metadata dict with counts and duration.
@@ -209,7 +212,8 @@ class GardenRAG:
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i : i + batch_size]
             resp = self.client.embeddings.create(
-                model=self.embed_model, input=batch
+                model=self.embed_model,
+                input=batch,
             )
             batch_embs = np.array([d.embedding for d in resp.data])
             all_embeddings.append(batch_embs)
@@ -229,22 +233,25 @@ class GardenRAG:
             "elapsed_seconds": round(elapsed, 2),
         }
 
-    def query(self, question: str, top_k: int = DEFAULT_TOP_K) -> List[Tuple[str, float]]:
+    def query(
+        self, question: str, top_k: int = DEFAULT_TOP_K
+    ) -> list[tuple[str, float]]:
         """Search for the most relevant chunks for a question.
 
         Returns list of (chunk_text, similarity_score).
         """
         # Embed the question
         resp = self.client.embeddings.create(
-            model=self.embed_model, input=[question]
+            model=self.embed_model,
+            input=[question],
         )
         q_emb = np.array(resp.data[0].embedding)
 
         # Search
         results = self.store.search(q_emb, top_k=top_k)
         return [(text, score) for text, score, _ in results]
-    
-    def list_docs(self) -> List[str]:
+
+    def list_docs(self) -> list[str]:
         """List ingested documents."""
         return self.store.list_docs()
 
@@ -257,9 +264,9 @@ class GardenRAG:
         self,
         question: str,
         top_k: int = DEFAULT_TOP_K,
-        model: Optional[str] = None,
-        system_prompt: Optional[str] = None,
-    ) -> Dict:
+        model: str | None = None,
+        system_prompt: str | None = None,
+    ) -> dict:
         """Ask a question and get a RAG-grounded answer.
 
         Returns dict with answer, sources, and retrieved chunks.
@@ -270,13 +277,13 @@ class GardenRAG:
         if not results:
             return {
                 "answer": "No documents have been ingested yet. "
-                         "Use `gardenguide ingest <file>` to add gardening guides first.",
+                "Use `gardenguide ingest <file>` to add gardening guides first.",
                 "sources": [],
                 "chunks": [],
             }
 
         chunks_text = "\n\n".join(
-            f"[SOURCE {i+1}] {text}" for i, (text, _) in enumerate(results)
+            f"[SOURCE {i + 1}] {text}" for i, (text, _) in enumerate(results)
         )
         sources = list(
             dict.fromkeys(
@@ -284,7 +291,7 @@ class GardenRAG:
                 if text in self.store.chunks
                 else ""
                 for text, _ in results
-            )
+            ),
         )
         sources = [s for s in sources if s]
 

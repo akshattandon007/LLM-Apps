@@ -12,17 +12,16 @@ import argparse
 import sys
 
 from dotenv import load_dotenv
-
-from src.identifier import identify_from_text, identify_from_image, ARTIFACT_LIBRARY
-from src.historian import generate_story
 from src.gallery import print_card
+from src.historian import generate_story
+from src.identifier import ARTIFACT_LIBRARY, identify_from_image, identify_from_text
 
 load_dotenv()
 
 
 def cmd_simulate() -> None:
     """Run through all artifacts in the library for demonstration."""
-    for key, data in ARTIFACT_LIBRARY.items():
+    for data in ARTIFACT_LIBRARY.values():
         from src.models import IdentificationResult
 
         ident = IdentificationResult(

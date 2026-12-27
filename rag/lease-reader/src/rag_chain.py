@@ -5,16 +5,14 @@ langchain-anthropic to produce answers with clause citations and caveats.
 """
 
 import os
-from typing import Optional
 
 from langchain_anthropic import ChatAnthropic
-from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
 
-from src.models import AnswerResponse, CitedClause, Chunk
-from src.vector_store import get_store
 from src.classifier import classify_query
-
+from src.models import AnswerResponse, Chunk, CitedClause
+from src.vector_store import get_store
 
 # ---------------------------------------------------------------------------
 # Prompts
@@ -67,12 +65,13 @@ CAVEAT_RULES = [
 # LLM setup
 # ---------------------------------------------------------------------------
 
+
 def _get_llm():
     """Get the Claude LLM instance. Uses ANTHROPIC_API_KEY from environment."""
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError(
-            "ANTHROPIC_API_KEY not set. Set it in your .env file or environment."
+            "ANTHROPIC_API_KEY not set. Set it in your .env file or environment.",
         )
     return ChatAnthropic(
         model="claude-sonnet-4-20250514",
@@ -90,12 +89,12 @@ def _build_caveat_instruction(chunks: list[Chunk]) -> str:
     if any(kw in texts for kw in ["state law", "local law", "ordinance", "statute"]):
         instructions.append(
             "- The lease references external laws. Warn the user to check their "
-            "local tenant laws."
+            "local tenant laws.",
         )
     if len(chunks) >= 3:
         # Multiple chunks may indicate complexity
         instructions.append(
-            "- Multiple clauses apply. Check for consistency and flag any ambiguity."
+            "- Multiple clauses apply. Check for consistency and flag any ambiguity.",
         )
     return "\n".join(instructions)
 
@@ -103,6 +102,7 @@ def _build_caveat_instruction(chunks: list[Chunk]) -> str:
 # ---------------------------------------------------------------------------
 # Main pipeline
 # ---------------------------------------------------------------------------
+
 
 def answer_question(question: str, top_k: int = 5) -> AnswerResponse:
     """Full RAG pipeline: classify -> retrieve -> generate -> answer with caveats.
@@ -113,6 +113,7 @@ def answer_question(question: str, top_k: int = 5) -> AnswerResponse:
 
     Returns:
         An AnswerResponse with plain-English answer, cited clauses, and caveat.
+
     """
     # 1. Classify the query into a legal domain
     domain = classify_query(question)
@@ -135,26 +136,25 @@ def answer_question(question: str, top_k: int = 5) -> AnswerResponse:
 
     # 3. Build context from chunks
     context_parts = []
-    for i, chunk in enumerate(chunks, 1):
+    for chunk in chunks:
         context_parts.append(
-            f"[Clause {chunk.clause_ref} — Page {chunk.page_number}]\n{chunk.text}"
+            f"[Clause {chunk.clause_ref} — Page {chunk.page_number}]\n{chunk.text}",
         )
     context = "\n\n".join(context_parts)
 
     # 4. Build the prompt
     caveat_instruction = _build_caveat_instruction(chunks)
     if caveat_instruction:
-        user_prompt = (
-            f"{HUMAN_TEMPLATE}\n\n"
-            f"**Caveat checklist:**\n{caveat_instruction}"
-        )
+        user_prompt = f"{HUMAN_TEMPLATE}\n\n**Caveat checklist:**\n{caveat_instruction}"
     else:
         user_prompt = HUMAN_TEMPLATE
 
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        ("human", user_prompt),
-    ])
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", SYSTEM_PROMPT),
+            ("human", user_prompt),
+        ]
+    )
 
     # 5. Generate the answer
     llm = _get_llm()
@@ -176,11 +176,11 @@ def answer_question(question: str, top_k: int = 5) -> AnswerResponse:
     if "**Caveat**" in answer_text or "*Caveat*" in answer_text:
         # Find the caveat section
         import re
-        m = re.search(r"\*{0,2}Caveat\*{0,2}:?\s*(.+?)(?:\n\n|\Z)", answer_text, re.DOTALL)
-        if m:
-            caveat = m.group(1).strip()
-        else:
-            caveat = "See caveat in the answer above."
+
+        m = re.search(
+            r"\*{0,2}Caveat\*{0,2}:?\s*(.+?)(?:\n\n|\Z)", answer_text, re.DOTALL
+        )
+        caveat = m.group(1).strip() if m else "See caveat in the answer above."
 
     return AnswerResponse(
         answer=answer_text,

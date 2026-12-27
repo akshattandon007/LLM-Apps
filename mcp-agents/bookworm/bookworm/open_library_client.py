@@ -53,7 +53,10 @@ class OpenLibraryClient:
         raise ValueError(f"Expected list response, got {type(data).__name__}")
 
     def search_books(
-        self, query: str, limit: int = 10, page: int = 1
+        self,
+        query: str,
+        limit: int = 10,
+        page: int = 1,
     ) -> dict[str, Any]:
         """Search books by title, author, or free-text query."""
         params = {"q": query, "limit": min(limit, 50), "page": page, "fields": "*"}
@@ -61,7 +64,10 @@ class OpenLibraryClient:
 
     def get_book_by_isbn(self, isbn: str) -> dict[str, Any]:
         """Get book details by ISBN (10 or 13)."""
-        return self._get_json(f"{BASE_URL}/api/books", {"bibkeys": f"ISBN:{isbn}", "format": "json", "jscmd": "data"})
+        return self._get_json(
+            f"{BASE_URL}/api/books",
+            {"bibkeys": f"ISBN:{isbn}", "format": "json", "jscmd": "data"},
+        )
 
     def get_book_by_olid(self, olid: str) -> dict[str, Any]:
         """Get edition details by Open Library ID (e.g. OL123M)."""
@@ -80,10 +86,14 @@ class OpenLibraryClient:
         params = {"limit": min(limit, 50)}
         return self._get_json(f"{BASE_URL}/authors/{author_id}/works.json", params)
 
-    def search_subject(self, subject: str, limit: int = 10, page: int = 1) -> dict[str, Any]:
+    def search_subject(
+        self, subject: str, limit: int = 10, page: int = 1
+    ) -> dict[str, Any]:
         """Get books by subject/topic."""
         params = {"limit": min(limit, 50), "offset": (page - 1) * limit}
-        return self._get_json(f"{BASE_URL}/subjects/{subject.lower().replace(' ', '_')}.json", params)
+        return self._get_json(
+            f"{BASE_URL}/subjects/{subject.lower().replace(' ', '_')}.json", params
+        )
 
     def get_book_cover_url(self, olid: str, size: str = "M") -> str:
         """Get cover image URL for a book edition.
@@ -103,8 +113,10 @@ class OpenLibraryClient:
 
     def get_trending(self, limit: int = 10) -> dict[str, Any]:
         """Get trending/recently popular books via recently changed works."""
-        params = {"limit": min(limit, 50), "sort": "latest_revision"}
-        return self._get_json(f"{BASE_URL}/search.json?q=*&sort=latest_revision&limit={min(limit, 50)}")
+        {"limit": min(limit, 50), "sort": "latest_revision"}
+        return self._get_json(
+            f"{BASE_URL}/search.json?q=*&sort=latest_revision&limit={min(limit, 50)}"
+        )
 
     def close(self) -> None:
         self.client.close()

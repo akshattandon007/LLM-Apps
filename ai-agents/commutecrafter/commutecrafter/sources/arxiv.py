@@ -6,7 +6,7 @@ dependency.
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec
 
 from ..models import ContentItem
 from .base import BaseSource, SourceError
@@ -18,7 +18,7 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 def parse_arxiv(xml_text: str, category: str = "deep") -> list[ContentItem]:
     """Parse an arXiv Atom feed into content items."""
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # nosec
     except ET.ParseError as exc:
         raise SourceError(f"arxiv: invalid XML ({exc})") from exc
 
@@ -40,7 +40,7 @@ def parse_arxiv(xml_text: str, category: str = "deep") -> list[ContentItem]:
                 summary=summary[:280],
                 category=category,
                 published=published,
-            )
+            ),
         )
     return items
 

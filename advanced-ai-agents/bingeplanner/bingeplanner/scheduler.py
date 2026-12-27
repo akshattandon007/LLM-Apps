@@ -6,13 +6,20 @@ require OAuth). Users specify their free evenings, and the
 scheduler finds overlaps.
 """
 
-from datetime import time, datetime
-from typing import Optional
+from datetime import time
 
-from .models import Friend, TimeSlot, Episode
+from .models import Episode, TimeSlot
 
 # Default weekday names
-WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+WEEKDAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
 
 # Common free evening slots (users pick from these)
 DEFAULT_EVENING_SLOTS = [
@@ -40,8 +47,10 @@ def find_overlapping_slots(
         availability: Map of friend_name -> list of (day, start, end) tuples
                       e.g. {"Alice": [("Monday", "20:00", "22:00"), ...]}
         episode_duration_minutes: How long the slot needs to be.
+
     Returns:
         List of TimeSlot objects sorted by number of available friends (desc).
+
     """
     # Count friends per day/time
     day_slots: dict[str, dict[str, list[str]]] = {}
@@ -49,7 +58,7 @@ def find_overlapping_slots(
 
     for friend_name, slots in availability.items():
         for slot in slots:
-            day, start_str, end_str = slot
+            day, start_str, _end_str = slot
             if day not in day_slots:
                 day_slots[day] = {}
             # Use start time as key for the slot
@@ -58,7 +67,7 @@ def find_overlapping_slots(
             day_slots[day][start_str].append(friend_name)
 
     results = []
-    all_friends = set(availability.keys())
+    set(availability.keys())
 
     for day, start_slots in day_slots.items():
         for start_str, friends in start_slots.items():
@@ -80,14 +89,19 @@ def find_overlapping_slots(
             results.append(slot)
 
     # Sort: slots with more friends first, then by day order
-    results.sort(key=lambda s: (-len(s.friends_available), WEEKDAYS.index(s.day) if s.day in WEEKDAYS else 99))
+    results.sort(
+        key=lambda s: (
+            -len(s.friends_available),
+            WEEKDAYS.index(s.day) if s.day in WEEKDAYS else 99,
+        )
+    )
     return results
 
 
 def suggest_slots_for_group(
     friend_names: list[str],
     availability: dict[str, list[tuple[str, str]]],
-    episode: Optional[Episode] = None,
+    episode: Episode | None = None,
 ) -> list[TimeSlot]:
     """Suggest watch slots for a group based on availability."""
     slots = find_overlapping_slots(availability)

@@ -1,12 +1,11 @@
-"""
-PubMed E-utilities wrapper — fetch recent articles about a medical condition.
+"""PubMed E-utilities wrapper — fetch recent articles about a medical condition.
 Public API, no auth required (rate-limited to ~3/s without key).
 """
+
 from __future__ import annotations
 
 import time
-import xml.etree.ElementTree as ET
-from typing import Optional
+import xml.etree.ElementTree as ET  # nosec
 
 import requests
 
@@ -67,7 +66,7 @@ def search_articles(condition: str, max_results: int = 5) -> list[PubMedArticle]
 def _parse_pubmed_xml(xml_text: str, pmid_order: list[str]) -> list[PubMedArticle]:
     """Parse PubMed XML efetch response into PubMedArticle objects."""
     articles: list[PubMedArticle] = []
-    root = ET.fromstring(xml_text)
+    root = ET.fromstring(xml_text)  # nosec
 
     pmid_set = set(pmid_order)
     for pubmed_article in root.findall(".//PubmedArticle"):
@@ -114,7 +113,7 @@ def _parse_pubmed_xml(xml_text: str, pmid_order: list[str]) -> list[PubMedArticl
             parts = []
             for at in abstract_elem.findall("./AbstractText"):
                 label = at.get("Label", "")
-                text = (at.text or "")
+                text = at.text or ""
                 if label:
                     parts.append(f"{label}: {text}")
                 else:
@@ -130,7 +129,7 @@ def _parse_pubmed_xml(xml_text: str, pmid_order: list[str]) -> list[PubMedArticl
                 year=year or "",
                 abstract=abstract_text,
                 url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
-            )
+            ),
         )
 
     return articles

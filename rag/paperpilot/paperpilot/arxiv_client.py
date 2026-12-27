@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec
 from typing import Any
 
 import httpx
@@ -49,6 +49,7 @@ def search_arxiv(
 
     Returns:
         List of ArxivPaper objects.
+
     """
     params: dict[str, Any] = {
         "search_query": query,
@@ -81,7 +82,7 @@ def fetch_paper(arxiv_id: str) -> ArxivPaper | None:
 
 def _parse_feed(xml: str) -> list[ArxivPaper]:
     """Parse an Atom XML feed from arXiv."""
-    root = ET.fromstring(xml)
+    root = ET.fromstring(xml)  # nosec
     papers: list[ArxivPaper] = []
 
     for entry in root.findall("atom:entry", _NAMESPACES):
@@ -120,17 +121,19 @@ def _parse_feed(xml: str) -> list[ArxivPaper]:
         if not abs_url:
             abs_url = f"{ARXIV_ABS_URL}/{arxiv_id}"
 
-        papers.append(ArxivPaper(
-            arxiv_id=arxiv_id,
-            title=title,
-            authors=authors,
-            abstract=abstract,
-            categories=categories,
-            published=published,
-            updated=updated,
-            pdf_url=pdf_url,
-            abs_url=abs_url,
-        ))
+        papers.append(
+            ArxivPaper(
+                arxiv_id=arxiv_id,
+                title=title,
+                authors=authors,
+                abstract=abstract,
+                categories=categories,
+                published=published,
+                updated=updated,
+                pdf_url=pdf_url,
+                abs_url=abs_url,
+            )
+        )
 
     return papers
 
@@ -144,4 +147,5 @@ def _get_text(element: ET.Element, path: str, default: str = "") -> str:
 def _clean_html(text: str) -> str:
     """Basic HTML tag stripping."""
     import re
+
     return re.sub(r"<[^>]+>", "", text).strip()

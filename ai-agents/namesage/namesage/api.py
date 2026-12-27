@@ -33,7 +33,9 @@ async def get_age(name: str, client: httpx.AsyncClient | None = None) -> dict[st
             await async_client.aclose()
 
 
-async def get_gender(name: str, client: httpx.AsyncClient | None = None) -> dict[str, Any]:
+async def get_gender(
+    name: str, client: httpx.AsyncClient | None = None
+) -> dict[str, Any]:
     """Fetch gender probability from Genderize.io."""
     async_client = client or httpx.AsyncClient()
     try:
@@ -43,7 +45,9 @@ async def get_gender(name: str, client: httpx.AsyncClient | None = None) -> dict
             await async_client.aclose()
 
 
-async def get_nationality(name: str, client: httpx.AsyncClient | None = None) -> dict[str, Any]:
+async def get_nationality(
+    name: str, client: httpx.AsyncClient | None = None
+) -> dict[str, Any]:
     """Fetch country probabilities from Nationalize.io."""
     async_client = client or httpx.AsyncClient()
     try:
@@ -53,7 +57,9 @@ async def get_nationality(name: str, client: httpx.AsyncClient | None = None) ->
             await async_client.aclose()
 
 
-async def get_rhymes(name: str, client: httpx.AsyncClient | None = None) -> list[dict[str, Any]]:
+async def get_rhymes(
+    name: str, client: httpx.AsyncClient | None = None
+) -> list[dict[str, Any]]:
     """Fetch rhyming words from Datamuse API."""
     async_client = client or httpx.AsyncClient()
     try:
@@ -80,7 +86,10 @@ async def fetch_all(name: str) -> dict[str, Any]:
         rhymes_task = get_rhymes(name, client)
 
         age_data, gender_data, nationality_data, rhymes_data = await asyncio.gather(
-            age_task, gender_task, nationality_task, rhymes_task
+            age_task,
+            gender_task,
+            nationality_task,
+            rhymes_task,
         )
 
     return {

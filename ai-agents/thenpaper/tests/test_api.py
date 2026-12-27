@@ -1,16 +1,17 @@
 """Tests for the On This Day data layer (fully hermetic — no network)."""
 
 import pytest
-
 from thenpaper import api
 
 
 def make_fetcher(payload_by_kind: dict):
     """Return a fake HTTP fetcher keyed on the URL's kind segment."""
+
     def fetcher(url: str):
         kind = url.split("/")[-3]
         items = payload_by_kind.get(kind, [])
         return 200, {kind: items}
+
     return fetcher
 
 
@@ -22,11 +23,13 @@ BIRTHS_PAYLOAD = {
             "pages": [
                 {
                     "title": "Test Person",
-                    "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/Test_Person"}},
-                }
+                    "content_urls": {
+                        "desktop": {"page": "https://en.wikipedia.org/wiki/Test_Person"}
+                    },
+                },
             ],
-        }
-    ]
+        },
+    ],
 }
 
 
@@ -45,6 +48,7 @@ def test_parse_live_births(monkeypatch):
 def test_all_endpoints_fail_simulates(monkeypatch):
     def failing(url: str):
         raise ConnectionError("offline")
+
     api.set_fetcher(failing)
     facts = api.fetch_day(10, 19)
     assert facts.source == "simulated"
@@ -62,9 +66,11 @@ def test_invalid_dates_raise():
 
 def test_urls_zero_padded(monkeypatch):
     seen = []
+
     def record(url: str):
         seen.append(url)
         return 200, {"births": []}
+
     api.set_fetcher(record)
     api.fetch_day(1, 5)
     assert any(url.endswith("/births/01/05") for url in seen)
@@ -73,7 +79,9 @@ def test_urls_zero_padded(monkeypatch):
 
 def test_holidays_parsed(monkeypatch):
     api.set_fetcher(
-        make_fetcher({"holidays": [{"year": 0, "text": "World Pizza Day", "pages": []}]})
+        make_fetcher(
+            {"holidays": [{"year": 0, "text": "World Pizza Day", "pages": []}]}
+        ),
     )
     facts = api.fetch_day(2, 9)
     assert len(facts.holidays) == 1

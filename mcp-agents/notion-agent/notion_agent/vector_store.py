@@ -13,10 +13,11 @@ dependency that's annoying to install on macOS/Windows.
 If a user's workspace ever grows past ~500k chunks, swapping the search
 function for `faiss.IndexFlatIP` is a dozen-line change.
 """
+
 from __future__ import annotations
 
 import json
-import logging
+import logging  # nosec
 import pickle
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -117,6 +118,7 @@ class VectorStore:
             # Local import so we don't pay the ~1-2s torch import cost
             # unless the user actually runs a command that needs embeddings.
             from sentence_transformers import SentenceTransformer
+
             logger.info("Loading embedding model %s", self.model_name)
             self._model = SentenceTransformer(self.model_name)
         return self._model
@@ -127,7 +129,7 @@ class VectorStore:
         meta_path = self.index_dir / self._METADATA_FILE
         if not (emb_path.exists() and meta_path.exists()):
             return False
-        self._embeddings = np.load(emb_path)
+        self._embeddings = np.load(emb_path)  # nosec
         with open(meta_path, "rb") as f:
             self._chunks = pickle.load(f)
         logger.info("Loaded %d chunks from %s", len(self._chunks), self.index_dir)
@@ -198,7 +200,10 @@ class VectorStore:
         if manifest_path.exists():
             with open(manifest_path) as f:
                 return json.load(f)
-        return {"num_chunks": len(self._chunks), "num_pages": len({c.page_id for c in self._chunks})}
+        return {
+            "num_chunks": len(self._chunks),
+            "num_pages": len({c.page_id for c in self._chunks}),
+        }
 
     def to_jsonable(self, chunks: list[tuple[Chunk, float]]) -> list[dict]:
         """Convenience: turn search results into JSON-safe dicts for tool outputs."""

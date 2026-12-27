@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from commutecrafter.models import ContentItem
 from commutecrafter.sources.arxiv import parse_arxiv
 from commutecrafter.sources.base import SourceError, dedupe
@@ -25,8 +24,8 @@ WIKI_PAYLOAD = {
                 "extract": " ".join(["Tea"] * 120),
             },
             "2": {"pageid": 2, "title": "Stub", "extract": "too short"},
-        }
-    }
+        },
+    },
 }
 
 ARXIV_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -49,8 +48,13 @@ HN_PAYLOAD = {
             "story_text": "<p>I have tried " + " ".join(["many"] * 200) + "</p>",
             "created_at": "2024-05-01T00:00:00Z",
         },
-        {"objectID": "456", "title": "A link post", "story_text": "", "url": "https://example.com"},
-    ]
+        {
+            "objectID": "456",
+            "title": "A link post",
+            "story_text": "",
+            "url": "https://example.com",
+        },
+    ],
 }
 
 GUTENBERG_TEXT = """The Project Gutenberg eBook of Meditations
@@ -79,7 +83,9 @@ def test_parse_wikipedia_rejects_bad_payload():
 
 
 def test_parse_full_extract_counts_words():
-    payload = {"query": {"pages": {"7": {"title": "X", "extract": " ".join(["a"] * 4321)}}}}
+    payload = {
+        "query": {"pages": {"7": {"title": "X", "extract": " ".join(["a"] * 4321)}}}
+    }
     words, excerpt = parse_full_extract(payload)
     assert words == 4321
     assert excerpt.startswith("a a")

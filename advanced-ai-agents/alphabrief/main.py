@@ -7,18 +7,16 @@ Usage:
 
 When --simulate is passed, all agents use mock data (no network calls).
 """
+
 from __future__ import annotations
 
 import argparse
 import logging
 import os
 import sys
-from typing import Optional
 
 from dotenv import load_dotenv
-
 from src.coordinator import Coordinator
-from src.models import DailyBriefing
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +25,7 @@ logging.basicConfig(
 logger = logging.getLogger("alphabrief")
 
 
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="AlphaBrief — Financial Intelligence Multi-Agent System",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -38,36 +36,53 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--portfolio", type=str, default=None,
+        "--portfolio",
+        type=str,
+        default=None,
         help="Comma-separated tickers (e.g. AAPL,MSFT,GOOGL)",
     )
     parser.add_argument(
-        "--shares", type=str, default=None,
+        "--shares",
+        type=str,
+        default=None,
         help="Comma-separated share counts (e.g. 10,15,5)",
     )
     parser.add_argument(
-        "--costs", type=str, default=None,
+        "--costs",
+        type=str,
+        default=None,
         help="Comma-separated average costs (e.g. 150,200,180)",
     )
     parser.add_argument(
-        "--simulate", action="store_true",
+        "--simulate",
+        action="store_true",
         help="Use simulated/mock data — no real network calls",
     )
     parser.add_argument(
-        "--output", type=str, default=None,
+        "--output",
+        type=str,
+        default=None,
         help="Write briefing markdown to file instead of stdout",
     )
     parser.add_argument(
-        "--verbose", "-v", action="store_true",
+        "--verbose",
+        "-v",
+        action="store_true",
         help="Enable debug logging",
     )
     return parser.parse_args(argv)
 
 
-def _resolve_portfolio(args: argparse.Namespace) -> tuple[list[str], list[float], list[float]]:
+def _resolve_portfolio(
+    args: argparse.Namespace,
+) -> tuple[list[str], list[float], list[float]]:
     """Resolve tickers, shares, and costs from args or env defaults."""
     if args.simulate:
-        return ["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA"], [10, 10, 5, 8, 4], [150, 200, 180, 140, 400]
+        return (
+            ["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA"],
+            [10, 10, 5, 8, 4],
+            [150, 200, 180, 140, 400],
+        )
 
     default_portfolio = os.getenv("DEFAULT_PORTFOLIO", "AAPL,MSFT,GOOGL,AMZN,NVDA")
 
@@ -86,10 +101,14 @@ def _resolve_portfolio(args: argparse.Namespace) -> tuple[list[str], list[float]
     if len(costs) < len(tickers):
         costs = costs + [150.0] * (len(tickers) - len(costs))
 
-    return tickers[:max(len(tickers), len(shares))], shares[:len(tickers)], costs[:len(tickers)]
+    return (
+        tickers[: max(len(tickers), len(shares))],
+        shares[: len(tickers)],
+        costs[: len(tickers)],
+    )
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     args = parse_args(argv)
 
@@ -99,10 +118,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     tickers, shares, costs = _resolve_portfolio(args)
 
     if not tickers:
-        logger.error("No tickers specified. Use --portfolio or set DEFAULT_PORTFOLIO in .env")
+        logger.error(
+            "No tickers specified. Use --portfolio or set DEFAULT_PORTFOLIO in .env"
+        )
         return 1
 
-    logger.info("AlphaBrief starting — %d holdings: %s", len(tickers), ", ".join(tickers))
+    logger.info(
+        "AlphaBrief starting — %d holdings: %s", len(tickers), ", ".join(tickers)
+    )
     if args.simulate:
         logger.info("SIMULATED MODE — using mock data, no network calls")
 
@@ -110,18 +133,19 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if args.simulate:
         from tests.conftest import inject_mocks
+
         inject_mocks()
 
     try:
         briefing = coordinator.run()
     except Exception as exc:
-        logger.error("Briefing generation failed: %s", exc, exc_info=True)
+        logger.exception("Briefing generation failed: %s", exc)  # ruff: ignore[redundant-exception-in-logging-message]  # noqa: TRY401
         return 1
 
     markdown = coordinator.to_markdown(briefing)
 
     if args.output:
-        with open(args.output, "w") as f:
+        with open(args.output, "w", encoding="utf-8") as f:
             f.write(markdown)
         logger.info("Briefing written to %s", args.output)
     else:

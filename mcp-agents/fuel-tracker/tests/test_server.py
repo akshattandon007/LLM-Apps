@@ -1,6 +1,4 @@
-"""
-Tests for fuel-tracker MCP server tools.
-"""
+"""Tests for fuel-tracker MCP server tools."""
 
 from __future__ import annotations
 
@@ -11,7 +9,6 @@ import pytest
 
 # Patch httpx before importing server so the client doesn't make real HTTP calls
 from fuel_tracker.server import (
-    FUELWIDE_BASE,
     FuelWideClient,
     get_country_fuel_prices,
     get_fuel_prices,
@@ -117,7 +114,9 @@ class TestFuelWideClient:
 class TestMCPTools:
     """Test the MCP tool functions (which use a global client)."""
 
-    def test_get_fuel_prices_returns_formatted_output(self, mock_client: MagicMock) -> None:
+    def test_get_fuel_prices_returns_formatted_output(
+        self, mock_client: MagicMock
+    ) -> None:
         """get_fuel_prices should return a markdown table of prices."""
         result = get_fuel_prices()
         assert "DE" in result

@@ -1,21 +1,20 @@
-"""
-Tests for the VibeCheck analyzer module.
+"""Tests for the VibeCheck analyzer module.
 Uses a mock provider to avoid real API calls.
 """
 
 import json
-import sys
 import os
+import sys
+
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from vibecheck.analyzer import (
+    ToneAnalysis,
+    _try_parse_json,
     analyze_text,
     compare_texts,
-    ToneAnalysis,
-    ComparisonResult,
-    _try_parse_json,
 )
 
 
@@ -30,6 +29,7 @@ class MockProvider:
 
 
 # ── Fixtures ─────────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def neutral_text():
@@ -50,14 +50,25 @@ def assertive_text():
 def mock_neutral_result():
     return {
         "overall_tone": "Neutral and factual, straightforward scheduling communication",
-        "emotional_subtext": ["No strong emotions detected", "Slight urgency in the request to bring the report"],
+        "emotional_subtext": [
+            "No strong emotions detected",
+            "Slight urgency in the request to bring the report",
+        ],
         "clarity_score": 9,
         "confidence_level": "moderate",
         "formality": "neutral",
         "detected_mood": "neutral",
-        "potential_misinterpretations": ["Could be read as abrupt if the recipient expects a warmer tone"],
-        "rewrite_suggestions": ["Add a greeting to soften the request", "Consider 'Could you please bring...' instead of 'Please bring...'"],
-        "key_strengths": ["Clear and direct", "Includes relevant context (time and required item)"],
+        "potential_misinterpretations": [
+            "Could be read as abrupt if the recipient expects a warmer tone"
+        ],
+        "rewrite_suggestions": [
+            "Add a greeting to soften the request",
+            "Consider 'Could you please bring...' instead of 'Please bring...'",
+        ],
+        "key_strengths": [
+            "Clear and direct",
+            "Includes relevant context (time and required item)",
+        ],
     }
 
 
@@ -65,18 +76,32 @@ def mock_neutral_result():
 def mock_frustrated_result():
     return {
         "overall_tone": "Frustrated and urgent, expressing repeated unaddressed concerns",
-        "emotional_subtext": ["Frustration from being ignored", "Anxiety about project deadline", "Underlying fear of failure"],
+        "emotional_subtext": [
+            "Frustration from being ignored",
+            "Anxiety about project deadline",
+            "Underlying fear of failure",
+        ],
         "clarity_score": 7,
         "confidence_level": "assertive",
         "formality": "casual",
         "detected_mood": "frustrated",
-        "potential_misinterpretations": ["Could come across as aggressive or accusatory", "May make recipients defensive"],
-        "rewrite_suggestions": ["Start with a neutral observation rather than complaint", "Use 'I' statements instead of accusations"],
-        "key_strengths": ["Clearly communicates the stakes", "Shows investment in project success"],
+        "potential_misinterpretations": [
+            "Could come across as aggressive or accusatory",
+            "May make recipients defensive",
+        ],
+        "rewrite_suggestions": [
+            "Start with a neutral observation rather than complaint",
+            "Use 'I' statements instead of accusations",
+        ],
+        "key_strengths": [
+            "Clearly communicates the stakes",
+            "Shows investment in project success",
+        ],
     }
 
 
 # ── _try_parse_json tests ────────────────────────────────────────────────
+
 
 class TestTryParseJson:
     def test_plain_json(self):
@@ -104,6 +129,7 @@ class TestTryParseJson:
 
 
 # ── analyze_text tests ──────────────────────────────────────────────────
+
 
 class TestAnalyzeText:
     def test_empty_text(self):
@@ -136,6 +162,7 @@ class TestAnalyzeText:
 
     def test_parsing_failure_returns_raw_response(self, neutral_text):
         """When LLM returns unparseable text, still return ToneAnalysis with raw response."""
+
         class BadProvider:
             def query(self, prompt):
                 return "This is not JSON at all. Sorry!"
@@ -149,10 +176,13 @@ class TestAnalyzeText:
 
 # ── compare_texts tests ──────────────────────────────────────────────────
 
+
 class TestCompareTexts:
-    def test_compare_different_texts(self, frustrated_text, assertive_text,
-                                      mock_frustrated_result):
+    def test_compare_different_texts(
+        self, frustrated_text, assertive_text, mock_frustrated_result
+    ):
         """Compare a frustrated and an assertive version of a message."""
+
         class CompareProvider:
             def __init__(self):
                 self.call_count = 0
@@ -161,19 +191,21 @@ class TestCompareTexts:
                 self.call_count += 1
                 if self.call_count <= 2:
                     return json.dumps(mock_frustrated_result)
-                return json.dumps({
-                    "original_tone": "Frustrated and urgent",
-                    "rewritten_tone": "Assertive and professional",
-                    "differences": [
-                        "Changed from emotional to factual framing",
-                        "Reduced intensity of complaints",
-                        "Added concrete deadlines and expectations",
-                    ],
-                    "improvement_areas": [
-                        "Original could be perceived as aggressive",
-                        "Rewrite maintains firmness without accusation",
-                    ],
-                })
+                return json.dumps(
+                    {
+                        "original_tone": "Frustrated and urgent",
+                        "rewritten_tone": "Assertive and professional",
+                        "differences": [
+                            "Changed from emotional to factual framing",
+                            "Reduced intensity of complaints",
+                            "Added concrete deadlines and expectations",
+                        ],
+                        "improvement_areas": [
+                            "Original could be perceived as aggressive",
+                            "Rewrite maintains firmness without accusation",
+                        ],
+                    }
+                )
 
         provider = CompareProvider()
         result = compare_texts(frustrated_text, assertive_text, provider)
@@ -184,6 +216,7 @@ class TestCompareTexts:
 
 
 # ── Integration sanity tests ─────────────────────────────────────────────
+
 
 class TestToneAnalysisDataclass:
     def test_default_values(self):

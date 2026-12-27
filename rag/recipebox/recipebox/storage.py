@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import json
-import os
 from datetime import date
 from pathlib import Path
-from typing import Optional
 
 from .models import Recipe, RecipeCollection
-
 
 DEFAULT_DIR = Path.home() / ".recipebox"
 
 
-def get_data_dir(data_dir: Optional[str] = None) -> Path:
+def get_data_dir(data_dir: str | None = None) -> Path:
     """Return the data directory, creating it if needed."""
     if data_dir:
         path = Path(data_dir)
@@ -24,7 +21,7 @@ def get_data_dir(data_dir: Optional[str] = None) -> Path:
     return path
 
 
-def save_recipes(recipes: RecipeCollection, data_dir: Optional[str] = None) -> Path:
+def save_recipes(recipes: RecipeCollection, data_dir: str | None = None) -> Path:
     """Save all recipes to a JSON file. Returns the file path."""
     path = get_data_dir(data_dir) / "recipes.json"
     data = {
@@ -36,12 +33,12 @@ def save_recipes(recipes: RecipeCollection, data_dir: Optional[str] = None) -> P
     return path
 
 
-def load_recipes(data_dir: Optional[str] = None) -> RecipeCollection:
+def load_recipes(data_dir: str | None = None) -> RecipeCollection:
     """Load recipes from a JSON file. Returns empty collection if file missing."""
     path = get_data_dir(data_dir) / "recipes.json"
     if not path.exists():
         return RecipeCollection()
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
     recipes = [Recipe.from_dict(r) for r in data.get("recipes", [])]
     return RecipeCollection(recipes=recipes, name=data.get("name", "default"))
@@ -78,7 +75,7 @@ def import_recipes_from_directory(
             recipe.date_added = date.today().isoformat()
             collection.add(recipe)
             count += 1
-        except Exception as e:
+        except Exception:  # ruff: ignore[try-except-continue]  # noqa: S112, BLE001  # nosec
             # Skip files that can't be parsed
             continue
 

@@ -1,13 +1,12 @@
 """Tests for ScannerAgent."""
+
 import os
 import sys
-import tempfile
-import json
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from agents.tracker import TrackerAgent
 from agents.scanner import ScannerAgent
+from agents.tracker import TrackerAgent
 
 
 def test_scan_empty_db():
@@ -27,7 +26,7 @@ def test_scan_character_mild():
             "unwatched_summaries": [],
             "show_name": "Breaking Bad",
             "found": True,
-        }
+        },
     }
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
@@ -48,7 +47,7 @@ def test_scan_character_major_with_death():
             "unwatched_summaries": [],
             "show_name": "Game of Thrones",
             "found": True,
-        }
+        },
     }
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
@@ -67,7 +66,7 @@ def test_scan_episode_title():
             "unwatched_summaries": [],
             "show_name": "Game of Thrones",
             "found": True,
-        }
+        },
     }
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
@@ -88,12 +87,13 @@ def test_scan_plot_summary():
             ],
             "show_name": "Breaking Bad",
             "found": True,
-        }
+        },
     }
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
     findings = scanner.scan(
-        "The part where Walter White poisons a child to manipulate Jesse is awful.", db
+        "The part where Walter White poisons a child to manipulate Jesse is awful.",
+        db,
     )
     plot_findings = [f for f in findings if f["type"] == "plot_summary"]
     assert len(plot_findings) >= 1
@@ -108,7 +108,7 @@ def test_scan_case_insensitive():
             "unwatched_summaries": [],
             "show_name": "Star Wars",
             "found": True,
-        }
+        },
     }
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
@@ -121,7 +121,9 @@ def test_extract_context():
     """Context extraction captures surrounding text."""
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
-    text = "The show was great. I really liked the character development. Overall 10/10."
+    text = (
+        "The show was great. I really liked the character development. Overall 10/10."
+    )
     context = scanner._extract_context(text, "character development")
     assert "character development" in context
 
@@ -141,8 +143,20 @@ def test_deduplicate():
     tracker = TrackerAgent(config_path="/dev/null")
     scanner = ScannerAgent(tracker)
     findings = [
-        {"show": "Show", "type": "character", "match": "Character Name", "severity": "mild", "context": "ctx"},
-        {"show": "Show", "type": "character", "match": "Character Name", "severity": "mild", "context": "ctx"},
+        {
+            "show": "Show",
+            "type": "character",
+            "match": "Character Name",
+            "severity": "mild",
+            "context": "ctx",
+        },
+        {
+            "show": "Show",
+            "type": "character",
+            "match": "Character Name",
+            "severity": "mild",
+            "context": "ctx",
+        },
     ]
     deduped = scanner._deduplicate(findings)
     assert len(deduped) == 1

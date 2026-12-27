@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-SirenWatch — Active emergency alerts for your location.
+"""SirenWatch — Active emergency alerts for your location.
 Queries the NWS API for severe weather, amber alerts, evacuation orders,
 boil-water advisories, and more.
 
@@ -15,15 +14,15 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from geocode import zip_to_coords
 from alerts import (
-    fetch_alerts_by_point,
-    fetch_all_active_alerts,
     Alert,
     NWS_APIError,
+    fetch_alerts_by_point,
+    fetch_all_active_alerts,
 )
+from geocode import zip_to_coords
 
 
 def format_alerts(alerts: list[Alert], brief: bool = False) -> str:
@@ -32,8 +31,12 @@ def format_alerts(alerts: list[Alert], brief: bool = False) -> str:
         return "✅ No active alerts for this location."
 
     lines: list[str] = []
-    lines.append(f"⚠️  {len(alerts)} active alert(s) — {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
-    lines.append("")
+    lines.extend(
+        (
+            f"⚠️  {len(alerts)} active alert(s) — {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}",
+            "",
+        )
+    )
 
     for i, alert in enumerate(alerts, 1):
         severity_tag = {
@@ -44,12 +47,16 @@ def format_alerts(alerts: list[Alert], brief: bool = False) -> str:
             "Unknown": "⚪ UNKNOWN",
         }.get(alert.severity, "⚪ UNKNOWN")
 
-        lines.append(f"─── Alert {i} ───")
-        lines.append(f"  Event:    {alert.event}")
-        lines.append(f"  Severity: {severity_tag}")
-        lines.append(f"  Area:     {alert.area}")
-        lines.append(f"  Expires:  {alert.expires or 'N/A'}")
-        lines.append(f"  Source:   {alert.sender_name or 'NWS'}")
+        lines.extend(
+            (
+                f"─── Alert {i} ───",
+                f"  Event:    {alert.event}",
+                f"  Severity: {severity_tag}",
+                f"  Area:     {alert.area}",
+                f"  Expires:  {alert.expires or 'N/A'}",
+                f"  Source:   {alert.sender_name or 'NWS'}",
+            )
+        )
 
         if brief:
             lines.append(f"  Headline: {alert.headline or alert.description[:120]}")
@@ -60,11 +67,11 @@ def format_alerts(alerts: list[Alert], brief: bool = False) -> str:
             if alert.description:
                 # Truncate very long descriptions
                 desc = alert.description[:2000]
-                lines.append(f"  Details:")
+                lines.append("  Details:")
                 for line in desc.split("\n"):
                     lines.append(f"    {line}")
             if alert.instruction:
-                lines.append(f"  Instructions:")
+                lines.append("  Instructions:")
                 for line in alert.instruction.split("\n"):
                     lines.append(f"    {line}")
 
@@ -82,10 +89,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--lat", type=float, help="Latitude (use with --lng)")
     parser.add_argument("--lng", type=float, help="Longitude (use with --lat)")
     parser.add_argument("--all", action="store_true", help="Fetch ALL active US alerts")
-    parser.add_argument("--brief", action="store_true", help="Compact output (headlines only)")
-    parser.add_argument("--poll", type=int, metavar="SECONDS", help="Polling interval (re-check every N seconds)")
-    parser.add_argument("--json", action="store_true", help="Output raw JSON instead of formatted text")
-    parser.add_argument("--no-color", action="store_true", help="Disable emoji/color (terminal-safe)")
+    parser.add_argument(
+        "--brief", action="store_true", help="Compact output (headlines only)"
+    )
+    parser.add_argument(
+        "--poll",
+        type=int,
+        metavar="SECONDS",
+        help="Polling interval (re-check every N seconds)",
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="Output raw JSON instead of formatted text"
+    )
+    parser.add_argument(
+        "--no-color", action="store_true", help="Disable emoji/color (terminal-safe)"
+    )
     return parser.parse_args(argv)
 
 
@@ -127,9 +145,13 @@ def main() -> int:
                         fresh = fetch_alerts_by_point(coords[0], coords[1])
 
                     if args.json:
-                        print(json.dumps([a.__dict__ for a in fresh], indent=2, default=str))
+                        print(
+                            json.dumps(
+                                [a.__dict__ for a in fresh], indent=2, default=str
+                            )
+                        )
                     else:
-                        print(f"\n{'='*60}")
+                        print(f"\n{'=' * 60}")
                         print(format_alerts(fresh, brief=args.brief))
             except KeyboardInterrupt:
                 print("\n🛑 Polling stopped.")
@@ -140,7 +162,7 @@ def main() -> int:
     except NWS_APIError as e:
         print(f"❌ NWS API error: {e}", file=sys.stderr)
         return 1
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"❌ Unexpected error: {e}", file=sys.stderr)
         return 1
 

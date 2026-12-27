@@ -1,6 +1,6 @@
 """Income Agent — parses income descriptions, estimates taxes, projects growth."""
 
-from models import IncomeStream, IncomeType, FinancialProfile
+from models import FinancialProfile, IncomeStream, IncomeType
 
 
 class IncomeAgent:
@@ -16,8 +16,10 @@ class IncomeAgent:
         total_gross = sum(s.amount for s in profile.income_streams)
         total_net_monthly = profile.total_income_net_monthly()
 
-        print(f"  [IncomeAgent] {len(profile.income_streams)} stream(s), "
-              f"${total_gross:,.0f}/yr gross → ${total_net_monthly:,.0f}/mo net")
+        print(
+            f"  [IncomeAgent] {len(profile.income_streams)} stream(s), "
+            f"${total_gross:,.0f}/yr gross → ${total_net_monthly:,.0f}/mo net"
+        )
         return profile
 
     def parse_income_line(self, text: str) -> IncomeStream:
@@ -34,19 +36,20 @@ class IncomeAgent:
 
         # Try to extract a dollar amount
         import re
-        amounts = re.findall(r'\$?([\d,]+(?:\.\d+)?)', text.replace(',', ''))
+
+        amounts = re.findall(r"\$?([\d,]+(?:\.\d+)?)", text.replace(",", ""))
         if amounts:
             amount = float(amounts[0])
 
         # Detect income type from keywords
         tl = text.lower()
-        if any(w in tl for w in ['salary', 'wage', 'full-time', 'employment']):
+        if any(w in tl for w in ["salary", "wage", "full-time", "employment"]):
             income_type = IncomeType.SALARY
-        elif any(w in tl for w in ['freelance', 'contract', 'gig', 'consulting']):
+        elif any(w in tl for w in ["freelance", "contract", "gig", "consulting"]):
             income_type = IncomeType.FREELANCE
-        elif any(w in tl for w in ['passive', 'dividend', 'rental', 'royalty']):
+        elif any(w in tl for w in ["passive", "dividend", "rental", "royalty"]):
             income_type = IncomeType.PASSIVE
-        elif any(w in tl for w in ['business', 'llc', 'side hustle']):
+        elif any(w in tl for w in ["business", "llc", "side hustle"]):
             income_type = IncomeType.BUSINESS
 
         return IncomeStream(

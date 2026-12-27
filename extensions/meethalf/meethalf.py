@@ -13,12 +13,10 @@ import argparse
 import sys
 import time
 from dataclasses import dataclass, field
-from typing import Optional
 
-from geopy.geocoders import Nominatim
-from geopy.distance import geodesic
 import requests
-
+from geopy.distance import geodesic
+from geopy.geocoders import Nominatim
 
 # ── Data models ──────────────────────────────────────────────────────────────
 
@@ -156,7 +154,7 @@ def _build_overpass_query(lat: float, lon: float, radius_m: int, categories: lis
 def search_places(
     lat: float, lon: float,
     radius_m: int = 1000,
-    categories: Optional[list[str]] = None,
+    categories: list[str] | None = None,
 ) -> list[Place]:
     """
     Query Overpass API for places matching the given categories near (lat, lon).
@@ -247,11 +245,11 @@ def search_places(
 
 def reverse_geocode(lat: float, lon: float, geocoder: Nominatim) -> str:
     """Get a human-readable address for the midpoint coordinates."""
-    try:
+    try:  # nosec
         location = geocoder.reverse((lat, lon), exactly_one=True, timeout=10)
         if location:
             return location.address
-    except Exception:
+    except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass
     return f"{lat:.4f}, {lon:.4f}"
 
@@ -285,17 +283,14 @@ def format_report(result: MidpointResult) -> str:
                 info += f"  📬 {place.address}"
             lines.append(info)
 
-    lines.append("")
-    lines.append("───────────────────────────────────────────")
-    lines.append("  Data © OpenStreetMap contributors (ODbL)")
-    lines.append("═══════════════════════════════════════════")
+    lines.extend(("", "───────────────────────────────────────────", "  Data © OpenStreetMap contributors (ODbL)", "═══════════════════════════════════════════"))
 
     return "\n".join(lines)
 
 
 # ── CLI entry point ──────────────────────────────────────────────────────────
 
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Find the midpoint between two addresses and places to meet.",
     )
@@ -332,7 +327,7 @@ def run(
     address_a: str,
     address_b: str,
     radius_m: int = 1000,
-    categories: Optional[list[str]] = None,
+    categories: list[str] | None = None,
 ) -> MidpointResult:
     """Main pipeline: geocode → midpoint → POI search → result."""
     geocoder = _make_geocoder()
@@ -346,7 +341,7 @@ def run(
     mid = compute_midpoint(coord_a, coord_b)
     distance = great_circle_distance_km(coord_a, coord_b)
 
-    print(f"  📡 Searching for places nearby...", file=sys.stderr)
+    print("  📡 Searching for places nearby...", file=sys.stderr)
     places = search_places(mid[0], mid[1], radius_m=radius_m, categories=categories)
 
     return MidpointResult(
@@ -361,7 +356,7 @@ def run(
     )
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
 
     address_a = args.address_a

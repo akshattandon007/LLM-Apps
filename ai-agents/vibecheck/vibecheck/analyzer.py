@@ -1,5 +1,4 @@
-"""
-VibeCheck — Core analyzer module.
+"""VibeCheck — Core analyzer module.
 
 Handles text analysis using LLM API calls. Supports multiple providers
 with a clean abstraction layer so the analysis logic doesn't depend on
@@ -9,22 +8,22 @@ which backend is running.
 import json
 import os
 import re
-from dataclasses import dataclass, field, asdict
-from typing import Optional
+from dataclasses import dataclass, field
 
 import requests
 
-
 # ── Data models ──────────────────────────────────────────────────────────
+
 
 @dataclass
 class ToneAnalysis:
     """Structured output from a single tone analysis pass."""
+
     overall_tone: str = ""
     emotional_subtext: list[str] = field(default_factory=list)
-    clarity_score: int = 0          # 1-10
-    confidence_level: str = ""      # low / moderate / high / assertive
-    formality: str = ""             # casual / neutral / formal
+    clarity_score: int = 0  # 1-10
+    confidence_level: str = ""  # low / moderate / high / assertive
+    formality: str = ""  # casual / neutral / formal
     detected_mood: str = ""
     potential_misinterpretations: list[str] = field(default_factory=list)
     rewrite_suggestions: list[str] = field(default_factory=list)
@@ -35,6 +34,7 @@ class ToneAnalysis:
 @dataclass
 class ComparisonResult:
     """Side-by-side comparison of two texts."""
+
     original: ToneAnalysis = field(default_factory=ToneAnalysis)
     rewritten: ToneAnalysis = field(default_factory=ToneAnalysis)
     differences: list[str] = field(default_factory=list)
@@ -43,7 +43,7 @@ class ComparisonResult:
 
 # ── Prompt templates ────────────────────────────────────────────────────
 
-ANALYSIS_PROMPT = """You are VibeCheck, an expert communication analyst. Analyze the following text and provide a structured assessment.
+ANALYSIS_PROMPT = """You are VibeCheck, an expert communication analyst. Analyze the following text and provide a structured assessment.  # noqa: E501
 
 TEXT TO ANALYZE:
 ```
@@ -57,7 +57,7 @@ Return a JSON object with these exact keys (no markdown, no code fences):
   "clarity_score": <integer 1-10>,
   "confidence_level": "low | moderate | high | assertive | passive",
   "formality": "casual | neutral | formal | very_formal",
-  "detected_mood": "Primary mood detected (e.g. frustrated, excited, neutral, anxious, warm)",
+  "detected_mood": "Primary mood detected (e.g. frustrated, excited, neutral, anxious, warm)",  # noqa: E501
   "potential_misinterpretations": ["List 1-3 ways this could be misunderstood"],
   "rewrite_suggestions": ["1-3 specific rewrites or adjustments"],
   "key_strengths": ["1-2 things the text does well communicatively"]
@@ -65,7 +65,7 @@ Return a JSON object with these exact keys (no markdown, no code fences):
 
 Only return valid JSON. No explanation outside the JSON."""
 
-COMPARE_PROMPT = """You are VibeCheck, an expert communication analyst. Compare the ORIGINAL and REWRITTEN versions of a text and describe what changed.
+COMPARE_PROMPT = """You are VibeCheck, an expert communication analyst. Compare the ORIGINAL and REWRITTEN versions of a text and describe what changed.  # noqa: E501
 
 ORIGINAL:
 ```
@@ -89,6 +89,7 @@ Only return valid JSON. No explanation outside the JSON."""
 
 
 # ── LLM Provider abstraction ─────────────────────────────────────────────
+
 
 class LLMProvider:
     """Abstract base for LLM API providers."""
@@ -148,11 +149,11 @@ class OpenAICompatibleProvider(LLMProvider):
         return data["choices"][0]["message"]["content"]
 
 
-def _try_parse_json(text: str) -> Optional[dict]:
+def _try_parse_json(text: str) -> dict | None:
     """Attempt to parse JSON from LLM response, handling markdown fences."""
     # Strip markdown fences if present
-    cleaned = re.sub(r'^```(?:json)?\s*', '', text.strip(), flags=re.IGNORECASE)
-    cleaned = re.sub(r'\s*```$', '', cleaned)
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
@@ -169,37 +170,37 @@ def _build_provider() -> LLMProvider:
             base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
             model=os.environ.get("VIBECHECK_MODEL", "gpt-3.5-turbo"),
         )
-    elif provider_type == "ollama":
+    if provider_type == "ollama":
         return OpenAICompatibleProvider(
             api_key="ollama",
             base_url=os.environ.get("OLLAMA_URL", "http://localhost:11434/v1"),
             model=os.environ.get("VIBECHECK_MODEL", "llama3"),
         )
-    elif provider_type == "local":
+    if provider_type == "local":
         return OpenAICompatibleProvider(
             api_key=os.environ.get("LOCAL_API_KEY", "no-key"),
             base_url=os.environ.get("LOCAL_BASE_URL", "http://localhost:8000/v1"),
             model=os.environ.get("VIBECHECK_MODEL", "local-model"),
         )
-    else:
-        # Default: OpenRouter
-        key = os.environ.get("OPENROUTER_API_KEY", "")
-        if not key:
-            # Try reading from config file
-            config_path = os.path.expanduser("~/.vibecheck/config.json")
-            if os.path.exists(config_path):
-                with open(config_path) as f:
-                    cfg = json.load(f)
-                key = cfg.get("api_key", "")
-        return OpenRouterProvider(
-            api_key=key,
-            model=os.environ.get("VIBECHECK_MODEL", "gryphe/mythomax-l2-13b:free"),
-        )
+    # Default: OpenRouter
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not key:
+        # Try reading from config file
+        config_path = os.path.expanduser("~/.vibecheck/config.json")
+        if os.path.exists(config_path):
+            with open(config_path, encoding="utf-8") as f:
+                cfg = json.load(f)
+            key = cfg.get("api_key", "")
+    return OpenRouterProvider(
+        api_key=key,
+        model=os.environ.get("VIBECHECK_MODEL", "gryphe/mythomax-l2-13b:free"),
+    )
 
 
 # ── Public API ───────────────────────────────────────────────────────────
 
-def analyze_text(text: str, provider: Optional[LLMProvider] = None) -> ToneAnalysis:
+
+def analyze_text(text: str, provider: LLMProvider | None = None) -> ToneAnalysis:
     """Analyze a piece of text for tone, subtext, and communication style.
 
     Args:
@@ -208,6 +209,7 @@ def analyze_text(text: str, provider: Optional[LLMProvider] = None) -> ToneAnaly
 
     Returns:
         ToneAnalysis dataclass with all analysis fields.
+
     """
     if not text or not text.strip():
         return ToneAnalysis(overall_tone="No text provided to analyze.")
@@ -226,15 +228,18 @@ def analyze_text(text: str, provider: Optional[LLMProvider] = None) -> ToneAnaly
         result.confidence_level = parsed.get("confidence_level", "")
         result.formality = parsed.get("formality", "")
         result.detected_mood = parsed.get("detected_mood", "")
-        result.potential_misinterpretations = parsed.get("potential_misinterpretations", [])
+        result.potential_misinterpretations = parsed.get(
+            "potential_misinterpretations", []
+        )
         result.rewrite_suggestions = parsed.get("rewrite_suggestions", [])
         result.key_strengths = parsed.get("key_strengths", [])
 
     return result
 
 
-def compare_texts(original: str, rewritten: str,
-                  provider: Optional[LLMProvider] = None) -> ComparisonResult:
+def compare_texts(
+    original: str, rewritten: str, provider: LLMProvider | None = None
+) -> ComparisonResult:
     """Compare original and rewritten versions of a text.
 
     Args:
@@ -244,6 +249,7 @@ def compare_texts(original: str, rewritten: str,
 
     Returns:
         ComparisonResult with both analyses and difference summary.
+
     """
     provider = provider or _build_provider()
 
@@ -273,11 +279,12 @@ def setup_config(api_key: str) -> str:
 
     Returns:
         Path to config file.
+
     """
     config_dir = os.path.expanduser("~/.vibecheck")
     os.makedirs(config_dir, exist_ok=True)
     config_path = os.path.join(config_dir, "config.json")
-    with open(config_path, "w") as f:
+    with open(config_path, "w", encoding="utf-8") as f:
         json.dump({"api_key": api_key}, f)
     os.chmod(config_path, 0o600)
     return config_path

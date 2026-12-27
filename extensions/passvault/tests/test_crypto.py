@@ -1,13 +1,12 @@
 """Tests for passvault cryptographic operations."""
 
-import sys
 import os
-import tempfile
+import sys
 
 # Add project root to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from passvault.crypto import encrypt, decrypt, verify_master_password
+from passvault.crypto import decrypt, encrypt, verify_master_password
 
 
 def test_round_trip():

@@ -28,8 +28,10 @@ class TestBuildParser:
             parser.parse_args(["--version"])
 
     def test_no_args_shows_help(self):
-        from spillbuddy.cli import main
         import sys
+
+        from spillbuddy.cli import main
+
         old_argv = sys.argv
         sys.argv = ["spillbuddy"]
         with pytest.raises(SystemExit):

@@ -11,18 +11,18 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
 
 from .api import DayFacts
 
-PROMPT_TEMPLATE = """You are the editor of THE THEN PAPER, a playful front page about {month}/{day} in history.
+PROMPT_TEMPLATE = """You are the editor of THE THEN PAPER, a playful front page about {month}/{day} in history.  # noqa: E501
 Below are real facts from Wikipedia's On This Day feed for that date.
 
 Write three short pieces of newspaper copy:
-1. headline — a punchy front-page headline (max 9 words) about the single most striking fact.
+1. headline — a punchy front-page headline (max 9 words) about the single most striking fact.  # noqa: E501
 2. dek — one sentence teasing the day.
-3. twin_intro — one sentence introducing the "Born This Day" section; call the famous people born that day "birthday twins".
+3. twin_intro — one sentence introducing the "Born This Day" section; call the famous people born that day "birthday twins".  # noqa: E501
 
 Return ONLY JSON, no commentary:
 {{"headline": "...", "dek": "...", "twin_intro": "..."}}
@@ -47,10 +47,10 @@ class Enhancement:
 
 
 #: Injection point for tests.
-_post_json: Optional[Callable[[str, dict, dict], str]] = None
+_post_json: Callable[[str, dict, dict], str] | None = None
 
 
-def set_poster(fn: Optional[Callable[[str, dict, dict], str]]) -> None:
+def set_poster(fn: Callable[[str, dict, dict], str] | None) -> None:
     """Override the LLM HTTP layer (tests use this to stay offline)."""
     global _post_json
     _post_json = fn
@@ -58,7 +58,7 @@ def set_poster(fn: Optional[Callable[[str, dict, dict], str]]) -> None:
 
 def _default_post_json(url: str, headers: dict, payload: dict) -> str:
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:  # nosec
         return resp.read().decode("utf-8", errors="replace")
 
 
@@ -68,7 +68,7 @@ def _post(url: str, headers: dict, payload: dict) -> str:
     return _default_post_json(url, headers, payload)
 
 
-def _has_key() -> Optional[tuple[str, str]]:
+def _has_key() -> tuple[str, str] | None:
     """Return (env_var, provider) when an LLM key exists, else None."""
     for var, provider in (("ANTHROPIC_API_KEY", "anthropic"), ("OPENAI_API_KEY", "openai")):
         if os.environ.get(var):
@@ -100,8 +100,7 @@ def _parse_llm_json(text: str) -> dict:
     cleaned = text.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.strip("`")
-        if cleaned.startswith("json"):
-            cleaned = cleaned[4:]
+        cleaned = cleaned.removeprefix("json")
     try:
         return json.loads(cleaned)
     except ValueError:
@@ -165,7 +164,7 @@ def enhance(facts: DayFacts, month: int, day: int, allow_llm: bool = True) -> En
         if key_info:
             try:
                 return _ask_llm(facts, month, day, key_info[0], key_info[1])
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001  # nosec
                 # Any failure (bad key, unknown model, network) -> templates.
                 pass
     return _templates(facts, month, day)

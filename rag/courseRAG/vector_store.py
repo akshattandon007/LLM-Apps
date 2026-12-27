@@ -1,20 +1,17 @@
-"""
-FAISS vector store for course embeddings.
-"""
+"""FAISS vector store for course embeddings."""
+
 import json
 import logging
-from typing import List, Optional
 
 import faiss
 import numpy as np
-
 from config import INDEX_PATH, META_PATH, TOP_K
 from models import Chunk, SearchResult
 
 logger = logging.getLogger(__name__)
 
 
-def build_index(embeddings: np.ndarray, chunks: List[Chunk]) -> faiss.Index:
+def build_index(embeddings: np.ndarray, chunks: list[Chunk]) -> faiss.Index:
     """Build a FAISS index from embeddings and save metadata."""
     dim = embeddings.shape[1]
     index = faiss.IndexFlatIP(dim)  # Inner product = cosine sim (normalized vectors)
@@ -41,18 +38,22 @@ def build_index(embeddings: np.ndarray, chunks: List[Chunk]) -> faiss.Index:
     return index
 
 
-def load_index() -> Optional[tuple]:
+def load_index() -> tuple | None:
     """Load a previously saved index and metadata."""
     if not INDEX_PATH.exists() or not META_PATH.exists():
         return None
 
     index = faiss.read_index(str(INDEX_PATH))
     meta = json.loads(META_PATH.read_text())
-    logger.info("Loaded index (%d vectors) and metadata (%d entries)", index.ntotal, len(meta))
+    logger.info(
+        "Loaded index (%d vectors) and metadata (%d entries)", index.ntotal, len(meta)
+    )
     return index, meta
 
 
-def search(query_emb: np.ndarray, index: faiss.Index, meta: List[dict], k: int = TOP_K) -> List[SearchResult]:
+def search(
+    query_emb: np.ndarray, index: faiss.Index, meta: list[dict], k: int = TOP_K
+) -> list[SearchResult]:
     """Search the index for the nearest neighbors to query_emb."""
     scores, indices = index.search(query_emb, k)
 
@@ -68,7 +69,7 @@ def search(query_emb: np.ndarray, index: faiss.Index, meta: List[dict], k: int =
                 chunk_text=entry["text"],
                 url=entry["url"],
                 score=float(scores[0][i]),
-            )
+            ),
         )
 
     return results

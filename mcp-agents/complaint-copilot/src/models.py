@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class IssueType(str, Enum):
+class IssueType(StrEnum):
     """Supported complaint issue types."""
 
     DELAYED_CANCELLED_FLIGHT = "delayed_cancelled_flight"
@@ -21,7 +20,7 @@ class IssueType(str, Enum):
     CONTRACT_DISPUTE = "contract_dispute"
 
 
-class Country(str, Enum):
+class Country(StrEnum):
     """Supported countries for rights lookup."""
 
     US = "us"
@@ -34,8 +33,10 @@ class ComplaintRequest(BaseModel):
 
     company: str = Field(..., description="Company or entity being complained about")
     issue: str = Field(..., description="Description of the issue")
-    amount: Optional[str] = Field(None, description="Amount claimed (e.g. '$350' or 'repair cost')")
-    outcome: Optional[str] = Field(None, description="Desired resolution")
+    amount: str | None = Field(
+        None, description="Amount claimed (e.g. '$350' or 'repair cost')"
+    )
+    outcome: str | None = Field(None, description="Desired resolution")
 
 
 class OmbudsmanRequest(BaseModel):
@@ -56,7 +57,7 @@ class TrackRequest(BaseModel):
     """Input for tracking a complaint."""
 
     company: str = Field(..., description="Company name")
-    reference: Optional[str] = Field(None, description="Complaint reference number")
+    reference: str | None = Field(None, description="Complaint reference number")
 
 
 class EscalateRequest(BaseModel):
@@ -73,10 +74,10 @@ class ComplaintStatus(BaseModel):
     reference: str
     company: str
     status: str = "pending"
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     notes: list[str] = Field(default_factory=list)
-    next_action: Optional[str] = None
+    next_action: str | None = None
 
 
 class StatutoryRight(BaseModel):
@@ -96,4 +97,4 @@ class OmbudsmanInfo(BaseModel):
     url: str
     jurisdiction: str
     eligibility: str
-    notes: Optional[str] = None
+    notes: str | None = None

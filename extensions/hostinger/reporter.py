@@ -8,7 +8,6 @@ from typing import Any
 
 from rich.box import SQUARE
 from rich.console import Console
-from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 

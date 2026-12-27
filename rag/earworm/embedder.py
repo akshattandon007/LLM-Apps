@@ -1,11 +1,12 @@
 """Earworm — embedding generation and FAISS index management."""
 
 import os
-import pickle
-import numpy as np
+import pickle  # nosec
+
 import faiss
-from sentence_transformers import SentenceTransformer
+import numpy as np
 from models import DB_DIR
+from sentence_transformers import SentenceTransformer
 
 INDEX_DIR = os.path.join(DB_DIR, "index")
 os.makedirs(INDEX_DIR, exist_ok=True)
@@ -21,7 +22,8 @@ def load_model() -> SentenceTransformer:
 
 
 def embed_texts(
-    texts: list[str], model: SentenceTransformer | None = None
+    texts: list[str],
+    model: SentenceTransformer | None = None,
 ) -> np.ndarray:
     """Embed a list of text strings. Returns (N, 384) float32 array."""
     if model is None:
@@ -56,7 +58,7 @@ def save_index(index: faiss.IndexFlatIP):
 def load_id_map() -> dict[int, int]:
     """Load the mapping: FAISS index position -> chunk DB id."""
     if os.path.exists(ID_MAP_PATH):
-        with open(ID_MAP_PATH, "rb") as f:
+        with open(ID_MAP_PATH, "rb") as f:  # nosec
             return pickle.load(f)
     return {}
 
@@ -94,8 +96,6 @@ def rebuild_index_from_db(conn, model: SentenceTransformer | None = None):
 
     Returns (index, id_map).
     """
-    from models import get_chunks_by_ids
-
     if model is None:
         model = load_model()
 

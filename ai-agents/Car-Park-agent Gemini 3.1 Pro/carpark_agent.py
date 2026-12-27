@@ -1,5 +1,4 @@
-"""
-UK Car Park Finder Agent
+"""UK Car Park Finder Agent
 ========================
 A Gemini 3.1 Pro-powered agentic system that finds, evaluates, and books
 car parks across the UK using Google Maps + Parkopedia APIs.
@@ -35,13 +34,13 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import sys
-import math
 import time
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
-from dataclasses import dataclass, field, asdict
 from zoneinfo import ZoneInfo
 
 import requests
@@ -49,9 +48,8 @@ from dateutil import parser as dtparser
 from google import genai
 from google.genai import types
 from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
 from rich.markdown import Markdown
+from rich.panel import Panel
 
 # ──────────────────────────────────────────────
 # Config & Constants
@@ -80,9 +78,17 @@ JUSTPARK_SEARCH = "https://www.justpark.com/search"
 
 # Vehicle size mapping for filtering
 VEHICLE_SIZES = {
-    "small": {"max_height_m": 1.5, "max_length_m": 4.2, "labels": ["compact", "hatchback"]},
+    "small": {
+        "max_height_m": 1.5,
+        "max_length_m": 4.2,
+        "labels": ["compact", "hatchback"],
+    },
     "medium": {"max_height_m": 1.6, "max_length_m": 4.7, "labels": ["saloon", "sedan"]},
-    "large": {"max_height_m": 1.8, "max_length_m": 5.1, "labels": ["suv", "tesla", "estate", "ev"]},
+    "large": {
+        "max_height_m": 1.8,
+        "max_length_m": 5.1,
+        "labels": ["suv", "tesla", "estate", "ev"],
+    },
     "van": {"max_height_m": 2.5, "max_length_m": 5.9, "labels": ["van", "transit"]},
 }
 
@@ -91,9 +97,11 @@ VEHICLE_SIZES = {
 # Data Models
 # ──────────────────────────────────────────────
 
+
 @dataclass
 class CarPark:
     """Represents a single car park result."""
+
     name: str
     address: str
     lat: float
@@ -154,9 +162,9 @@ class CarPark:
 # Tool Functions (called by Gemini agent)
 # ──────────────────────────────────────────────
 
+
 def geocode_destination(destination: str) -> dict[str, Any]:
-    """
-    Geocode a UK destination string to lat/lng coordinates using
+    """Geocode a UK destination string to lat/lng coordinates using
     Google Maps Geocoding API.
 
     Args:
@@ -164,6 +172,7 @@ def geocode_destination(destination: str) -> dict[str, Any]:
 
     Returns:
         dict with keys: lat, lng, formatted_address, success
+
     """
     log.info(f"Geocoding: {destination}")
 
@@ -208,8 +217,7 @@ def calculate_route(
     departure_offset_minutes: int = 0,
     travel_mode: str = "DRIVE",
 ) -> dict[str, Any]:
-    """
-    Calculate the driving route between an origin and destination using
+    """Calculate the driving route between an origin and destination using
     the Google Maps Routes API (Compute Routes). Returns travel duration,
     distance, and estimated arrival time.
 
@@ -234,11 +242,12 @@ def calculate_route(
     Returns:
         dict with keys: duration_seconds, duration_text, distance_metres,
         distance_text, departure_time, estimated_arrival_time, success
+
     """
     log.info(
         f"Calculating route: ({origin_lat},{origin_lng}) → "
         f"({destination_lat},{destination_lng}), "
-        f"departing in {departure_offset_minutes} mins"
+        f"departing in {departure_offset_minutes} mins",
     )
 
     now = datetime.now(UK_TZ)
@@ -260,16 +269,16 @@ def calculate_route(
                 "latLng": {
                     "latitude": origin_lat,
                     "longitude": origin_lng,
-                }
-            }
+                },
+            },
         },
         "destination": {
             "location": {
                 "latLng": {
                     "latitude": destination_lat,
                     "longitude": destination_lng,
-                }
-            }
+                },
+            },
         },
         "travelMode": travel_mode,
         "routingPreference": "TRAFFIC_AWARE",
@@ -298,13 +307,12 @@ def calculate_route(
         # Human-readable formatting
         hours, remainder = divmod(duration_seconds, 3600)
         minutes = remainder // 60
-        if hours > 0:
-            duration_text = f"{hours}h {minutes}min"
-        else:
-            duration_text = f"{minutes} min"
+        duration_text = f"{hours}h {minutes}min" if hours > 0 else f"{minutes} min"
 
         distance_miles = round(distance_metres * 0.000621371, 1)
-        distance_text = f"{distance_miles} miles ({round(distance_metres / 1000, 1)} km)"
+        distance_text = (
+            f"{distance_miles} miles ({round(distance_metres / 1000, 1)} km)"
+        )
 
         return {
             "success": True,
@@ -323,7 +331,10 @@ def calculate_route(
         # Fallback: estimate using straight-line distance
         log.warning(f"Routes API error: {e}, using fallback estimate")
         straight_line_miles = _haversine(
-            origin_lat, origin_lng, destination_lat, destination_lng
+            origin_lat,
+            origin_lng,
+            destination_lat,
+            destination_lng,
         )
         # Rough estimate: 25 mph average city driving in UK
         estimated_minutes = int((straight_line_miles / 25) * 60) + 5  # +5 min buffer
@@ -352,8 +363,7 @@ def search_nearby_car_parks(
     vehicle_size: str = "large",
     require_ev_charging: bool = False,
 ) -> dict[str, Any]:
-    """
-    Search for car parks near a location using Google Maps Places API (New).
+    """Search for car parks near a location using Google Maps Places API (New).
 
     Args:
         lat:                  Latitude of destination
@@ -364,6 +374,7 @@ def search_nearby_car_parks(
 
     Returns:
         dict with keys: car_parks (list[dict]), count, success
+
     """
     log.info(f"Searching car parks near ({lat}, {lng}), radius={radius_metres}m")
 
@@ -385,7 +396,7 @@ def search_nearby_car_parks(
             "circle": {
                 "center": {"latitude": lat, "longitude": lng},
                 "radius": float(radius_metres),
-            }
+            },
         },
         "maxResultCount": 10,
         "rankPreference": "DISTANCE",
@@ -454,8 +465,7 @@ def check_car_park_availability(
     arrival_datetime: str,
     duration_hours: int = 3,
 ) -> dict[str, Any]:
-    """
-    Check car park availability and pricing via Parkopedia API for
+    """Check car park availability and pricing via Parkopedia API for
     a given location and arrival time.
 
     Args:
@@ -466,6 +476,7 @@ def check_car_park_availability(
 
     Returns:
         dict with keys: parks (list of availability info), success
+
     """
     log.info(f"Checking availability near ({lat},{lng}) at {arrival_datetime}")
 
@@ -508,7 +519,8 @@ def check_car_park_availability(
                     "available_spaces": p.get("availability", {}).get("free"),
                     "hourly_rate_gbp": _extract_rate(p.get("pricing")),
                     "height_restriction_m": p.get("restrictions", {}).get("maxHeight"),
-                    "has_ev_charging": "ev_charging" in str(p.get("amenities", [])).lower(),
+                    "has_ev_charging": "ev_charging"
+                    in str(p.get("amenities", [])).lower(),
                     "operator": p.get("operator", {}).get("name", ""),
                     "booking_url": p.get("bookingUrl", ""),
                     "features": p.get("amenities", []),
@@ -517,9 +529,8 @@ def check_car_park_availability(
 
             return {"success": True, "parks": parks, "count": len(parks)}
 
-        else:
-            log.warning(f"Parkopedia API returned {resp.status_code}, using fallback data")
-            return _fallback_availability(lat, lng, arrival_dt.isoformat())
+        log.warning(f"Parkopedia API returned {resp.status_code}, using fallback data")
+        return _fallback_availability(lat, lng, arrival_dt.isoformat())
 
     except requests.RequestException as e:
         log.warning(f"Parkopedia API error: {e}, using fallback data")
@@ -534,8 +545,7 @@ def get_booking_link(
     duration_hours: int = 3,
     parkopedia_id: str = "",
 ) -> dict[str, Any]:
-    """
-    Generate a booking link for a specific car park.
+    """Generate a booking link for a specific car park.
     Tries Parkopedia direct booking first, then falls back to
     JustPark and YourParkingSpace search links.
 
@@ -549,6 +559,7 @@ def get_booking_link(
 
     Returns:
         dict with booking_url, alternatives, success
+
     """
     log.info(f"Generating booking link for: {car_park_name}")
 
@@ -608,13 +619,17 @@ def get_booking_link(
 # Helper Functions
 # ──────────────────────────────────────────────
 
+
 def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Calculate distance in miles between two lat/lng points."""
     R = 3958.8  # Earth radius in miles
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     dphi = math.radians(lat2 - lat1)
     dlam = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    a = (
+        math.sin(dphi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    )
     return 2 * R * math.asin(math.sqrt(a))
 
 
@@ -635,10 +650,11 @@ def _extract_rate(pricing: dict | list | None) -> float | None:
 
 
 def _fallback_availability(
-    lat: float, lng: float, arrival_iso: str
+    lat: float,
+    lng: float,
+    arrival_iso: str,
 ) -> dict[str, Any]:
-    """
-    Fallback availability data using known NCP / council car parks
+    """Fallback availability data using known NCP / council car parks
     in major UK cities. Used when Parkopedia API is unavailable.
     """
     # Known car parks in major UK centres (manually curated)
@@ -647,36 +663,51 @@ def _fallback_availability(
             {
                 "name": "NCP Eldon Square",
                 "address": "Percy Street, Newcastle upon Tyne NE1 7JB",
-                "lat": 54.9753, "lng": -1.6147,
-                "total_spaces": 550, "available_spaces": 180,
-                "hourly_rate_gbp": 3.80, "has_ev_charging": True,
-                "operator": "NCP", "height_restriction_m": 2.1,
+                "lat": 54.9753,
+                "lng": -1.6147,
+                "total_spaces": 550,
+                "available_spaces": 180,
+                "hourly_rate_gbp": 3.80,
+                "has_ev_charging": True,
+                "operator": "NCP",
+                "height_restriction_m": 2.1,
                 "features": ["ev_charging", "cctv", "lift", "disabled_bays"],
             },
             {
                 "name": "NCP Dean Street",
                 "address": "Dean Street, Newcastle upon Tyne NE1 1PG",
-                "lat": 54.9710, "lng": -1.6120,
-                "total_spaces": 420, "available_spaces": 95,
-                "hourly_rate_gbp": 4.20, "has_ev_charging": True,
-                "operator": "NCP", "height_restriction_m": 2.0,
+                "lat": 54.9710,
+                "lng": -1.6120,
+                "total_spaces": 420,
+                "available_spaces": 95,
+                "hourly_rate_gbp": 4.20,
+                "has_ev_charging": True,
+                "operator": "NCP",
+                "height_restriction_m": 2.0,
                 "features": ["ev_charging", "cctv", "24_hour"],
             },
             {
                 "name": "Eldon Garden Car Park",
                 "address": "Eldon Garden, Newcastle upon Tyne NE1 7RA",
-                "lat": 54.9760, "lng": -1.6155,
-                "total_spaces": 480, "available_spaces": 145,
-                "hourly_rate_gbp": 3.50, "has_ev_charging": False,
-                "operator": "Eldon Garden", "height_restriction_m": 1.98,
+                "lat": 54.9760,
+                "lng": -1.6155,
+                "total_spaces": 480,
+                "available_spaces": 145,
+                "hourly_rate_gbp": 3.50,
+                "has_ev_charging": False,
+                "operator": "Eldon Garden",
+                "height_restriction_m": 1.98,
                 "features": ["cctv", "shopping_centre", "covered"],
             },
             {
                 "name": "Quayside Multi-Storey",
                 "address": "Broad Chare, Newcastle upon Tyne NE1 3DQ",
-                "lat": 54.9690, "lng": -1.6040,
-                "total_spaces": 630, "available_spaces": 280,
-                "hourly_rate_gbp": 2.80, "has_ev_charging": True,
+                "lat": 54.9690,
+                "lng": -1.6040,
+                "total_spaces": 630,
+                "available_spaces": 280,
+                "hourly_rate_gbp": 2.80,
+                "has_ev_charging": True,
                 "operator": "Newcastle City Council",
                 "height_restriction_m": 2.2,
                 "features": ["ev_charging", "cctv", "large_vehicle_friendly"],
@@ -684,12 +715,19 @@ def _fallback_availability(
             {
                 "name": "St James' Park Car Park",
                 "address": "St James' Boulevard, Newcastle NE1 4ST",
-                "lat": 54.9755, "lng": -1.6217,
-                "total_spaces": 350, "available_spaces": 200,
-                "hourly_rate_gbp": 3.00, "has_ev_charging": False,
+                "lat": 54.9755,
+                "lng": -1.6217,
+                "total_spaces": 350,
+                "available_spaces": 200,
+                "hourly_rate_gbp": 3.00,
+                "has_ev_charging": False,
                 "operator": "Newcastle City Council",
                 "height_restriction_m": None,
-                "features": ["open_air", "large_vehicle_friendly", "match_day_restrictions"],
+                "features": [
+                    "open_air",
+                    "large_vehicle_friendly",
+                    "match_day_restrictions",
+                ],
             },
         ],
     }
@@ -747,7 +785,7 @@ TOOL_DECLARATIONS = types.Tool(
                 properties={
                     "destination": types.Schema(
                         type="STRING",
-                        description="The location, e.g. 'Great Park Newcastle', 'Newcastle city centre', 'Manchester Arndale'"
+                        description="The location, e.g. 'Great Park Newcastle', 'Newcastle city centre', 'Manchester Arndale'",
                     ),
                 },
                 required=["destination"],
@@ -766,23 +804,36 @@ TOOL_DECLARATIONS = types.Tool(
             parameters=types.Schema(
                 type="OBJECT",
                 properties={
-                    "origin_lat": types.Schema(type="NUMBER", description="Origin latitude"),
-                    "origin_lng": types.Schema(type="NUMBER", description="Origin longitude"),
-                    "destination_lat": types.Schema(type="NUMBER", description="Destination latitude"),
-                    "destination_lng": types.Schema(type="NUMBER", description="Destination longitude"),
+                    "origin_lat": types.Schema(
+                        type="NUMBER", description="Origin latitude"
+                    ),
+                    "origin_lng": types.Schema(
+                        type="NUMBER", description="Origin longitude"
+                    ),
+                    "destination_lat": types.Schema(
+                        type="NUMBER", description="Destination latitude"
+                    ),
+                    "destination_lng": types.Schema(
+                        type="NUMBER", description="Destination longitude"
+                    ),
                     "departure_offset_minutes": types.Schema(
                         type="INTEGER",
                         description=(
                             "Minutes from now until the user actually departs. "
                             "E.g. 30 if 'leaving in 30 mins', 0 if 'leaving now'."
-                        )
+                        ),
                     ),
                     "travel_mode": types.Schema(
                         type="STRING",
-                        description="DRIVE, BICYCLE, WALK, TWO_WHEELER, or TRANSIT (default DRIVE)"
+                        description="DRIVE, BICYCLE, WALK, TWO_WHEELER, or TRANSIT (default DRIVE)",
                     ),
                 },
-                required=["origin_lat", "origin_lng", "destination_lat", "destination_lng"],
+                required=[
+                    "origin_lat",
+                    "origin_lng",
+                    "destination_lat",
+                    "destination_lng",
+                ],
             ),
         ),
         types.FunctionDeclaration(
@@ -798,15 +849,15 @@ TOOL_DECLARATIONS = types.Tool(
                     "lng": types.Schema(type="NUMBER", description="Longitude"),
                     "radius_metres": types.Schema(
                         type="INTEGER",
-                        description="Search radius in metres (default 1500)"
+                        description="Search radius in metres (default 1500)",
                     ),
                     "vehicle_size": types.Schema(
                         type="STRING",
-                        description="Vehicle size: small, medium, large, van"
+                        description="Vehicle size: small, medium, large, van",
                     ),
                     "require_ev_charging": types.Schema(
                         type="BOOLEAN",
-                        description="Whether EV charging is required"
+                        description="Whether EV charging is required",
                     ),
                 },
                 required=["lat", "lng"],
@@ -825,11 +876,11 @@ TOOL_DECLARATIONS = types.Tool(
                     "lng": types.Schema(type="NUMBER", description="Longitude"),
                     "arrival_datetime": types.Schema(
                         type="STRING",
-                        description="ISO-8601 arrival datetime, e.g. '2026-03-24T18:30:00'"
+                        description="ISO-8601 arrival datetime, e.g. '2026-03-24T18:30:00'",
                     ),
                     "duration_hours": types.Schema(
                         type="INTEGER",
-                        description="Intended parking duration in hours"
+                        description="Intended parking duration in hours",
                     ),
                 },
                 required=["lat", "lng", "arrival_datetime"],
@@ -844,26 +895,28 @@ TOOL_DECLARATIONS = types.Tool(
             parameters=types.Schema(
                 type="OBJECT",
                 properties={
-                    "car_park_name": types.Schema(type="STRING", description="Name of the car park"),
+                    "car_park_name": types.Schema(
+                        type="STRING", description="Name of the car park"
+                    ),
                     "lat": types.Schema(type="NUMBER", description="Latitude"),
                     "lng": types.Schema(type="NUMBER", description="Longitude"),
                     "arrival_datetime": types.Schema(
                         type="STRING",
-                        description="ISO-8601 arrival datetime"
+                        description="ISO-8601 arrival datetime",
                     ),
                     "duration_hours": types.Schema(
                         type="INTEGER",
-                        description="Parking duration in hours"
+                        description="Parking duration in hours",
                     ),
                     "parkopedia_id": types.Schema(
                         type="STRING",
-                        description="Parkopedia ID if known"
+                        description="Parkopedia ID if known",
                     ),
                 },
                 required=["car_park_name", "lat", "lng", "arrival_datetime"],
             ),
         ),
-    ]
+    ],
 )
 
 SYSTEM_PROMPT = """\
@@ -951,8 +1004,7 @@ TOOL_DISPATCH = {
 
 
 def run_agent(user_query: str) -> str:
-    """
-    Execute the Gemini agent loop with function calling.
+    """Execute the Gemini agent loop with function calling.
     Handles multi-turn tool calls until the agent produces a final text response.
     """
     client = genai.Client(api_key=GEMINI_API_KEY)
@@ -963,20 +1015,22 @@ def run_agent(user_query: str) -> str:
     # Gemini 2.5 Flash is the safe fallback available on all tiers.
     MODEL_PRIORITY = [
         "gemini-3.1-pro-preview-customtools",  # Best: paid tier only
-        "gemini-3-flash-preview",               # Great: free tier, fast
-        "gemini-2.5-flash",                     # Safe fallback: always available
+        "gemini-3-flash-preview",  # Great: free tier, fast
+        "gemini-2.5-flash",  # Safe fallback: always available
     ]
 
     # Try each model until one doesn't throw a quota error
     model_id = MODEL_PRIORITY[0]
     for candidate_model in MODEL_PRIORITY:
         try:
-            test_response = client.models.generate_content(
+            client.models.generate_content(
                 model=candidate_model,
-                contents=[types.Content(
-                    role="user",
-                    parts=[types.Part.from_text(text="ping")],
-                )],
+                contents=[
+                    types.Content(
+                        role="user",
+                        parts=[types.Part.from_text(text="ping")],
+                    )
+                ],
                 config=types.GenerateContentConfig(
                     max_output_tokens=5,
                 ),
@@ -984,20 +1038,19 @@ def run_agent(user_query: str) -> str:
             model_id = candidate_model
             console.print(f"  [dim]🤖 Using model:[/dim] [bold]{model_id}[/bold]")
             break
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
                 log.warning(f"Model {candidate_model} quota exceeded, trying next...")
                 continue
-            else:
-                model_id = candidate_model  # Non-quota error, try it anyway
-                break
+            model_id = candidate_model  # Non-quota error, try it anyway
+            break
 
     # Build initial message history
     messages = [
         types.Content(
             role="user",
             parts=[types.Part.from_text(text=user_query)],
-        )
+        ),
     ]
 
     # Gemini 3 series config notes:
@@ -1010,9 +1063,15 @@ def run_agent(user_query: str) -> str:
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
         tools=[TOOL_DECLARATIONS],
-        **({"thinking_config": types.ThinkingConfig(
-            thinking_level=types.ThinkingLevel.MEDIUM,
-        )} if is_gemini3 else {}),
+        **(
+            {
+                "thinking_config": types.ThinkingConfig(
+                    thinking_level=types.ThinkingLevel.MEDIUM,
+                )
+            }
+            if is_gemini3
+            else {}
+        ),
     )
 
     max_iterations = 12  # Safety limit for agent loop
@@ -1035,7 +1094,9 @@ def run_agent(user_query: str) -> str:
             except Exception as e:
                 if ("429" in str(e) or "RESOURCE_EXHAUSTED" in str(e)) and retry < 2:
                     wait = (retry + 1) * 15  # 15s, 30s
-                    console.print(f"  [yellow]⏳ Rate limited, retrying in {wait}s...[/yellow]")
+                    console.print(
+                        f"  [yellow]⏳ Rate limited, retrying in {wait}s...[/yellow]"
+                    )
                     time.sleep(wait)
                 else:
                     raise
@@ -1052,11 +1113,13 @@ def run_agent(user_query: str) -> str:
             if part.function_call:
                 has_function_call = True
                 fn_name = part.function_call.name
-                fn_args = dict(part.function_call.args) if part.function_call.args else {}
+                fn_args = (
+                    dict(part.function_call.args) if part.function_call.args else {}
+                )
 
                 console.print(
                     f"  [dim]🔧 Calling tool:[/dim] [bold cyan]{fn_name}[/bold cyan]"
-                    f"[dim]({json.dumps(fn_args, default=str)[:120]}...)[/dim]"
+                    f"[dim]({json.dumps(fn_args, default=str)[:120]}...)[/dim]",
                 )
 
                 # Dispatch to actual function
@@ -1069,7 +1132,7 @@ def run_agent(user_query: str) -> str:
                     types.Part.from_function_response(
                         name=fn_name,
                         response=result,
-                    )
+                    ),
                 )
 
         if has_function_call:
@@ -1080,7 +1143,7 @@ def run_agent(user_query: str) -> str:
                 types.Content(
                     role="user",
                     parts=function_results_parts,
-                )
+                ),
             )
         else:
             # No more function calls — extract final text response
@@ -1097,6 +1160,7 @@ def run_agent(user_query: str) -> str:
 # CLI Interface
 # ──────────────────────────────────────────────
 
+
 def display_welcome():
     """Show a welcome banner."""
     console.print(
@@ -1110,7 +1174,7 @@ def display_welcome():
             '  • "Cheap parking near London Bridge arriving at 9am tomorrow"\n\n'
             '[dim]Type "quit" or "exit" to stop.[/dim]',
             border_style="green",
-        )
+        ),
     )
 
 
@@ -1130,7 +1194,7 @@ def validate_api_keys() -> bool:
                 + "\n\n[dim]Set these as environment variables before running.[/dim]\n"
                 "[dim]PARKOPEDIA_API_KEY is optional (fallback data used if missing).[/dim]",
                 border_style="red",
-            )
+            ),
         )
         return False
     return True
@@ -1154,14 +1218,18 @@ def main():
             break
 
         console.print()
-        with console.status("[bold cyan]ParkMate is thinking...[/bold cyan]", spinner="dots"):
+        with console.status(
+            "[bold cyan]ParkMate is thinking...[/bold cyan]", spinner="dots"
+        ):
             try:
                 response = run_agent(user_input)
             except Exception as e:
-                log.error(f"Agent error: {e}", exc_info=True)
+                log.exception("Agent error: %s", e)  # ruff: ignore[redundant-exception-in-logging-message]  # noqa: TRY401
                 response = f"Sorry, something went wrong: {e}"
 
-        console.print(Panel(Markdown(response), title="🅿️ ParkMate AI", border_style="cyan"))
+        console.print(
+            Panel(Markdown(response), title="🅿️ ParkMate AI", border_style="cyan")
+        )
 
 
 if __name__ == "__main__":

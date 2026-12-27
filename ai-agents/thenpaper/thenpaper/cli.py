@@ -13,12 +13,11 @@ import argparse
 import datetime as _dt
 import json
 import sys
-from typing import Optional
 
 from . import api, paper, voice
 
 
-def _parse_date(value: str) -> tuple[int, int, Optional[int]]:
+def _parse_date(value: str) -> tuple[int, int, int | None]:
     """Return (month, day, focus_year_or_None) from a user-supplied date."""
     v = value.strip().lower()
     if v == "today":
@@ -33,9 +32,9 @@ def _parse_date(value: str) -> tuple[int, int, Optional[int]]:
         result = (month, day, year)
     else:
         raise ValueError(
-            "expected MM/DD, M/D, YYYY/MM/DD, or 'today' (e.g. 10/19, 1984/12/25)"
+            "expected MM/DD, M/D, YYYY/MM/DD, or 'today' (e.g. 10/19, 1984/12/25)",
         )
-    api._validate_date(result[0], result[1])  # noqa: SLF001 (shared validation)
+    api._validate_date(result[0], result[1])
     return result
 
 
@@ -82,21 +81,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         month, day, focus_year = _parse_date(args.date)
     except ValueError as exc:
         print(f"thenpaper: bad date: {exc}", file=sys.stderr)
         return 2
-    except (TypeError, ValueError):
+    except (TypeError, ValueError):  # noqa: B025
         print("thenpaper: bad date format", file=sys.stderr)
         return 2
 
-    if args.offline:
-        facts = api.simulate_day(month, day)
-    else:
-        facts = api.fetch_day(month, day)
+    facts = api.simulate_day(month, day) if args.offline else api.fetch_day(month, day)
 
     enhancement = voice.enhance(facts, month, day, allow_llm=not args.no_llm)
     page = paper.build_front_page(

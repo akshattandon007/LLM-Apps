@@ -1,6 +1,7 @@
 """Agent: Strategy Agent — computes avalanche vs snowball payoff plans."""
+
 from __future__ import annotations
-from math import ceil
+
 from ..models import Debt, PayoffPlan
 
 
@@ -16,14 +17,15 @@ class StrategyAgent:
         method: str = "avalanche",
     ) -> PayoffPlan:
         """Compute a complete payoff timeline for the given method.
-        
+
         Args:
             debts: List of debt accounts
             monthly_surplus: Monthly amount available beyond minimum payments
-            method: "avalanche" (highest APR first) or "snowball" (smallest balance first)
-        
+            method: "avalanche" (highest APR first) or "snowball" (smallest balance first)  # noqa: E501
+
         Returns:
             PayoffPlan with timeline and total interest.
+
         """
         if method == "avalanche":
             ordered = sorted(debts, key=lambda d: d.apr, reverse=True)
@@ -65,8 +67,10 @@ class StrategyAgent:
             # Apply surplus to the target debt
             surplus_this_month = monthly_surplus
             # Find the current target (first non-paid-off debt in order)
-            while (target_index < len(debt_labels_in_order) and
-                   balances[debt_labels_in_order[target_index]] <= 0.01):
+            while (
+                target_index < len(debt_labels_in_order)
+                and balances[debt_labels_in_order[target_index]] <= 0.01
+            ):
                 if debt_labels_in_order[target_index] not in payoff_months:
                     payoff_months[debt_labels_in_order[target_index]] = month
                 target_index += 1
@@ -77,7 +81,9 @@ class StrategyAgent:
                 balances[target] -= extra
                 if label not in month_data["payments"]:
                     month_data["payments"][label] = 0.0
-                month_data["payments"][target] = round(month_data["payments"].get(target, 0) + extra, 2)
+                month_data["payments"][target] = round(
+                    month_data["payments"].get(target, 0) + extra, 2
+                )
 
             # Record balances
             for label in debt_labels_in_order:
@@ -104,7 +110,9 @@ class StrategyAgent:
         )
 
     def compare_strategies(
-        self, debts: list[Debt], monthly_surplus: float
+        self,
+        debts: list[Debt],
+        monthly_surplus: float,
     ) -> dict:
         """Compare avalanche vs snowball and recommend the best."""
         if monthly_surplus < self.MIN_MONTHLY_SURPLUS:

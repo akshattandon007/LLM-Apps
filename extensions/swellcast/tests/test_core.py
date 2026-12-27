@@ -1,9 +1,9 @@
 """Tests for swellcast core scoring logic."""
 
-import pytest
+from datetime import date
+
 from swellcast.core import _compute_score, _wave_origin_angle
 from swellcast.models import SurfDay
-from datetime import date
 
 
 class TestWaveOriginAngle:
@@ -42,7 +42,7 @@ class TestComputeScore:
             wind_speed_kmh=10,
             wind_dir_deg=0,
         )
-        score, label, cond = _compute_score(day)
+        score, label, _cond = _compute_score(day)
         assert score >= 7.0
         assert "Excellent" in label
 
@@ -56,7 +56,7 @@ class TestComputeScore:
             wind_dir_deg=180,
             wave_dir_deg=180,
         )
-        score, label, cond = _compute_score(day)
+        score, label, _cond = _compute_score(day)
         assert score < 4.0
         assert "Poor" in label or "Fair" in label
 
@@ -143,6 +143,7 @@ class TestComputeScore:
 class TestCoreImport:
     def test_wind_dir_label(self):
         from swellcast.core import _wind_dir_label
+
         assert _wind_dir_label(0) == "N"
         assert _wind_dir_label(90) == "E"
         assert _wind_dir_label(180) == "S"

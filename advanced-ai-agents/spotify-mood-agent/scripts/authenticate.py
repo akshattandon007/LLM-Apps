@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-One-time Spotify authentication setup.
+"""One-time Spotify authentication setup.
 
 Run this before using the mood agent:
     python scripts/authenticate.py
@@ -9,8 +8,8 @@ Opens a browser for Spotify OAuth authorisation.
 Saves the token to .spotify_token_cache for future use.
 """
 
-import sys
 import os
+import sys
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -37,7 +36,9 @@ def main():
         console.print("Steps:")
         console.print("  1. Copy .env.example to .env")
         console.print("  2. Add your SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET")
-        console.print("  3. Get credentials at: [link]https://developer.spotify.com/dashboard[/link]")
+        console.print(
+            "  3. Get credentials at: [link]https://developer.spotify.com/dashboard[/link]"
+        )
         sys.exit(1)
 
     console.print("  [dim]Client ID found:[/dim] " + client_id[:8] + "...")
@@ -48,10 +49,11 @@ def main():
 
     try:
         from src.spotify.auth import check_auth_status, get_spotify_client
+
         sp = get_spotify_client()
         user = check_auth_status(sp)
 
-        console.print(f"[green]✅ Authenticated successfully![/green]")
+        console.print("[green]✅ Authenticated successfully![/green]")
         console.print()
         console.print(f"  User:     [bold]{user['display_name']}[/bold]")
         console.print(f"  Account:  {user['product'].title()}")
@@ -62,10 +64,10 @@ def main():
         console.print("You can now run the mood agent:")
         console.print("[bold]  python -m src.main[/bold]")
 
-    except EnvironmentError as e:
+    except OSError as e:
         console.print(f"[red]Configuration error:[/red] {e}")
         sys.exit(1)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         console.print(f"[red]Authentication failed:[/red] {e}")
         console.print()
         console.print("Common issues:")

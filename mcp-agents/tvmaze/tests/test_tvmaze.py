@@ -1,24 +1,28 @@
-"""
-Tests for TVMaze MCP Server — both client and server layers.
-"""
+"""Tests for TVMaze MCP Server — both client and server layers."""
 
 from __future__ import annotations
 
-import pytest
-import json
 import httpx
-
+import pytest
 from tvmaze_client import (
-    Show, Episode, CastMember, ScheduleItem,
-    search_shows, get_show_by_id, get_episodes, get_cast, get_schedule,
-    set_client, _get_client,
-    simulate_search_shows, simulate_episodes,
+    CastMember,
+    Episode,
+    Show,
+    _get_client,
+    get_cast,
+    get_episodes,
+    get_schedule,
+    get_show_by_id,
+    search_shows,
+    set_client,
+    simulate_episodes,
+    simulate_search_shows,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture(autouse=True)
 def reset_client():
@@ -32,89 +36,104 @@ def _mock_transport(request: httpx.Request) -> httpx.Response:
     """Route mock responses based on URL patterns."""
     url = str(request.url)
     if "search/shows" in url and "q=test" in url:
-        return httpx.Response(200, json=[
-            {
-                "show": {
-                    "id": 100,
-                    "name": "Test Show",
-                    "type": "Scripted",
-                    "language": "English",
-                    "genres": ["Drama", "Thriller"],
-                    "status": "Running",
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "show": {
+                        "id": 100,
+                        "name": "Test Show",
+                        "type": "Scripted",
+                        "language": "English",
+                        "genres": ["Drama", "Thriller"],
+                        "status": "Running",
+                        "runtime": 60,
+                        "averageRuntime": 58,
+                        "premiered": "2021-03-15",
+                        "ended": None,
+                        "officialSite": "https://testshow.com",
+                        "network": {"name": "Test Network", "id": 1},
+                        "webChannel": None,
+                        "image": {"medium": "img.jpg", "original": "img_big.jpg"},
+                        "summary": "<p>A test show about testing.</p>",
+                        "rating": {"average": 8.2},
+                        "weight": 99,
+                    },
+                },
+            ],
+        )
+    if "shows/100/episodes" in url:
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "id": 1001,
+                    "name": "Pilot",
+                    "season": 1,
+                    "number": 1,
+                    "airdate": "2021-03-15",
+                    "airtime": "21:00",
                     "runtime": 60,
-                    "averageRuntime": 58,
-                    "premiered": "2021-03-15",
-                    "ended": None,
-                    "officialSite": "https://testshow.com",
-                    "network": {"name": "Test Network", "id": 1},
-                    "webChannel": None,
-                    "image": {"medium": "img.jpg", "original": "img_big.jpg"},
-                    "summary": "<p>A test show about testing.</p>",
-                    "rating": {"average": 8.2},
-                    "weight": 99,
-                }
-            }
-        ])
-    elif "shows/100/episodes" in url:
-        return httpx.Response(200, json=[
-            {
-                "id": 1001,
-                "name": "Pilot",
-                "season": 1,
-                "number": 1,
-                "airdate": "2021-03-15",
-                "airtime": "21:00",
-                "runtime": 60,
-                "summary": "<p>The first episode.</p>",
-                "image": {"medium": "ep1.jpg", "original": "ep1_big.jpg"},
-            },
-            {
-                "id": 1002,
-                "name": "Second Episode",
-                "season": 1,
-                "number": 2,
-                "airdate": "2021-03-22",
-                "airtime": "21:00",
-                "runtime": 60,
-                "summary": "<p>The second episode.</p>",
-                "image": None,
-            },
-        ])
-    elif "shows/100/cast" in url:
-        return httpx.Response(200, json=[
-            {
-                "person": {
-                    "id": 500,
-                    "name": "Jane Test",
-                    "image": {"medium": "jane.jpg"},
+                    "summary": "<p>The first episode.</p>",
+                    "image": {"medium": "ep1.jpg", "original": "ep1_big.jpg"},
                 },
-                "character": {
-                    "name": "Dr. Sample",
-                    "url": "http://example.com/char/1",
+                {
+                    "id": 1002,
+                    "name": "Second Episode",
+                    "season": 1,
+                    "number": 2,
+                    "airdate": "2021-03-22",
+                    "airtime": "21:00",
+                    "runtime": 60,
+                    "summary": "<p>The second episode.</p>",
+                    "image": None,
                 },
-            }
-        ])
-    elif "schedule" in url and "country=US" in url:
-        return httpx.Response(200, json=[
-            {
+            ],
+        )
+    if "shows/100/cast" in url:
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "person": {
+                        "id": 500,
+                        "name": "Jane Test",
+                        "image": {"medium": "jane.jpg"},
+                    },
+                    "character": {
+                        "name": "Dr. Sample",
+                        "url": "http://example.com/char/1",
+                    },
+                },
+            ],
+        )
+    if "schedule" in url and "country=US" in url:
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "id": 200,
+                    "name": "Evening News",
+                    "airdate": "2024-01-15",
+                    "airtime": "19:00",
+                    "season": 1,
+                    "number": 1,
+                    "summary": "<p>Top stories.</p>",
+                    "show": {"id": 300, "name": "Test News"},
+                },
+            ],
+        )
+    if "shows/200" in url:
+        return httpx.Response(
+            200,
+            json={
                 "id": 200,
-                "name": "Evening News",
-                "airdate": "2024-01-15",
-                "airtime": "19:00",
-                "season": 1,
-                "number": 1,
-                "summary": "<p>Top stories.</p>",
-                "show": {"id": 300, "name": "Test News"},
-            }
-        ])
-    elif "shows/200" in url:
-        return httpx.Response(200, json={
-            "id": 200,
-            "name": "Another Show",
-            "type": "Reality",
-            "language": "English",
-            "status": "Ended",
-        })
+                "name": "Another Show",
+                "type": "Reality",
+                "language": "English",
+                "status": "Ended",
+            },
+        )
     return httpx.Response(404, json={"error": "Not found"})
 
 
@@ -125,6 +144,7 @@ def _mock_client() -> httpx.Client:
 # ---------------------------------------------------------------------------
 # Data model tests
 # ---------------------------------------------------------------------------
+
 
 class TestShowModel:
     def test_from_dict_minimal(self):
@@ -204,6 +224,7 @@ class TestCastMemberModel:
 # Client tests (with mock transport)
 # ---------------------------------------------------------------------------
 
+
 class TestClient:
     def test_search_shows(self):
         set_client(_mock_client())
@@ -214,9 +235,11 @@ class TestClient:
         assert results[0].network == "Test Network"
 
     def test_search_empty(self):
-        mock_empty = httpx.Client(transport=httpx.MockTransport(
-            lambda _: httpx.Response(200, json=[])
-        ))
+        mock_empty = httpx.Client(
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(200, json=[]),
+            )
+        )
         set_client(mock_empty)
         results = search_shows("nonexistent")
         assert results == []
@@ -268,30 +291,37 @@ class TestClient:
 # Server tool integration tests (using the actual tool call pattern)
 # ---------------------------------------------------------------------------
 
+
 class TestServerTools:
     """Verify that the server module's tool functions produce expected output."""
 
     def test_search_tv_shows_imports(self):
         """Just verify the tool function can be imported."""
         from server import search_tv_shows
+
         assert search_tv_shows is not None
 
     def test_get_show_details_imports(self):
         from server import get_show_details
+
         assert get_show_details is not None
 
     def test_get_episode_list_imports(self):
         from server import get_episode_list
+
         assert get_episode_list is not None
 
     def test_get_cast_list_imports(self):
         from server import get_cast_list
+
         assert get_cast_list is not None
 
     def test_get_tv_schedule_imports(self):
         from server import get_tv_schedule
+
         assert get_tv_schedule is not None
 
     def test_search_celebrities_imports(self):
         from server import search_celebrities
+
         assert search_celebrities is not None

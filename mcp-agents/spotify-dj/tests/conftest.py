@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Generator
 
 import pytest
-
 from src.spotify_client import FakeSpotifyClient
 
 

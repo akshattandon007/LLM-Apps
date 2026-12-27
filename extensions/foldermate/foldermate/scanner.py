@@ -3,17 +3,16 @@
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from .config import CATEGORY_EXTENSIONS, FolderMateConfig
 
 # Cache the extension → category mapping once
-_EXT_TO_CAT: Optional[Dict[str, str]] = None
+_EXT_TO_CAT: dict[str, str] | None = None
 
 
-def _build_ext_map() -> Dict[str, str]:
+def _build_ext_map() -> dict[str, str]:
     """Build a reverse mapping from extension to category name."""
-    mapping: Dict[str, str] = {}
+    mapping: dict[str, str] = {}
     for category, exts in CATEGORY_EXTENSIONS.items():
         for ext in exts:
             # Lowercase extension as key
@@ -32,6 +31,7 @@ def _get_category(ext: str) -> str:
 @dataclass
 class FileInfo:
     """Information about a discovered file."""
+
     path: Path
     name: str
     extension: str
@@ -40,13 +40,13 @@ class FileInfo:
     modified: datetime
 
 
-def scan_directory(config: FolderMateConfig) -> List[FileInfo]:
+def scan_directory(config: FolderMateConfig) -> list[FileInfo]:
     """Scan the source directory and return categorized file info.
 
     Returns files (not directories) sorted by name, excluding hidden files
     and directories on the skip list.
     """
-    files: List[FileInfo] = []
+    files: list[FileInfo] = []
     source = config.source_dir.resolve()
 
     if not source.exists():
@@ -55,10 +55,7 @@ def scan_directory(config: FolderMateConfig) -> List[FileInfo]:
         raise NotADirectoryError(f"Not a directory: {source}")
 
     # Determine glob pattern
-    if config.recursive:
-        iterator = source.rglob("*")
-    else:
-        iterator = source.glob("*")
+    iterator = source.rglob("*") if config.recursive else source.glob("*")
 
     for item in iterator:
         if not item.is_file():
@@ -79,14 +76,16 @@ def scan_directory(config: FolderMateConfig) -> List[FileInfo]:
         category = _get_category(ext)
         mtime = datetime.fromtimestamp(item.stat().st_mtime)
 
-        files.append(FileInfo(
-            path=item,
-            name=item.name,
-            extension=ext,
-            category=category,
-            size_bytes=item.stat().st_size,
-            modified=mtime,
-        ))
+        files.append(
+            FileInfo(
+                path=item,
+                name=item.name,
+                extension=ext,
+                category=category,
+                size_bytes=item.stat().st_size,
+                modified=mtime,
+            )
+        )
 
     files.sort(key=lambda f: f.name.lower())
     return files

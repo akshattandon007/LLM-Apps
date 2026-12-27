@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""
-bikeshare/gbfs.py — GBFS API client.
+"""bikeshare/gbfs.py — GBFS API client.
 
 Fetches station information and real-time status from any GBFS-compliant system.
 No API key required.
 """
 
-import httpx
 from typing import Any
+
+import httpx
 
 
 async def fetch_city_stations(gbfs_url: str) -> list[dict[str, Any]]:
-    """
-    Fetch ALL stations with merged real-time availability for a city.
+    """Fetch ALL stations with merged real-time availability for a city.
 
     1. Load gbfs.json -> discover feed URLs
     2. Load station_information -> get static details (name, lat, lon, capacity)
@@ -35,7 +34,7 @@ async def fetch_city_stations(gbfs_url: str) -> list[dict[str, Any]]:
         if not info_url or not status_url:
             raise ValueError(
                 "GBFS feed missing required 'station_information' and 'station_status' feeds. "
-                f"Available: {list(feeds.keys())}"
+                f"Available: {list(feeds.keys())}",
             )
 
         # Step 2 & 3: Fetch both in parallel
@@ -56,30 +55,38 @@ async def fetch_city_stations(gbfs_url: str) -> list[dict[str, Any]]:
         if not sid:
             continue
         status = status_by_id.get(sid, {})
-        merged.append({
-            "station_id": sid,
-            "name": info.get("name", "Unknown"),
-            "short_name": info.get("short_name"),
-            "lat": info.get("lat"),
-            "lon": info.get("lon"),
-            "capacity": info.get("capacity"),
-            "address": info.get("address"),
-            "region_id": info.get("region_id"),
-            **{
-                k: status.get(k)
-                for k in [
-                    "num_bikes_available", "num_ebikes_available",
-                    "num_bikes_disabled", "num_docks_available",
-                    "num_docks_disabled", "is_installed",
-                    "is_renting", "is_returning", "last_reported",
-                ]
-            },
-        })
+        merged.append(
+            {
+                "station_id": sid,
+                "name": info.get("name", "Unknown"),
+                "short_name": info.get("short_name"),
+                "lat": info.get("lat"),
+                "lon": info.get("lon"),
+                "capacity": info.get("capacity"),
+                "address": info.get("address"),
+                "region_id": info.get("region_id"),
+                **{
+                    k: status.get(k)
+                    for k in [
+                        "num_bikes_available",
+                        "num_ebikes_available",
+                        "num_bikes_disabled",
+                        "num_docks_available",
+                        "num_docks_disabled",
+                        "is_installed",
+                        "is_renting",
+                        "is_returning",
+                        "last_reported",
+                    ]
+                },
+            }
+        )
 
     return merged
 
 
 # ── Internal helpers ──────────────────────────────────────
+
 
 async def _fetch_json(client: httpx.AsyncClient, url: str) -> dict:
     """Fetch a JSON payload from a URL."""
@@ -89,8 +96,7 @@ async def _fetch_json(client: httpx.AsyncClient, url: str) -> dict:
 
 
 def _extract_feeds(gbfs_data: dict) -> dict[str, str]:
-    """
-    Extract feed URLs from a GBFS gbfs.json response.
+    """Extract feed URLs from a GBFS gbfs.json response.
 
     GBFS v1.0: data. feeds -> list of {name, url}
     GBFS v2.0+: data.{lang}.feeds -> list of {name, url}
@@ -119,8 +125,7 @@ def _extract_feeds(gbfs_data: dict) -> dict[str, str]:
 
 
 def _extract_stations(data: dict) -> list[dict]:
-    """
-    Extract station list from a station_information or station_status response.
+    """Extract station list from a station_information or station_status response.
 
     GBFS v1.0: data.stations
     GBFS v2.0+: data.{lang}.stations

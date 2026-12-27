@@ -9,7 +9,6 @@ API docs: https://npiregistry.cms.hhs.gov/registry/help-api
 
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import quote
 
 import httpx
 
@@ -23,6 +22,7 @@ TIMEOUT = 15.0
 @dataclass
 class ProviderAddress:
     """A physical or mailing address for a provider."""
+
     address_1: str = ""
     address_2: str = ""
     city: str = ""
@@ -44,6 +44,7 @@ class ProviderAddress:
 @dataclass
 class ProviderTaxonomy:
     """A taxonomy classification for a provider."""
+
     code: str = ""
     desc: str = ""
     primary: bool = False
@@ -62,20 +63,21 @@ class ProviderTaxonomy:
 @dataclass
 class Provider:
     """A healthcare provider record from the NPPES NPI Registry."""
+
     npi: str
     enumeration_type: str  # "NPI-1" (individual) or "NPI-2" (organization)
-    
+
     # Individual fields (NPI-1)
     first_name: str = ""
     last_name: str = ""
     middle_name: str = ""
     credential: str = ""
     gender: str = ""
-    
+
     # Organization fields (NPI-2)
     organization_name: str = ""
     authorized_official_name: str = ""
-    
+
     # Common
     addresses: list[ProviderAddress] = field(default_factory=list)
     taxonomies: list[ProviderTaxonomy] = field(default_factory=list)
@@ -120,7 +122,7 @@ class Provider:
         """Build a Provider from the NPPES API response dict."""
         basic = d.get("basic", {})
         enum_type = d.get("enumeration_type", "NPI-1")
-        
+
         p = cls(
             npi=d.get("number", ""),
             enumeration_type=enum_type,
@@ -135,37 +137,41 @@ class Provider:
             enumeration_date=basic.get("enumeration_date", ""),
             last_updated=basic.get("last_updated", ""),
         )
-        
+
         # Build authorized official name for organizations
         auth_first = basic.get("authorized_official_first_name", "")
         auth_last = basic.get("authorized_official_last_name", "")
         if auth_first or auth_last:
             p.authorized_official_name = f"{auth_first} {auth_last}".strip()
-        
+
         # Parse addresses
         for addr in d.get("addresses", []):
-            p.addresses.append(ProviderAddress(
-                address_1=addr.get("address_1", ""),
-                address_2=addr.get("address_2", ""),
-                city=addr.get("city", ""),
-                state=addr.get("state", ""),
-                postal_code=addr.get("postal_code", ""),
-                telephone_number=addr.get("telephone_number", ""),
-                fax_number=addr.get("fax_number", ""),
-                address_purpose=addr.get("address_purpose", ""),
-                country_name=addr.get("country_name", ""),
-            ))
-        
+            p.addresses.append(
+                ProviderAddress(
+                    address_1=addr.get("address_1", ""),
+                    address_2=addr.get("address_2", ""),
+                    city=addr.get("city", ""),
+                    state=addr.get("state", ""),
+                    postal_code=addr.get("postal_code", ""),
+                    telephone_number=addr.get("telephone_number", ""),
+                    fax_number=addr.get("fax_number", ""),
+                    address_purpose=addr.get("address_purpose", ""),
+                    country_name=addr.get("country_name", ""),
+                )
+            )
+
         # Parse taxonomies
         for tax in d.get("taxonomies", []):
-            p.taxonomies.append(ProviderTaxonomy(
-                code=tax.get("code", ""),
-                desc=tax.get("desc", ""),
-                primary=tax.get("primary", False),
-                state=tax.get("state", ""),
-                license_number=tax.get("license", ""),
-            ))
-        
+            p.taxonomies.append(
+                ProviderTaxonomy(
+                    code=tax.get("code", ""),
+                    desc=tax.get("desc", ""),
+                    primary=tax.get("primary", False),
+                    state=tax.get("state", ""),
+                    license_number=tax.get("license", ""),
+                )
+            )
+
         return p
 
     def summary_line(self) -> str:
@@ -182,34 +188,35 @@ class Provider:
     def full_report(self) -> str:
         """Multi-line detailed report."""
         lines = [f"🏥 **{self.display_name}**"]
-        
-        if self.enumeration_type == "NPI-2" and self.organization_name:
+
+        if self.enumeration_type == "NPI-2" and self.organization_name:  # noqa: SIM102
             if self.authorized_official_name:
                 lines.append(f"   Contact: {self.authorized_official_name}")
-        
+
         lines.append(f"   NPI: `{self.npi}`")
         if self.status:
             lines.append(f"   Status: {self.status}")
         if self.gender:
-            lines.append(f"   Gender: {'Male' if self.gender == 'M' else 'Female' if self.gender == 'F' else self.gender}")
+            lines.append(
+                f"   Gender: {'Male' if self.gender == 'M' else 'Female' if self.gender == 'F' else self.gender}"
+            )
         if self.credential:
             lines.append(f"   Credential: {self.credential}")
-        
+
         # Taxonomies
         if self.taxonomies:
-            lines.append(f"\n   **Specialties:**")
+            lines.append("\n   **Specialties:**")
             for t in self.taxonomies:
                 marker = "⭐" if t.primary else "•"
                 line = f"   {marker} {t.desc or t.code}"
                 if t.license_number:
                     line += f" (License: {t.license_number})"
                 lines.append(line)
-        
+
         # Addresses
         for addr in self.addresses:
             purpose = f" ({addr.address_purpose})" if addr.address_purpose else ""
-            lines.append(f"\n   **Address{purpose}:**")
-            lines.append(f"   {addr.address_1}")
+            lines.extend((f"\n   **Address{purpose}:**", f"   {addr.address_1}"))
             if addr.address_2:
                 lines.append(f"   {addr.address_2}")
             lines.append(f"   {addr.city}, {addr.state} {addr.postal_code}")
@@ -217,11 +224,11 @@ class Provider:
                 lines.append(f"   📞 {addr.telephone_number}")
             if addr.fax_number:
                 lines.append(f"   📠 {addr.fax_number}")
-        
+
         # Identifiers (from raw data)
-        raw = getattr(self, '_raw', {})
-        identifiers = raw.get("identifiers", [])
-        
+        raw = getattr(self, "_raw", {})
+        raw.get("identifiers", [])
+
         return "\n".join(lines)
 
 
@@ -250,11 +257,11 @@ class NppesClient:
         limit: int = 10,
     ) -> tuple[list[Provider], int]:
         """Search the NPI Registry with the given criteria.
-        
+
         Returns (providers, total_count).
         """
         params: dict[str, Any] = {"version": "2.1", "limit": min(limit, 200)}
-        
+
         if city:
             params["city"] = city
         if state:
@@ -277,12 +284,12 @@ class NppesClient:
         resp = self._client.get(BASE_URL, params=params)
         resp.raise_for_status()
         data = resp.json()
-        
+
         results = [Provider.from_api(r) for r in data.get("results", [])]
         # Attach raw data for full_report references
         for i, r in enumerate(data.get("results", [])):
             results[i]._raw = r
-        
+
         return results, data.get("result_count", 0)
 
     def get_by_npi(self, npi: str) -> Provider | None:
@@ -309,7 +316,7 @@ class NppesClient:
     ) -> tuple[list[Provider], int]:
         """Search providers by name (matches first, last, or organization)."""
         params: dict[str, Any] = {"version": "2.1", "limit": min(limit, 200)}
-        
+
         # Split name into parts — could be "first last" or organization
         parts = name.strip().split(None, 1)
         if len(parts) == 1:
@@ -318,7 +325,7 @@ class NppesClient:
         elif len(parts) >= 2:
             params["first_name"] = parts[0]
             params["last_name"] = parts[1]
-        
+
         if city:
             params["city"] = city
         if state:
@@ -327,11 +334,11 @@ class NppesClient:
         resp = self._client.get(BASE_URL, params=params)
         resp.raise_for_status()
         data = resp.json()
-        
+
         results = [Provider.from_api(r) for r in data.get("results", [])]
         for i, r in enumerate(data.get("results", [])):
             results[i]._raw = r
-        
+
         return results, data.get("result_count", 0)
 
     def find_by_zip(
@@ -341,18 +348,22 @@ class NppesClient:
         limit: int = 10,
     ) -> tuple[list[Provider], int]:
         """Find providers near a ZIP code, optionally filtering by specialty."""
-        params: dict[str, Any] = {"version": "2.1", "postal_code": zip_code, "limit": min(limit, 200)}
+        params: dict[str, Any] = {
+            "version": "2.1",
+            "postal_code": zip_code,
+            "limit": min(limit, 200),
+        }
         if taxonomy_description:
             params["taxonomy_description"] = taxonomy_description
-        
+
         resp = self._client.get(BASE_URL, params=params)
         resp.raise_for_status()
         data = resp.json()
-        
+
         results = [Provider.from_api(r) for r in data.get("results", [])]
         for i, r in enumerate(data.get("results", [])):
             results[i]._raw = r
-        
+
         return results, data.get("result_count", 0)
 
     def close(self) -> None:

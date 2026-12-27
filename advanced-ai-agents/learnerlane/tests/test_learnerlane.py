@@ -1,28 +1,26 @@
-"""
-Tests for LearnerLane multi-agent learning curriculum builder.
-"""
+"""Tests for LearnerLane multi-agent learning curriculum builder."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
-from learnerlane.agents.skill_assessor import (
-    assess_skill, parse_goal_freeform, SkillProfile
-)
-from learnerlane.agents.curriculum_builder import (
-    build_curriculum, Curriculum, Module
+from learnerlane.agents.curriculum_builder import Curriculum, build_curriculum
+from learnerlane.agents.practice_planner import (
+    generate_plan,
 )
 from learnerlane.agents.resource_hunter import (
-    ModuleResources, search_wikipedia, search_open_library,
-    search_web_fallback, hunt_resources
+    ModuleResources,
+    search_web_fallback,
+    search_wikipedia,
 )
-from learnerlane.agents.practice_planner import (
-    generate_plan, PracticePlan, PracticeTask
+from learnerlane.agents.skill_assessor import (
+    SkillProfile,
+    assess_skill,
+    parse_goal_freeform,
 )
-from learnerlane.orchestrator import (
-    run_pipeline, format_plan, CompletePlan
-)
+from learnerlane.orchestrator import CompletePlan, format_plan, run_pipeline
 
 
 class TestSkillAssessor:
@@ -38,16 +36,20 @@ class TestSkillAssessor:
             topic="guitar",
             level="intermediate",
             time_per_week="3-5 hours/week",
-            goal="Master fingerstyle guitar"
+            goal="Master fingerstyle guitar",
         )
         assert profile.topic == "guitar"
         assert profile.level == "intermediate"
         assert profile.hours_per_week() == 4
 
     def test_freeform_parsing(self):
-        profile = parse_goal_freeform("I want to learn photography to take better travel photos")
+        profile = parse_goal_freeform(
+            "I want to learn photography to take better travel photos"
+        )
         assert profile.topic == "photography"
-        assert profile.goal == "I want to learn photography to take better travel photos"
+        assert (
+            profile.goal == "I want to learn photography to take better travel photos"
+        )
         assert profile.is_valid
 
     def test_freeform_with_level(self):
@@ -56,7 +58,9 @@ class TestSkillAssessor:
         assert profile.level == "beginner"
 
     def test_freeform_intermediate(self):
-        profile = parse_goal_freeform("I know my way around a guitar, want to learn fingerstyle")
+        profile = parse_goal_freeform(
+            "I know my way around a guitar, want to learn fingerstyle"
+        )
         assert profile.level == "intermediate"
 
     def test_invalid_profile(self):
@@ -102,10 +106,14 @@ class TestCurriculumBuilder:
             assert len(mod.topics) > 0
 
     def test_beginner_less_time_fewer_modules(self):
-        profile = SkillProfile(topic="photography", level="beginner", time_per_week="<1 hour/week")
+        profile = SkillProfile(
+            topic="photography", level="beginner", time_per_week="<1 hour/week"
+        )
         curriculum = build_curriculum(profile)
         # Should have fewer modules
-        profile2 = SkillProfile(topic="photography", level="intermediate", time_per_week="5+ hours/week")
+        profile2 = SkillProfile(
+            topic="photography", level="intermediate", time_per_week="5+ hours/week"
+        )
         curriculum2 = build_curriculum(profile2)
         assert len(curriculum.modules) <= len(curriculum2.modules)
 
@@ -124,8 +132,11 @@ class TestResourceHunter:
         """Wikipedia search should not crash without network."""
         import httpx
         from learnerlane.agents.resource_hunter import set_client
+
         # Inject a client that returns empty
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         set_client(httpx.Client(transport=transport))
         results = search_wikipedia("test query", limit=2)
         assert isinstance(results, list)
@@ -173,7 +184,10 @@ class TestOrchestrator:
     def test_full_pipeline_topic_only(self):
         import httpx
         from learnerlane.agents.resource_hunter import set_client as rh_set_client
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         rh_set_client(httpx.Client(transport=transport))
         plan = run_pipeline(topic="photography", mode="simulated")
         assert isinstance(plan, CompletePlan)
@@ -186,11 +200,14 @@ class TestOrchestrator:
     def test_full_pipeline_with_goal(self):
         import httpx
         from learnerlane.agents.resource_hunter import set_client as rh_set_client
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         rh_set_client(httpx.Client(transport=transport))
         plan = run_pipeline(
             goal="I want to learn guitar to play around the campfire",
-            mode="simulated"
+            mode="simulated",
         )
         assert "guitar" in plan.profile.topic.lower()
         assert plan.curriculum.is_valid
@@ -198,7 +215,10 @@ class TestOrchestrator:
     def test_pipeline_multiple_topics(self):
         import httpx
         from learnerlane.agents.resource_hunter import set_client as rh_set_client
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         rh_set_client(httpx.Client(transport=transport))
         for topic in ["photography", "guitar", "python", "baking", "gardening"]:
             plan = run_pipeline(topic=topic, mode="simulated")
@@ -210,7 +230,10 @@ class TestOrchestrator:
     def test_format_plan_output(self):
         import httpx
         from learnerlane.agents.resource_hunter import set_client as rh_set_client
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         rh_set_client(httpx.Client(transport=transport))
         plan = run_pipeline(topic="photography", mode="simulated")
         output = format_plan(plan)
@@ -229,7 +252,10 @@ class TestEdgeCases:
     def test_demo_topics_are_supported(self):
         import httpx
         from learnerlane.agents.resource_hunter import set_client as rh_set_client
-        transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"query": {"search": []}}))
+
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"query": {"search": []}})
+        )
         rh_set_client(httpx.Client(transport=transport))
         topics = ["photography", "guitar", "baking", "gardening", "python"]
         for t in topics:

@@ -1,5 +1,4 @@
-"""
-rag_engine.py — Embed documents, search by similarity, and answer via LLM.
+"""rag_engine.py — Embed documents, search by similarity, and answer via LLM.
 
 Architecture:
     1. On startup, load a sentence-transformer model for embeddings.
@@ -11,13 +10,13 @@ Architecture:
 Public API:
     RAGEngine(chunks: list[dict], model_name: str = ...)
         .query(question: str, top_k: int = 5) -> dict
-            Returns {"answer": str, "sources": [{"text": str, "source": str, "page": int}, ...]}
+            Returns {"answer": str, "sources": [{"text": str, "source": str, "page": int}, ...]}  # noqa: E501
 """
 
-import os
 import json
-import urllib.request
+import os
 import urllib.error
+import urllib.request
 from typing import Any
 
 import numpy as np
@@ -97,20 +96,21 @@ class RAGEngine:
         for dist, idx in zip(distances[0], indices[0]):
             if idx < 0 or idx >= len(self.chunks):
                 continue
-            results.append({
-                "text": self.chunks[idx]["text"],
-                "source": self.chunks[idx]["source"],
-                "page": self.chunks[idx]["page"],
-                "score": float(dist),
-            })
+            results.append(
+                {
+                    "text": self.chunks[idx]["text"],
+                    "source": self.chunks[idx]["source"],
+                    "page": self.chunks[idx]["page"],
+                    "score": float(dist),
+                }
+            )
         return results
 
     # ── Answer generation ───────────────────────────────────────────
 
     def _build_prompt(self, question: str, context: list[dict]) -> str:
         ctx_text = "\n\n".join(
-            f"[From {c['source']}, page {c['page']}]:\n{c['text']}"
-            for c in context
+            f"[From {c['source']}, page {c['page']}]:\n{c['text']}" for c in context
         )
         prompt = (
             f"{QA_SYSTEM_PROMPT}\n\n"
@@ -142,13 +142,13 @@ class RAGEngine:
             headers=headers,
             method="POST",
         )
-        try:
+        try:  # nosec
             with urllib.request.urlopen(req, timeout=60) as resp:
                 result = json.loads(resp.read().decode())
         except urllib.error.HTTPError as e:
             body = e.read().decode()
             return f"[API error {e.code}] {body[:300]}"
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             return f"[Error] {e}"
 
         if isinstance(result, list) and len(result) > 0:

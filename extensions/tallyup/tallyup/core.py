@@ -1,14 +1,11 @@
-"""
-Core expense-splitting and debt-settlement logic.
-"""
+"""Core expense-splitting and debt-settlement logic."""
 
 from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from typing import List, Tuple
 
 
 @dataclass
@@ -17,9 +14,9 @@ class Expense:
 
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
     description: str = ""
-    amount: Decimal = Decimal("0")
+    amount: Decimal = Decimal(0)
     paid_by: str = ""
-    participants: List[str] = field(default_factory=list)
+    participants: list[str] = field(default_factory=list)
     date: str = field(default_factory=lambda: date.today().isoformat())
 
 
@@ -29,15 +26,14 @@ class Settlement:
 
     from_person: str = ""
     to_person: str = ""
-    amount: Decimal = Decimal("0")
+    amount: Decimal = Decimal(0)
 
     def __str__(self) -> str:
         return f"{self.from_person} owes {self.to_person}: ${self.amount:.2f}"
 
 
-def compute_balances(expenses: List[Expense]) -> dict[str, Decimal]:
-    """
-    Calculate net balance for each person.
+def compute_balances(expenses: list[Expense]) -> dict[str, Decimal]:
+    """Calculate net balance for each person.
 
     Positive = they are owed money (creditor).
     Negative = they owe money (debtor).
@@ -49,19 +45,18 @@ def compute_balances(expenses: List[Expense]) -> dict[str, Decimal]:
             continue
 
         # The payer is credited the full amount
-        balances[exp.paid_by] = balances.get(exp.paid_by, Decimal("0")) + exp.amount
+        balances[exp.paid_by] = balances.get(exp.paid_by, Decimal(0)) + exp.amount
 
         # Each participant (including the payer if listed) owes their share
         share = exp.amount / len(exp.participants)
         for p in exp.participants:
-            balances[p] = balances.get(p, Decimal("0")) - share
+            balances[p] = balances.get(p, Decimal(0)) - share
 
     return balances
 
 
-def settle_debts(expenses: List[Expense]) -> List[Settlement]:
-    """
-    Determine the minimum number of transactions needed to settle all debts.
+def settle_debts(expenses: list[Expense]) -> list[Settlement]:
+    """Determine the minimum number of transactions needed to settle all debts.
 
     Uses a greedy algorithm:
     1. Sort creditors by amount owed to them (descending).
@@ -70,8 +65,8 @@ def settle_debts(expenses: List[Expense]) -> List[Settlement]:
     """
     balances = compute_balances(expenses)
 
-    creditors: List[Tuple[str, Decimal]] = []
-    debtors: List[Tuple[str, Decimal]] = []
+    creditors: list[tuple[str, Decimal]] = []
+    debtors: list[tuple[str, Decimal]] = []
 
     for person, balance in balances.items():
         if balance > Decimal("0.009"):
@@ -83,7 +78,7 @@ def settle_debts(expenses: List[Expense]) -> List[Settlement]:
     creditors.sort(key=lambda x: x[1], reverse=True)
     debtors.sort(key=lambda x: x[1], reverse=True)
 
-    settlements: List[Settlement] = []
+    settlements: list[Settlement] = []
 
     ci, di = 0, 0
     while ci < len(creditors) and di < len(debtors):
@@ -95,7 +90,7 @@ def settle_debts(expenses: List[Expense]) -> List[Settlement]:
 
         if transfer >= Decimal("0.01"):
             settlements.append(
-                Settlement(from_person=d_person, to_person=c_person, amount=transfer)
+                Settlement(from_person=d_person, to_person=c_person, amount=transfer),
             )
 
         creditors[ci] = (c_person, c_amount - transfer)
@@ -109,15 +104,22 @@ def settle_debts(expenses: List[Expense]) -> List[Settlement]:
     return settlements
 
 
-def format_report(expenses: List[Expense], settlements: List[Settlement]) -> str:
+def format_report(expenses: list[Expense], settlements: list[Settlement]) -> str:
     """Build a human-readable settlement report."""
-    lines = ["═══════════════════════════════════", "  TALLYUP — SETTLEMENT REPORT", "═══════════════════════════════════", ""]
+    lines = [
+        "═══════════════════════════════════",
+        "  TALLYUP — SETTLEMENT REPORT",
+        "═══════════════════════════════════",
+        "",
+    ]
 
     if expenses:
         lines.append("Expenses:")
         for e in expenses:
             parts = ", ".join(e.participants) if e.participants else "(none)"
-            lines.append(f"  • {e.description}: ${e.amount:.2f} (paid by {e.paid_by} — shared by {parts})")
+            lines.append(
+                f"  • {e.description}: ${e.amount:.2f} (paid by {e.paid_by} — shared by {parts})"
+            )
         lines.append("")
 
     if settlements:
@@ -128,7 +130,6 @@ def format_report(expenses: List[Expense], settlements: List[Settlement]) -> str
         total = sum(s.amount for s in settlements)
         lines.append(f"Total to transfer: ${total:.2f}")
     else:
-        lines.append("All settled! No transfers needed.")
-        lines.append("")
+        lines.extend(("All settled! No transfers needed.", ""))
 
     return "\n".join(lines)

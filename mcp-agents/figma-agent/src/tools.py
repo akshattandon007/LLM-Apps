@@ -7,12 +7,12 @@ can replace with a fake.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from . import figma_client, specs, tokens
-from .models import DesignSpec, ExportResult, FigmaFile, FigmaNode, StyleToken
+from .models import ExportResult, StyleToken
 
-_client: Optional[figma_client.FigmaClient] = None
+_client: figma_client.FigmaClient | None = None
 
 
 def get_client() -> figma_client.FigmaClient:
@@ -27,8 +27,9 @@ def get_client() -> figma_client.FigmaClient:
 
 
 def get_design_specs(
-    file_key: str, node_id: Optional[str] = None
-) -> Dict[str, Any]:
+    file_key: str,
+    node_id: str | None = None,
+) -> dict[str, Any]:
     """Extract structured design specs from a Figma file.
 
     When node_id is omitted, returns specs for every top-level canvas/frame.
@@ -48,7 +49,7 @@ def get_design_specs(
     data = get_client().get_file(file_key)
     doc = data.get("document", {})
     canvases = doc.get("children", [])
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     for canvas in canvases:
         for child in canvas.get("children", []):
             results.append(specs.extract_specs(child).model_dump())
@@ -60,14 +61,17 @@ def export_asset(
     node_id: str,
     format: str = "svg",
     scale: float = 1.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Get an export URL for a specific node in a Figma file.
 
     format: "svg" (default), "png", or "pdf"
     scale: export resolution multiplier (1.0, 2.0, 3.0, or 4.0)
     """
     result = get_client().get_images(
-        file_key, [node_id], format=format, scale=scale
+        file_key,
+        [node_id],
+        format=format,
+        scale=scale,
     )
     urls = result.get("images", {})
     return ExportResult(
@@ -79,7 +83,7 @@ def export_asset(
     ).model_dump()
 
 
-def list_frames_and_layers(file_key: str) -> Dict[str, Any]:
+def list_frames_and_layers(file_key: str) -> dict[str, Any]:
     """List all top-level frames and their children in a Figma file.
 
     Returns a nested structure with id, name, type, and visibility for each
@@ -89,7 +93,7 @@ def list_frames_and_layers(file_key: str) -> Dict[str, Any]:
     doc = data.get("document", {})
     canvases = doc.get("children", [])
 
-    frames: List[Dict[str, Any]] = []
+    frames: list[dict[str, Any]] = []
     for canvas in canvases:
         for child in canvas.get("children", []):
             frame = _summarize_node(child, depth=0)
@@ -104,7 +108,7 @@ def list_frames_and_layers(file_key: str) -> Dict[str, Any]:
     }
 
 
-def get_component_properties(component_id: str) -> Dict[str, Any]:
+def get_component_properties(component_id: str) -> dict[str, Any]:
     """Get metadata and variant properties for a Figma component.
 
     Returns name, type, description, and variant properties.
@@ -122,7 +126,7 @@ def get_component_properties(component_id: str) -> Dict[str, Any]:
     }
 
 
-def extract_style_tokens(file_key: str) -> Dict[str, Any]:
+def extract_style_tokens(file_key: str) -> dict[str, Any]:
     """Extract style tokens (colors, typography, spacing) from a Figma file.
 
     Returns organized tokens plus CSS, Tailwind, and JSON serializations.
@@ -130,9 +134,9 @@ def extract_style_tokens(file_key: str) -> Dict[str, Any]:
     data = get_client().get_file(file_key)
     doc = data.get("document", {})
 
-    all_tokens: List[StyleToken] = []
+    all_tokens: list[StyleToken] = []
 
-    def walk(node: Dict[str, Any]) -> None:
+    def walk(node: dict[str, Any]) -> None:
         all_tokens.extend(tokens.extract_color_tokens(node))
         all_tokens.extend(tokens.extract_typography_tokens(node))
         all_tokens.extend(tokens.extract_spacing_tokens(node))
@@ -153,8 +157,10 @@ def extract_style_tokens(file_key: str) -> Dict[str, Any]:
 
 
 def get_design_diff(
-    file_key: str, version_a: str, version_b: str
-) -> Dict[str, Any]:
+    file_key: str,
+    version_a: str,
+    version_b: str,
+) -> dict[str, Any]:
     """Compare two versions of a Figma file and report what changed.
 
     version_a and version_b are version IDs from the file's version history.
@@ -164,8 +170,8 @@ def get_design_diff(
     versions = versions_data.get("versions", [])
 
     # Find the two requested versions
-    v_a: Optional[Dict[str, Any]] = None
-    v_b: Optional[Dict[str, Any]] = None
+    v_a: dict[str, Any] | None = None
+    v_b: dict[str, Any] | None = None
     for v in versions:
         if v.get("id") == version_a or v.get("label", "") == version_a:
             v_a = v
@@ -197,12 +203,13 @@ def get_design_diff(
 
 
 def _summarize_node(
-    node: Dict[str, Any], depth: int = 0
-) -> Optional[Dict[str, Any]]:
+    node: dict[str, Any],
+    depth: int = 0,
+) -> dict[str, Any] | None:
     """Recursively summarise a node for listing."""
     if not node:
         return None
-    result: Dict[str, Any] = {
+    result: dict[str, Any] = {
         "id": node.get("id", ""),
         "name": node.get("name", ""),
         "type": node.get("type", ""),
@@ -211,9 +218,7 @@ def _summarize_node(
     }
     children = node.get("children", [])
     if children:
-        result["children"] = [
-            _summarize_node(c, depth=depth + 1) for c in children
-        ]
+        result["children"] = [_summarize_node(c, depth=depth + 1) for c in children]
         result["children_count"] = len(children)
     return result
 

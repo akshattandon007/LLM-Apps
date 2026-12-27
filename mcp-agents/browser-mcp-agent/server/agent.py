@@ -1,5 +1,4 @@
-"""
-Winnie — The Dachshund Browser Agent 🐕
+"""Winnie — The Dachshund Browser Agent 🐕
 ========================================
 A FastAPI server that receives natural-language commands from the browser
 extension, uses Claude to plan actions, and executes them via Playwright.
@@ -16,15 +15,14 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 import anthropic
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
+from playwright.async_api import Browser, BrowserContext, Page, async_playwright
 from pydantic import BaseModel
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 
@@ -68,6 +66,7 @@ async def validation_exception_handler(request, exc):
         content={"detail": f"Invalid request: {exc}"},
     )
 
+
 # ─── Persistent State ────────────────────────────────────────────────────────
 
 DATA_DIR = Path.home() / ".winnie"
@@ -82,7 +81,7 @@ def load_json(path: Path, default):
     """Load JSON from disk, returning *default* if missing or corrupt."""
     try:
         if path.exists():
-            return json.loads(path.read_text())
+            return json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
         log.warning("Could not read %s: %s", path, exc)
     return default
@@ -97,9 +96,10 @@ def save_json(path: Path, data):
 
 # ─── Request / Response Models ────────────────────────────────────────────────
 
+
 class CommandRequest(BaseModel):
     message: str
-    session_id: Optional[str] = None
+    session_id: str | None = None
 
 
 class ConfigUpdate(BaseModel):
@@ -108,14 +108,15 @@ class ConfigUpdate(BaseModel):
 
 # ─── Browser Manager (multi-tab) ─────────────────────────────────────────────
 
+
 class BrowserManager:
     """Manages a Playwright Chromium instance with multiple named tabs."""
 
     def __init__(self):
         self._playwright = None
-        self._browser: Optional[Browser] = None
-        self._context: Optional[BrowserContext] = None
-        self._pages: dict[str, Page] = {}       # name → Page
+        self._browser: Browser | None = None
+        self._context: BrowserContext | None = None
+        self._pages: dict[str, Page] = {}  # name → Page
         self._active_tab: str = "tab-1"
         self._tab_counter: int = 1
         self._lock = asyncio.Lock()
@@ -155,7 +156,7 @@ class BrowserManager:
                 self._pages[self._active_tab] = page
             return page
 
-    async def new_tab(self, name: Optional[str] = None) -> str:
+    async def new_tab(self, name: str | None = None) -> str:
         async with self._lock:
             await self._ensure_browser()
             self._tab_counter += 1
@@ -184,7 +185,7 @@ class BrowserManager:
                 return normalized
             return f"Tab '{tab_name}' not found. Open tabs: {list(self._pages.keys())}"
 
-    async def close_tab(self, tab_name: Optional[str] = None) -> str:
+    async def close_tab(self, tab_name: str | None = None) -> str:
         async with self._lock:
             name = tab_name or self._active_tab
             if name in self._pages:
@@ -207,14 +208,16 @@ class BrowserManager:
                 try:
                     title = await page.title()
                     url = page.url
-                except:
+                except Exception:  # noqa: BLE001
                     title, url = "(loading)", ""
-                result.append({
-                    "name": name,
-                    "title": title,
-                    "url": url,
-                    "active": name == self._active_tab,
-                })
+                result.append(
+                    {
+                        "name": name,
+                        "title": title,
+                        "url": url,
+                        "active": name == self._active_tab,
+                    }
+                )
         return result
 
     async def close(self):
@@ -233,6 +236,7 @@ browser_mgr = BrowserManager()
 
 # ─── Action Executor ──────────────────────────────────────────────────────────
 
+
 async def execute_action(page: Page, step: dict) -> str:
     """Execute a single browser action and return a status message."""
     action = step.get("action", "").lower()
@@ -250,7 +254,7 @@ async def execute_action(page: Page, step: dict) -> str:
             await page.wait_for_timeout(1500)
             return f"Navigated to {target}"
 
-        elif action == "click":
+        if action == "click":
             if selector:
                 await page.wait_for_selector(selector, timeout=8000)
                 await page.click(selector)
@@ -259,7 +263,7 @@ async def execute_action(page: Page, step: dict) -> str:
             await page.wait_for_timeout(800)
             return f"Clicked: {selector or value}"
 
-        elif action == "type":
+        if action == "type":
             if selector:
                 await page.wait_for_selector(selector, timeout=8000)
                 await page.fill(selector, "")
@@ -269,30 +273,30 @@ async def execute_action(page: Page, step: dict) -> str:
             await page.wait_for_timeout(500)
             return f"Typed: {value}"
 
-        elif action == "press":
+        if action == "press":
             key = value or "Enter"
             await page.keyboard.press(key)
             await page.wait_for_timeout(800)
             return f"Pressed key: {key}"
 
-        elif action == "scroll":
+        if action == "scroll":
             direction = step.get("direction", "down")
             distance = 600 if direction == "down" else -600
             await page.evaluate(f"window.scrollBy(0, {distance})")
             await page.wait_for_timeout(500)
             return f"Scrolled {direction}"
 
-        elif action == "screenshot":
+        if action == "screenshot":
             ts = int(time.time())
             path = str(SCREENSHOTS_DIR / f"screenshot_{ts}.png")
             await page.screenshot(path=path, full_page=False)
             return f"Screenshot saved: {path}"
 
-        elif action == "wait":
+        if action == "wait":
             await page.wait_for_timeout(wait_ms)
             return f"Waited {wait_ms}ms"
 
-        elif action == "extract":
+        if action == "extract":
             if selector:
                 el = await page.query_selector(selector)
                 text = await el.inner_text() if el else ""
@@ -300,54 +304,56 @@ async def execute_action(page: Page, step: dict) -> str:
                 text = await page.inner_text("body")
             return f"Extracted text:\n{text[:3000]}"
 
-        elif action == "back":
+        if action == "back":
             await page.go_back()
             await page.wait_for_timeout(1000)
             return "Navigated back"
 
-        elif action == "forward":
+        if action == "forward":
             await page.go_forward()
             await page.wait_for_timeout(1000)
             return "Navigated forward"
 
-        elif action == "refresh":
+        if action == "refresh":
             await page.reload()
             await page.wait_for_timeout(1500)
             return "Page refreshed"
 
-        elif action == "select":
+        if action == "select":
             if selector and value:
                 await page.select_option(selector, value)
                 return f"Selected option: {value}"
             return "Select requires selector and value"
 
-        elif action == "hover":
+        if action == "hover":
             if selector:
                 await page.hover(selector)
                 return f"Hovered over: {selector}"
             return "Hover requires a selector"
 
-        elif action == "new_tab":
+        if action == "new_tab":
             name = await browser_mgr.new_tab(value or None)
             return f"Opened new tab: {name}"
 
-        elif action == "switch_tab":
+        if action == "switch_tab":
             result = await browser_mgr.switch_tab(value)
             return result
 
-        elif action == "close_tab":
+        if action == "close_tab":
             result = await browser_mgr.close_tab(value or None)
             return result
 
-        elif action == "list_tabs":
+        if action == "list_tabs":
             tabs = await browser_mgr.list_tabs()
-            lines = [f"  {'→ ' if t['active'] else '  '}{t['name']}: {t['title']} ({t['url']})" for t in tabs]
+            lines = [
+                f"  {'→ ' if t['active'] else '  '}{t['name']}: {t['title']} ({t['url']})"
+                for t in tabs
+            ]
             return "Open tabs:\n" + "\n".join(lines)
 
-        else:
-            return f"Unknown action: {action}"
+        return f"Unknown action: {action}"
 
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         log.error("Action '%s' failed: %s", action, exc)
         return f"Error executing '{action}': {exc}"
 
@@ -361,7 +367,7 @@ action steps to fulfill it in a real Chromium browser controlled by Playwright.
 
 Available actions:
   goto       — navigate to a URL          (provide "url")
-  click      — click an element           (provide "selector" CSS, OR "value" for text match)
+  click      — click an element           (provide "selector" CSS, OR "value" for text match)  # noqa: E501
   type       — type text into a field     (provide "selector" + "value")
   press      — press a keyboard key       (provide "value", e.g. "Enter", "Tab")
   scroll     — scroll the page            (provide "direction": "up" | "down")
@@ -380,9 +386,9 @@ Available actions:
 
 Tab management:
 - The browser starts with "tab-1". Each new_tab creates "tab-2", "tab-3", etc.
-- You can give tabs custom names: new_tab with value "research" creates a tab called "research".
+- You can give tabs custom names: new_tab with value "research" creates a tab called "research".  # noqa: E501
 - switch_tab accepts tab names like "tab-1", "tab-2", or custom names.
-- Actions always execute on the ACTIVE tab. switch_tab first if you need a different one.
+- Actions always execute on the ACTIVE tab. switch_tab first if you need a different one.  # noqa: E501
 - If user says "open X in a new tab": new_tab → goto URL.
 - If user says "go back to the first tab": switch_tab "tab-1".
 
@@ -400,11 +406,11 @@ Rules:
 
 Example — multi-tab workflow:
 [
-  {"action":"goto","url":"https://www.google.com","description":"Open Google in current tab"},
-  {"action":"type","selector":"textarea[name='q']","value":"UK population","description":"Search"},
+  {"action":"goto","url":"https://www.google.com","description":"Open Google in current tab"},  # noqa: E501
+  {"action":"type","selector":"textarea[name='q']","value":"UK population","description":"Search"},  # noqa: E501
   {"action":"press","value":"Enter","description":"Submit"},
   {"action":"new_tab","description":"Open a new tab for Wikipedia"},
-  {"action":"goto","url":"https://en.wikipedia.org","description":"Go to Wikipedia in tab-2"},
+  {"action":"goto","url":"https://en.wikipedia.org","description":"Go to Wikipedia in tab-2"},  # noqa: E501
   {"action":"switch_tab","value":"tab-1","description":"Switch back to Google results"},
   {"action":"extract","selector":"#search","description":"Extract Google results"}
 ]
@@ -450,7 +456,9 @@ async def plan_actions(user_message: str, api_key: str, history: list) -> list[d
     # Extract JSON array from response
     match = re.search(r"\[.*\]", raw, re.DOTALL)
     if not match:
-        raise ValueError(f"Claude did not return a valid action plan. Response: {raw[:300]}")
+        raise ValueError(
+            f"Claude did not return a valid action plan. Response: {raw[:300]}"
+        )
 
     try:
         plan = json.loads(match.group())
@@ -466,18 +474,21 @@ async def plan_actions(user_message: str, api_key: str, history: list) -> list[d
 
 # ─── Chat History ─────────────────────────────────────────────────────────────
 
+
 def get_history(session_id: str) -> list:
     return load_json(HISTORY_FILE, {}).get(session_id, [])
 
 
 def save_entry(session_id: str, user_msg: str, assistant_msg: str, steps: list):
     all_hist = load_json(HISTORY_FILE, {})
-    all_hist.setdefault(session_id, []).append({
-        "timestamp": datetime.now().isoformat(),
-        "user": user_msg,
-        "assistant": assistant_msg,
-        "steps": steps,
-    })
+    all_hist.setdefault(session_id, []).append(
+        {
+            "timestamp": datetime.now().isoformat(),
+            "user": user_msg,
+            "assistant": assistant_msg,
+            "steps": steps,
+        }
+    )
     # Keep per-session cap at 200 entries
     if len(all_hist[session_id]) > 200:
         all_hist[session_id] = all_hist[session_id][-200:]
@@ -485,6 +496,7 @@ def save_entry(session_id: str, user_msg: str, assistant_msg: str, steps: list):
 
 
 # ─── REST Endpoints ──────────────────────────────────────────────────────────
+
 
 @app.get("/health")
 async def health():
@@ -544,7 +556,7 @@ async def execute_command(req: CommandRequest):
     # 1 — Plan
     try:
         steps = await plan_actions(req.message, api_key, history)
-    except Exception as exc:
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Planning failed: {exc}")
 
     # 2 — Execute (get fresh page ref each step — tab actions change active page)
@@ -566,13 +578,11 @@ async def execute_command(req: CommandRequest):
     title = await page.title()
 
     summary_lines = [
-        f"  Step {r['step']}: {r['description']} → {r['result'][:200]}"
-        for r in results
+        f"  Step {r['step']}: {r['description']} → {r['result'][:200]}" for r in results
     ]
     assistant_msg = (
         f"Completed {len(steps)} actions.\n"
-        f"Current page: {title} ({current_url})\n\n"
-        + "\n".join(summary_lines)
+        f"Current page: {title} ({current_url})\n\n" + "\n".join(summary_lines)
     )
 
     # 4 — Persist
@@ -589,6 +599,7 @@ async def execute_command(req: CommandRequest):
 
 # ─── WebSocket (streaming execution) ─────────────────────────────────────────
 
+
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
     """Stream step-by-step execution results over WebSocket."""
@@ -602,17 +613,23 @@ async def websocket_endpoint(ws: WebSocket):
             config = load_json(CONFIG_FILE, {})
             api_key = config.get("api_key")
             if not api_key:
-                await ws.send_json({"type": "error", "message": "API key not configured."})
+                await ws.send_json(
+                    {"type": "error", "message": "API key not configured."}
+                )
                 continue
 
             history = get_history(session_id)
 
             # Plan
-            await ws.send_json({"type": "status", "message": "Winnie is sniffing out a plan… 🐕"})
+            await ws.send_json(
+                {"type": "status", "message": "Winnie is sniffing out a plan… 🐕"}
+            )
             try:
                 steps = await plan_actions(message, api_key, history)
-            except Exception as exc:
-                await ws.send_json({"type": "error", "message": f"Planning failed: {exc}"})
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+                await ws.send_json(
+                    {"type": "error", "message": f"Planning failed: {exc}"}
+                )
                 continue
 
             await ws.send_json({"type": "plan", "steps": steps})
@@ -627,21 +644,25 @@ async def websocket_endpoint(ws: WebSocket):
                 else:
                     page = None
                 desc = step.get("description", step.get("action"))
-                await ws.send_json({
-                    "type": "step_start",
-                    "step": i + 1,
-                    "total": len(steps),
-                    "description": desc,
-                })
+                await ws.send_json(
+                    {
+                        "type": "step_start",
+                        "step": i + 1,
+                        "total": len(steps),
+                        "description": desc,
+                    }
+                )
                 result = await execute_action(page, step)
                 results.append({"step": i + 1, "description": desc, "result": result})
-                await ws.send_json({
-                    "type": "step_done",
-                    "step": i + 1,
-                    "total": len(steps),
-                    "description": desc,
-                    "result": result[:500],
-                })
+                await ws.send_json(
+                    {
+                        "type": "step_done",
+                        "step": i + 1,
+                        "total": len(steps),
+                        "description": desc,
+                        "result": result[:500],
+                    }
+                )
 
             page = await browser_mgr.get_page()
             current_url = page.url
@@ -649,19 +670,22 @@ async def websocket_endpoint(ws: WebSocket):
             summary = f"Done! {len(steps)} actions. Page: {title}"
             save_entry(session_id, message, summary, steps)
 
-            await ws.send_json({
-                "type": "complete",
-                "session_id": session_id,
-                "current_url": current_url,
-                "page_title": title,
-                "summary": summary,
-            })
+            await ws.send_json(
+                {
+                    "type": "complete",
+                    "session_id": session_id,
+                    "current_url": current_url,
+                    "page_title": title,
+                    "summary": summary,
+                }
+            )
 
     except WebSocketDisconnect:
         log.info("WebSocket client disconnected.")
 
 
 # ─── Lifecycle ────────────────────────────────────────────────────────────────
+
 
 @app.on_event("startup")
 async def startup():

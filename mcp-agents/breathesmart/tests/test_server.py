@@ -1,23 +1,21 @@
-"""
-Tests for BreatheSmart MCP Agent.
-"""
+"""Tests for BreatheSmart MCP Agent."""
 
-import json
-import sys
 import os
+import sys
 
 # Add parent to path so we can import server
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 from server import (
-    _classify,
-    _build_aqi_summary,
-    _fetch_air_quality,
     AQI_LEVELS,
     POLLEN_LEVELS,
     UV_LEVELS,
+    _build_aqi_summary,
+    _classify,
+    _fetch_air_quality,
 )
 
 
@@ -58,7 +56,7 @@ class TestClassify:
         result = _classify(50, AQI_LEVELS)
         assert result["label"] == "Good"
 
-    def test_boundary_moderate(self):
+    def test_boundary_moderate(self):  # noqa: F811
         result = _classify(51, AQI_LEVELS)
         assert result["label"] == "Moderate"
 
@@ -119,7 +117,8 @@ class TestFetchAirQuality:
         mock_get.return_value = mock_response
 
         result = _fetch_air_quality(
-            40.7128, -74.0060,
+            40.7128,
+            -74.0060,
             ["us_aqi"],
             hourly_params=["us_aqi"],
             forecast_days=1,
@@ -131,8 +130,9 @@ class TestFetchAirQuality:
 class TestMCPToolDefinitions:
     def test_tool_list_has_four_tools(self):
         """Test that the server exports exactly 4 tools."""
-        import server as sv
         import asyncio
+
+        import server as sv
 
         tools = asyncio.run(sv.list_tools())
         assert len(tools) == 4
@@ -144,8 +144,9 @@ class TestMCPToolDefinitions:
 
     def test_tool_schemas_have_required_params(self):
         """Verify all tool schemas define latitude and longitude as required."""
-        import server as sv
         import asyncio
+
+        import server as sv
 
         tools = asyncio.run(sv.list_tools())
         for tool in tools:
@@ -153,38 +154,53 @@ class TestMCPToolDefinitions:
             required = tool.inputSchema.get("required", [])
             assert "latitude" in required, f"{tool.name} missing latitude"
             assert "longitude" in required, f"{tool.name} missing longitude"
-            assert "type" in props.get("latitude", {}), f"{tool.name} latitude missing type"
+            assert "type" in props.get("latitude", {}), (
+                f"{tool.name} latitude missing type"
+            )
 
 
 class TestErrorHandling:
     @patch("server.requests.get")
     def test_api_timeout(self, mock_get):
         """Test graceful handling of API timeout."""
-        import server as sv
         import asyncio
+
         import requests
+        import server as sv
 
         mock_get.side_effect = requests.exceptions.RequestException("Timeout")
 
-        result = asyncio.run(sv.call_tool("get_current_air_quality", {
-            "latitude": 40.7128, "longitude": -74.0060
-        }))
-        assert "Could not reach" in result[0].text or "unexpected error" in result[0].text
+        result = asyncio.run(
+            sv.call_tool(
+                "get_current_air_quality",
+                {
+                    "latitude": 40.7128,
+                    "longitude": -74.0060,
+                },
+            )
+        )
+        assert (
+            "Could not reach" in result[0].text or "unexpected error" in result[0].text
+        )
 
     def test_unknown_tool(self):
         """Test that unknown tool names are handled gracefully."""
-        import server as sv
         import asyncio
 
-        result = asyncio.run(sv.call_tool("nonexistent_tool", {"latitude": 40.0, "longitude": -74.0}))
+        import server as sv
+
+        result = asyncio.run(
+            sv.call_tool("nonexistent_tool", {"latitude": 40.0, "longitude": -74.0})
+        )
         # The MCP decorator catches exceptions and returns error content
         assert isinstance(result, list)
         assert len(result) > 0
 
     def test_missing_arguments(self):
         """Test that missing latitude raises KeyError."""
-        import server as sv
         import asyncio
+
+        import server as sv
 
         with pytest.raises(KeyError):
             asyncio.run(sv.call_tool("get_current_air_quality", {}))

@@ -6,17 +6,16 @@ starts with `slack_post_` or `slack_send_` is BLOCKED from direct invocation
 by the model — the agent must route through the approval queue. This is
 the teeth behind Rule 1.
 """
+
 from __future__ import annotations
 
-import asyncio
 import logging
 import shlex
 from contextlib import AsyncExitStack
-from typing import Any
+from typing import Any, Self
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-
 
 log = logging.getLogger(__name__)
 
@@ -24,14 +23,23 @@ log = logging.getLogger(__name__)
 # (lowercased) name contains one of these is blocked from the model loop.
 # We cast a wide net — different MCP Slack servers name these differently.
 WRITE_TOOL_MARKERS = (
-    "post_message", "postmessage",
-    "send_message", "sendmessage",
-    "post_ephemeral", "update_message", "delete_message",
-    "reactions_add", "reactions.add",
-    "files_upload", "files.upload",
-    "schedule_message", "chat_schedule",
-    "conversations_invite", "conversations_archive",
-    "pins_add", "stars_add",
+    "post_message",
+    "postmessage",
+    "send_message",
+    "sendmessage",
+    "post_ephemeral",
+    "update_message",
+    "delete_message",
+    "reactions_add",
+    "reactions.add",
+    "files_upload",
+    "files.upload",
+    "schedule_message",
+    "chat_schedule",
+    "conversations_invite",
+    "conversations_archive",
+    "pins_add",
+    "stars_add",
 )
 
 
@@ -45,13 +53,15 @@ class SlackMCPClient:
         self._session: ClientSession | None = None
         self._tools: list[dict[str, Any]] = []
 
-    async def __aenter__(self) -> "SlackMCPClient":
+    async def __aenter__(self) -> Self:
         self._stack = AsyncExitStack()
         parts = shlex.split(self.server_cmd)
         params = StdioServerParameters(command=parts[0], args=parts[1:], env=self.env)
 
         read, write = await self._stack.enter_async_context(stdio_client(params))
-        self._session = await self._stack.enter_async_context(ClientSession(read, write))
+        self._session = await self._stack.enter_async_context(
+            ClientSession(read, write)
+        )
         await self._session.initialize()
 
         listed = await self._session.list_tools()
@@ -66,7 +76,7 @@ class SlackMCPClient:
         log.info("Connected to Slack MCP server, %d tools available", len(self._tools))
         return self
 
-    async def __aexit__(self, *exc: Any) -> None:
+    async def __aexit__(self, *exc: object) -> None:
         if self._stack:
             await self._stack.aclose()
 
@@ -87,7 +97,8 @@ class SlackMCPClient:
 
     async def call(self, name: str, arguments: dict[str, Any]) -> Any:
         """Invoke an MCP tool. Write tools are only callable from trusted
-        internal code (approval_queue.send), never from the model loop."""
+        internal code (approval_queue.send), never from the model loop.
+        """
         if self._session is None:
             raise RuntimeError("Session not initialised")
         result = await self._session.call_tool(name, arguments=arguments)

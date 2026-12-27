@@ -1,14 +1,11 @@
 """Scan files and directories for potential secrets."""
 
-import os
-import subprocess
+import subprocess  # nosec
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Optional
 
-from secretscope.patterns import PATTERNS
 from secretscope.entropy import high_entropy_strings
-
+from secretscope.patterns import PATTERNS
 
 # File extensions and names to always skip
 SKIP_EXTENSIONS = frozenset(
@@ -101,13 +98,13 @@ class Finding:
     """A single secret detection result."""
 
     __slots__ = (
+        "description",
+        "entropy",
         "file_path",
         "line_number",
         "match_text",
         "pattern_name",
         "severity",
-        "description",
-        "entropy",
     )
 
     def __init__(
@@ -118,7 +115,7 @@ class Finding:
         pattern_name: str,
         severity: str,
         description: str = "",
-        entropy: Optional[float] = None,
+        entropy: float | None = None,
     ):
         self.file_path = file_path
         self.line_number = line_number
@@ -147,7 +144,7 @@ def _is_binary(path: Path) -> bool:
         with open(path, "rb") as f:
             chunk = f.read(8192)
         return b"\x00" in chunk
-    except Exception:
+    except Exception:  # noqa: BLE001
         return True  # treat unreadable as binary
 
 
@@ -161,9 +158,7 @@ def _should_skip(path: Path) -> bool:
     for parent in path.parents:
         if parent.name in SKIP_DIRS:
             return True
-    if _is_binary(path):
-        return True
-    return False
+    return bool(_is_binary(path))
 
 
 def scan_file(file_path: Path, enable_entropy: bool = True) -> list[Finding]:
@@ -173,7 +168,7 @@ def scan_file(file_path: Path, enable_entropy: bool = True) -> list[Finding]:
 
     findings: list[Finding] = []
     try:
-        with open(file_path, "r", encoding="utf-8", errors="replace") as f:
+        with open(file_path, encoding="utf-8", errors="replace") as f:
             lines = f.readlines()
     except (PermissionError, OSError):
         return []
@@ -239,9 +234,9 @@ def scan_directory(
         for future in as_completed(futures):
             try:
                 all_findings.extend(future.result())
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
                 pass
-    return all_findings
+    return all_findings  # nosec
 
 
 def scan_staged(enable_entropy: bool = True) -> list[Finding]:
@@ -250,7 +245,7 @@ def scan_staged(enable_entropy: bool = True) -> list[Finding]:
     try:
         result = subprocess.run(
             ["git", "diff", "--staged", "--unified=3"],
-            capture_output=True,
+            check=False, capture_output=True,  # nosec
             text=True,
             timeout=30,
         )

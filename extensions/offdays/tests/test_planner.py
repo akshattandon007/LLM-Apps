@@ -1,19 +1,16 @@
 """Tests for the offdays planner — core leave optimization algorithm."""
 
-import json
 import unittest
 from datetime import date
 
 from offdays.planner import (
     Plan,
-    Holiday,
     build_off_set,
-    find_blocks,
-    gap_before,
-    gap_after,
     compute_plans,
+    find_blocks,
+    gap_after,
+    gap_before,
 )
-
 
 # Minimal US 2026 public holidays (global true) — 10 holidays
 US_2026_HOLIDAYS = [
@@ -34,7 +31,7 @@ class TestBuildOffSet(unittest.TestCase):
     """Test off-set construction from holidays + weekends."""
 
     def test_off_set_includes_holidays_and_weekends(self):
-        off, holidays = build_off_set(US_2026_HOLIDAYS, 2026)
+        off, _holidays = build_off_set(US_2026_HOLIDAYS, 2026)
         # Jan 1 (Thu) is a holiday
         self.assertIn(date(2026, 1, 1), off)
         # Jan 3 (Sat) is a weekend
@@ -45,7 +42,7 @@ class TestBuildOffSet(unittest.TestCase):
         self.assertNotIn(date(2026, 1, 5), off)
 
     def test_holiday_count(self):
-        off, holidays = build_off_set(US_2026_HOLIDAYS, 2026)
+        _off, holidays = build_off_set(US_2026_HOLIDAYS, 2026)
         self.assertEqual(len(holidays), 10)
         holiday_names = [h.name for h in holidays]
         self.assertIn("New Year's Day", holiday_names)
@@ -115,7 +112,8 @@ class TestGapFunctions(unittest.TestCase):
 
     def test_gap_before_mlk_block(self):
         """MLK block starts Jan 17 (Sat). Left gap = Jan 12-16 (Mon-Fri).
-        gap_before returns nearest-first: [Jan 16, Jan 15, ..., Jan 12]."""
+        gap_before returns nearest-first: [Jan 16, Jan 15, ..., Jan 12].
+        """
         gap = gap_before(self.off, date(2026, 1, 17))
         self.assertEqual(len(gap), 5)
         self.assertEqual(gap[0], date(2026, 1, 16))  # nearest first
@@ -130,7 +128,8 @@ class TestGapFunctions(unittest.TestCase):
 
     def test_gap_before_independence_day_block(self):
         """Independence Day Jul 3 (Fri) merges with Jul 4-5 weekend. Block starts Jul 3.
-        Left gap nearest-first: [Jul 2, Jul 1, Jun 30, Jun 29]."""
+        Left gap nearest-first: [Jul 2, Jul 1, Jun 30, Jun 29].
+        """
         off, _ = build_off_set(US_2026_HOLIDAYS, 2026)
         gap = gap_before(off, date(2026, 7, 3))
         self.assertEqual(len(gap), 4)
@@ -155,10 +154,8 @@ class TestComputePlans(unittest.TestCase):
             if p.leave_dates == [date(2026, 1, 2)]:
                 jan2_plan = p
                 break
-        self.assertIsNotNone(jan2_plan,
-                             msg="Plan booking Jan 2 should exist")
-        self.assertEqual(jan2_plan.days_off, 4,
-                         msg="Jan 2 + weekend should give 4 off")
+        self.assertIsNotNone(jan2_plan, msg="Plan booking Jan 2 should exist")
+        self.assertEqual(jan2_plan.days_off, 4, msg="Jan 2 + weekend should give 4 off")
         self.assertEqual(jan2_plan.leave_used, 1)
         self.assertEqual(jan2_plan.stretch_start, date(2026, 1, 1))
         self.assertEqual(jan2_plan.stretch_end, date(2026, 1, 4))
@@ -171,8 +168,9 @@ class TestComputePlans(unittest.TestCase):
             if p.leave_dates == [date(2026, 11, 27)]:
                 nov27_plan = p
                 break
-        self.assertIsNotNone(nov27_plan,
-                             msg="Plan booking Nov 27 should exist in top 100")
+        self.assertIsNotNone(
+            nov27_plan, msg="Plan booking Nov 27 should exist in top 100"
+        )
         self.assertEqual(nov27_plan.days_off, 4)
         self.assertEqual(nov27_plan.stretch_start, date(2026, 11, 26))
         self.assertEqual(nov27_plan.stretch_end, date(2026, 11, 29))
@@ -182,7 +180,8 @@ class TestComputePlans(unittest.TestCase):
         plans = compute_plans(US_2026_HOLIDAYS, 2026, leave_budget=0)
         # Check any plan has Christmas in its holiday list (by substring)
         christmas_plans = [
-            p for p in plans
+            p
+            for p in plans
             if any("Christmas" in h for h in (p.holidays_covered or []))
         ]
         free_plans = [p for p in christmas_plans if p.leave_used == 0]
@@ -228,9 +227,24 @@ class TestComputePlans(unittest.TestCase):
 
     def test_plan_dataclass_order(self):
         """Plan dataclass ordering should sort by days_off desc, leave_used asc."""
-        p1 = Plan(days_off=5, leave_used=2, stretch_start=date(2026, 1, 1), stretch_end=date(2026, 1, 5))
-        p2 = Plan(days_off=5, leave_used=1, stretch_start=date(2026, 1, 1), stretch_end=date(2026, 1, 5))
-        p3 = Plan(days_off=4, leave_used=1, stretch_start=date(2026, 1, 1), stretch_end=date(2026, 1, 4))
+        p1 = Plan(
+            days_off=5,
+            leave_used=2,
+            stretch_start=date(2026, 1, 1),
+            stretch_end=date(2026, 1, 5),
+        )
+        p2 = Plan(
+            days_off=5,
+            leave_used=1,
+            stretch_start=date(2026, 1, 1),
+            stretch_end=date(2026, 1, 5),
+        )
+        p3 = Plan(
+            days_off=4,
+            leave_used=1,
+            stretch_start=date(2026, 1, 1),
+            stretch_end=date(2026, 1, 4),
+        )
         plans = sorted([p1, p2, p3])
         self.assertEqual(plans[0].days_off, 5)
         self.assertEqual(plans[0].leave_used, 1)

@@ -1,5 +1,4 @@
-"""
-app.py — JunkJudge Streamlit UI.
+"""app.py — JunkJudge Streamlit UI.
 
 Upload your municipal recycling/waste-disposal PDFs (or paste text),
 then ask plain-English questions about what goes where.
@@ -7,13 +6,10 @@ then ask plain-English questions about what goes where.
 
 import os
 import tempfile
-from pathlib import Path
 
 import streamlit as st
-
 from document_loader import load_and_chunk, load_and_chunk_from_text
 from rag_engine import RAGEngine
-
 
 # ── Page config ─────────────────────────────────────────────────────
 
@@ -26,7 +22,7 @@ st.set_page_config(
 st.title("♻️ JunkJudge")
 st.markdown(
     "Upload your **municipal recycling & waste guidelines** (PDF or paste text), "
-    "then ask what goes where. No more guessing at the bin."
+    "then ask what goes where. No more guessing at the bin.",
 )
 
 # ── Session state ───────────────────────────────────────────────────
@@ -54,7 +50,9 @@ with st.sidebar:
             help="Upload your city/county recycling rules PDF.",
         )
     else:
-        source_name = st.text_input("Label (e.g., 'Austin Recycling Guide')", "My Guidelines")
+        source_name = st.text_input(
+            "Label (e.g., 'Austin Recycling Guide')", "My Guidelines"
+        )
         pasted_text = st.text_area(
             "Paste the text of your recycling rules",
             height=200,
@@ -68,10 +66,9 @@ with st.sidebar:
             with st.spinner(f"Processing {len(pdf_files)} PDF(s)..."):
                 temp_paths = []
                 for f in pdf_files:
-                    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".pdf")
-                    tmp.write(f.getbuffer())
-                    tmp.close()
-                    temp_paths.append(tmp.name)
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+                        tmp.write(f.getbuffer())
+                        temp_paths.append(tmp.name)
 
                 try:
                     chunks = load_and_chunk(temp_paths)
@@ -98,19 +95,23 @@ with st.sidebar:
             engine = RAGEngine(chunks)
             st.session_state.engine = engine
             st.session_state.docs_loaded = True
-            st.success(f"Loaded {len(chunks)} document chunks. Ready to answer questions!")
-        except Exception as e:
+            st.success(
+                f"Loaded {len(chunks)} document chunks. Ready to answer questions!"
+            )
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             st.error(f"Failed to build search index: {e}")
 
     if st.session_state.docs_loaded:
-        st.info(f"✅ {st.session_state.engine.chunks.__len__() if hasattr(st.session_state.engine, 'chunks') else ''} chunks indexed")
+        st.info(
+            f"✅ {len(st.session_state.engine.chunks) if hasattr(st.session_state.engine, 'chunks') else ''} chunks indexed"
+        )
 
 # ── Main: Q&A ───────────────────────────────────────────────────────
 
 if not st.session_state.docs_loaded:
     st.info(
         "👈 **Get started:** Load your municipality's recycling/waste guidelines "
-        "using the sidebar, then come back here to ask questions."
+        "using the sidebar, then come back here to ask questions.",
     )
     st.markdown("---")
     st.markdown("### Example questions you can ask")
@@ -121,7 +122,7 @@ if not st.session_state.docs_loaded:
 - *"Is #5 plastic recyclable here?"*
 - *"How do I dispose of old paint?"*
 - *"Can I put glass in the curbside bin?"*
-        """
+        """,
     )
     st.stop()
 
@@ -167,7 +168,7 @@ for entry in st.session_state.chat_history:
                 for i, src in enumerate(entry["result"]["sources"], 1):
                     st.markdown(
                         f"**{i}.** From `{src['source']}` (page {src['page']})\n\n"
-                        f"> {src['text'][:300]}{'...' if len(src['text']) > 300 else ''}"
+                        f"> {src['text'][:300]}{'...' if len(src['text']) > 300 else ''}",
                     )
 
 # Also allow follow-up via chat input

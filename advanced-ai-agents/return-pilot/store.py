@@ -3,10 +3,8 @@
 import json
 import os
 from datetime import date, datetime
-from typing import Optional
 
-from models import Purchase, ReturnPolicy, ReturnStatus, LabelType
-
+from models import LabelType, Purchase, ReturnPolicy, ReturnStatus
 
 STORE_DIR = os.path.expanduser("~/.return-pilot")
 PURCHASES_FILE = os.path.join(STORE_DIR, "purchases.json")
@@ -47,7 +45,9 @@ def _purchase_from_dict(d: dict) -> Purchase:
         delivery_date=date.fromisoformat(d["delivery_date"]),
         order_number=d["order_number"],
         status=ReturnStatus(d["status"]),
-        deadline_date=date.fromisoformat(d["deadline_date"]) if d.get("deadline_date") else None,
+        deadline_date=date.fromisoformat(d["deadline_date"])
+        if d.get("deadline_date")
+        else None,
         return_label_path=d.get("return_label_path"),
         tracking_number=d.get("tracking_number"),
         refund_amount=d.get("refund_amount"),
@@ -60,14 +60,14 @@ def _purchase_from_dict(d: dict) -> Purchase:
 def save_purchases(purchases: dict[str, Purchase]):
     _ensure_store()
     data = {pid: _purchase_to_dict(p) for pid, p in purchases.items()}
-    with open(PURCHASES_FILE, "w") as f:
+    with open(PURCHASES_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
 
 def load_purchases() -> dict[str, Purchase]:
     if not os.path.exists(PURCHASES_FILE):
         return {}
-    with open(PURCHASES_FILE) as f:
+    with open(PURCHASES_FILE, encoding="utf-8") as f:
         data = json.load(f)
     return {pid: _purchase_from_dict(d) for pid, d in data.items()}
 
@@ -87,14 +87,14 @@ def save_policies(policies: dict[str, ReturnPolicy]):
         }
         for name, p in policies.items()
     }
-    with open(POLICIES_FILE, "w") as f:
+    with open(POLICIES_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
 
 def load_policies() -> dict[str, ReturnPolicy]:
     if not os.path.exists(POLICIES_FILE):
         return {}
-    with open(POLICIES_FILE) as f:
+    with open(POLICIES_FILE, encoding="utf-8") as f:
         data = json.load(f)
     result = {}
     for name, d in data.items():

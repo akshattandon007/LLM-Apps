@@ -1,14 +1,13 @@
-"""
-Tests for Spotify client data mapping.
+"""Tests for Spotify client data mapping.
 Tests use mocked spotipy responses — no real API calls.
 """
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 from src.spotify.client import SpotifyClient
-from src.spotify.models import AudioFeatures, Track
+from src.spotify.models import AudioFeatures
 from tests.fixtures.mock_spotify import (
     MOCK_ARTISTS,
     MOCK_AUDIO_FEATURES,

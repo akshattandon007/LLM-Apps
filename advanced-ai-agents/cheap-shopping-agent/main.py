@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""
-Promo Code Agent - Find the best deals and promo codes for any product.
-"""
+"""Promo Code Agent - Find the best deals and promo codes for any product."""
 
 import asyncio
 import sys
+
 from agents.orchestrator import OrchestratorAgent
 
 

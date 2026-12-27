@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-aircheck/client.py — Open-Meteo Air Quality API client.
+"""aircheck/client.py — Open-Meteo Air Quality API client.
 
 Fetches current and forecast air quality data from the free Open-Meteo API.
 No API key required. Rate limit: ~10,000 calls/day for non-commercial use.
@@ -9,8 +8,9 @@ The API only supports hourly and current variables (no daily aggregates).
 Forecast endpoints return hourly data; daily aggregation is done server-side.
 """
 
-import httpx
 from typing import Any
+
+import httpx
 
 BASE_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
@@ -25,8 +25,7 @@ HOURLY_PARAMS = "us_aqi,european_aqi,pm2_5,pm10"
 
 
 async def fetch_air_quality(latitude: float, longitude: float) -> dict[str, Any]:
-    """
-    Fetch current air quality data for a given lat/lon.
+    """Fetch current air quality data for a given lat/lon.
 
     Returns the full JSON response from Open-Meteo.
     """
@@ -50,8 +49,7 @@ async def fetch_air_quality_forecast(
     longitude: float,
     forecast_days: int = 5,
 ) -> dict[str, Any]:
-    """
-    Fetch hourly air quality forecast for a given lat/lon.
+    """Fetch hourly air quality forecast for a given lat/lon.
 
     Returns the full JSON response. Hourly data is then aggregated
     into daily summaries by the caller.
@@ -60,6 +58,7 @@ async def fetch_air_quality_forecast(
         latitude: WGS84 latitude.
         longitude: WGS84 longitude.
         forecast_days: Number of forecast days (1-7, default 5).
+
     """
     params = {
         "latitude": latitude,

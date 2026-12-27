@@ -1,8 +1,8 @@
 """Tests for the alerts module."""
 
-import json
 import os
 import sys
+
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -29,13 +29,16 @@ class TestAlertDataclass:
                 "responseType": "Shelter",
                 "urgency": "Immediate",
                 "categories": ["Met"],
-            }
+            },
         }
         alert = Alert.from_nws_dict(feature)
         assert alert.event == "Severe Thunderstorm Warning"
         assert alert.severity == "Severe"
         assert alert.area == "Los Angeles County"
-        assert alert.headline == "Severe Thunderstorm Warning issued for Los Angeles County"
+        assert (
+            alert.headline
+            == "Severe Thunderstorm Warning issued for Los Angeles County"
+        )
         assert alert.instruction == "Take shelter immediately. Avoid windows."
         assert alert.sender_name == "NWS Los Angeles CA"
         assert alert.response_type == "Shelter"
@@ -51,7 +54,7 @@ class TestAlertDataclass:
                 "event": "Test Alert",
                 "severity": "Minor",
                 "areaDesc": "Test Area",
-            }
+            },
         }
         alert = Alert.from_nws_dict(feature)
         assert alert.event == "Test Alert"
@@ -82,7 +85,7 @@ class TestNWSAPIError:
 @pytest.mark.slow
 class TestNWSAPIIntegration:
     """Integration tests that hit the real NWS API.
-    
+
     These are marked 'slow' and can be skipped with: pytest -m 'not slow'
     """
 

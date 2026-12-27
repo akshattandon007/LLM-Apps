@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from src.industries import growing_industries, job_outlook
 from src.offers import compare_offer
 from src.paths import career_path
@@ -144,6 +142,7 @@ class TestMCPRegistration:
     def test_import_and_tools(self):
         """The server module should import cleanly and expose tools."""
         from src.server import mcp
+
         tools = mcp._tool_manager.list_tools()
         tool_names = [t.name for t in tools]
         assert "salary_by_role_tool" in tool_names
@@ -159,4 +158,5 @@ class TestCLIEntry:
     def test_cli_imports(self):
         """CLI main module should import cleanly."""
         from src.main import main
+
         assert main is not None

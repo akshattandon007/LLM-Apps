@@ -26,15 +26,15 @@ async def earnings_by_program(school: str, field_of_study: str) -> str:
             matches = [p for p in c.programs if field_lower in p.lower()]
             if not matches:
                 lines: list[str] = []
-                lines.append(
-                    f"'{field_of_study}' was not found among the listed programs at {c.name}."
+                lines.extend(
+                    (
+                        f"'{field_of_study}' was not found among the listed programs at {c.name}.",
+                        f"Programs offered: {', '.join(c.programs)}",
+                        "",
+                        "Showing overall earnings data for this institution instead:",
+                        "",
+                    )
                 )
-                lines.append(f"Programs offered: {', '.join(c.programs)}")
-                lines.append("")
-                lines.append(
-                    "Showing overall earnings data for this institution instead:"
-                )
-                lines.append("")
 
     # Get earnings data
     earnings_data = await get_earnings(school_name, field_of_study)
@@ -48,6 +48,4 @@ async def earnings_by_program(school: str, field_of_study: str) -> str:
             result += f"\nNote: {note}"
         return result
 
-    return (
-        f"Earnings data not available for '{field_of_study}' at {school_name}."
-    )
+    return f"Earnings data not available for '{field_of_study}' at {school_name}."

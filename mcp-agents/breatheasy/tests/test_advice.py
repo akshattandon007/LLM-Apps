@@ -1,7 +1,6 @@
 """Unit tests for the embedded advice tables (EPA bands, pollen buckets)."""
 
 import pytest
-
 from breatheasy.advice import (
     EPA_BANDS,
     POLLEN_EMOJI,
@@ -39,10 +38,7 @@ def test_epa_band_boundaries(aqi, expected):
 
 
 def test_band_advice_texts_exact():
-    assert (
-        aqi_advice(50)
-        == "Air quality is good — enjoy the outdoors."
-    )
+    assert aqi_advice(50) == "Air quality is good — enjoy the outdoors."
     assert (
         aqi_advice(100)
         == "Unusually sensitive people should consider reducing prolonged "
@@ -54,13 +50,11 @@ def test_band_advice_texts_exact():
         "should reduce prolonged outdoor exertion."
     )
     assert (
-        aqi_advice(151)
-        == "Everyone should reduce prolonged or heavy outdoor exertion."
+        aqi_advice(151) == "Everyone should reduce prolonged or heavy outdoor exertion."
     )
     assert aqi_advice(201) == "Health alert — avoid outdoor exertion."
     assert (
-        aqi_advice(301)
-        == "Emergency conditions — stay indoors and keep windows shut."
+        aqi_advice(301) == "Emergency conditions — stay indoors and keep windows shut."
     )
 
 
@@ -126,6 +120,7 @@ def test_pollen_guidance_covers_all_buckets():
 
 
 # -- Top pollutant ---------------------------------------------------------
+
 
 def test_top_pollutant_picks_pm25_from_sample():
     # pm2_5 19.9/15 = 1.33 > pm10 20.2/45 = 0.45 > ozone 0/100 = 0

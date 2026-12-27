@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ServiceType(str, Enum):
+class ServiceType(StrEnum):
     """Supported home service categories."""
 
     plumber = "plumber"
@@ -33,8 +32,12 @@ class Pro(BaseModel):
     licensed: bool = Field(default=False, description="License verified")
     insured: bool = Field(default=False, description="Insurance verified")
     bonded: bool = Field(default=False, description="Bond verified")
-    available_now: bool = Field(default=False, description="Available for emergency dispatch")
-    price_estimate: Optional[str] = Field(default=None, description="Estimated price range")
+    available_now: bool = Field(
+        default=False, description="Available for emergency dispatch"
+    )
+    price_estimate: str | None = Field(
+        default=None, description="Estimated price range"
+    )
 
 
 class Quote(BaseModel):
@@ -45,7 +48,7 @@ class Quote(BaseModel):
     service_type: ServiceType
     estimated_price: str = Field(description="Price range or flat estimate")
     estimated_duration: str = Field(description="Expected job duration")
-    available_date: Optional[str] = Field(default=None, description="Next available date")
+    available_date: str | None = Field(default=None, description="Next available date")
     notes: str = Field(default="", description="Quote details or disclaimers")
 
 
@@ -68,5 +71,7 @@ class ServiceDefinition(BaseModel):
     display_name: str
     common_issues: list[str]
     typical_price_range: str
-    urgent: bool = Field(default=False, description="Is this typically an emergency service?")
+    urgent: bool = Field(
+        default=False, description="Is this typically an emergency service?"
+    )
     requires_license_check: bool = Field(default=True)

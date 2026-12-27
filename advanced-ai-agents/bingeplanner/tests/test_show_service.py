@@ -1,13 +1,16 @@
 """Tests for the TVMaze API service layer."""
 
 import unittest
-from unittest.mock import patch, MagicMock
-import json
+from unittest.mock import patch
+
 from bingeplanner.show_service import (
-    search_shows, get_show, get_episodes,
-    get_next_episode, get_episodes_up_to, _strip_html,
+    _strip_html,
+    get_episodes,
+    get_episodes_up_to,
+    get_next_episode,
+    get_show,
+    search_shows,
 )
-from bingeplanner.models import Show, Episode
 
 
 class TestStripHtml(unittest.TestCase):
@@ -15,7 +18,9 @@ class TestStripHtml(unittest.TestCase):
         self.assertEqual(_strip_html("<p>Hello</p>"), "Hello")
 
     def test_strips_nested_tags(self):
-        self.assertEqual(_strip_html("<div><p>Hello <b>World</b></p></div>"), "Hello World")
+        self.assertEqual(
+            _strip_html("<div><p>Hello <b>World</b></p></div>"), "Hello World"
+        )
 
     def test_returns_none_for_none(self):
         self.assertIsNone(_strip_html(None))
@@ -37,8 +42,8 @@ class TestSearchShows(unittest.TestCase):
                     "genres": ["Drama"],
                     "summary": "<p>A test show</p>",
                     "image": {"medium": "http://example.com/img.jpg"},
-                }
-            }
+                },
+            },
         ]
         results = search_shows("test")
         self.assertEqual(len(results), 1)
@@ -115,9 +120,33 @@ class TestGetNextEpisode(unittest.TestCase):
     @patch("bingeplanner.show_service._request")
     def test_returns_next_episode(self, mock_request):
         mock_request.return_value = [
-            {"id": 1, "season": 1, "number": 1, "name": "Ep1", "airdate": "2023-01-01", "summary": "", "image": None},
-            {"id": 2, "season": 1, "number": 2, "name": "Ep2", "airdate": "2023-01-08", "summary": "", "image": None},
-            {"id": 3, "season": 1, "number": 3, "name": "Ep3", "airdate": "2023-01-15", "summary": "", "image": None},
+            {
+                "id": 1,
+                "season": 1,
+                "number": 1,
+                "name": "Ep1",
+                "airdate": "2023-01-01",
+                "summary": "",
+                "image": None,
+            },
+            {
+                "id": 2,
+                "season": 1,
+                "number": 2,
+                "name": "Ep2",
+                "airdate": "2023-01-08",
+                "summary": "",
+                "image": None,
+            },
+            {
+                "id": 3,
+                "season": 1,
+                "number": 3,
+                "name": "Ep3",
+                "airdate": "2023-01-15",
+                "summary": "",
+                "image": None,
+            },
         ]
         next_ep = get_next_episode(1, 1, 1)
         self.assertIsNotNone(next_ep)
@@ -126,7 +155,15 @@ class TestGetNextEpisode(unittest.TestCase):
     @patch("bingeplanner.show_service._request")
     def test_returns_none_if_no_next(self, mock_request):
         mock_request.return_value = [
-            {"id": 1, "season": 1, "number": 1, "name": "Ep1", "airdate": "2023-01-01", "summary": "", "image": None},
+            {
+                "id": 1,
+                "season": 1,
+                "number": 1,
+                "name": "Ep1",
+                "airdate": "2023-01-01",
+                "summary": "",
+                "image": None,
+            },
         ]
         next_ep = get_next_episode(1, 1, 1)
         self.assertIsNone(next_ep)
@@ -136,9 +173,33 @@ class TestGetEpisodesUpTo(unittest.TestCase):
     @patch("bingeplanner.show_service._request")
     def test_returns_episodes_up_to_point(self, mock_request):
         mock_request.return_value = [
-            {"id": 1, "season": 1, "number": 1, "name": "Ep1", "airdate": "2023-01-01", "summary": "", "image": None},
-            {"id": 2, "season": 1, "number": 2, "name": "Ep2", "airdate": "2023-01-08", "summary": "", "image": None},
-            {"id": 3, "season": 1, "number": 3, "name": "Ep3", "airdate": "2023-01-15", "summary": "", "image": None},
+            {
+                "id": 1,
+                "season": 1,
+                "number": 1,
+                "name": "Ep1",
+                "airdate": "2023-01-01",
+                "summary": "",
+                "image": None,
+            },
+            {
+                "id": 2,
+                "season": 1,
+                "number": 2,
+                "name": "Ep2",
+                "airdate": "2023-01-08",
+                "summary": "",
+                "image": None,
+            },
+            {
+                "id": 3,
+                "season": 1,
+                "number": 3,
+                "name": "Ep3",
+                "airdate": "2023-01-15",
+                "summary": "",
+                "image": None,
+            },
         ]
         result = get_episodes_up_to(1, 1, 2)
         self.assertEqual(len(result), 2)

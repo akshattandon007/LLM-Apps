@@ -1,33 +1,29 @@
-"""
-Tests for ClaimCounsel agents and utilities.
-"""
+"""Tests for ClaimCounsel agents and utilities."""
 
-import os
-import sys
 import json
-import tempfile
+import os
 import shutil
+import sys
+import tempfile
 from datetime import datetime, timedelta
 
 # Add parent to path so imports work
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config import CLAIM_DEADLINES, CLAIM_TYPE_DOCUMENTS
-from utils.file_utils import (
-    ensure_dirs,
-    write_text_file,
-    write_json_file,
-    read_text_file,
-    read_json_file,
-    extract_pdf_text,
-    read_all_texts,
-    list_claim_files,
-)
-from agents.timeline_tracker import TimelineTrackerAgent
 from agents.document_collector import DocumentCollectorAgent
 from agents.letter_drafter import LetterDrafterAgent
 from agents.policy_parser import PolicyParserAgent
-
+from agents.timeline_tracker import TimelineTrackerAgent
+from config import CLAIM_DEADLINES, CLAIM_TYPE_DOCUMENTS
+from utils.file_utils import (
+    extract_pdf_text,
+    list_claim_files,
+    read_all_texts,
+    read_json_file,
+    read_text_file,
+    write_json_file,
+    write_text_file,
+)
 
 # ─── Config Tests ───
 
@@ -134,7 +130,9 @@ class TestTimelineTracker:
         assert any("attorney" in s.lower() for s in result)
 
     def test_get_next_steps_ok(self):
-        result = self.tracker.get_next_steps({"is_overdue": False, "days_remaining": 300})
+        result = self.tracker.get_next_steps(
+            {"is_overdue": False, "days_remaining": 300}
+        )
         assert any("don't procrastinate" in s for s in result)
 
     def test_get_next_steps_urgent(self):
@@ -167,7 +165,9 @@ class TestDocumentCollector:
         assert result == {}
 
     def test_inventory_documents_with_files(self):
-        write_text_file(os.path.join(self.tmpdir, "police_report.txt"), "Police report for accident")
+        write_text_file(
+            os.path.join(self.tmpdir, "police_report.txt"), "Police report for accident"
+        )
         result = self.collector.inventory_documents(self.tmpdir)
         assert "police_report.txt" in result
 
@@ -222,7 +222,9 @@ class TestPolicyParser:
         assert result is not None
 
     def test_summarize_in_plain_english_no_llm(self):
-        summary = self.parser.summarize_in_plain_english({"insurance_company": "Test Co"})
+        summary = self.parser.summarize_in_plain_english(
+            {"insurance_company": "Test Co"}
+        )
         assert summary is not None
 
 
@@ -239,13 +241,19 @@ class TestClaimCounselIntegration:
 
         # Override config paths
         import config
+
         config.CLAIMS_DIR = self.claims_dir
         config.POLICIES_DIR = self.policies_dir
         config.DOCUMENTS_DIR = self.documents_dir
         config.OUTPUT_DIR = self.output_dir
 
         # Create dirs with our test function that uses the config values
-        for d in [self.claims_dir, self.policies_dir, self.documents_dir, self.output_dir]:
+        for d in [
+            self.claims_dir,
+            self.policies_dir,
+            self.documents_dir,
+            self.output_dir,
+        ]:
             os.makedirs(d, exist_ok=True)
 
         # Create sample test documents
@@ -276,10 +284,10 @@ class TestClaimCounselIntegration:
 
     def test_full_pipeline_without_llm(self):
         """Run the orchestrator without an LLM to test the agent wiring."""
-        from main import ClaimCounselOrchestrator
-
         # Patch config to use test directories
         import config
+        from main import ClaimCounselOrchestrator
+
         config.CLAIMS_DIR = self.claims_dir
         config.POLICIES_DIR = self.policies_dir
         config.DOCUMENTS_DIR = self.documents_dir
@@ -307,11 +315,18 @@ class TestClaimCounselIntegration:
 
         # Check outputs were saved
         assert os.path.isdir(os.path.join(self.output_dir, "test_claim"))
-        assert os.path.isfile(os.path.join(self.output_dir, "test_claim", "claim_counsel_report.json"))
-        assert os.path.isfile(os.path.join(self.output_dir, "test_claim", "claim_counsel_report.txt"))
+        assert os.path.isfile(
+            os.path.join(self.output_dir, "test_claim", "claim_counsel_report.json")
+        )
+        assert os.path.isfile(
+            os.path.join(self.output_dir, "test_claim", "claim_counsel_report.txt")
+        )
 
         # Check JSON content
-        with open(os.path.join(self.output_dir, "test_claim", "claim_counsel_report.json")) as f:
+        with open(
+            os.path.join(self.output_dir, "test_claim", "claim_counsel_report.json"),
+            encoding="utf-8",
+        ) as f:
             saved = json.load(f)
             assert saved["claim_type"] == "auto"
             assert "run_timestamp" in saved
@@ -321,4 +336,5 @@ class TestClaimCounselIntegration:
 
 if __name__ == "__main__":
     import pytest
+
     pytest.main([__file__, "-v"])

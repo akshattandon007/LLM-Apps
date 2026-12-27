@@ -1,16 +1,23 @@
 """Tests for abacus financial planner."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
-from models import (FinancialProfile, IncomeStream, Expense, Goal, GoalType,
-                    IncomeType, ExpenseCategory)
-from agents.income_agent import IncomeAgent
 from agents.expense_agent import ExpenseAgent
-from agents.scenario_engine import ScenarioEngine
 from agents.goal_tracker import GoalTracker
+from agents.income_agent import IncomeAgent
+from agents.scenario_engine import ScenarioEngine
+from models import (
+    Expense,
+    ExpenseCategory,
+    FinancialProfile,
+    Goal,
+    IncomeStream,
+    IncomeType,
+)
 
 
 class TestModels:

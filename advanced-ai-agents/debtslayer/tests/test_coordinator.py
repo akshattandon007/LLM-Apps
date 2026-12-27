@@ -1,6 +1,8 @@
 """Tests for the Coordinator."""
-import sys
+
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from debtslayer.coordinator import DebtSlayerCoordinator
@@ -14,10 +16,12 @@ def test_empty_coordinator():
 
 def test_full_pipeline():
     coord = DebtSlayerCoordinator()
-    coord.load_debts([
-        {"label": "Visa", "balance": 4500, "apr": 22.99, "min_payment": 50},
-        {"label": "MC", "balance": 3200, "apr": 18.0, "min_payment": 40},
-    ])
+    coord.load_debts(
+        [
+            {"label": "Visa", "balance": 4500, "apr": 22.99, "min_payment": 50},
+            {"label": "MC", "balance": 3200, "apr": 18.0, "min_payment": 40},
+        ]
+    )
     coord.set_budget(5000, 3000)
     result = coord.run_full_analysis()
     assert "error" not in result
@@ -33,7 +37,9 @@ def test_full_pipeline():
 
 def test_letters_generated():
     coord = DebtSlayerCoordinator()
-    coord.load_debts([{"label": "Visa", "balance": 1000, "apr": 15.0, "min_payment": 25}])
+    coord.load_debts(
+        [{"label": "Visa", "balance": 1000, "apr": 15.0, "min_payment": 25}]
+    )
     coord.set_budget(3000, 2000)
     result = coord.run_full_analysis()
     for letter in result["letters"]:

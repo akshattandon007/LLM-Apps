@@ -10,17 +10,31 @@ def make_facts(**overrides) -> DayFacts:
         day=19,
         events=[
             DayItem(year=1969, text="Apollo 11 splashdown celebration", kind="event"),
-            DayItem(year=2020, text="A very modern thing happens to everyone", kind="event"),
-            DayItem(year=1215, text="A charter is sealed by an angry king", kind="event"),
-            DayItem(year=2001, text="Something with a long tail and a new beginning", kind="event"),
+            DayItem(
+                year=2020, text="A very modern thing happens to everyone", kind="event"
+            ),
+            DayItem(
+                year=1215, text="A charter is sealed by an angry king", kind="event"
+            ),
+            DayItem(
+                year=2001,
+                text="Something with a long tail and a new beginning",
+                kind="event",
+            ),
         ],
         births=[
             DayItem(year=1922, text="A Nobel laureate, born this day", kind="birth"),
             DayItem(year=1990, text="A future coder, born this day", kind="birth"),
-            DayItem(year=1859, text="A Victorian inventor, born this day", kind="birth"),
+            DayItem(
+                year=1859, text="A Victorian inventor, born this day", kind="birth"
+            ),
         ],
-        deaths=[DayItem(year=1945, text="A beloved dog passes peacefully", kind="death")],
-        holidays=[DayItem(year=0, text="World Make-Believe Day\n(unofficial)", kind="holiday")],
+        deaths=[
+            DayItem(year=1945, text="A beloved dog passes peacefully", kind="death")
+        ],
+        holidays=[
+            DayItem(year=0, text="World Make-Believe Day\n(unofficial)", kind="holiday")
+        ],
         selected=[DayItem(year=2017, text="Oumuamua is discovered", kind="selected")],
         source="live",
     )
@@ -98,10 +112,16 @@ def test_render_focus_year_line():
 def test_lead_not_repeated_in_events():
     facts = make_facts()
     # selected[0] duplicates an events item exactly
-    facts.selected = [DayItem(year=2020, text="A very modern thing happens to everyone", kind="selected")]
+    facts.selected = [
+        DayItem(
+            year=2020, text="A very modern thing happens to everyone", kind="selected"
+        )
+    ]
     page = paper.build_front_page(facts, 10, 19)
     assert page.lead is not None
-    assert all((e.year, e.text) != (page.lead.year, page.lead.text) for e in page.events)
+    assert all(
+        (e.year, e.text) != (page.lead.year, page.lead.text) for e in page.events
+    )
 
 
 def test_wrap_handles_long_words():

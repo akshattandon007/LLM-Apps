@@ -5,16 +5,15 @@ from __future__ import annotations
 import json
 import os
 import sys
-from typing import Optional
 
 import requests
 
-from .models import StoryNode, Choice, StorySession
+from .models import Choice, StoryNode, StorySession
 from .prompts import (
-    SYSTEM_PROMPT,
     FIRST_CHAPTER_PROMPT,
     NEXT_CHAPTER_PROMPT,
     SUMMARY_PROMPT,
+    SYSTEM_PROMPT,
 )
 
 
@@ -37,7 +36,7 @@ class StoryEngine:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         api_base: str = "https://openrouter.ai/api/v1",
         model: str = "openai/gpt-4o-mini",
         max_tokens: int = 2048,
@@ -91,7 +90,9 @@ class StoryEngine:
             return json.loads(cleaned)
 
     def generate_first_chapter(
-        self, session: StorySession, next_node_id: int = 1
+        self,
+        session: StorySession,
+        next_node_id: int = 1,
     ) -> StoryNode:
         """Generate the opening chapter of a new story."""
         user_prompt = FIRST_CHAPTER_PROMPT.format(
@@ -106,7 +107,7 @@ class StoryEngine:
             [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
-            ]
+            ],
         )
 
         narrative = result.get("narrative", "")
@@ -116,15 +117,17 @@ class StoryEngine:
         for i, c in enumerate(choices_raw):
             choices.append(
                 Choice(
-                    text=c.get("text", f"Option {i+1}"),
+                    text=c.get("text", f"Option {i + 1}"),
                     next_node_id=c.get("next_node_id", next_node_id + i + 1),
-                )
+                ),
             )
 
         return StoryNode(id=next_node_id, narrative=narrative, choices=choices)
 
     def generate_next_chapter(
-        self, session: StorySession, chosen_text: str
+        self,
+        session: StorySession,
+        chosen_text: str,
     ) -> StoryNode:
         """Generate the next chapter following the reader's last choice."""
         history = _build_narration_history(session)
@@ -141,7 +144,7 @@ class StoryEngine:
             [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
-            ]
+            ],
         )
 
         narrative = result.get("narrative", "")
@@ -152,9 +155,9 @@ class StoryEngine:
             next_node = c.get("next_node_id", next_id + i + 1)
             choices.append(
                 Choice(
-                    text=c.get("text", f"Option {i+1}"),
+                    text=c.get("text", f"Option {i + 1}"),
                     next_node_id=next_node,
-                )
+                ),
             )
 
         return StoryNode(id=next_id, narrative=narrative, choices=choices)

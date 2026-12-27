@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
-import os
-import json
-from pathlib import Path
-from typing import Optional
-
-from .models import Recipe, RecipeCollection, SearchResult
-
+from .models import RecipeCollection, SearchResult
 
 # ---------------------------------------------------------------------------
 # Embedding provider abstraction
 # ---------------------------------------------------------------------------
+
 
 class EmbeddingProvider:
     """Abstract base for embedding providers. Subclasses must implement embed()."""
@@ -40,6 +35,7 @@ class SentenceTransformerProvider(EmbeddingProvider):
     def _lazy_load(self):
         if self._model is None:
             from sentence_transformers import SentenceTransformer
+
             self._model = SentenceTransformer(self.model_name)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
@@ -60,7 +56,8 @@ class RandomEmbeddingProvider(EmbeddingProvider):
 
     def __init__(self, dim: int = 64):
         import random
-        self._rng = random.Random(42)
+
+        self._rng = random.Random(42)  # nosec
         self._dim = dim
 
     def embed(self, texts: list[str]) -> list[list[float]]:
@@ -79,13 +76,14 @@ class RandomEmbeddingProvider(EmbeddingProvider):
 # Recipe index
 # ---------------------------------------------------------------------------
 
+
 class RecipeIndex:
     """Manages the vector index over a RecipeCollection."""
 
     def __init__(
         self,
-        provider: Optional[EmbeddingProvider] = None,
-        persist_dir: Optional[str] = None,
+        provider: EmbeddingProvider | None = None,
+        persist_dir: str | None = None,
     ):
         self.provider = provider or SentenceTransformerProvider()
         self._collection_db = None
@@ -98,6 +96,7 @@ class RecipeIndex:
         if self._collection_db is None:
             import chromadb
             from chromadb.config import Settings
+
             settings = Settings(anonymized_telemetry=False)
             if self._persist_dir:
                 settings.persist_directory = self._persist_dir
@@ -106,7 +105,7 @@ class RecipeIndex:
                 self._collection_db = client.get_or_create_collection(
                     name=self._collection_name,
                 )
-            except Exception:
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 self._collection_db = client.create_collection(
                     name=self._collection_name,
                     metadata={"hnsw:space": "cosine"},
@@ -124,8 +123,13 @@ class RecipeIndex:
 
         embeddings = self.provider.embed(texts)
         metadatas = [
-            {"title": r.title, "cuisine": r.cuisine, "meal_type": r.meal_type,
-             "servings": r.servings, "tags": ",".join(r.tags)}
+            {
+                "title": r.title,
+                "cuisine": r.cuisine,
+                "meal_type": r.meal_type,
+                "servings": r.servings,
+                "tags": ",".join(r.tags),
+            }
             for r in recipes.recipes
         ]
 
@@ -158,7 +162,9 @@ class RecipeIndex:
         distances = results["distances"][0]
         metadatas_list = results["metadatas"][0]
 
-        for idx, (rid, dist, meta) in enumerate(zip(ids_list, distances, metadatas_list)):
+        for idx, (rid, dist, meta) in enumerate(
+            zip(ids_list, distances, metadatas_list)
+        ):
             title = meta.get("title", "") if meta else ""
             recipe = recipes.get(title) if title else None
             if recipe:
@@ -210,11 +216,13 @@ class RecipeIndex:
                     matched_on.append("tag")
 
             if score > 0:
-                results.append(SearchResult(
-                    recipe=recipe,
-                    score=score,
-                    matched_on=", ".join(set(matched_on)),
-                ))
+                results.append(
+                    SearchResult(
+                        recipe=recipe,
+                        score=score,
+                        matched_on=", ".join(set(matched_on)),
+                    )
+                )
 
         return sorted(results, key=lambda r: r.score, reverse=True)
 
@@ -254,7 +262,11 @@ class RecipeIndex:
             seen.add(title)
             recipe = recipes.get(title)
             if recipe:
-                result.append(SearchResult(
-                    recipe=recipe, score=score, matched_on=detail_map[title],
-                ))
+                result.append(
+                    SearchResult(
+                        recipe=recipe,
+                        score=score,
+                        matched_on=detail_map[title],
+                    )
+                )
         return result[:top_k]

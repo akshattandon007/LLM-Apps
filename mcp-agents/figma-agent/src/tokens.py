@@ -7,7 +7,7 @@ classes, and spacing into rem values.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .models import StyleToken
 
@@ -24,7 +24,7 @@ def _rgba_to_css(r: float, g: float, b: float, a: float) -> str:
     return f"rgb({r_int}, {g_int}, {b_int})"
 
 
-def _parse_fill_paint(fill: Dict[str, Any]) -> Optional[str]:
+def _parse_fill_paint(fill: dict[str, Any]) -> str | None:
     """Extract a CSS color string from a Figma fill paint object."""
     paint_type = fill.get("type", "")
     if paint_type == "SOLID":
@@ -40,9 +40,9 @@ def _parse_fill_paint(fill: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def extract_color_tokens(node: Dict[str, Any]) -> List[StyleToken]:
+def extract_color_tokens(node: dict[str, Any]) -> list[StyleToken]:
     """Extract color tokens from a Figma node's fills and strokes."""
-    tokens: List[StyleToken] = []
+    tokens: list[StyleToken] = []
     node_name = node.get("name", "")
 
     for fill in node.get("fills", []):
@@ -61,7 +61,7 @@ def extract_color_tokens(node: Dict[str, Any]) -> List[StyleToken]:
                 css_var=f"--figma-{_slugify(node_name)}-fill",
                 tailwind_class=_color_to_tailwind(css_color),
                 figma_node_id=node.get("id", ""),
-            )
+            ),
         )
 
     for stroke in node.get("strokes", []):
@@ -77,7 +77,7 @@ def extract_color_tokens(node: Dict[str, Any]) -> List[StyleToken]:
                 css_var=f"--figma-{_slugify(node_name)}-stroke",
                 tailwind_class=_color_to_tailwind(css_color),
                 figma_node_id=node.get("id", ""),
-            )
+            ),
         )
 
     return tokens
@@ -87,10 +87,10 @@ def extract_color_tokens(node: Dict[str, Any]) -> List[StyleToken]:
 
 
 def _extract_font_info(
-    style: Dict[str, Any],
-) -> Dict[str, str]:
+    style: dict[str, Any],
+) -> dict[str, str]:
     """Pull CSS-printable font info from a Figma type style dict."""
-    info: Dict[str, str] = {}
+    info: dict[str, str] = {}
     font_family = style.get("fontFamily", "")
     font_postscript = style.get("fontPostScriptName", "")
     info["font_family"] = font_family or font_postscript or "sans-serif"
@@ -105,11 +105,13 @@ def _extract_font_info(
 
 
 def _font_to_tailwind(
-    font_family: str, font_size: float, font_weight: int
+    font_family: str,
+    font_size: float,
+    font_weight: int,
 ) -> str:
     """Map Figma font data to the closest Tailwind utility class."""
     # font-size mapping (approximate)
-    size_map: Dict[float, str] = {
+    size_map: dict[float, str] = {
         10: "text-xs",
         12: "text-xs",
         14: "text-sm",
@@ -147,9 +149,9 @@ def _font_to_tailwind(
     return f"{size_class} {weight_class}"
 
 
-def extract_typography_tokens(node: Dict[str, Any]) -> List[StyleToken]:
+def extract_typography_tokens(node: dict[str, Any]) -> list[StyleToken]:
     """Extract typography tokens from a Figma node's style data."""
-    tokens: List[StyleToken] = []
+    tokens: list[StyleToken] = []
     node_name = node.get("name", "")
     style = node.get("style", {})
     if not style:
@@ -161,50 +163,46 @@ def extract_typography_tokens(node: Dict[str, Any]) -> List[StyleToken]:
     font_weight = int(style.get("fontWeight", 400))
     slug = _slugify(node_name)
 
-    tokens.append(
-        StyleToken(
-            type="typography",
-            name=f"{node_name}/font-family",
-            value=font_family,
-            category="font-family",
-            css_var=f"--figma-{slug}-font-family",
-            tailwind_class=_family_to_tailwind(font_family),
-            figma_node_id=node.get("id", ""),
-        )
-    )
-    tokens.append(
-        StyleToken(
-            type="typography",
-            name=f"{node_name}/font-size",
-            value=font_info["font_size"],
-            category="font-size",
-            css_var=f"--figma-{slug}-font-size",
-            tailwind_class=_font_to_tailwind(font_family, font_size, font_weight),
-            figma_node_id=node.get("id", ""),
-        )
-    )
-    tokens.append(
-        StyleToken(
-            type="typography",
-            name=f"{node_name}/line-height",
-            value=font_info["line_height"],
-            category="line-height",
-            css_var=f"--figma-{slug}-line-height",
-            tailwind_class="",
-            figma_node_id=node.get("id", ""),
-        )
-    )
-    tokens.append(
-        StyleToken(
-            type="typography",
-            name=f"{node_name}/letter-spacing",
-            value=font_info["letter_spacing"],
-            category="letter-spacing",
-            css_var=f"--figma-{slug}-letter-spacing",
-            tailwind_class=_tracking_to_tailwind(
-                float(style.get("letterSpacing", 0))
+    tokens.extend(
+        (
+            StyleToken(
+                type="typography",
+                name=f"{node_name}/font-family",
+                value=font_family,
+                category="font-family",
+                css_var=f"--figma-{slug}-font-family",
+                tailwind_class=_family_to_tailwind(font_family),
+                figma_node_id=node.get("id", ""),
             ),
-            figma_node_id=node.get("id", ""),
+            StyleToken(
+                type="typography",
+                name=f"{node_name}/font-size",
+                value=font_info["font_size"],
+                category="font-size",
+                css_var=f"--figma-{slug}-font-size",
+                tailwind_class=_font_to_tailwind(font_family, font_size, font_weight),
+                figma_node_id=node.get("id", ""),
+            ),
+            StyleToken(
+                type="typography",
+                name=f"{node_name}/line-height",
+                value=font_info["line_height"],
+                category="line-height",
+                css_var=f"--figma-{slug}-line-height",
+                tailwind_class="",
+                figma_node_id=node.get("id", ""),
+            ),
+            StyleToken(
+                type="typography",
+                name=f"{node_name}/letter-spacing",
+                value=font_info["letter_spacing"],
+                category="letter-spacing",
+                css_var=f"--figma-{slug}-letter-spacing",
+                tailwind_class=_tracking_to_tailwind(
+                    float(style.get("letterSpacing", 0))
+                ),
+                figma_node_id=node.get("id", ""),
+            ),
         )
     )
 
@@ -227,7 +225,7 @@ def _tracking_to_tailwind(spacing: float) -> str:
     """Map letter-spacing px to Tailwind tracking class."""
     if spacing >= 0.1:
         return "tracking-wide"
-    elif spacing <= -0.1:
+    if spacing <= -0.1:
         return "tracking-tight"
     return "tracking-normal"
 
@@ -244,7 +242,7 @@ def _px_to_rem(px: float) -> str:
 def _spacing_to_tailwind(px: float) -> str:
     """Map px spacing to the closest Tailwind spacing class."""
     # Approximate Tailwind spacing scale (in px at 1rem=16px)
-    scale: Dict[int, str] = {
+    scale: dict[int, str] = {
         0: "p-0",
         1: "p-px",
         4: "p-1",
@@ -268,9 +266,9 @@ def _spacing_to_tailwind(px: float) -> str:
     return closest
 
 
-def extract_spacing_tokens(node: Dict[str, Any]) -> List[StyleToken]:
+def extract_spacing_tokens(node: dict[str, Any]) -> list[StyleToken]:
     """Extract spacing tokens from a Figma node's layout constraints."""
-    tokens: List[StyleToken] = []
+    tokens: list[StyleToken] = []
     node_name = node.get("name", "")
     slug = _slugify(node_name)
     ab = node.get("absoluteBoundingBox", {})
@@ -289,7 +287,7 @@ def extract_spacing_tokens(node: Dict[str, Any]) -> List[StyleToken]:
                     css_var=f"--figma-{slug}-{key}",
                     tailwind_class=_spacing_to_tailwind(float(val)),
                     figma_node_id=node.get("id", ""),
-                )
+                ),
             )
 
     # Also add width/height as spacing tokens for reference
@@ -305,7 +303,7 @@ def extract_spacing_tokens(node: Dict[str, Any]) -> List[StyleToken]:
                     css_var=f"--figma-{slug}-{dim}",
                     tailwind_class=_spacing_to_tailwind(float(val)),
                     figma_node_id=node.get("id", ""),
-                )
+                ),
             )
 
     return tokens
@@ -314,9 +312,9 @@ def extract_spacing_tokens(node: Dict[str, Any]) -> List[StyleToken]:
 # ----------------------------------------------------------- format helpers
 
 
-def tokens_to_css(tokens: List[StyleToken]) -> str:
+def tokens_to_css(tokens: list[StyleToken]) -> str:
     """Format tokens as CSS custom properties."""
-    lines: List[str] = [":root {"]
+    lines: list[str] = [":root {"]
     for t in tokens:
         if t.css_var:
             lines.append(f"  {t.css_var}: {t.value};")
@@ -324,11 +322,11 @@ def tokens_to_css(tokens: List[StyleToken]) -> str:
     return "\n".join(lines)
 
 
-def tokens_to_tailwind(tokens: List[StyleToken]) -> str:
+def tokens_to_tailwind(tokens: list[StyleToken]) -> str:
     """Format tokens as a JSON mapping for Tailwind config extension."""
     import json
 
-    tailwind_config: Dict[str, Any] = {
+    tailwind_config: dict[str, Any] = {
         "colors": {},
         "fontFamily": {},
         "fontSize": {},
@@ -350,12 +348,13 @@ def tokens_to_tailwind(tokens: List[StyleToken]) -> str:
     return json.dumps(tailwind_config, indent=2)
 
 
-def tokens_to_json(tokens: List[StyleToken]) -> str:
+def tokens_to_json(tokens: list[StyleToken]) -> str:
     """Format tokens as a generic JSON array."""
     import json
 
     return json.dumps(
-        [t.model_dump() for t in tokens], indent=2
+        [t.model_dump() for t in tokens],
+        indent=2,
     )
 
 
@@ -380,7 +379,8 @@ def _color_to_tailwind(css_color: str) -> str:
     """Map a CSS color to the closest Tailwind color name (best effort)."""
     # Parse RGB from the CSS string
     match = re.match(
-        r"rgba?\((\d+),\s*(\d+),\s*(\d+)", css_color
+        r"rgba?\((\d+),\s*(\d+),\s*(\d+)",
+        css_color,
     )
     if not match:
         return ""

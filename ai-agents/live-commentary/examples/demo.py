@@ -13,7 +13,7 @@ from livecommentary.runner import Runner
 
 
 def main() -> None:
-    provider = SimulatedProvider(speed=8.0)        # ~12s for the whole match
+    provider = SimulatedProvider(speed=8.0)  # ~12s for the whole match
     engine = TemplateEngine(language="English", style="play-by-play")
 
     def on_state(state):

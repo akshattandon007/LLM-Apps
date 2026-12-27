@@ -1,4 +1,5 @@
 """Ingestion tests: PDF/txt extraction and chunking behavior."""
+
 from pathlib import Path
 
 from schoolsift.ingest import (
@@ -42,9 +43,6 @@ def test_ingest_folder(sample_folder: Path):
     by_title = {d["title"]: d for d in docs}
     assert "newsletter-october" in by_title
     assert by_title["newsletter-october"]["pages"] == 2
-    assert all(
-        c["page"] in (1, 2)
-        for c in by_title["newsletter-october"]["chunks"]
-    )
+    assert all(c["page"] in (1, 2) for c in by_title["newsletter-october"]["chunks"])
     assert by_title["permission-slip-science-fair"]["pages"] == 1
     assert "pta-notes" in by_title

@@ -5,10 +5,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 import pytest
-
 from src.challenges import generate
 from src.item_db import add, expire_soon, list_items, load, remove
-from src.models import Badge, FridgeItem, UserProfile
+from src.models import FridgeItem, UserProfile
 from src.scoring import record_use, summarize, update_streak
 from src.vision import scan
 
@@ -134,7 +133,10 @@ class TestScoring:
     def test_record_use_new_badges(self):
         profile = UserProfile()
         updated, badges = record_use(
-            profile, items_saved=1, points_earned=10, today=date.today()
+            profile,
+            items_saved=1,
+            points_earned=10,
+            today=date.today(),
         )
         assert updated.total_items_saved == 1
         assert updated.total_points == 10
@@ -142,8 +144,11 @@ class TestScoring:
 
     def test_record_use_challenge_bonus(self):
         profile = UserProfile()
-        updated, badges = record_use(
-            profile, items_saved=2, points_earned=20, challenge_bonus=50
+        updated, _badges = record_use(
+            profile,
+            items_saved=2,
+            points_earned=20,
+            challenge_bonus=50,
         )
         assert updated.total_points == 70
         assert updated.challenges_completed == 1
@@ -153,7 +158,8 @@ class TestScoring:
         # Simulate 7 consecutive days
         for day_offset in range(7):
             profile = update_streak(
-                profile, today=date.today() + timedelta(days=day_offset)
+                profile,
+                today=date.today() + timedelta(days=day_offset),
             )
         assert profile.current_streak == 7
 
@@ -185,8 +191,10 @@ class TestSmokeIntegration:
 
         # 4. Record the use
         profile = UserProfile()
-        updated, badges = record_use(
-            profile, items_saved=1, points_earned=10
+        updated, _badges = record_use(
+            profile,
+            items_saved=1,
+            points_earned=10,
         )
         assert updated.total_items_saved == 1
 
@@ -210,8 +218,11 @@ class TestSmokeIntegration:
 
         # Record usage
         profile = UserProfile()
-        profile, badges = record_use(
-            profile, items_saved=2, points_earned=20, challenge_bonus=50
+        profile, _badges = record_use(
+            profile,
+            items_saved=2,
+            points_earned=20,
+            challenge_bonus=50,
         )
 
         # Check state

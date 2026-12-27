@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import List, Optional
 
 from dotenv import load_dotenv
-
 from src.card import CARD_WIDTH, format_card
 from src.models import (
     Arrangement,
@@ -33,7 +31,7 @@ load_dotenv()
 
 # ── Built-in example groups (for --simulate) ────────────────────────────────
 
-EXAMPLE_GROUPS: List[GroupPhoto] = [
+EXAMPLE_GROUPS: list[GroupPhoto] = [
     GroupPhoto(
         title="Office Team Photo",
         setting="Open-plan office, Monday morning, someone brought donuts",
@@ -156,39 +154,57 @@ EXAMPLE_GROUPS: List[GroupPhoto] = [
 
 def _describe_people() -> GroupPhoto:
     """Interactive prompt: user describes the people in their photo."""
-    print("")
+    print()
     print("╔══════════════════════════════════════════════╗")
     print("║   Roster — Describe Your Group for Roasting  ║")
     print("╚══════════════════════════════════════════════╝")
-    print("")
+    print()
 
     title = input("Group name (e.g. 'My Friends'): ").strip()
     setting = input("Setting (e.g. 'A rooftop, sunset'): ").strip()
-    print("")
+    print()
     print("Now describe each person. Press Enter blank to finish.")
-    print("")
+    print()
 
-    people: List[Person] = []
+    people: list[Person] = []
     i = 1
 
     while True:
         print(f"── Person {i} ──")
-        name = input(f"  Name (or blank to stop): ").strip()
+        name = input("  Name (or blank to stop): ").strip()
         if not name:
             if i == 1:
                 print("  At least one person required. Try again.")
                 continue
             break
 
-        desc = input(f"  Description (appearance, expression, outfit): ").strip()
+        desc = input("  Description (appearance, expression, outfit): ").strip()
 
         # Map simple keywords to enum values (coarse but functional)
-        expr_str = input(f"  Expression [{', '.join(e.value for e in Expression)}] (default: deadpan): ").strip().lower()
-        outfit_str = input(f"  Outfit [{', '.join(o.value for o in Outfit)}] (default: unknown): ").strip().lower()
-        vibe_str = input(f"  Vibe [{', '.join(v.value for v in Vibe)}] (default: awkward): ").strip().lower()
+        expr_str = (
+            input(
+                f"  Expression [{', '.join(e.value for e in Expression)}] (default: deadpan): "
+            )
+            .strip()
+            .lower()
+        )
+        outfit_str = (
+            input(
+                f"  Outfit [{', '.join(o.value for o in Outfit)}] (default: unknown): "
+            )
+            .strip()
+            .lower()
+        )
+        vibe_str = (
+            input(f"  Vibe [{', '.join(v.value for v in Vibe)}] (default: awkward): ")
+            .strip()
+            .lower()
+        )
 
         # Parse enums with fallbacks
-        expression = next((e for e in Expression if e.value == expr_str), Expression.DEADPAN)
+        expression = next(
+            (e for e in Expression if e.value == expr_str), Expression.DEADPAN
+        )
         outfit = next((o for o in Outfit if o.value == outfit_str), Outfit.UNKNOWN)
         vibe = next((v for v in Vibe if v.value == vibe_str), Vibe.AWKWARD)
 
@@ -210,12 +226,12 @@ def _describe_people() -> GroupPhoto:
 def _select_tone() -> str:
     """Prompt the user to pick a tone."""
     tones = list_tones()
-    print("")
+    print()
     print("Available roast tones:")
-    print("")
+    print()
     for t in tones:
         print(f"  {t.name:20s}  ({t.intensity}/10) {t.vibe}")
-    print("")
+    print()
     choice = input("Pick a tone: ").strip().lower()
 
     while choice not in TONE_MAP:
@@ -246,9 +262,9 @@ def cmd_roast(args: argparse.Namespace) -> None:
     roaster = Roaster()
     card = roaster.generate_roasts(group, tone, simulate=True)
 
-    print("")
+    print()
     print(format_card(card))
-    print("")
+    print()
 
     save = input("Save roast card to file? (y/N): ").strip().lower()
     if save == "y":
@@ -273,12 +289,12 @@ def cmd_simulate(args: argparse.Namespace) -> None:
 
 def cmd_list_tones(_args: argparse.Namespace) -> None:
     """List all available tones."""
-    print("")
+    print()
     print(f"{'Name':20s}  {'Intensity':>10s}  Vibe")
-    print(f"{'─'*20:20s}  {'─'*10:>10s}  {'─'*40}")
+    print(f"{'─' * 20:20s}  {'─' * 10:>10s}  {'─' * 40}")
     for t in list_tones():
         print(f"{t.name:20s}  {t.intensity:>3d}/10      {t.vibe}")
-    print("")
+    print()
 
 
 def main() -> None:
@@ -319,7 +335,7 @@ def main() -> None:
         cmd_roast(args)
     else:
         parser.print_help()
-        print("")
+        print()
         print("Quick start:")
         print("  python main.py --simulate             # See it in action")
         print("  python main.py --roast                # Describe your own group")

@@ -1,7 +1,6 @@
 """Pytest fixtures for HomeCourt smoke tests."""
 
 import pytest
-
 from src.models import Case, CasePlea
 
 
@@ -23,8 +22,12 @@ def text_mom_now_vs_later() -> Case:
     return Case(
         title="Text Mom Now vs Tomorrow",
         pleas=[
-            CasePlea(side="Responsible Child", argument="She's your mother. Reply now."),
-            CasePlea(side="Busy Adult", argument="Tomorrow is fine. Everyone survives."),
+            CasePlea(
+                side="Responsible Child", argument="She's your mother. Reply now."
+            ),
+            CasePlea(
+                side="Busy Adult", argument="Tomorrow is fine. Everyone survives."
+            ),
         ],
     )
 
@@ -33,4 +36,5 @@ def text_mom_now_vs_later() -> Case:
 def all_persona_keys() -> list[str]:
     """Return all valid persona keys for parametrised tests."""
     from src.personas import PERSONAS
+
     return [p.key.value for p in PERSONAS]

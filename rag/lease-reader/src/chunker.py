@@ -5,25 +5,61 @@ a legal domain based on its header and content keywords.
 """
 
 import re
-from typing import Optional
 
-from src.models import LEGAL_DOMAINS, Chunk
 from src.document_loader import RawPage
-
+from src.models import Chunk
 
 # Mapping from keywords to legal domains. Longer/more-specific phrases first.
 _DOMAIN_KEYWORDS: list[tuple[re.Pattern, str]] = [
     # Each entry: (compiled regex, domain)
     # Use \b at start only for prefix-based keywords (terminat, sublet, deposit, etc.)
     # Use full \b...\b for whole-word keywords
-    (re.compile(r"\b(rent(?!al)|late\s+?fee|due\s+?date|grace\s+?period|rent\s+?increase)\b", re.I), "RENT"),
-    (re.compile(r"\bterminat|early\s+?termination|holdover|abandon", re.I), "TERMINATION"),
-    (re.compile(r"\b(access|enter|entry|inspect|show\s+?unit|landlord\s+?right)\b", re.I), "ACCESS"),
-    (re.compile(r"\b(maintenance|repair|fix|damage|upkeep|pest\s+?control|habitability)\b", re.I), "MAINTENANCE"),
-    (re.compile(r"\b(pet|pets|animal|animals|dog|dogs|cat|cats|service\s+?animal|esa|emotional\s+?support)\b", re.I), "PETS"),
-    (re.compile(r"\bsublet|sublease|assign(ment)?\b", re.I), "SUBLETTING"),
-    (re.compile(r"\b(deposit|security\s+?deposit|refund|deduction|damage\s+?deposit)\b", re.I), "DEPOSIT"),
-    (re.compile(r"\b(utilit|electric|water|gas|internet|trash|sewer|bill)\b", re.I), "UTILITIES"),
+    (
+        re.compile(
+            r"\b(rent(?!al)|late\s+?fee|due\s+?date|grace\s+?period|rent\s+?increase)\b",
+            re.IGNORECASE,
+        ),
+        "RENT",
+    ),
+    (
+        re.compile(r"\bterminat|early\s+?termination|holdover|abandon", re.IGNORECASE),
+        "TERMINATION",
+    ),
+    (
+        re.compile(
+            r"\b(access|enter|entry|inspect|show\s+?unit|landlord\s+?right)\b",
+            re.IGNORECASE,
+        ),
+        "ACCESS",
+    ),
+    (
+        re.compile(
+            r"\b(maintenance|repair|fix|damage|upkeep|pest\s+?control|habitability)\b",
+            re.IGNORECASE,
+        ),
+        "MAINTENANCE",
+    ),
+    (
+        re.compile(
+            r"\b(pet|pets|animal|animals|dog|dogs|cat|cats|service\s+?animal|esa|emotional\s+?support)\b",
+            re.IGNORECASE,
+        ),
+        "PETS",
+    ),
+    (re.compile(r"\bsublet|sublease|assign(ment)?\b", re.IGNORECASE), "SUBLETTING"),
+    (
+        re.compile(
+            r"\b(deposit|security\s+?deposit|refund|deduction|damage\s+?deposit)\b",
+            re.IGNORECASE,
+        ),
+        "DEPOSIT",
+    ),
+    (
+        re.compile(
+            r"\b(utilit|electric|water|gas|internet|trash|sewer|bill)\b", re.IGNORECASE
+        ),
+        "UTILITIES",
+    ),
 ]
 
 
@@ -52,7 +88,7 @@ def _extract_clause_ref(header: str) -> str:
     m = re.match(
         r"^\s*(?:section\s+)?(\d+(?:\.\d+)*|[ivxlcdm]+\.?)",
         header,
-        re.I,
+        re.IGNORECASE,
     )
     if m:
         return m.group(1).rstrip(".").upper()
@@ -80,12 +116,14 @@ def chunk_pages(pages: list[RawPage]) -> list[Chunk]:
             return
         domain = _classify_domain(current_header, text)
         clause_ref = _extract_clause_ref(current_header) or current_header
-        chunks.append(Chunk(
-            text=text,
-            domain=domain,
-            clause_ref=clause_ref,
-            page_number=current_page,
-        ))
+        chunks.append(
+            Chunk(
+                text=text,
+                domain=domain,
+                clause_ref=clause_ref,
+                page_number=current_page,
+            )
+        )
         current_text = []
 
     for page in pages:
@@ -101,7 +139,8 @@ def chunk_pages(pages: list[RawPage]) -> list[Chunk]:
             # Check if this line looks like a section header
             header_match = re.match(
                 r"^\s*(?:section\s+)?(\d+(?:\.\d+)*)\s*[.\-–:]\s*(.+)",
-                line, re.I,
+                line,
+                re.IGNORECASE,
             )
             if header_match:
                 _flush()
@@ -110,8 +149,7 @@ def chunk_pages(pages: list[RawPage]) -> list[Chunk]:
                 if len(line) < 80:
                     i += 1
                     continue
-                else:
-                    current_text.append(line)
+                current_text.append(line)
             else:
                 current_text.append(line)
             i += 1

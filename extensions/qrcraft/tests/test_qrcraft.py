@@ -10,12 +10,12 @@ import pytest
 # Add project to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from qrcraft.encode import encode, encode_many
-from qrcraft.decode import decode
 from qrcraft.cli import build_parser, main
-
+from qrcraft.decode import decode
+from qrcraft.encode import encode, encode_many
 
 # ── Fixtures ───────────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def qr_png():
@@ -29,6 +29,7 @@ def qr_png():
 
 
 # ── Encode Tests ───────────────────────────────────────────────────────────
+
 
 class TestEncode:
     def test_encode_png(self):
@@ -51,9 +52,11 @@ class TestEncode:
     def test_encode_no_output_does_not_crash(self):
         """Omitting output should write PNG data and not crash."""
         import io
+
         # Use a wrapper that has .buffer
         class FakeStdout:
             buffer = io.BytesIO()
+
         old_stdout = sys.stdout
         sys.stdout = FakeStdout()  # type: ignore
         try:
@@ -122,6 +125,7 @@ class TestEncode:
 
 # ── Decode Tests ───────────────────────────────────────────────────────────
 
+
 class TestDecode:
     def test_decode_on_generated_qr(self, qr_png):
         """Decoding a QR we just generated should return at least one result."""
@@ -134,6 +138,7 @@ class TestDecode:
     def test_decode_nonexistent_file(self):
         """Trying to decode a non-existent file should raise FileNotFoundError."""
         import pytest
+
         with pytest.raises(FileNotFoundError):
             decode("/nonexistent/file.png")
 
@@ -142,6 +147,7 @@ class TestDecode:
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
             # Create a blank PNG
             from PIL import Image
+
             img = Image.new("RGB", (100, 100), (255, 255, 255))
             img.save(f)
             path = f.name
@@ -154,6 +160,7 @@ class TestDecode:
 
 
 # ── CLI Tests ──────────────────────────────────────────────────────────────
+
 
 class TestCLI:
     def test_parser_encode(self):
@@ -187,7 +194,6 @@ class TestCLI:
 
     def test_version_flag(self):
         """--version should print version and exit."""
-        import io
         parser = build_parser()
         try:
             parser.parse_args(["--version"])
@@ -197,10 +203,11 @@ class TestCLI:
     def test_main_encode_no_data(self):
         """main() should return 1 when no data provided."""
         import io
+
         # Simulate stdin being a TTY so it won't try to read it
         old_stdin = sys.stdin
         old_stdout = sys.stdout
-        sys.stdin = io.StringIO()      # empty, but not a TTY
+        sys.stdin = io.StringIO()  # empty, but not a TTY
         sys.stdin.isatty = lambda: True  # pretend it's a TTY → skip stdin read
         sys.stdout = io.StringIO()
         try:

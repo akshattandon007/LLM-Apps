@@ -1,4 +1,5 @@
 """Date extraction unit tests — all deterministic via explicit `today`."""
+
 from datetime import date
 
 from schoolsift.dates import extract_dates
@@ -21,7 +22,9 @@ def test_year_rollover_past_date_goes_next_year():
 
 
 def test_deadline_kind_detected():
-    hits = extract_dates("Permission slips are due by 10/28/2026.", today=date(2026, 10, 1))
+    hits = extract_dates(
+        "Permission slips are due by 10/28/2026.", today=date(2026, 10, 1)
+    )
     assert (hits[0].iso, hits[0].kind) == ("2026-10-28", "deadline")
 
 
@@ -53,7 +56,9 @@ def test_dedupe_repeated_date():
 
 
 def test_sorted_chronologically():
-    text = "The picnic is October 24. Picture day is November 3. Book fair is October 14."
+    text = (
+        "The picnic is October 24. Picture day is November 3. Book fair is October 14."
+    )
     hits = extract_dates(text, today=date(2026, 10, 1))
     assert [h.iso for h in hits] == ["2026-10-14", "2026-10-24", "2026-11-03"]
 

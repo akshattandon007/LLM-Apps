@@ -8,7 +8,6 @@ Each utterance becomes one chunk with:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from src.document_loader import Utterance
 
@@ -18,7 +17,7 @@ class Chunk:
     id: str
     text: str  # '[Speaker] utterance text'
     metadata: dict
-    embedding: Optional[list[float]] = None
+    embedding: list[float] | None = None
 
 
 def chunk_utterances(

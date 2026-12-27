@@ -12,7 +12,7 @@ can change; parsing here is defensive and degrades gracefully.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ..models import EventType, MatchEvent, MatchState, MatchSummary, Team
 from .base import MatchProvider
@@ -44,28 +44,29 @@ def _classify(text: str) -> EventType:
 class ESPNProvider(MatchProvider):
     name = "espn"
 
-    def __init__(self, sport: str = "soccer", league: str = "eng.1",
-                 timeout: float = 10.0):
+    def __init__(
+        self, sport: str = "soccer", league: str = "eng.1", timeout: float = 10.0
+    ):
         self.sport = sport
         self.league = league
         self.timeout = timeout
         self._session = None
 
-    def _get(self, url: str, params: Optional[dict] = None) -> Dict[str, Any]:
+    def _get(self, url: str, params: dict | None = None) -> dict[str, Any]:
         if self._session is None:
             import requests
 
             self._session = requests.Session()
             self._session.headers.update(
-                {"User-Agent": "live-commentary/1.0 (+https://example.com)"}
+                {"User-Agent": "live-commentary/1.0 (+https://example.com)"},
             )
         resp = self._session.get(url, params=params, timeout=self.timeout)
         resp.raise_for_status()
         return resp.json()
 
-    def discover(self, query: str = "") -> List[MatchSummary]:
+    def discover(self, query: str = "") -> list[MatchSummary]:
         data = self._get(f"{BASE}/{self.sport}/{self.league}/scoreboard")
-        out: List[MatchSummary] = []
+        out: list[MatchSummary] = []
         for ev in data.get("events", []):
             desc = ev.get("name") or ev.get("shortName") or str(ev.get("id", ""))
             if query and query.lower() not in desc.lower():
@@ -78,13 +79,14 @@ class ESPNProvider(MatchProvider):
                     description=desc,
                     status=self._status(ev),
                     clock=self._clock(ev),
-                )
+                ),
             )
         return out
 
     def get_state(self, match_id: str) -> MatchState:
-        data = self._get(f"{BASE}/{self.sport}/{self.league}/summary",
-                         params={"event": match_id})
+        data = self._get(
+            f"{BASE}/{self.sport}/{self.league}/summary", params={"event": match_id}
+        )
         header = data.get("header", {}) or {}
         comp = (header.get("competitions") or [{}])[0]
         home_c, away_c = self._home_away(comp)
@@ -100,14 +102,16 @@ class ESPNProvider(MatchProvider):
             clock=self._clock(comp),
             period=str((comp.get("status", {}) or {}).get("period", "")),
             venue=((data.get("gameInfo", {}) or {}).get("venue", {}) or {}).get(
-                "fullName", ""
+                "fullName",
+                "",
             ),
         )
 
-    def get_events(self, match_id: str) -> List[MatchEvent]:
-        data = self._get(f"{BASE}/{self.sport}/{self.league}/summary",
-                         params={"event": match_id})
-        events: List[MatchEvent] = []
+    def get_events(self, match_id: str) -> list[MatchEvent]:
+        data = self._get(
+            f"{BASE}/{self.sport}/{self.league}/summary", params={"event": match_id}
+        )
+        events: list[MatchEvent] = []
 
         for c in data.get("commentary", []) or []:
             text = (c.get("text") or "").strip()
@@ -122,7 +126,7 @@ class ESPNProvider(MatchProvider):
                     text=text,
                     minute=_minute(disp),
                     clock=disp,
-                )
+                ),
             )
 
         for grp in data.get("plays", []) or []:
@@ -140,7 +144,7 @@ class ESPNProvider(MatchProvider):
                     clock=(f"Q{period} {clock}".strip() if period else clock),
                     home_score=_opt_int(grp.get("homeScore")),
                     away_score=_opt_int(grp.get("awayScore")),
-                )
+                ),
             )
 
         if _looks_newest_first(events):
@@ -172,26 +176,28 @@ class ESPNProvider(MatchProvider):
         status = ev.get("status") or {}
         state = (status.get("type") or {}).get("state")
         return {"pre": "scheduled", "in": "in", "post": "final"}.get(
-            state, state or "scheduled"
+            state,
+            state or "scheduled",
         )
 
     @staticmethod
     def _clock(ev: dict) -> str:
         status = ev.get("status") or {}
         return status.get("displayClock") or (status.get("type", {}) or {}).get(
-            "shortDetail", ""
+            "shortDetail",
+            "",
         )
 
 
-def _looks_newest_first(events: List[MatchEvent]) -> bool:
+def _looks_newest_first(events: list[MatchEvent]) -> bool:
     mins = [e.minute for e in events if e.minute is not None]
     return len(mins) >= 2 and mins[0] > mins[-1]
 
 
-def _minute(disp: str) -> Optional[int]:
+def _minute(disp: str) -> int | None:
     if not disp:
         return None
-    head = disp.split("+")[0].strip().rstrip("'")
+    head = disp.split("+", maxsplit=1)[0].strip().rstrip("'")
     return int(head) if head.isdigit() else None
 
 
@@ -202,7 +208,7 @@ def _to_int(v: Any) -> int:
         return 0
 
 
-def _opt_int(v: Any) -> Optional[int]:
+def _opt_int(v: Any) -> int | None:
     try:
         return int(v)
     except (TypeError, ValueError):

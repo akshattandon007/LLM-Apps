@@ -15,7 +15,6 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from mcp.server.fastmcp import FastMCP
-
 from src.canceller import get_cancellation_info
 from src.categorizer import (
     categorize,
@@ -25,7 +24,7 @@ from src.categorizer import (
     track_trials,
 )
 from src.models import CategorizedSub, Charge, Subscription
-from src.scanner import scan_statements, scan_statement_text
+from src.scanner import scan_statement_text, scan_statements
 
 # ── MCP Server ─────────────────────────────────────────────────────────────
 
@@ -87,6 +86,7 @@ def scan_statements_tool(csv_path: str) -> str:
 
     Returns:
         JSON string with list of charges and any parsing errors.
+
     """
     result = scan_statements(csv_path)
     output = {
@@ -106,11 +106,14 @@ def detect_recurring_tool(charges_json: str) -> str:
 
     Returns:
         JSON string with detected subscriptions.
+
     """
     charges_data = json.loads(charges_json)
     charges = [
         Charge(
-            date=date.fromisoformat(c["date"]) if isinstance(c.get("date"), str) else c.get("date"),
+            date=date.fromisoformat(c["date"])
+            if isinstance(c.get("date"), str)
+            else c.get("date"),
             description=c.get("description", ""),
             amount=c.get("amount", 0.0),
             merchant=c.get("merchant"),
@@ -123,13 +126,14 @@ def detect_recurring_tool(charges_json: str) -> str:
 
 @mcp.tool()
 def categorize_tool(subscriptions_json: str) -> str:
-    """Categorize subscriptions into groups (streaming, cloud, fitness, etc.) and estimate annual cost.
+    """Categorize subscriptions into groups (streaming, cloud, fitness, etc.) and estimate annual cost.  # noqa: E501
 
     Args:
         subscriptions_json: JSON string of subscriptions (from detect_recurring).
 
     Returns:
         JSON string with categorized subscriptions including annual cost.
+
     """
     subs_data = json.loads(subscriptions_json)
     subs = [
@@ -137,8 +141,12 @@ def categorize_tool(subscriptions_json: str) -> str:
             merchant=s.get("merchant", ""),
             amount=s.get("amount", 0.0),
             frequency=s.get("frequency", "monthly"),
-            first_seen=date.fromisoformat(s["first_seen"]) if s.get("first_seen") else None,
-            last_seen=date.fromisoformat(s["last_seen"]) if s.get("last_seen") else date.today(),
+            first_seen=date.fromisoformat(s["first_seen"])
+            if s.get("first_seen")
+            else None,
+            last_seen=date.fromisoformat(s["last_seen"])
+            if s.get("last_seen")
+            else date.today(),
             occurrences=s.get("occurrences", 1),
         )
         for s in subs_data
@@ -156,6 +164,7 @@ def estimate_annual_cost_tool(categorized_json: str) -> str:
 
     Returns:
         Human-readable annual cost summary.
+
     """
     cats_data = json.loads(categorized_json)
     subs = [
@@ -166,9 +175,15 @@ def estimate_annual_cost_tool(categorized_json: str) -> str:
             category=c.get("category", "other"),
             annual_cost=c.get("annual_cost", 0.0),
             is_trial=c.get("is_trial", False),
-            trial_end=date.fromisoformat(c["trial_end"]) if c.get("trial_end") else None,
-            first_seen=date.fromisoformat(c["first_seen"]) if c.get("first_seen") else None,
-            last_seen=date.fromisoformat(c["last_seen"]) if c.get("last_seen") else date.today(),
+            trial_end=date.fromisoformat(c["trial_end"])
+            if c.get("trial_end")
+            else None,
+            first_seen=date.fromisoformat(c["first_seen"])
+            if c.get("first_seen")
+            else None,
+            last_seen=date.fromisoformat(c["last_seen"])
+            if c.get("last_seen")
+            else date.today(),
             occurrences=c.get("occurrences", 1),
         )
         for c in cats_data
@@ -187,6 +202,7 @@ def identify_unused_tool(categorized_json: str, user_answers_json: str) -> str:
 
     Returns:
         JSON array of forgotten subscription names.
+
     """
     cats_data = json.loads(categorized_json)
     user_answers = json.loads(user_answers_json)
@@ -213,6 +229,7 @@ def get_cancellation_info_tool(service_name: str) -> str:
 
     Returns:
         Human-readable cancellation information.
+
     """
     return get_cancellation_info(service_name)
 
@@ -226,6 +243,7 @@ def track_trials_tool(categorized_json: str) -> str:
 
     Returns:
         Human-readable trial warnings and status.
+
     """
     cats_data = json.loads(categorized_json)
     subs = [
@@ -236,7 +254,9 @@ def track_trials_tool(categorized_json: str) -> str:
             category=c.get("category", "other"),
             annual_cost=c.get("annual_cost", 0.0),
             is_trial=c.get("is_trial", False),
-            trial_end=date.fromisoformat(c["trial_end"]) if c.get("trial_end") else None,
+            trial_end=date.fromisoformat(c["trial_end"])
+            if c.get("trial_end")
+            else None,
         )
         for c in cats_data
     ]
@@ -253,6 +273,7 @@ def scan_statement_text_tool(csv_text: str) -> str:
 
     Returns:
         JSON string with list of charges and any parsing errors.
+
     """
     result = scan_statement_text(csv_text)
     output = {
@@ -273,6 +294,7 @@ def run_server(transport: str = "stdio") -> None:
         transport: Transport type ('stdio' or 'sse').
           'stdio' (default) is for MCP-compatible clients.
           'sse' serves via HTTP at http://localhost:8000.
+
     """
     if transport == "sse":
         mcp.run(transport="sse")
@@ -282,5 +304,6 @@ def run_server(transport: str = "stdio") -> None:
 
 if __name__ == "__main__":
     import sys
+
     transport = sys.argv[1] if len(sys.argv) > 1 else "stdio"
     run_server(transport)

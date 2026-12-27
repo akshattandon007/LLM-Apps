@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""
-Query — search the FAISS index with a natural language query.
+"""Query — search the FAISS index with a natural language query.
 
 Usage:
     python query.py "What are common microservice pitfalls?"
 """
 
 import argparse
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,10 +18,14 @@ from vector_store import VectorStore
 def format_result(score: float, doc: dict, rank: int) -> str:
     """Format a single result for display."""
     lines = []
-    lines.append(f"\n  {'─' * 55}")
-    lines.append(f"  {rank}. [Score: {score:.2f}] {doc.get('story_title', 'Untitled')[:70]}")
-    lines.append(f"     {doc.get('hn_url', '')}")
-    lines.append(f"     👤 {doc.get('author', '?')} · ⭐ {doc.get('points', 0)} · {doc.get('source', '?')}")
+    lines.extend(
+        (
+            f"\n  {'─' * 55}",
+            f"  {rank}. [Score: {score:.2f}] {doc.get('story_title', 'Untitled')[:70]}",
+            f"     {doc.get('hn_url', '')}",
+            f"     👤 {doc.get('author', '?')} · ⭐ {doc.get('points', 0)} · {doc.get('source', '?')}",
+        )
+    )
 
     text = doc.get("text", "")
     if len(text) > 300:
@@ -38,8 +41,12 @@ def format_result(score: float, doc: dict, rank: int) -> str:
 def main():
     parser = argparse.ArgumentParser(description="Query the HN vector index")
     parser.add_argument("query", nargs="?", help="Natural language query")
-    parser.add_argument("-k", type=int, default=5, help="Number of results (default: 5)")
-    parser.add_argument("--interactive", "-i", action="store_true", help="Interactive mode")
+    parser.add_argument(
+        "-k", type=int, default=5, help="Number of results (default: 5)"
+    )
+    parser.add_argument(
+        "--interactive", "-i", action="store_true", help="Interactive mode"
+    )
     args = parser.parse_args()
 
     store = VectorStore()

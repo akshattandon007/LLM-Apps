@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from urllib.parse import urlparse
 
 from src.models import ExtractedContent, SearchResult, SourceType
 
@@ -37,7 +36,7 @@ def extract_content(url: str, source_type: SourceType) -> ExtractedContent | Non
         from bs4 import BeautifulSoup
 
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; ARGUS/1.0; ResearchBot; +https://github.com/)"
+            "User-Agent": "Mozilla/5.0 (compatible; ARGUS/1.0; ResearchBot; +https://github.com/)",
         }
         resp = httpx.get(url, headers=headers, timeout=20.0, follow_redirects=True)
         resp.raise_for_status()
@@ -71,13 +70,14 @@ def extract_content(url: str, source_type: SourceType) -> ExtractedContent | Non
             source=source_type,
             word_count=word_count,
         )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         logger.warning("Failed to extract %s: %s", url, e)
         return None
 
 
 def extract_all(
-    results: dict[SourceType, list[SearchResult]], max_per_type: int = 3
+    results: dict[SourceType, list[SearchResult]],
+    max_per_type: int = 3,
 ) -> list[ExtractedContent]:
     """Extract content from all search results in parallel."""
     urls_to_fetch: list[tuple[str, SourceType]] = []
@@ -91,15 +91,14 @@ def extract_all(
     extracted: list[ExtractedContent] = []
     with ThreadPoolExecutor(max_workers=6) as executor:
         future_map = {
-            executor.submit(extract_content, url, st): url
-            for url, st in urls_to_fetch
+            executor.submit(extract_content, url, st): url for url, st in urls_to_fetch
         }
         for future in as_completed(future_map):
             try:
                 result = future.result()
                 if result is not None:
                     extracted.append(result)
-            except Exception as e:
+            except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.error("Extraction failed: %s", e)
 
     return extracted

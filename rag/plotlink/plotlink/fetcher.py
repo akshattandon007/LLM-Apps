@@ -6,12 +6,11 @@ Rate limit: 20 requests per 10 seconds (we stay well under that).
 
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.error
-from typing import Optional
 
-from .models import Show, Episode
+from .models import Episode, Show
 
 BASE_URL = "https://api.tvmaze.com"
 _USER_AGENT = "PlotLink/1.0 (RAG TV episode finder)"
@@ -30,7 +29,7 @@ def _rate_limit():
     _last_request = time.time()
 
 
-def _fetch(url: str) -> Optional[dict | list]:
+def _fetch(url: str) -> dict | list | None:
     """Fetch JSON from TVmaze with rate limiting and caching."""
     cache_key = url
     now = time.time()
@@ -42,7 +41,7 @@ def _fetch(url: str) -> Optional[dict | list]:
     _rate_limit()
     try:
         req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:  # nosec
             data = json.loads(resp.read().decode())
             _CACHE[cache_key] = (time.time(), data)
             return data
@@ -104,7 +103,7 @@ def get_episodes(show_id: int, show_name: str) -> list[Episode]:
     return episodes
 
 
-def get_show_by_id(show_id: int) -> Optional[Show]:
+def get_show_by_id(show_id: int) -> Show | None:
     """Fetch a single show by its TVmaze ID."""
     url = f"{BASE_URL}/shows/{show_id}"
     data = _fetch(url)
@@ -125,10 +124,9 @@ def _strip_html(text: str) -> str:
     if not text:
         return ""
     import re
+
     clean = re.sub(r"<[^>]+>", "", text)
     # Decode common entities
     clean = clean.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
     clean = clean.replace("&quot;", '"').replace("&#39;", "'")
     return clean.strip()
-
-

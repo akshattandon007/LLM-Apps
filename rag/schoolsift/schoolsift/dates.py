@@ -5,6 +5,7 @@ Wednesday") and deadlines ("return this slip by...", "due..."). We extract
 them with regexes + a nearest-future resolution policy — no LLM, no dateparser
 dependency, fully testable.
 """
+
 from __future__ import annotations
 
 import re
@@ -14,23 +15,40 @@ from datetime import date, timedelta
 from .textutil import clean_whitespace, split_sentences
 
 MONTH_NAMES = {
-    "jan": 1, "january": 1,
-    "feb": 2, "february": 2,
-    "mar": 3, "march": 3,
-    "apr": 4, "april": 4,
+    "jan": 1,
+    "january": 1,
+    "feb": 2,
+    "february": 2,
+    "mar": 3,
+    "march": 3,
+    "apr": 4,
+    "april": 4,
     "may": 5,
-    "jun": 6, "june": 6,
-    "jul": 7, "july": 7,
-    "aug": 8, "august": 8,
-    "sep": 9, "sept": 9, "september": 9,
-    "oct": 10, "october": 10,
-    "nov": 11, "november": 11,
-    "dec": 12, "december": 12,
+    "jun": 6,
+    "june": 6,
+    "jul": 7,
+    "july": 7,
+    "aug": 8,
+    "august": 8,
+    "sep": 9,
+    "sept": 9,
+    "september": 9,
+    "oct": 10,
+    "october": 10,
+    "nov": 11,
+    "november": 11,
+    "dec": 12,
+    "december": 12,
 }
 
 WEEKDAYS = {
-    "monday": 0, "tuesday": 1, "wednesday": 2,
-    "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6,
+    "monday": 0,
+    "tuesday": 1,
+    "wednesday": 2,
+    "thursday": 3,
+    "friday": 4,
+    "saturday": 5,
+    "sunday": 6,
 }
 
 _MONTH_DAY_RE = re.compile(
@@ -50,17 +68,25 @@ _WEEKDAY_RE = re.compile(
 # Substring signals that a sentence is stating a deadline, not just an event.
 # "return", "due", "submit" dominate real school-document phrasing.
 _DEADLINE_SIGNALS = (
-    "due", "deadline", "must ", "need to", "return", "submit",
-    "no later than", "sign and", "please sign", "complete and",
+    "due",
+    "deadline",
+    "must ",
+    "need to",
+    "return",
+    "submit",
+    "no later than",
+    "sign and",
+    "please sign",
+    "complete and",
 )
 
 
 @dataclass(frozen=True)
 class DateHit:
-    iso: str          # resolved date, ISO format (YYYY-MM-DD)
-    kind: str         # "event" or "deadline"
-    context: str      # the sentence the date came from
-    original: str     # the raw matched text
+    iso: str  # resolved date, ISO format (YYYY-MM-DD)
+    kind: str  # "event" or "deadline"
+    context: str  # the sentence the date came from
+    original: str  # the raw matched text
 
 
 def _is_deadline(sentence: str) -> bool:
@@ -128,7 +154,7 @@ def extract_dates(text: str, today: date | None = None) -> list[DateHit]:
             year = int(m.group(3)) if m.group(3) else None
             if a > 12 and b <= 12:  # clearly DD/MM, e.g. 31/12/2026
                 month, day = b, a
-            else:                   # default US-style MM/DD
+            else:  # default US-style MM/DD
                 month, day = a, b
             resolved = _resolve(month, day, year, today)
             if resolved is None:

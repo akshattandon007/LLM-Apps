@@ -1,6 +1,6 @@
 """Tests for TeamScribe data models."""
 
-from teamscribe.models import MeetingRecord, Decision, ActionItem
+from teamscribe.models import ActionItem, Decision, MeetingRecord
 
 
 class TestMeetingRecord:
@@ -23,8 +23,14 @@ class TestMeetingRecord:
         assert r.raw_notes == "discussed sprint goals"
 
     def test_to_dict_roundtrip(self):
-        decisions = [Decision(topic="Tech stack", outcome="Choose Python", rationale="Team consensus")]
-        actions = [ActionItem(owner="Alice", description="Write tests", deadline="2026-11-10")]
+        decisions = [
+            Decision(
+                topic="Tech stack", outcome="Choose Python", rationale="Team consensus"
+            )
+        ]
+        actions = [
+            ActionItem(owner="Alice", description="Write tests", deadline="2026-11-10")
+        ]
         r = MeetingRecord(
             title="Architecture Review",
             date="2026-11-08",
@@ -58,7 +64,9 @@ class TestMeetingRecord:
 
 class TestDecision:
     def test_create(self):
-        d = Decision(topic="Database", outcome="Use SQLite", rationale="Simple and portable")
+        d = Decision(
+            topic="Database", outcome="Use SQLite", rationale="Simple and portable"
+        )
         assert d.topic == "Database"
         assert d.outcome == "Use SQLite"
 

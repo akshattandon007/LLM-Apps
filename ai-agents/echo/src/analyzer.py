@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from .models import AnalysisResult, SpeakerStats, Transcript, TranscriptLine
+from .models import AnalysisResult, SpeakerStats, Transcript
 
 # Common filler words in conversational speech
 FILLER_WORDS = {
@@ -29,7 +29,17 @@ FILLER_WORDS = {
 }
 
 # Words that strongly indicate hedging or filler
-FILLER_UNIGRAMS = {"actually", "like", "um", "uh", "well", "basically", "literally", "honestly", "okay"}
+FILLER_UNIGRAMS = {
+    "actually",
+    "like",
+    "um",
+    "uh",
+    "well",
+    "basically",
+    "literally",
+    "honestly",
+    "okay",
+}
 
 
 def _count_filler_words(text: str) -> int:
@@ -107,7 +117,7 @@ def analyze(transcript: Transcript) -> AnalysisResult:
                 talk_percentage=talk_pct,
                 filler_word_count=fw,
                 avg_sentence_length=asl,
-            )
+            ),
         )
 
     # Sort by word_count descending (most talkative first)
@@ -129,7 +139,9 @@ def analyze(transcript: Transcript) -> AnalysisResult:
     filler_words_total = sum(filler_counter.values())
 
     # Longest and shortest turns
-    turn_word_counts = [(i, line.speaker, _word_count(line.text)) for i, line in enumerate(lines)]
+    turn_word_counts = [
+        (i, line.speaker, _word_count(line.text)) for i, line in enumerate(lines)
+    ]
     turn_word_counts.sort(key=lambda x: x[2], reverse=True)
     longest_turns = [
         {
@@ -147,7 +159,8 @@ def analyze(transcript: Transcript) -> AnalysisResult:
             "word_count": wc,
             "text": lines[idx].text[:120],
         }
-        for idx, spk, wc in turn_word_counts[-3:] if wc > 0
+        for idx, spk, wc in turn_word_counts[-3:]
+        if wc > 0
     ]
 
     return AnalysisResult(

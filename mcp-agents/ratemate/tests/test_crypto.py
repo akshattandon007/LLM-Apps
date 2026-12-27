@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import pytest
-
-from src.crypto import get_price, get_top_coins, coin_info, POPULAR_COINS
+from src.crypto import POPULAR_COINS, coin_info, get_price, get_top_coins
 
 
 @pytest.mark.asyncio

@@ -1,12 +1,9 @@
 """Tests for the fetcher module — CIK resolution and filing search."""
 
-import json
 from datetime import date
 from unittest.mock import patch
 
-import httpx
 import pytest
-
 from mintdocs.fetcher import Fetcher, FetcherError
 
 

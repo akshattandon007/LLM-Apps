@@ -4,11 +4,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
 
-from clipref import utils
-from clipref import indexer
-from clipref import searcher
+from clipref import indexer, searcher, utils
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -42,8 +39,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_srch.add_argument("--top-k", type=int, help="Number of results")
     p_srch.add_argument("--model", help="Embedding model name")
     # Interactive mode
-    p_srch.add_argument("--interactive", "-i", action="store_true",
-                        help="Interactive REPL mode")
+    p_srch.add_argument(
+        "--interactive", "-i", action="store_true", help="Interactive REPL mode"
+    )
 
     # --- ask ---
     p_ask = sub.add_parser("ask", help="Ask a question with AI-generated answer")
@@ -54,8 +52,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("--embed-model", help="Embedding model name")
     p_ask.add_argument("--system-prompt", help="Custom system prompt")
     # Interactive mode
-    p_ask.add_argument("--interactive", "-i", action="store_true",
-                       help="Interactive Q&A mode")
+    p_ask.add_argument(
+        "--interactive", "-i", action="store_true", help="Interactive Q&A mode"
+    )
 
     # --- stats ---
     p_stats = sub.add_parser("stats", help="Show index statistics")
@@ -85,7 +84,7 @@ def _cmd_index(args: argparse.Namespace) -> int:
     ov = args.chunk_overlap or utils.chunk_overlap()
     model_name = args.model or utils.embedding_model_name()
 
-    print(f"🔍 Scanning files...")
+    print("🔍 Scanning files...")
     files = indexer.scan_files(args.paths, args.glob)
     if not files:
         print("No text files found matching the pattern.")
@@ -97,7 +96,9 @@ def _cmd_index(args: argparse.Namespace) -> int:
         print("No chunkable content found in the scanned files.")
         return 1
 
-    print(f"🧩 Generated {len(chunks)} chunks. Loading embedding model ({model_name})...")
+    print(
+        f"🧩 Generated {len(chunks)} chunks. Loading embedding model ({model_name})..."
+    )
     model = utils.get_embedding_model(model_name)
 
     print(f"💾 Embedding and storing in {db_path}...")
@@ -172,9 +173,10 @@ def _cmd_ask(args: argparse.Namespace) -> int:
         print(f"No context found for: {question}")
         return 0
 
-    print(f"🤖 Generating answer...")
+    print("🤖 Generating answer...")
     answer = searcher.generate_answer(
-        question, results,
+        question,
+        results,
         llm_model=args.model,
         system_prompt=args.system_prompt,
     )
@@ -211,7 +213,8 @@ def _interactive_ask(args: argparse.Namespace) -> int:
                 continue
 
             answer = searcher.generate_answer(
-                question, results,
+                question,
+                results,
                 llm_model=args.model,
                 system_prompt=args.system_prompt,
             )
@@ -236,7 +239,7 @@ def _cmd_stats(args: argparse.Namespace) -> int:
         print("No index found. Run 'clipref index <directory>' first.")
         return 0
 
-    print(f"📊 Index Statistics")
+    print("📊 Index Statistics")
     print(f"  Chunks indexed: {stats.chunk_count}")
     print(f"  Database size:  {stats.database_size_kb:.1f} KB")
     return 0
@@ -281,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("\nInterrupted.")
         return 130
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         print(f"Error: {e}", file=sys.stderr)
         return 1
 

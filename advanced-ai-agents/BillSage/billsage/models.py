@@ -1,12 +1,12 @@
 """Data models for BillSage."""
 
 from dataclasses import dataclass, field
-from typing import Optional
-from enum import Enum
+from enum import StrEnum
 
 
-class ServiceType(str, Enum):
+class ServiceType(StrEnum):
     """Types of recurring bills BillSage can optimize."""
+
     INTERNET = "internet"
     MOBILE = "mobile"
     ELECTRICITY = "electricity"
@@ -21,13 +21,14 @@ class ServiceType(str, Enum):
 @dataclass
 class BillDetails:
     """Structured data extracted from a bill."""
+
     provider: str
     service_type: ServiceType
     monthly_cost: float
-    contract_term_months: Optional[int] = None
-    data_allowance_gb: Optional[float] = None
-    speed_mbps: Optional[float] = None
-    current_plan_name: Optional[str] = None
+    contract_term_months: int | None = None
+    data_allowance_gb: float | None = None
+    speed_mbps: float | None = None
+    current_plan_name: str | None = None
     additional_fees: float = 0.0
     discount_ending_soon: bool = False
     original_text: str = ""
@@ -42,26 +43,28 @@ class BillDetails:
 @dataclass
 class AlternativePlan:
     """A competing plan or provider found during market comparison."""
+
     provider: str
     plan_name: str
     monthly_cost: float
-    contract_term_months: Optional[int] = None
-    data_allowance_gb: Optional[float] = None
-    speed_mbps: Optional[float] = None
+    contract_term_months: int | None = None
+    data_allowance_gb: float | None = None
+    speed_mbps: float | None = None
     setup_fee: float = 0.0
-    source_url: Optional[str] = None
+    source_url: str | None = None
     promo_months: int = 0
-    promo_monthly_cost: Optional[float] = None
-    estimated_annual_cost: Optional[float] = None
+    promo_monthly_cost: float | None = None
+    estimated_annual_cost: float | None = None
 
 
 @dataclass
 class SavingsAnalysis:
     """Comparison of current bill vs alternatives."""
+
     current_monthly: float
     current_annual: float
     alternatives: list[AlternativePlan] = field(default_factory=list)
-    best_alternative: Optional[AlternativePlan] = None
+    best_alternative: AlternativePlan | None = None
     max_monthly_savings: float = 0.0
     max_annual_savings: float = 0.0
     switching_difficulty: str = "medium"  # easy, medium, hard
@@ -71,18 +74,20 @@ class SavingsAnalysis:
 @dataclass
 class NegotiationScript:
     """A script for negotiating a better deal."""
+
     title: str
     opener: str
     key_points: list[str] = field(default_factory=list)
     retention_offers_to_expect: list[str] = field(default_factory=list)
     closing: str = ""
-    provider_retention_number: Optional[str] = None
-    competitor_lever: Optional[str] = None
+    provider_retention_number: str | None = None
+    competitor_lever: str | None = None
 
 
 @dataclass
 class BillSageReport:
     """Complete output from the BillSage pipeline."""
+
     bill: BillDetails
     savings: SavingsAnalysis
     script: NegotiationScript

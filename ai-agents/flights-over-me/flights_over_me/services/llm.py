@@ -79,7 +79,7 @@ class LLMClient:
         if not self._s.llm_enabled:
             raise LLMError(
                 "LLM features are disabled. Set FOM_LLM_PROVIDER and the "
-                "matching API key in your environment to enable them."
+                "matching API key in your environment to enable them.",
             )
         user_content = (
             f"Flight data context:\n{_flight_context(flight)}\n\n"

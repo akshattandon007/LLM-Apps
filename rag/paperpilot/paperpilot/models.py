@@ -1,12 +1,14 @@
 """Data models for PaperPilot."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 
 @dataclass
 class ArxivPaper:
     """A paper from arXiv."""
+
     arxiv_id: str
     title: str
     authors: list[str] = field(default_factory=list)
@@ -25,6 +27,7 @@ class ArxivPaper:
 @dataclass
 class Chunk:
     """A text chunk from a paper."""
+
     text: str
     paper_id: str
     title: str
@@ -34,5 +37,6 @@ class Chunk:
 @dataclass
 class SearchHit:
     """A search result hit."""
+
     chunk: Chunk
     score: float

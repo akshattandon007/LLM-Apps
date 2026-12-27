@@ -1,5 +1,4 @@
-"""
-tests/test_agent.py
+"""tests/test_agent.py
 Unit tests for BartenderAI helper functions.
 Run with:  pytest tests/
 """
@@ -7,25 +6,26 @@ Run with:  pytest tests/
 from __future__ import annotations
 
 import json
-import pytest
+import os
+import sys
 from unittest.mock import MagicMock, patch
 
-import sys
-import os
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from agent import (
-    get_season,
     extract_text,
-    parse_json,
     get_location,
-    get_weather,
+    get_season,
     get_trending_cocktails,
+    get_weather,
     make_my_cocktail,
+    parse_json,
 )
 
-
 # ── get_season ─────────────────────────────────────────────────────────────
+
 
 class TestGetSeason:
     def _mock_month(self, month: int):
@@ -51,6 +51,7 @@ class TestGetSeason:
 
 # ── extract_text ──────────────────────────────────────────────────────────
 
+
 class TestExtractText:
     def _make_response(self, blocks):
         resp = MagicMock()
@@ -68,10 +69,12 @@ class TestExtractText:
         assert extract_text(resp) == "[1,2,3]"
 
     def test_skips_non_text_blocks(self):
-        resp = self._make_response([
-            {"type": "tool_use"},
-            {"type": "text", "text": "hello"},
-        ])
+        resp = self._make_response(
+            [
+                {"type": "tool_use"},
+                {"type": "text", "text": "hello"},
+            ]
+        )
         assert extract_text(resp) == "hello"
 
     def test_empty_response(self):
@@ -80,6 +83,7 @@ class TestExtractText:
 
 
 # ── parse_json ────────────────────────────────────────────────────────────
+
 
 class TestParseJson:
     def test_valid_list(self):
@@ -95,10 +99,16 @@ class TestParseJson:
 
 # ── get_location ──────────────────────────────────────────────────────────
 
+
 class TestGetLocation:
     def test_success(self):
-        fake = {"status": "success", "city": "Paris", "country": "France",
-                "lat": 48.85, "lon": 2.35}
+        fake = {
+            "status": "success",
+            "city": "Paris",
+            "country": "France",
+            "lat": 48.85,
+            "lon": 2.35,
+        }
         with patch("agent.httpx.get") as mock_get:
             mock_get.return_value.json.return_value = fake
             loc = get_location()
@@ -114,6 +124,7 @@ class TestGetLocation:
 
 
 # ── get_weather ───────────────────────────────────────────────────────────
+
 
 class TestGetWeather:
     def test_clear_sky(self):
@@ -141,48 +152,56 @@ class TestGetWeather:
 
 # ── get_trending_cocktails ────────────────────────────────────────────────
 
+
 class TestGetTrendingCocktails:
-    SAMPLE = [
+    SAMPLE = [  # ruff: ignore[mutable-class-default] — test fixture  # noqa: RUF012
         {
-            "rank": 1, "name": "Aperol Spritz", "badge": "trending",
-            "description": "Perfect for warm evenings.", "socialBuzz": "Viral on TikTok",
+            "rank": 1,
+            "name": "Aperol Spritz",
+            "badge": "trending",
+            "description": "Perfect for warm evenings.",
+            "socialBuzz": "Viral on TikTok",
             "sources": ["tiktok", "youtube"],
             "ingredients": ["90ml Prosecco", "60ml Aperol", "splash of soda"],
             "steps": ["Fill glass with ice.", "Pour Aperol.", "Top with Prosecco."],
             "bartenderTip": "Use chilled Prosecco.",
-        }
+        },
     ]
 
     def _mock_client(self):
         client = MagicMock()
-        resp   = MagicMock()
+        resp = MagicMock()
         resp.content = [MagicMock(type="text", text=json.dumps(self.SAMPLE))]
         client.messages.create.return_value = resp
         return client
 
     def test_returns_list(self):
-        loc    = {"city": "London", "country": "UK", "lat": 51.5, "lon": -0.12}
+        loc = {"city": "London", "country": "UK", "lat": 51.5, "lon": -0.12}
         weather = {"temp": 20, "desc": "Clear", "unit": "°C"}
-        result  = get_trending_cocktails(self._mock_client(), loc, weather, "Summer")
+        result = get_trending_cocktails(self._mock_client(), loc, weather, "Summer")
         assert isinstance(result, list)
         assert result[0]["name"] == "Aperol Spritz"
 
     def test_web_search_tool_is_passed(self):
-        client  = self._mock_client()
-        loc     = {"city": "London", "country": "UK", "lat": 51.5, "lon": -0.12}
+        client = self._mock_client()
+        loc = {"city": "London", "country": "UK", "lat": 51.5, "lon": -0.12}
         weather = {"temp": 20, "desc": "Clear", "unit": "°C"}
         get_trending_cocktails(client, loc, weather, "Summer")
         call_kwargs = client.messages.create.call_args[1]
-        assert any(t.get("type") == "web_search_20250305"
-                   for t in call_kwargs.get("tools", []))
+        assert any(
+            t.get("type") == "web_search_20250305" for t in call_kwargs.get("tools", [])
+        )
 
 
 # ── make_my_cocktail ──────────────────────────────────────────────────────
 
+
 class TestMakeMycocktail:
-    SAMPLE = {
-        "name": "Gin & Tonic", "tagline": "A British classic.",
-        "description": "Crisp and refreshing.", "trendingNote": "Always popular.",
+    SAMPLE = {  # ruff: ignore[mutable-class-default] — test fixture  # noqa: RUF012
+        "name": "Gin & Tonic",
+        "tagline": "A British classic.",
+        "description": "Crisp and refreshing.",
+        "trendingNote": "Always popular.",
         "usedIngredients": ["gin", "tonic water"],
         "additionalIngredients": ["lime"],
         "ingredients": ["50ml gin", "150ml tonic water", "lime wedge"],
@@ -193,7 +212,7 @@ class TestMakeMycocktail:
 
     def _mock_client(self):
         client = MagicMock()
-        resp   = MagicMock()
+        resp = MagicMock()
         resp.content = [MagicMock(type="text", text=json.dumps(self.SAMPLE))]
         client.messages.create.return_value = resp
         return client

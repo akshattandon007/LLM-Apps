@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from unittest.mock import Mock
-
 import httpx
 import pytest
-
 from mood_mixtape.musicbrainz import (
     search_by_mood_keywords,
     search_recordings,
@@ -47,9 +43,11 @@ class TestSearchRecordings:
                     "artist-credit": [{"name": "Joy Singer"}],
                     "releases": [],
                 },
-            ]
+            ],
         }
-        mock_client = httpx.Client(transport=httpx.MockTransport(lambda r: _mock_response(200, mock_data)))
+        mock_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: _mock_response(200, mock_data))
+        )
         set_client(mock_client)
 
         tracks = search_recordings("happy", limit=10)
@@ -66,7 +64,11 @@ class TestSearchRecordings:
 
     def test_empty_response_returns_empty_list(self):
         """Should return empty list when no recordings found."""
-        mock_client = httpx.Client(transport=httpx.MockTransport(lambda r: _mock_response(200, {"recordings": []})))
+        mock_client = httpx.Client(
+            transport=httpx.MockTransport(
+                lambda r: _mock_response(200, {"recordings": []})
+            )
+        )
         set_client(mock_client)
 
         tracks = search_recordings("xyznonexistent", limit=10)
@@ -81,10 +83,12 @@ class TestSearchRecordings:
                     "title": "Solo Track",
                     "artist-credit": [],
                     "releases": [],
-                }
-            ]
+                },
+            ],
         }
-        mock_client = httpx.Client(transport=httpx.MockTransport(lambda r: _mock_response(200, mock_data)))
+        mock_client = httpx.Client(
+            transport=httpx.MockTransport(lambda r: _mock_response(200, mock_data))
+        )
         set_client(mock_client)
 
         tracks = search_recordings("solo", limit=10)
@@ -94,6 +98,7 @@ class TestSearchRecordings:
 
     def test_raises_on_http_error(self):
         """Should raise on non-200 responses."""
+
         def handler(r):
             return _mock_response(503, {"error": "Service Unavailable"})
 
@@ -115,16 +120,19 @@ class TestSearchByMoodKeywords:
             nonlocal call_count
             call_count += 1
             title = f"Track {call_count}"
-            return _mock_response(200, {
-                "recordings": [
-                    {
-                        "id": f"id-{call_count}",
-                        "title": title,
-                        "artist-credit": [{"name": f"Artist {call_count}"}],
-                        "releases": [],
-                    }
-                ]
-            })
+            return _mock_response(
+                200,
+                {
+                    "recordings": [
+                        {
+                            "id": f"id-{call_count}",
+                            "title": title,
+                            "artist-credit": [{"name": f"Artist {call_count}"}],
+                            "releases": [],
+                        },
+                    ],
+                },
+            )
 
         mock_client = httpx.Client(transport=httpx.MockTransport(handler))
         set_client(mock_client)
@@ -136,6 +144,7 @@ class TestSearchByMoodKeywords:
 
     def test_handles_keyword_with_no_results(self):
         """Should not crash when a keyword returns nothing."""
+
         def handler(r):
             return _mock_response(200, {"recordings": []})
 

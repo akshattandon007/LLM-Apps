@@ -1,5 +1,4 @@
-"""
-Vector Store — FAISS-based vector index for storing and searching embeddings.
+"""Vector Store — FAISS-based vector index for storing and searching embeddings.
 
 Stores:
   - FAISS index (flat L2 + inner product via IndexIDMap)
@@ -8,10 +7,10 @@ Stores:
 
 import json
 import os
-import numpy as np
-import faiss
 from typing import Any
 
+import faiss
+import numpy as np
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
@@ -52,7 +51,9 @@ class VectorStore:
 
         self._next_id += n
 
-    def search(self, query_embedding: np.ndarray, k: int = 5) -> list[tuple[float, dict[str, Any]]]:
+    def search(
+        self, query_embedding: np.ndarray, k: int = 5
+    ) -> list[tuple[float, dict[str, Any]]]:
         """Search for top-k similar documents. Returns [(score, metadata), ...]."""
         if self.index is None or self.index.ntotal == 0:
             return []
@@ -77,14 +78,14 @@ class VectorStore:
         self._ensure_data_dir()
         if self.index is not None:
             faiss.write_index(self.index, _index_path())
-        with open(_metadata_path(), "w") as f:
+        with open(_metadata_path(), "w", encoding="utf-8") as f:
             json.dump(self.metadata, f, indent=2)
 
     def load(self) -> bool:
         """Load index and metadata from disk. Returns True if loaded."""
         if os.path.exists(_index_path()) and os.path.exists(_metadata_path()):
             self.index = faiss.read_index(_index_path())
-            with open(_metadata_path()) as f:
+            with open(_metadata_path(), encoding="utf-8") as f:
                 self.metadata = {int(k): v for k, v in json.load(f).items()}
             if self.index is not None:
                 self._next_id = self.index.ntotal

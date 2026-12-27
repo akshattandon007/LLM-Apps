@@ -13,6 +13,7 @@ Design notes:
   one vague one, and never append content without clear user intent.
 - `max_agent_turns` guards against runaway loops.
 """
+
 from __future__ import annotations
 
 import logging
@@ -91,7 +92,7 @@ class NotionAgent:
     def run(self, user_message: str, verbose: bool = False) -> AgentResult:
         """Drive a single user request to completion."""
         messages: list[dict[str, Any]] = [
-            {"role": "user", "content": user_message}
+            {"role": "user", "content": user_message},
         ]
         tool_calls_log: list[dict[str, Any]] = []
 
@@ -124,16 +125,20 @@ class NotionAgent:
                         print(f"  → Tool call: {block.name}({_short(block.input)})")
                     logger.info("Tool call: %s(%s)", block.name, block.input)
                     output = self.tool_runner.run(block.name, dict(block.input))
-                    tool_calls_log.append({
-                        "name": block.name,
-                        "input": dict(block.input),
-                        "output_preview": output[:200],
-                    })
-                    tool_results.append({
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": output,
-                    })
+                    tool_calls_log.append(
+                        {
+                            "name": block.name,
+                            "input": dict(block.input),
+                            "output_preview": output[:200],
+                        }
+                    )
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": block.id,
+                            "content": output,
+                        }
+                    )
 
                 messages.append({"role": "user", "content": tool_results})
                 continue

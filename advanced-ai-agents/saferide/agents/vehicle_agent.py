@@ -1,12 +1,10 @@
 """Vehicle Safety Agent — queries NHTSA for open recalls."""
 
 import urllib.parse
-from typing import Optional
 
 import httpx
 
 from saferide.models import Recall, VehicleCheck
-
 
 _client: httpx.Client | None = None
 
@@ -43,23 +41,35 @@ def _rate_recall_severity(summary: str, component: str) -> str:
 def check_by_vin(vin: str) -> VehicleCheck:
     """Query NHTSA for recalls by VIN (17-character identifier)."""
     vin = vin.strip().upper()
-    url = f"https://api.nhtsa.gov/recalls/recallsByVehicle?vin={urllib.parse.quote(vin)}"
+    url = (
+        f"https://api.nhtsa.gov/recalls/recallsByVehicle?vin={urllib.parse.quote(vin)}"
+    )
 
     try:
         resp = _get_client().get(url)
         resp.raise_for_status()
         data = resp.json()
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return VehicleCheck(
-            vin=vin, make="", model="", year=0,
-            status="error", message=f"NHTSA query failed: {e}", source="live"
+            vin=vin,
+            make="",
+            model="",
+            year=0,
+            status="error",
+            message=f"NHTSA query failed: {e}",
+            source="live",
         )
 
     results = data.get("results", [])
     if not results:
         return VehicleCheck(
-            vin=vin, make="", model="", year=0,
-            status="clear", message="No recalls found for this VIN.", source="live"
+            vin=vin,
+            make="",
+            model="",
+            year=0,
+            status="clear",
+            message="No recalls found for this VIN.",
+            source="live",
         )
 
     first = results[0]
@@ -72,7 +82,8 @@ def check_by_vin(vin: str) -> VehicleCheck:
             consequence=r.get("consequence", ""),
             remedy=r.get("remedy", "Contact dealer."),
             safety_risk=_rate_recall_severity(
-                r.get("summary", ""), r.get("component", "")
+                r.get("summary", ""),
+                r.get("component", ""),
             ),
             report_date=r.get("reportReceivedDate", ""),
         )
@@ -102,17 +113,27 @@ def check_by_ymm(make: str, model: str, year: int) -> VehicleCheck:
         resp = _get_client().get(NHTSA_RECALLS, params=params)
         resp.raise_for_status()
         data = resp.json()
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return VehicleCheck(
-            vin=None, make=make, model=model, year=year,
-            status="error", message=f"NHTSA query failed: {e}", source="live"
+            vin=None,
+            make=make,
+            model=model,
+            year=year,
+            status="error",
+            message=f"NHTSA query failed: {e}",
+            source="live",
         )
 
     results = data.get("results", [])
     if not results:
         return VehicleCheck(
-            vin=None, make=make, model=model, year=year,
-            status="clear", message="No recalls found for this vehicle.", source="live"
+            vin=None,
+            make=make,
+            model=model,
+            year=year,
+            status="clear",
+            message="No recalls found for this vehicle.",
+            source="live",
         )
 
     recalls = []
@@ -124,7 +145,8 @@ def check_by_ymm(make: str, model: str, year: int) -> VehicleCheck:
             consequence=r.get("consequence", ""),
             remedy=r.get("remedy", "Contact dealer."),
             safety_risk=_rate_recall_severity(
-                r.get("summary", ""), r.get("component", "")
+                r.get("summary", ""),
+                r.get("component", ""),
             ),
             report_date=r.get("reportReceivedDate", ""),
         )

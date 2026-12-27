@@ -1,7 +1,8 @@
 """Tests for BillSplice splitter logic."""
 
 from decimal import Decimal
-from billsplice.models import Bill, Item, Person, SplitResult
+
+from billsplice.models import Bill, Item, Person
 from billsplice.splitter import split_bill
 
 
@@ -61,7 +62,7 @@ def test_with_tax_and_tip():
     subtotal = Decimal("67.00")
     tax_expected = subtotal * Decimal("0.08875")
     tip_expected = subtotal * Decimal("0.18")
-    total_expected = subtotal + tax_expected + tip_expected
+    subtotal + tax_expected + tip_expected
 
     assert bill.subtotal == subtotal
     assert bill.tax_amount == tax_expected.quantize(Decimal("0.01"))
@@ -69,19 +70,21 @@ def test_with_tax_and_tip():
 
     # Alice had $45 of $67 ≈ 67.16%
     assert results[0].subtotal == Decimal("45.00")
-    assert results[0].tax_share > Decimal("0")
-    assert results[0].tip_share > Decimal("0")
+    assert results[0].tax_share > Decimal(0)
+    assert results[0].tip_share > Decimal(0)
     assert results[0].total > Decimal("45.00")
 
     # Bob had $22 of $67 ≈ 32.84%
     assert results[1].subtotal == Decimal("22.00")
-    assert results[1].tax_share > Decimal("0")
-    assert results[1].tip_share > Decimal("0")
+    assert results[1].tax_share > Decimal(0)
+    assert results[1].tip_share > Decimal(0)
     assert results[1].total > Decimal("22.00")
 
     # Sum of totals should equal the bill total (within rounding)
     combined_total = results[0].total + results[1].total
-    assert combined_total == bill.total or abs(combined_total - bill.total) <= Decimal("0.02")
+    assert combined_total == bill.total or abs(combined_total - bill.total) <= Decimal(
+        "0.02"
+    )
 
 
 def test_shared_items():
@@ -130,8 +133,8 @@ def test_zero_subtotal():
     """Zero-priced items with tax/tip should not cause division errors."""
     bill = Bill(
         items=[Item(name="Water", price=Decimal("0.00"))],
-        tax_percent=Decimal("10"),
-        tip_percent=Decimal("10"),
+        tax_percent=Decimal(10),
+        tip_percent=Decimal(10),
         people=[Person(name="Alice")],
     )
     bill.people[0].items = bill.items[:]

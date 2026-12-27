@@ -81,6 +81,11 @@ def test_default_db_path_env_override(monkeypatch, tmp_path):
 def test_served_memory_changes_the_plan(corpus_items):
     store = Store()
     first = build_plan(corpus_items, 25, exclude_urls=store.recently_served())
-    store.mark_served([(s.item.url, s.item.title, s.item.source) for s in first.scheduled_items])
+    store.mark_served(
+        [(s.item.url, s.item.title, s.item.source) for s in first.scheduled_items]
+    )
     second = build_plan(corpus_items, 25, exclude_urls=store.recently_served())
-    assert not ({s.item.url for s in first.scheduled_items} & {s.item.url for s in second.scheduled_items})
+    assert not (
+        {s.item.url for s in first.scheduled_items}
+        & {s.item.url for s in second.scheduled_items}
+    )

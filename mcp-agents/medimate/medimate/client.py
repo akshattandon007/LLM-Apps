@@ -1,5 +1,4 @@
-"""
-OpenFDA API client for drug label, adverse events, and NDC lookups.
+"""OpenFDA API client for drug label, adverse events, and NDC lookups.
 
 All endpoints are free and require no API key.
 Rate limit: ~240 requests/minute with a User-Agent header.
@@ -27,7 +26,7 @@ class OpenFDAClient:
     # ── Drug label endpoint ──────────────────────────────────────
 
     def search_drug(self, query: str, limit: int = 10) -> dict[str, Any]:
-        """Search the drug/label endpoint by brand name, generic name, or active ingredient.
+        """Search the drug/label endpoint by brand name, generic name, or active ingredient.  # noqa: E501
 
         Returns full label data including warnings, interactions, ingredients.
         """
@@ -58,7 +57,9 @@ class OpenFDAClient:
     # ── Adverse events endpoint ─────────────────────────────────
 
     def get_adverse_events(
-        self, query: str, limit: int = 10
+        self,
+        query: str,
+        limit: int = 10,
     ) -> dict[str, Any]:
         """Search the adverse drug event report database.
 
@@ -66,17 +67,19 @@ class OpenFDAClient:
         Returns patient-side effects, outcomes, and reporter info.
         """
         params = {
-            "search": f"patient.drug.medicinalproduct:\"{query}\"",
+            "search": f'patient.drug.medicinalproduct:"{query}"',
             "limit": min(limit, MAX_PAGE_SIZE),
         }
         return self._get("/drug/event.json", params)
 
     def adverse_event_reactions(
-        self, drug_name: str, limit: int = 10
+        self,
+        drug_name: str,
+        limit: int = 10,
     ) -> dict[str, Any]:
         """List most-reported adverse reactions for a drug."""
         params = {
-            "search": f"patient.drug.medicinalproduct:\"{drug_name}\"",
+            "search": f'patient.drug.medicinalproduct:"{drug_name}"',
             "limit": limit,
         }
         return self._get("/drug/event.json", params)
@@ -94,7 +97,7 @@ class OpenFDAClient:
     def _search_params(query: str, limit: int) -> dict[str, Any]:
         # httpx encodes space as %20 which OpenFDA accepts; avoid + which gets encoded as %2B
         return {
-            "search": f"openfda.brand_name:\"{query}\" OR openfda.generic_name:\"{query}\"",
+            "search": f'openfda.brand_name:"{query}" OR openfda.generic_name:"{query}"',
             "limit": min(limit, MAX_PAGE_SIZE),
         }
 
@@ -119,19 +122,36 @@ class OpenFDAClient:
         """Pull relevant summary fields to the top level for LLM readability."""
         ofda = result.get("openfda", {})
         if "brand_name" in ofda:
-            result["_brand_name"] = ofda["brand_name"][0] if ofda["brand_name"] else "Unknown"
+            result["_brand_name"] = (
+                ofda["brand_name"][0] if ofda["brand_name"] else "Unknown"
+            )
         if "generic_name" in ofda:
-            result["_generic_name"] = ofda["generic_name"][0] if ofda["generic_name"] else ""
+            result["_generic_name"] = (
+                ofda["generic_name"][0] if ofda["generic_name"] else ""
+            )
         if "substance_name" in ofda:
             result["_active_ingredients"] = ofda["substance_name"]
         if "manufacturer_name" in ofda:
-            result["_manufacturer"] = ofda["manufacturer_name"][0] if ofda["manufacturer_name"] else ""
+            result["_manufacturer"] = (
+                ofda["manufacturer_name"][0] if ofda["manufacturer_name"] else ""
+            )
 
         # Drug label specific
-        for field in ("warnings", "drug_interactions", "purpose", "do_not_use",
-                       "stop_use", "questions", "pregnancy_or_breast_feeding"):
+        for field in (
+            "warnings",
+            "drug_interactions",
+            "purpose",
+            "do_not_use",
+            "stop_use",
+            "questions",
+            "pregnancy_or_breast_feeding",
+        ):
             if field in result:
-                result[f"_{field}"] = "\n".join(result[field]) if isinstance(result[field], list) else result[field]
+                result[f"_{field}"] = (
+                    "\n".join(result[field])
+                    if isinstance(result[field], list)
+                    else result[field]
+                )
 
     def close(self) -> None:
         self._http.close()

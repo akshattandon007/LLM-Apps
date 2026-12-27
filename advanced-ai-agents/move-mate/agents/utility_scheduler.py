@@ -2,7 +2,6 @@
 
 from models import MoveDetails, UtilityInfo
 
-
 # Utility provider lookup tables by state/region (generic guidance)
 MAJOR_UTILITIES = {
     "electric": [
@@ -56,12 +55,12 @@ def run(details: MoveDetails) -> UtilityInfo:
     if details.is_renting:
         info.notes.append(
             "Renter: Check lease for which utilities are included in rent "
-            "(often water/trash in apartment buildings)."
+            "(often water/trash in apartment buildings).",
         )
 
     info.notes.append(
         "Pro tip: Take photos of all utility meters on move-out and move-in days "
-        "to avoid billing disputes."
+        "to avoid billing disputes.",
     )
 
     return info

@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import pytest
-
-from commutecrafter.models import ContentItem, SEGMENT_ORDER
+from commutecrafter.models import SEGMENT_ORDER, ContentItem
 from commutecrafter.planner import MAX_PER_SOURCE, MIN_PARTIAL_FRACTION, build_plan
 from commutecrafter.timing import LISTEN_WPM, READ_WPM
 
@@ -14,7 +13,9 @@ WINDOWS = [8, 11, 15, 22, 30, 45, 60]
 @pytest.mark.parametrize("minutes", WINDOWS)
 def test_plan_fits_window(corpus_items, minutes):
     plan = build_plan(corpus_items, minutes, mode="read")
-    assert plan.fits, f"{minutes} min plan off by {plan.delta_seconds}s with {plan.to_dict()}"
+    assert plan.fits, (
+        f"{minutes} min plan off by {plan.delta_seconds}s with {plan.to_dict()}"
+    )
     assert plan.total_seconds > 0
 
 
@@ -73,7 +74,9 @@ def test_partial_fractions_are_sane(corpus_items):
 def test_deterministic_for_same_input(corpus_items):
     first = build_plan(corpus_items, 24)
     second = build_plan(corpus_items, 24)
-    assert [s.item.url for s in first.scheduled_items] == [s.item.url for s in second.scheduled_items]
+    assert [s.item.url for s in first.scheduled_items] == [
+        s.item.url for s in second.scheduled_items
+    ]
     assert first.total_seconds == second.total_seconds
 
 
@@ -93,7 +96,9 @@ def test_empty_pool_degrades_without_crashing():
 
 
 def test_tiny_pool_still_returns_best_effort():
-    one = ContentItem(title="Only item", source="wikipedia", url="u1", words=1200, category="culture")
+    one = ContentItem(
+        title="Only item", source="wikipedia", url="u1", words=1200, category="culture"
+    )
     plan = build_plan([one], 20)
     assert len(plan.scheduled_items) == 1
     assert plan.scheduled_items[0].fraction <= 1.0

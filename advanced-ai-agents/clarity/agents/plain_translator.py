@@ -1,11 +1,7 @@
-"""
-PlainTranslator Agent — Rewrites legal clauses in plain, accessible language.
-"""
+"""PlainTranslator Agent — Rewrites legal clauses in plain, accessible language."""
 
 import json
 import re
-from typing import Optional
-
 
 CONFIDENCE_KEYWORDS = {
     "low": ["maybe", "might", "could", "possibly", "if applicable", "subject to"],
@@ -15,9 +11,7 @@ CONFIDENCE_KEYWORDS = {
 
 
 def _rule_based_translate(clause: dict) -> dict:
-    """
-    Simple rule-based plain-language translation for fallback.
-    """
+    """Simple rule-based plain-language translation for fallback."""
     text = clause.get("text", "")
     replacements = [
         (r"(?i)\bherein\b", "in this document"),
@@ -40,8 +34,13 @@ def _rule_based_translate(clause: dict) -> dict:
         plain_text = re.sub(pattern, replacement, plain_text)
 
     # Simplify sentence structure
-    plain_text = re.sub(r'\,(?=\s*(?:and|or|but|however|provided))', '', plain_text)
-    plain_text = re.sub(r'said\s+(agreement|party|document|clause)', r'the \1', plain_text, flags=re.I)
+    plain_text = re.sub(r"\,(?=\s*(?:and|or|but|however|provided))", "", plain_text)
+    plain_text = re.sub(
+        r"said\s+(agreement|party|document|clause)",
+        r"the \1",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
 
     return {
         "plain_text": plain_text[:1500],
@@ -51,8 +50,7 @@ def _rule_based_translate(clause: dict) -> dict:
 
 
 class PlainTranslator:
-    """
-    Agent 2: Translates legal/contract language into plain English
+    """Agent 2: Translates legal/contract language into plain English
     at approximately a 6th-grade reading level.
     """
 
@@ -62,14 +60,14 @@ class PlainTranslator:
         self._llm_available = bool(api_key)
 
     def translate(self, clauses: list[dict]) -> list[dict]:
-        """
-        Translate each clause into plain language.
+        """Translate each clause into plain language.
 
         Args:
             clauses: List of clause dicts from ClauseExtractor
 
         Returns:
             List of translation dicts with keys: plain_text, confidence
+
         """
         results = []
         for clause in clauses:
@@ -84,11 +82,12 @@ class PlainTranslator:
 
         try:
             from openai import OpenAI
+
             client = OpenAI(api_key=self.api_key)
 
             text = clause.get("text", "")[:2000]
 
-            prompt = f"""Rewrite the following legal clause in SIMPLE, PLAIN LANGUAGE that someone with a 6th-grade education can understand.
+            prompt = f"""Rewrite the following legal clause in SIMPLE, PLAIN LANGUAGE that someone with a 6th-grade education can understand.  # noqa: E501
 
 Rules:
 - Use short sentences (under 20 words)
@@ -106,7 +105,7 @@ Respond in this EXACT JSON format:
   "confidence": 0.95
 }}
 
-CLAUSE TYPE: {clause.get('type', 'unknown')}
+CLAUSE TYPE: {clause.get("type", "unknown")}
 ORIGINAL TEXT:
 {text}
 """
@@ -114,7 +113,10 @@ ORIGINAL TEXT:
             response = client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You translate legal language to plain English. Return only valid JSON."},
+                    {
+                        "role": "system",
+                        "content": "You translate legal language to plain English. Return only valid JSON.",
+                    },
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0.2,
@@ -122,8 +124,8 @@ ORIGINAL TEXT:
             )
 
             raw = response.choices[0].message.content.strip()
-            raw = re.sub(r'^```(?:json)?\s*', '', raw)
-            raw = re.sub(r'\s*```$', '', raw)
+            raw = re.sub(r"^```(?:json)?\s*", "", raw)
+            raw = re.sub(r"\s*```$", "", raw)
 
             result = json.loads(raw)
             return {
@@ -132,6 +134,6 @@ ORIGINAL TEXT:
                 "method": "llm",
             }
 
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"  ⚠️ LLM translation failed ({e}), falling back to rule-based...")
             return _rule_based_translate(clause)

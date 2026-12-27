@@ -6,8 +6,8 @@ shared MeetingRecord. The output of one agent feeds the next.
 
 from __future__ import annotations
 
+from teamscribe.agents import Archivist, MinuteTaker, Scribe, Transcriber
 from teamscribe.models import MeetingRecord
-from teamscribe.agents import Transcriber, MinuteTaker, Scribe, Archivist
 
 
 class Orchestrator:
@@ -20,7 +20,7 @@ class Orchestrator:
         base_url: str | None = None,
         archive_path: str | None = None,
     ):
-        shared_kwargs = dict(model=model, api_key=api_key, base_url=base_url)
+        shared_kwargs = {"model": model, "api_key": api_key, "base_url": base_url}
         self.agents = [
             Transcriber(**shared_kwargs),
             MinuteTaker(**shared_kwargs),
@@ -38,7 +38,9 @@ class Orchestrator:
             record = agent.process(record)
             print("✓")
 
-        print(f"   ✅ Complete — {len(record.decisions)} decisions, "
-              f"{len(record.action_items)} action items, "
-              f"{len(record.key_points)} key points")
+        print(
+            f"   ✅ Complete — {len(record.decisions)} decisions, "
+            f"{len(record.action_items)} action items, "
+            f"{len(record.key_points)} key points"
+        )
         return record

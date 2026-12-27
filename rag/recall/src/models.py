@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class Intent(str, Enum):
+class Intent(StrEnum):
     DECISION = "DECISION"
     ACTION_ITEM = "ACTION_ITEM"
     OPINION = "OPINION"
@@ -29,8 +28,12 @@ class ChunkMetadata(BaseModel):
 
 
 class QueryRequest(BaseModel):
-    question: str = Field(..., min_length=1, description="The user's question about the meeting")
-    top_k: int = Field(default=5, ge=1, le=20, description="Number of chunks to retrieve")
+    question: str = Field(
+        ..., min_length=1, description="The user's question about the meeting"
+    )
+    top_k: int = Field(
+        default=5, ge=1, le=20, description="Number of chunks to retrieve"
+    )
 
 
 class ChunkResult(BaseModel):

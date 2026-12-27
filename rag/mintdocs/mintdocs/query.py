@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from .models import Chunk, QueryResult
 from .embedder import Embedder
 from .indexer import Indexer
+from .models import Chunk, QueryResult
 
 
 class QueryEngine:
@@ -88,7 +88,10 @@ class QueryEngine:
         return QueryResult(answer=answer, sources=chunks)
 
     def _build_simulated_answer(
-        self, question: str, ticker: str, chunks: list[Chunk]
+        self,
+        question: str,
+        ticker: str,
+        chunks: list[Chunk],
     ) -> str:
         """Generate a context-aware simulated answer."""
         q_lower = question.lower()
@@ -103,7 +106,7 @@ class QueryEngine:
                 f"The Q2 2024 10-Q notes that supply chain conditions have improved "
                 f"compared to the prior year period."
             )
-        elif "revenue" in q_lower or "financial" in q_lower:
+        if "revenue" in q_lower or "financial" in q_lower:
             return (
                 f"Based on {ticker}'s filings, the Company reported total revenue of "
                 f"$391.0 billion for fiscal year 2024, a 3% decrease from the prior year. "
@@ -111,7 +114,7 @@ class QueryEngine:
                 f"grew 6% to $93.0 billion. Gross margin improved to 44.1%. In the most "
                 f"recent quarter, revenue was $94.8 billion with net income of $24.2 billion."
             )
-        elif "competition" in q_lower or "market" in q_lower:
+        if "competition" in q_lower or "market" in q_lower:
             return (
                 f"Based on {ticker}'s filings, the Company faces intense competition "
                 f"in all markets. The Company's common stock trades on Nasdaq. "
@@ -119,14 +122,13 @@ class QueryEngine:
                 f"market share. The Company's geographic segments include Americas, "
                 f"Europe, Greater China, Japan, and Rest of Asia Pacific."
             )
-        else:
-            return (
-                f"Based on {ticker}'s SEC filings, the Company files annual 10-K "
-                f"and quarterly 10-Q reports. Key sections include Item 1 (Business), "
-                f"Item 1A (Risk Factors), Item 7 (MD&A), and Item 8 (Financial Statements). "
-                f"For specific information, please ask about risk factors, revenue, "
-                f"competition, or supply chain."
-            )
+        return (
+            f"Based on {ticker}'s SEC filings, the Company files annual 10-K "
+            f"and quarterly 10-Q reports. Key sections include Item 1 (Business), "
+            f"Item 1A (Risk Factors), Item 7 (MD&A), and Item 8 (Financial Statements). "
+            f"For specific information, please ask about risk factors, revenue, "
+            f"competition, or supply chain."
+        )
 
     def _make_chunk(
         self,
@@ -140,6 +142,7 @@ class QueryEngine:
     ) -> Chunk:
         """Helper to build a Chunk for simulated mode."""
         from datetime import date
+
         from .models import FilingMetadata
 
         return Chunk(
@@ -166,7 +169,6 @@ class QueryEngine:
     def _production_query(self, question: str, ticker: str) -> QueryResult:
         """Run a real FAISS + embedding query."""
         import numpy as np  # type: ignore
-        import faiss  # type: ignore
 
         # Load index and chunks
         faiss_index, chunks = self._indexer.load_index(ticker)
@@ -176,7 +178,7 @@ class QueryEngine:
         qv_array = np.array([question_vector]).astype(np.float32)
 
         # Search
-        distances, indices = faiss_index.search(qv_array, self.top_k)
+        _distances, indices = faiss_index.search(qv_array, self.top_k)
 
         # Collect results
         results: list[Chunk] = []
@@ -210,9 +212,8 @@ class QueryEngine:
             facts.append(first_sentence)
 
         if facts:
-            return (
-                "Based on the retrieved SEC filings:\n\n"
-                + "\n".join(f"- {f}" for f in facts)
+            return "Based on the retrieved SEC filings:\n\n" + "\n".join(
+                f"- {f}" for f in facts
             )
         return "No relevant information found."
 

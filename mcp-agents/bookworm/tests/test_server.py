@@ -5,10 +5,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
-
 from bookworm.open_library_client import OpenLibraryClient
-from bookworm.server import _clean_book_doc, _clean_edition, get_client
-
+from bookworm.server import _clean_book_doc, _clean_edition
 
 # ── OpenLibraryClient tests ─────────────────────────────────────────────
 
@@ -37,7 +35,7 @@ class TestSearchBooks:
                     "subject": ["Fantasy", "Adventure"],
                     "language": ["eng"],
                     "cover_i": 12345,
-                }
+                },
             ],
         }
         result = mock_client.search_books("hobbit")
@@ -72,7 +70,7 @@ class TestGetBook:
                 "authors": [{"name": "J.R.R. Tolkien"}],
                 "publish_date": "1937",
                 "number_of_pages": 310,
-            }
+            },
         }
         result = mock_client.get_book_by_isbn("0451526538")
         assert "ISBN:0451526538" in result
@@ -104,8 +102,12 @@ class TestAuthor:
     def test_author_works(self, mock_client):
         mock_client.client.get.return_value.json.return_value = {
             "entries": [
-                {"title": "The Hobbit", "key": "/works/OL123W", "first_publish_year": 1937}
-            ]
+                {
+                    "title": "The Hobbit",
+                    "key": "/works/OL123W",
+                    "first_publish_year": 1937,
+                },
+            ],
         }
         result = mock_client.get_author_works("OL23919A")
         assert len(result["entries"]) == 1
@@ -123,7 +125,7 @@ class TestSubject:
                     "first_publish_year": 2000,
                     "subject": ["Fantasy"],
                     "language": ["eng"],
-                }
+                },
             ],
         }
         result = mock_client.search_subject("fantasy")
@@ -200,7 +202,7 @@ class TestServerTools:
                     "subject": ["Fiction"],
                     "language": ["eng"],
                     "cover_i": 1,
-                }
+                },
             ],
         }
 

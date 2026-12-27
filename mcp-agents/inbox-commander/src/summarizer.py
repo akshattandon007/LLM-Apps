@@ -8,7 +8,7 @@ extractive fallback keeps the tools usable for tests and demo mode.
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Optional
+from typing import Any
 
 SUMMARY_SYSTEM = (
     "You are an executive assistant summarizing email threads. Be concise: "
@@ -32,24 +32,23 @@ def _get_llm():
             temperature=0.2,
             api_key=api_key,
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return None
 
 
-def _build_prompt(thread: Dict[str, Any]) -> str:
+def _build_prompt(thread: dict[str, Any]) -> str:
     lines = [f"Thread subject: {thread.get('subject', '(no subject)')}", ""]
     for msg in thread.get("messages", []):
         body = (msg.get("body") or "").strip()[:MAX_MESSAGE_CHARS]
         lines.append(
             f"--- Message from {msg.get('sender', '?')} on {msg.get('date', '?')} ---\n"
-            f"{body or msg.get('snippet', '')}"
+            f"{body or msg.get('snippet', '')}",
         )
-    lines.append("")
-    lines.append("Summarize this thread.")
+    lines.extend(("", "Summarize this thread."))
     return "\n".join(lines)
 
 
-def summarize_thread(thread: Dict[str, Any]) -> str:
+def summarize_thread(thread: dict[str, Any]) -> str:
     """Return a concise summary of a thread dict (from GmailClient.read_thread)."""
     llm = _get_llm()
     if llm is None:
@@ -59,14 +58,14 @@ def summarize_thread(thread: Dict[str, Any]) -> str:
             [
                 {"role": "system", "content": SUMMARY_SYSTEM},
                 {"role": "user", "content": _build_prompt(thread)},
-            ]
+            ],
         )
         return str(response.content).strip()
-    except Exception as exc:  # never fail a read because the LLM is down
+    except Exception as exc:  # never fail a read because the LLM is down  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"{_fallback_summary(thread)}\n\n[AI summary unavailable: {exc}]"
 
 
-def _fallback_summary(thread: Dict[str, Any]) -> str:
+def _fallback_summary(thread: dict[str, Any]) -> str:
     messages = thread.get("messages", [])
     first = messages[0] if messages else {}
     latest = messages[-1] if messages else {}
@@ -76,5 +75,5 @@ def _fallback_summary(thread: Dict[str, Any]) -> str:
             f"From: {first.get('sender', '')}",
             f"Messages: {len(messages)}",
             f"Latest snippet: {latest.get('snippet', '') if messages else ''}",
-        ]
+        ],
     )

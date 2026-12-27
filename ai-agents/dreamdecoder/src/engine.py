@@ -8,15 +8,14 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
-from typing import Optional
+import subprocess  # nosec
 
 from .models import DreamInterpretation
 
 HERMES_BIN = "/opt/venv/bin/hermes"
 
 
-def interpret(dream_text: str) -> Optional[DreamInterpretation]:
+def interpret(dream_text: str) -> DreamInterpretation | None:
     """Send dream text to the LLM and return a structured interpretation.
 
     Tries the live Hermes CLi first. If it fails or times out, falls back
@@ -33,7 +32,7 @@ def interpret(dream_text: str) -> Optional[DreamInterpretation]:
     return _fallback_interpret(dream_text)
 
 
-def _call_llm(dream_text: str) -> Optional[DreamInterpretation]:
+def _call_llm(dream_text: str) -> DreamInterpretation | None:
     """Call Hermes CLI for dream interpretation.
 
     Constructs a system prompt asking for structured JSON output.
@@ -51,9 +50,9 @@ def _call_llm(dream_text: str) -> Optional[DreamInterpretation]:
     )
 
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec
             [HERMES_BIN, "chat", "-p", "chief", "-q", prompt],
-            capture_output=True,
+            check=False, capture_output=True,
             text=True,
             timeout=60,
         )
@@ -67,7 +66,7 @@ def _call_llm(dream_text: str) -> Optional[DreamInterpretation]:
         return None
 
 
-def _parse_json_response(raw: str) -> Optional[DreamInterpretation]:
+def _parse_json_response(raw: str) -> DreamInterpretation | None:
     """Extract JSON from the LLM response, tolerating extra text or fences."""
     # Remove markdown code fences if present
     cleaned = re.sub(r"```(?:json)?\s*", "", raw).strip()
@@ -198,7 +197,8 @@ def _fallback_interpret(dream_text: str) -> DreamInterpretation:
     # Build interpretation paragraphs
     symbols_analysis = "; ".join(
         f"{s}: {SYMBOL_LIBRARY.get(s, {}).get('meaning', 'Symbolic meaning unclear.')}"
-        for s in found_symbols if s in SYMBOL_LIBRARY
+        for s in found_symbols
+        if s in SYMBOL_LIBRARY
     )
     if not symbols_analysis:
         symbols_analysis = f"The dream contains imagery that doesn't match common dream symbols. Consider what '{dream_text[:50]}...' means to you personally."

@@ -13,15 +13,33 @@ MAX_COMPLAINTS = 400  # cap for the clustering pass
 
 
 def _simulate(query: VehicleQuery, error: str) -> ComplaintReport:
-    seed = int(hashlib.sha256(f"{query.make}{query.model}".lower().encode()).hexdigest(), 16)
+    seed = int(
+        hashlib.sha256(f"{query.make}{query.model}".lower().encode()).hexdigest(), 16
+    )
     total = 12 + (seed % 90)
     from ..models import ComplaintCluster
 
     clusters = [
-        ComplaintCluster(component="ENGINE", count=total // 3, sample="Rough idle and hesitation at low speeds (simulated)."),
-        ComplaintCluster(component="ELECTRICAL SYSTEM", count=total // 4, sample="Infotainment screen freezes and resets (simulated)."),
-        ComplaintCluster(component="TRANSMISSION", count=total // 5, sample="Harsh shifting between 2nd and 3rd gear (simulated)."),
-        ComplaintCluster(component="AIR BAGS", count=max(1, total // 12), sample="Air bag warning light intermittent (simulated)."),
+        ComplaintCluster(
+            component="ENGINE",
+            count=total // 3,
+            sample="Rough idle and hesitation at low speeds (simulated).",
+        ),
+        ComplaintCluster(
+            component="ELECTRICAL SYSTEM",
+            count=total // 4,
+            sample="Infotainment screen freezes and resets (simulated).",
+        ),
+        ComplaintCluster(
+            component="TRANSMISSION",
+            count=total // 5,
+            sample="Harsh shifting between 2nd and 3rd gear (simulated).",
+        ),
+        ComplaintCluster(
+            component="AIR BAGS",
+            count=max(1, total // 12),
+            sample="Air bag warning light intermittent (simulated).",
+        ),
     ]
     return ComplaintReport(
         total_complaints=total,
@@ -45,7 +63,11 @@ def run(query: VehicleQuery) -> ComplaintReport:
         counts: Counter = Counter()
         samples: dict[str, str] = {}
         for item in raw[:MAX_COMPLAINTS]:
-            components = [p.strip().upper() for p in (item.get("components") or "").split(",") if p.strip()]
+            components = [
+                p.strip().upper()
+                for p in (item.get("components") or "").split(",")
+                if p.strip()
+            ]
             for comp in components:
                 counts[comp] += 1
                 if comp not in samples and item.get("summary"):

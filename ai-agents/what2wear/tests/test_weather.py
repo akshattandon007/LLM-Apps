@@ -4,11 +4,8 @@ from unittest.mock import MagicMock
 
 import httpx
 import pytest
-
 from what2wear.models import WeatherData
 from what2wear.weather import (
-    WMO_CODES,
-    _get_client,
     fetch_weather,
     geocode,
     set_client,
@@ -41,8 +38,8 @@ def test_geocode_success():
                 "longitude": -0.1278,
                 "country": "United Kingdom",
                 "admin1": "England",
-            }
-        ]
+            },
+        ],
     }
 
     mock_client = MagicMock(spec=httpx.Client)
@@ -94,7 +91,7 @@ def test_fetch_weather_success():
             "cloud_cover": 60,
             "wind_speed_10m": 15.0,
             "uv_index": 3.5,
-        }
+        },
     }
 
     mock_client = MagicMock(spec=httpx.Client)
@@ -130,7 +127,7 @@ def test_fetch_weather_precipitation():
             "cloud_cover": 100,
             "wind_speed_10m": 20.0,
             "uv_index": 0.5,
-        }
+        },
     }
 
     mock_client = MagicMock(spec=httpx.Client)

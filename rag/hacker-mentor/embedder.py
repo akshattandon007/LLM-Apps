@@ -1,12 +1,12 @@
-"""
-Embedder — wrapper around sentence-transformers for generating embeddings.
+"""Embedder — wrapper around sentence-transformers for generating embeddings.
 
 Uses the lightweight all-MiniLM-L6-v2 model (~80MB, 384-dim embeddings).
 """
 
-from sentence_transformers import SentenceTransformer
 from typing import Any
+
 import numpy as np
+from sentence_transformers import SentenceTransformer
 
 
 class Embedder:
@@ -28,4 +28,6 @@ class Embedder:
     def embed_batch(self, texts: list[str]) -> np.ndarray:
         """Embed a batch of texts. Returns (N, 384) numpy array."""
         self._load_model()
-        return self._model.encode(texts, normalize_embeddings=True, show_progress_bar=True)
+        return self._model.encode(
+            texts, normalize_embeddings=True, show_progress_bar=True
+        )

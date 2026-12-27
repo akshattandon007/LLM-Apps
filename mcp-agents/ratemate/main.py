@@ -22,7 +22,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -37,7 +36,9 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="RateMate — currency & crypto rates")
     parser.add_argument("--http", action="store_true", help="Run as HTTP/SSE server")
     parser.add_argument("--port", type=int, default=8080, help="HTTP server port")
-    parser.add_argument("--simulate", action="store_true", help="Use simulated data (no API calls)")
+    parser.add_argument(
+        "--simulate", action="store_true", help="Use simulated data (no API calls)"
+    )
 
     sub = parser.add_subparsers(dest="command")
 
@@ -87,15 +88,23 @@ async def _run_cli(args: argparse.Namespace) -> None:
 
     if cmd == "convert":
         from src.exchange import convert
-        result = await convert(args.amount, args.from_currency.upper(), args.to_currency.upper(), args.date)
+
+        result = await convert(
+            args.amount, args.from_currency.upper(), args.to_currency.upper(), args.date
+        )
         if result:
             label = f"on {result['date']}" if result["date"] != "latest" else "latest"
-            print(f"{result['amount']:,.2f} {result['from']} = {result['result']:,.2f} {result['to']} @ {result['rate']:.6f} ({label})")
+            print(
+                f"{result['amount']:,.2f} {result['from']} = {result['result']:,.2f} {result['to']} @ {result['rate']:.6f} ({label})"
+            )
         else:
-            print(f"Could not convert {args.amount} {args.from_currency} → {args.to_currency}")
+            print(
+                f"Could not convert {args.amount} {args.from_currency} → {args.to_currency}"
+            )
 
     elif cmd == "currencies":
         from src.exchange import list_currencies
+
         currencies = await list_currencies()
         if currencies:
             for code in sorted(currencies):
@@ -105,6 +114,7 @@ async def _run_cli(args: argparse.Namespace) -> None:
 
     elif cmd == "rates":
         from src.exchange import latest_rates
+
         data = await latest_rates(args.base.upper())
         if data:
             print(f"Exchange rates (base: {data['base']}, {data['date']}):")
@@ -115,26 +125,37 @@ async def _run_cli(args: argparse.Namespace) -> None:
 
     elif cmd == "crypto-price":
         from src.crypto import get_price
+
         result = await get_price(args.coin_id.lower(), args.vs_currency.lower())
         if result:
-            print(f"{result['coin'].title()}: {result['price']:,.2f} {result['currency']}")
+            print(
+                f"{result['coin'].title()}: {result['price']:,.2f} {result['currency']}"
+            )
         else:
             print(f"Coin '{args.coin_id}' not found.")
 
     elif cmd == "crypto-top":
         from src.crypto import get_top_coins
+
         coins = await get_top_coins(args.limit)
         if coins:
             print(f"Top {len(coins)} Cryptocurrencies:")
             for c in coins:
-                change = f"{c['change_24h']:+.2f}%" if c.get("change_24h") is not None else "N/A"
+                change = (
+                    f"{c['change_24h']:+.2f}%"
+                    if c.get("change_24h") is not None
+                    else "N/A"
+                )
                 cap = f"${c['market_cap']:,.0f}" if c.get("market_cap") else "N/A"
-                print(f"  #{c['rank']} {c['name']:>6s}  ${c['price']:>8,.2f}  {change}  cap={cap}")
+                print(
+                    f"  #{c['rank']} {c['name']:>6s}  ${c['price']:>8,.2f}  {change}  cap={cap}"
+                )
         else:
             print("Could not fetch crypto data.")
 
     elif cmd == "crypto-info":
         from src.crypto import coin_info
+
         info = await coin_info(args.coin_id.lower())
         if info:
             print(f"{info['name']} ({info['symbol']})")
@@ -155,13 +176,21 @@ async def _run_cli(args: argparse.Namespace) -> None:
 
     elif cmd == "historical":
         from src.exchange import historical_range
-        data = await historical_range(args.from_currency.upper(), args.to_currency.upper(), args.from_date, args.to_date)
+
+        data = await historical_range(
+            args.from_currency.upper(),
+            args.to_currency.upper(),
+            args.from_date,
+            args.to_date,
+        )
         if data and data.get("rates"):
             for date_str in sorted(data["rates"].keys()):
                 rate = data["rates"][date_str].get(args.to_currency.upper(), "?")
                 print(f"  {date_str}: {rate}")
         else:
-            print(f"Could not fetch historical data from {args.from_date} to {args.to_date}.")
+            print(
+                f"Could not fetch historical data from {args.from_date} to {args.to_date}."
+            )
 
     else:
         print("Unknown command. See --help.")
@@ -175,6 +204,7 @@ def main() -> None:
     if args.http:
         # Run as HTTP SSE server
         import uvicorn
+
         uvicorn.run(
             "server:mcp.sse_app",
             host="0.0.0.0",
@@ -186,11 +216,13 @@ def main() -> None:
 
     if args.command:
         import asyncio
+
         asyncio.run(_run_cli(args))
         return
 
     # Default: run MCP in stdio mode
     from server import mcp
+
     mcp.run(transport="stdio")
 
 

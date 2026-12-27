@@ -1,5 +1,4 @@
-"""
-TrackerAgent — Manages user's watch progress state.
+"""TrackerAgent — Manages user's watch progress state.
 
 Responsibilities:
 - Load/save watch progress from config JSON
@@ -11,41 +10,40 @@ Responsibilities:
 import json
 import os
 from datetime import datetime
-from typing import Dict, List, Optional
 
-
-DEFAULT_CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.json")
+DEFAULT_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "config.json"
+)
 
 
 class TrackerAgent:
     """Stateful agent that maintains a user's TV show watch progress."""
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         self.config_path = config_path or DEFAULT_CONFIG_PATH
-        self.data: Dict = self._load()
+        self.data: dict = self._load()
 
     # ── Persistence ──────────────────────────────────────────────
 
-    def _load(self) -> Dict:
+    def _load(self) -> dict:
         """Load watch progress from JSON config file."""
         if not os.path.exists(self.config_path):
             return {"shows": {}}
         try:
-            with open(self.config_path, "r") as f:
+            with open(self.config_path, encoding="utf-8") as f:
                 return json.load(f)
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             return {"shows": {}}
 
     def _save(self) -> None:
         """Persist current watch progress to JSON config file."""
-        with open(self.config_path, "w") as f:
+        with open(self.config_path, "w", encoding="utf-8") as f:
             json.dump(self.data, f, indent=2)
 
     # ── Commands ─────────────────────────────────────────────────
 
-    def add_show(self, name: str, total_seasons: int = 1) -> Dict:
-        """
-        Add a new show to tracking.
+    def add_show(self, name: str, total_seasons: int = 1) -> dict:
+        """Add a new show to tracking.
 
         Args:
             name: Show name (will be lowercased for lookups).
@@ -53,6 +51,7 @@ class TrackerAgent:
 
         Returns:
             The show entry dict.
+
         """
         key = name.strip().lower()
         if key in self.data["shows"]:
@@ -69,8 +68,7 @@ class TrackerAgent:
         return entry
 
     def mark_watched(self, name: str, season: int, episode: int) -> bool:
-        """
-        Mark a specific episode as watched.
+        """Mark a specific episode as watched.
 
         Args:
             name: Show name.
@@ -79,6 +77,7 @@ class TrackerAgent:
 
         Returns:
             True if marked, False if show not found.
+
         """
         key = name.strip().lower()
         show = self.data["shows"].get(key)
@@ -107,17 +106,17 @@ class TrackerAgent:
 
     # ── Queries ──────────────────────────────────────────────────
 
-    def get_watched_info(self, name: str) -> Optional[Dict]:
-        """
-        Get watch info for a specific show.
+    def get_watched_info(self, name: str) -> dict | None:
+        """Get watch info for a specific show.
 
         Returns:
             Dict with show details, or None if not tracked.
+
         """
         key = name.strip().lower()
         return self.data["shows"].get(key)
 
-    def get_all_shows(self) -> Dict[str, Dict]:
+    def get_all_shows(self) -> dict[str, dict]:
         """Get all tracked shows."""
         return dict(self.data["shows"])
 
@@ -131,9 +130,8 @@ class TrackerAgent:
         watched = show.get("watched_episodes", {}).get(season_key, [])
         return episode in watched
 
-    def get_unwatched_seasons(self, name: str) -> List[int]:
-        """
-        Get list of season numbers that have ANY unwatched episodes.
+    def get_unwatched_seasons(self, name: str) -> list[int]:
+        """Get list of season numbers that have ANY unwatched episodes.
         If a season has no watched_episodes entry at all, it's fully unwatched.
         """
         key = name.strip().lower()
@@ -164,5 +162,7 @@ class TrackerAgent:
             last = show.get("last_watched", "never")
             if last and last != "never":
                 last = last[:10]  # date only
-            lines.append(f"  • {name} ({total} seasons, {ep_count} eps watched, last: {last})")
+            lines.append(
+                f"  • {name} ({total} seasons, {ep_count} eps watched, last: {last})"
+            )
         return "\n".join(lines)

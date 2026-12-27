@@ -2,7 +2,6 @@
 
 import shutil
 from pathlib import Path
-from typing import List, Tuple
 
 
 class UndoLog:
@@ -16,15 +15,15 @@ class UndoLog:
     def log_move(self, source: str, destination: str) -> None:
         """Append a move record to the log."""
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.log_path, "a") as f:
+        with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(f"{source}{self.SEPARATOR}{destination}\n")
 
-    def read_log(self) -> List[Tuple[str, str]]:
+    def read_log(self) -> list[tuple[str, str]]:
         """Read all move records in order (oldest first)."""
         if not self.log_path.exists():
             return []
-        entries: List[Tuple[str, str]] = []
-        with open(self.log_path, "r") as f:
+        entries: list[tuple[str, str]] = []
+        with open(self.log_path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:

@@ -6,9 +6,9 @@ API: https://open.fda.gov/apis/drug/label/
 
 import json
 import time
-import requests
 from pathlib import Path
-from typing import Optional
+
+import requests
 
 OPENFDA_BASE = "https://api.fda.gov/drug/label.json"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -36,7 +36,7 @@ USEFUL_FIELDS = [
 ]
 
 
-def _extract_field(result: dict, field: str) -> Optional[str]:
+def _extract_field(result: dict, field: str) -> str | None:
     """Extract a field from an FDA API result, handling arrays."""
     keys = field.split(".")
     val = result
@@ -59,6 +59,7 @@ def fetch_drug_labels(limit: int = 200, skip: int = 0) -> list[dict]:
 
     Returns:
         List of dicts with extracted label info.
+
     """
     records = []
     page_size = min(limit, 100)
@@ -73,7 +74,7 @@ def fetch_drug_labels(limit: int = 200, skip: int = 0) -> list[dict]:
             resp = requests.get(OPENFDA_BASE, params=params, timeout=30)
             resp.raise_for_status()
             data = resp.json()
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             print(f"[WARN] OpenFDA fetch error at skip={current_skip}: {e}")
             break
 
@@ -100,24 +101,24 @@ def fetch_drug_labels(limit: int = 200, skip: int = 0) -> list[dict]:
     return records[:limit]
 
 
-def save_labels(records: list[dict], path: Optional[Path] = None) -> Path:
+def save_labels(records: list[dict], path: Path | None = None) -> Path:
     """Save fetched drug labels to a JSON file."""
     if path is None:
         path = DATA_DIR / "drug_labels.json"
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2)
     print(f"Saved {len(records)} drug labels to {path}")
     return path
 
 
-def load_labels(path: Optional[Path] = None) -> list[dict]:
+def load_labels(path: Path | None = None) -> list[dict]:
     """Load drug labels from a JSON file."""
     if path is None:
         path = DATA_DIR / "drug_labels.json"
     if not path.exists():
         return []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -129,7 +130,9 @@ def prepare_chunks(records: list[dict], chunk_size: int = 500) -> list[dict]:
     """
     chunks = []
     for idx, rec in enumerate(records):
-        brand = rec.get("openfda.brand_name", rec.get("openfda.generic_name", f"Drug-{idx}"))
+        brand = rec.get(
+            "openfda.brand_name", rec.get("openfda.generic_name", f"Drug-{idx}")
+        )
         generic = rec.get("openfda.generic_name", "")
         drug_id = f"{brand} {generic}".strip()
 
@@ -150,12 +153,14 @@ def prepare_chunks(records: list[dict], chunk_size: int = 500) -> list[dict]:
                 if field.startswith("openfda."):
                     field_label = "Meta: " + field_label
 
-                chunks.append({
-                    "drug_id": drug_id,
-                    "drug_name": brand,
-                    "field": field,
-                    "field_label": field_label,
-                    "text": chunk_text,
-                    "source": f"FDA Label — {brand} — {field_label}",
-                })
+                chunks.append(
+                    {
+                        "drug_id": drug_id,
+                        "drug_name": brand,
+                        "field": field,
+                        "field_label": field_label,
+                        "text": chunk_text,
+                        "source": f"FDA Label — {brand} — {field_label}",
+                    }
+                )
     return chunks

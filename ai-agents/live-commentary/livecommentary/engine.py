@@ -16,7 +16,7 @@ of commentary.
 
 from __future__ import annotations
 
-from typing import List, Optional, Protocol
+from typing import Protocol
 
 from .models import EventType, MatchEvent, MatchState
 from .styles import style_instruction
@@ -26,7 +26,10 @@ class CommentaryEngine(Protocol):
     language: str
 
     def commentate(
-        self, state: MatchState, event: MatchEvent, history: List[str]
+        self,
+        state: MatchState,
+        event: MatchEvent,
+        history: list[str],
     ) -> str: ...
 
 
@@ -38,7 +41,7 @@ class ClaudeEngine:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         model: str = "claude-3-5-haiku-latest",
         language: str = "English",
         style: str = "play-by-play",
@@ -46,7 +49,9 @@ class ClaudeEngine:
     ):
         import anthropic  # lazy: only required when actually using Claude
 
-        self.client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
+        self.client = (
+            anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
+        )
         self.model = model
         self.language = language
         self.style = style
@@ -64,7 +69,10 @@ class ClaudeEngine:
         )
 
     def commentate(
-        self, state: MatchState, event: MatchEvent, history: List[str]
+        self,
+        state: MatchState,
+        event: MatchEvent,
+        history: list[str],
     ) -> str:
         recent = "\n".join(f"- {h}" for h in history[-4:]) or "(none yet)"
         user = (
@@ -136,7 +144,10 @@ class TemplateEngine:
         self.style = style
 
     def commentate(
-        self, state: MatchState, event: MatchEvent, history: List[str]
+        self,
+        state: MatchState,
+        event: MatchEvent,
+        history: list[str],
     ) -> str:
         book = _PHRASES.get(self.language, _PHRASES["English"])
         template = book.get(event.type, book["_default"])

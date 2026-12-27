@@ -25,14 +25,20 @@ class Embedder:
     def embed(self, text: str) -> NDArray[np.float32]:
         """Embed a single text string."""
         self._load()
-        return self._model.encode(text, normalize_embeddings=True, show_progress_bar=False)
+        return self._model.encode(
+            text, normalize_embeddings=True, show_progress_bar=False
+        )
 
     def embed_batch(self, texts: list[str]) -> NDArray[np.float32]:
         """Embed a batch of texts."""
         self._load()
-        return self._model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        return self._model.encode(
+            texts, normalize_embeddings=True, show_progress_bar=False
+        )
 
-    def embed_chunks(self, chunks: list[Chunk]) -> tuple[list[str], NDArray[np.float32]]:
+    def embed_chunks(
+        self, chunks: list[Chunk]
+    ) -> tuple[list[str], NDArray[np.float32]]:
         """Embed a list of Chunks.
 
         Returns (texts, embeddings) where texts[i] is the text representation
@@ -43,10 +49,14 @@ class Embedder:
             text_parts = []
             if c.docstring:
                 text_parts.append(c.docstring)
-            text_parts.append(f"File: {c.file_path}")
-            text_parts.append(f"Name: {c.name}")
-            text_parts.append(f"Type: {c.chunk_type}")
-            text_parts.append(c.content)
+            text_parts.extend(
+                (
+                    f"File: {c.file_path}",
+                    f"Name: {c.name}",
+                    f"Type: {c.chunk_type}",
+                    c.content,
+                )
+            )
             texts.append("\n".join(text_parts))
 
         embeddings = self.embed_batch(texts)

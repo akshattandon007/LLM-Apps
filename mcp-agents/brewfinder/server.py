@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""
-brewfinder — MCP Server for discovering breweries, cideries, and brewpubs.
+"""brewfinder — MCP Server for discovering breweries, cideries, and brewpubs.
 
 Uses the free Open Brewery DB API (no API key required).
 Exposes tools for an AI agent to help users find local craft beverage spots.
 """
 
-import json
-import re
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
-from mcp.server import Server, NotificationOptions
+from mcp.server import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
-from mcp.types import Tool, TextContent
+from mcp.types import TextContent, Tool
 
 # ---------------------------------------------------------------------------
 # API client
@@ -76,7 +73,7 @@ class Brewery:
             lines.append(f"  Website: {self.website_url}")
         if self.latitude and self.longitude:
             lines.append(
-                f"  Map: https://www.openstreetmap.org/?mlat={self.latitude}&mlon={self.longitude}&zoom=15"
+                f"  Map: https://www.openstreetmap.org/?mlat={self.latitude}&mlon={self.longitude}&zoom=15",
             )
         return "\n".join(lines)
 
@@ -194,7 +191,7 @@ async def list_tools() -> list[Tool]:
                     "brewery_id": {
                         "type": "string",
                         "description": "Open Brewery DB ID (UUID format, e.g. 'ef970757-fe42-416f-931d-722451f1f59c')",
-                    }
+                    },
                 },
                 "required": ["brewery_id"],
             },
@@ -249,7 +246,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             data = await _fetch("breweries", params)
             return [TextContent(type="text", text=_brewery_dicts_to_text(data))]
 
-        elif name == "find_breweries_by_zip":
+        if name == "find_breweries_by_zip":
             postal_code = arguments["postal_code"]
             limit = min(arguments.get("limit", 10), 50)
             data = await _fetch(
@@ -258,7 +255,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             )
             return [TextContent(type="text", text=_brewery_dicts_to_text(data))]
 
-        elif name == "search_breweries":
+        if name == "search_breweries":
             query = arguments["query"]
             limit = min(arguments.get("limit", 10), 50)
             data = await _fetch(
@@ -267,7 +264,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             )
             return [TextContent(type="text", text=_brewery_dicts_to_text(data))]
 
-        elif name == "get_brewery_by_id":
+        if name == "get_brewery_by_id":
             brewery_id = arguments["brewery_id"]
             data = await _fetch(f"breweries/{brewery_id}")
             # single object not list
@@ -275,12 +272,12 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 TextContent(
                     type="text",
                     text=_brewery_dicts_to_text(
-                        [data] if isinstance(data, dict) else data
+                        [data] if isinstance(data, dict) else data,
                     ),
-                )
+                ),
             ]
 
-        elif name == "find_breweries_near_coordinates":
+        if name == "find_breweries_near_coordinates":
             lat = arguments["latitude"]
             lon = arguments["longitude"]
             radius = arguments.get("radius_miles", 25)
@@ -292,35 +289,36 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             filtered = _filter_by_distance(data, lat, lon, radius)
             filtered.sort(
                 key=lambda b: _haversine(
-                    lat, lon,
+                    lat,
+                    lon,
                     float(b.get("latitude", 0) or 0),
                     float(b.get("longitude", 0) or 0),
-                )
+                ),
             )
             return [
                 TextContent(
                     type="text",
                     text=_brewery_dicts_to_text(filtered[:limit]),
-                )
+                ),
             ]
 
-        else:
-            raise ValueError(f"Unknown tool: {name}")
+        raise ValueError(f"Unknown tool: {name}")
 
     except httpx.HTTPStatusError as e:
         return [
             TextContent(
                 type="text",
                 text=f"API error: {e.response.status_code} — {e.response.text[:200]}",
-            )
+            ),
         ]
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return [TextContent(type="text", text=f"Error: {e}")]
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Distance in miles between two lat/lon points."""
@@ -339,7 +337,10 @@ def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _filter_by_distance(
-    breweries: list[dict], lat: float, lon: float, radius_miles: int
+    breweries: list[dict],
+    lat: float,
+    lon: float,
+    radius_miles: int,
 ) -> list[dict]:
     """Keep only breweries within radius of the given point."""
     result = []
@@ -362,6 +363,7 @@ def _filter_by_distance(
 # Entrypoint
 # ---------------------------------------------------------------------------
 
+
 def main():
     """Run the MCP server over stdio transport (for MCP CLI / agent runtime)."""
     from mcp.server.stdio import stdio_server
@@ -375,7 +377,7 @@ def main():
                     server_name="brewfinder",
                     server_version="1.0.0",
                     capabilities=server.get_capabilities(
-                        NotificationOptions()
+                        NotificationOptions(),
                     ),
                 ),
             )

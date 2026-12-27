@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import os
 from email.utils import parseaddr
-from typing import Any, Dict
+from typing import Any
 
-TONES: Dict[str, str] = {
+TONES: dict[str, str] = {
     "professional": "professional, courteous, and direct; business-appropriate language.",
     "friendly": "warm and personable but still clear; conversational without being sloppy.",
     "concise": "minimal words; get to the point in 1-3 short sentences.",
@@ -55,27 +55,29 @@ def _get_llm():
             temperature=0.4,
             api_key=api_key,
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return None
 
 
-def _build_prompt(thread: Dict[str, Any], tone: str) -> str:
+def _build_prompt(thread: dict[str, Any], tone: str) -> str:
     lines = [f"Thread subject: {thread.get('subject', '(no subject)')}", ""]
     for msg in thread.get("messages", []):
         body = (msg.get("body") or "").strip()[:MAX_MESSAGE_CHARS]
         lines.append(
             f"--- Message from {msg.get('sender', '?')} on {msg.get('date', '?')} ---\n"
-            f"{body or msg.get('snippet', '')}"
+            f"{body or msg.get('snippet', '')}",
         )
-    lines.append("")
-    lines.append(
-        f"Draft a reply to this thread with tone: {TONES.get(tone, TONES['professional'])}"
+    lines.extend(
+        (
+            "",
+            f"Draft a reply to this thread with tone: {TONES.get(tone, TONES['professional'])}",
+            "Draft the reply now.",
+        )
     )
-    lines.append("Draft the reply now.")
     return "\n".join(lines)
 
 
-def draft_reply(thread: Dict[str, Any], tone: str = "professional") -> str:
+def draft_reply(thread: dict[str, Any], tone: str = "professional") -> str:
     """Draft a reply to the thread in the requested tone."""
     tone = tone.lower() if tone else "professional"
     if tone not in TONES:
@@ -90,17 +92,14 @@ def draft_reply(thread: Dict[str, Any], tone: str = "professional") -> str:
             [
                 {"role": "system", "content": DRAFT_SYSTEM},
                 {"role": "user", "content": _build_prompt(thread, tone)},
-            ]
+            ],
         )
         return str(response.content).strip()
-    except Exception as exc:  # never fail a draft because the LLM is down
-        return (
-            f"{_fallback_draft(thread, tone)}\n\n"
-            f"[AI draft unavailable: {exc}]"
-        )
+    except Exception as exc:  # never fail a draft because the LLM is down  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
+        return f"{_fallback_draft(thread, tone)}\n\n[AI draft unavailable: {exc}]"
 
 
-def _fallback_draft(thread: Dict[str, Any], tone: str) -> str:
+def _fallback_draft(thread: dict[str, Any], tone: str) -> str:
     messages = thread.get("messages", [])
     first = messages[0] if messages else {}
     sender = first.get("sender", "")
@@ -109,12 +108,11 @@ def _fallback_draft(thread: Dict[str, Any], tone: str) -> str:
     subject = thread.get("subject") or first.get("subject") or "your email"
 
     opener = FALLBACK_OPENERS.get(tone, FALLBACK_OPENERS["professional"]).format(
-        name=name, subject=subject
+        name=name,
+        subject=subject,
     )
     closer = FALLBACK_CLOSERS.get(tone, FALLBACK_CLOSERS["professional"])
     return (
-        opener
-        + "[Reply drafted by Inbox Commander's fallback template — set "
-        "ANTHROPIC_API_KEY for AI-written drafts.]\n\n"
-        + closer
+        opener + "[Reply drafted by Inbox Commander's fallback template — set "
+        "ANTHROPIC_API_KEY for AI-written drafts.]\n\n" + closer
     )

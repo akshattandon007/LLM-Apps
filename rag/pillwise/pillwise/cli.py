@@ -14,6 +14,7 @@ Examples:
     pillwise ask "What are the side effects of ibuprofen?"
     pillwise ask "Can I take aspirin with blood pressure medication?"
     pillwise search "acetaminophen dosage adults"
+
 """
 
 import argparse
@@ -25,9 +26,9 @@ PARENT = Path(__file__).resolve().parent.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from pillwise.fetcher import fetch_drug_labels, save_labels, load_labels, prepare_chunks
-from pillwise.indexer import build_index, search
+from pillwise.fetcher import fetch_drug_labels, load_labels, prepare_chunks, save_labels
 from pillwise.generator import generate
+from pillwise.indexer import build_index, search
 
 
 def cmd_fetch(args):
@@ -48,7 +49,7 @@ def cmd_index(args):
     print(f"Loaded {len(records)} drug labels.")
     chunks = prepare_chunks(records, chunk_size=args.chunk_size)
     print(f"Created {len(chunks)} searchable chunks.")
-    index, texts, metadata = build_index(chunks, force_rebuild=True)
+    _index, texts, _metadata = build_index(chunks, force_rebuild=True)
     print(f"Index ready: {len(texts)} chunks indexed.")
     return 0
 
@@ -92,8 +93,8 @@ def cmd_info(args):
     records = load_labels()
     if records:
         chunks = prepare_chunks(records)
-        index, texts, metadata = build_index(chunks)
-        brands = set(m["drug_name"] for m in metadata if m.get("drug_name"))
+        _index, texts, metadata = build_index(chunks)
+        brands = {m["drug_name"] for m in metadata if m.get("drug_name")}
         print(f"Drug labels: {len(records)}")
         print(f"Indexed chunks: {len(texts)}")
         print(f"Unique drugs: {len(brands)}")
@@ -112,7 +113,9 @@ def main():
 
     # fetch
     p_fetch = sub.add_parser("fetch", help="Fetch drug labels from OpenFDA")
-    p_fetch.add_argument("--limit", type=int, default=100, help="Number of labels to fetch")
+    p_fetch.add_argument(
+        "--limit", type=int, default=100, help="Number of labels to fetch"
+    )
     p_fetch.add_argument("--skip", type=int, default=0, help="Skip N results")
     p_fetch.set_defaults(func=cmd_fetch)
 
@@ -123,20 +126,38 @@ def main():
 
     # ask
     p_ask = sub.add_parser("ask", help="Ask a question about medications")
-    p_ask.add_argument("query", nargs="+", help="Your question (e.g., side effects of ibuprofen)")
+    p_ask.add_argument(
+        "query", nargs="+", help="Your question (e.g., side effects of ibuprofen)"
+    )
     p_ask.add_argument("--k", type=int, default=5, help="Number of chunks to retrieve")
-    p_ask.add_argument("--raw", action="store_true", help="Show raw retrieval results instead of LLM answer")
+    p_ask.add_argument(
+        "--raw",
+        action="store_true",
+        help="Show raw retrieval results instead of LLM answer",
+    )
     p_ask.add_argument("--token", help="HuggingFace API token")
-    p_ask.add_argument("--local", action="store_true", help="Use local transformer model (experimental)")
+    p_ask.add_argument(
+        "--local",
+        action="store_true",
+        help="Use local transformer model (experimental)",
+    )
     p_ask.set_defaults(func=cmd_ask)
 
     # search (alias for ask --raw)
     p_search = sub.add_parser("search", help="Search drug labels (raw retrieval)")
     p_search.add_argument("query", nargs="+", help="Search query")
     p_search.add_argument("--k", type=int, default=5)
-    p_search.set_defaults(func=lambda a: cmd_ask(argparse.Namespace(
-        query=" ".join(a.query), k=a.k, raw=True, token=None, local=False
-    )))
+    p_search.set_defaults(
+        func=lambda a: cmd_ask(
+            argparse.Namespace(
+                query=" ".join(a.query),
+                k=a.k,
+                raw=True,
+                token=None,
+                local=False,
+            )
+        )
+    )
 
     # info
     p_info = sub.add_parser("info", help="Show index statistics")

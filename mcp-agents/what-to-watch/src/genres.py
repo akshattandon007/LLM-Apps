@@ -92,7 +92,7 @@ def discover_by_genre(
     while len(results) < limit and page < max_pages:
         try:
             shows = client.shows_page(page)
-        except Exception:
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             break
         if not shows:
             break

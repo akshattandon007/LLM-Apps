@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from commutecrafter.timing import (
     DEFAULT_PROFILE,
     ITEM_OVERHEAD_SECONDS,
@@ -35,7 +34,10 @@ def test_estimate_seconds_zero_words_is_zero():
 
 def test_estimate_seconds_adds_overhead():
     base = estimate_seconds(460, READ_WPM)
-    assert estimate_seconds(460, READ_WPM, ITEM_OVERHEAD_SECONDS) == base + ITEM_OVERHEAD_SECONDS
+    assert (
+        estimate_seconds(460, READ_WPM, ITEM_OVERHEAD_SECONDS)
+        == base + ITEM_OVERHEAD_SECONDS
+    )
 
 
 def test_estimate_seconds_rejects_bad_wpm():

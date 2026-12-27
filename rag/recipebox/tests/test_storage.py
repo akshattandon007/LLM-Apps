@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import json
-import os
 import tempfile
 
 from recipebox.models import Recipe, RecipeCollection
-from recipebox.storage import save_recipes, load_recipes
+from recipebox.storage import load_recipes, save_recipes
 
 
 def test_recipe_creation():
@@ -84,10 +82,23 @@ def test_load_empty():
 
 def test_keyword_search():
     from recipebox.indexer import RecipeIndex
-    col = RecipeCollection(recipes=[
-        Recipe(title="Chicken Pasta", ingredients=["chicken", "pasta"], cuisine="Italian", meal_type="dinner"),
-        Recipe(title="Fruit Smoothie", ingredients=["banana", "strawberry"], cuisine="American", meal_type="breakfast"),
-    ])
+
+    col = RecipeCollection(
+        recipes=[
+            Recipe(
+                title="Chicken Pasta",
+                ingredients=["chicken", "pasta"],
+                cuisine="Italian",
+                meal_type="dinner",
+            ),
+            Recipe(
+                title="Fruit Smoothie",
+                ingredients=["banana", "strawberry"],
+                cuisine="American",
+                meal_type="breakfast",
+            ),
+        ]
+    )
     index = RecipeIndex()
     index.index_recipes(col)
     results = index.keyword_search("chicken", col)
@@ -97,10 +108,21 @@ def test_keyword_search():
 
 def test_ingredient_match():
     from recipebox.indexer import RecipeIndex
-    col = RecipeCollection(recipes=[
-        Recipe(title="Garlic Bread", ingredients=["bread", "garlic", "butter"], cuisine="Italian"),
-        Recipe(title="Chocolate Cake", ingredients=["flour", "cocoa", "sugar"], cuisine="French"),
-    ])
+
+    col = RecipeCollection(
+        recipes=[
+            Recipe(
+                title="Garlic Bread",
+                ingredients=["bread", "garlic", "butter"],
+                cuisine="Italian",
+            ),
+            Recipe(
+                title="Chocolate Cake",
+                ingredients=["flour", "cocoa", "sugar"],
+                cuisine="French",
+            ),
+        ]
+    )
     index = RecipeIndex()
     results = index.keyword_search("garlic", col)
     assert len(results) == 1

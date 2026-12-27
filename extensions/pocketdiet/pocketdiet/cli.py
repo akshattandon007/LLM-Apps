@@ -9,12 +9,11 @@ Usage:
 import argparse
 import json
 import sys
-from typing import Optional
 
-from pocketdiet.api import search_foods, lookup_barcode
+from pocketdiet.api import lookup_barcode, search_foods
 from pocketdiet.nutrition import (
-    generate_verdicts,
     format_verdicts,
+    generate_verdicts,
 )
 
 
@@ -22,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pocketdiet",
         description="Look up nutrition info for any food product "
-                    "using the Open Food Facts database.",
+        "using the Open Food Facts database.",
     )
     parser.add_argument(
         "food",
@@ -30,22 +29,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Food name to search for (e.g. 'greek yogurt')",
     )
     parser.add_argument(
-        "--barcode", "-b",
+        "--barcode",
+        "-b",
         help="Look up product by barcode instead of name",
     )
     parser.add_argument(
-        "--servings", "-s",
+        "--servings",
+        "-s",
         type=float,
         default=1.0,
         help="Number of servings (default: 1)",
     )
     parser.add_argument(
-        "--json", "-j",
+        "--json",
+        "-j",
         action="store_true",
         help="Output raw JSON instead of coloured verdicts",
     )
     parser.add_argument(
-        "--top", "-t",
+        "--top",
+        "-t",
         type=int,
         default=1,
         help="Number of top results to show (default: 1)",
@@ -53,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[list[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 

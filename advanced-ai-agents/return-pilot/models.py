@@ -1,27 +1,28 @@
 """Shared data models for Return Pilot."""
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
-from enum import Enum
-from typing import Optional
+from datetime import date, datetime
+from enum import StrEnum
 
 
-class ReturnStatus(str, Enum):
+class ReturnStatus(StrEnum):
     """Lifecycle of a tracked purchase return."""
-    PENDING = "pending"              # Just added, before deadline check
+
+    PENDING = "pending"  # Just added, before deadline check
     WITHIN_WINDOW = "within_window"  # Can still be returned
     DEADLINE_SOON = "deadline_soon"  # Within 5 days of deadline
-    EXPIRED = "expired"              # Past return window
+    EXPIRED = "expired"  # Past return window
     RETURN_INITIATED = "return_initiated"  # User started return process
-    LABEL_GENERATED = "label_generated"    # Return label ready
-    IN_TRANSIT = "in_transit"        # Package with carrier
-    REFUND_PENDING = "refund_pending"      # Delivered but refund not issued
-    REFUNDED = "refunded"            # Money back
-    FAILED = "failed"                # Return rejected
+    LABEL_GENERATED = "label_generated"  # Return label ready
+    IN_TRANSIT = "in_transit"  # Package with carrier
+    REFUND_PENDING = "refund_pending"  # Delivered but refund not issued
+    REFUNDED = "refunded"  # Money back
+    FAILED = "failed"  # Return rejected
 
 
-class LabelType(str, Enum):
+class LabelType(StrEnum):
     """Type of return label available."""
+
     QR_CODE = "qr_code"
     PRINTABLE_LABEL = "printable_label"
     PREPAID_LABEL = "prepaid_label"
@@ -32,6 +33,7 @@ class LabelType(str, Enum):
 @dataclass
 class ReturnPolicy:
     """Return policy for a retailer."""
+
     retailer: str
     return_window_days: int
     free_returns: bool
@@ -45,6 +47,7 @@ class ReturnPolicy:
 @dataclass
 class Purchase:
     """A tracked purchase with return information."""
+
     id: str
     retailer: str
     item_name: str
@@ -53,10 +56,10 @@ class Purchase:
     delivery_date: date
     order_number: str
     status: ReturnStatus = ReturnStatus.PENDING
-    deadline_date: Optional[date] = None
-    return_label_path: Optional[str] = None
-    tracking_number: Optional[str] = None
-    refund_amount: Optional[float] = None
+    deadline_date: date | None = None
+    return_label_path: str | None = None
+    tracking_number: str | None = None
+    refund_amount: float | None = None
     notes: str = ""
     created_at: datetime = field(default_factory=datetime.now)
     updated_at: datetime = field(default_factory=datetime.now)
@@ -65,10 +68,11 @@ class Purchase:
 @dataclass
 class ReturnAction:
     """An action recommended by an agent."""
+
     agent_name: str
-    action_type: str      # e.g. 'set_reminder', 'generate_label', 'check_refund'
+    action_type: str  # e.g. 'set_reminder', 'generate_label', 'check_refund'
     description: str
-    priority: int = 0     # 0=info, 1=recommended, 2=urgent
+    priority: int = 0  # 0=info, 1=recommended, 2=urgent
     payload: dict = field(default_factory=dict)
 
 

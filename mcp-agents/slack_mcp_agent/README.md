@@ -412,7 +412,7 @@ Belt and braces: even if a write tool name somehow got through, `safe_call_from_
 ```python
 min_send = now + self.lead + timedelta(minutes=1)
 if scheduled_send < min_send:
-    scheduled_send = min_send   # forcibly push out
+    scheduled_send = min_send  # forcibly push out
 ```
 
 Even if Claude picks a `scheduled_send_at` of "right now," it gets bumped to at least +16 minutes. The scheduler always has two jobs per approval: `notify` at T−15min and `dispatch` at T.
@@ -465,10 +465,13 @@ from slack_bolt.async_app import AsyncApp
 
 app = AsyncApp(token=settings.slack_bot_token)
 
+
 @app.event("message")
 async def on_dm(event, say):
-    if event.get("channel_type") != "im": return
-    if event.get("user") != settings.owner_slack_id: return
+    if event.get("channel_type") != "im":
+        return
+    if event.get("user") != settings.owner_slack_id:
+        return
     # parse "ok N" / "cancel N" / "edit N …" or route to agent.chat()
     ...
 ```

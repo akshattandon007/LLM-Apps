@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Unit tests for Ingenius."""
 
-import json
-import sys
 import os
-import subprocess
-import tempfile
+import subprocess  # nosec
+import sys
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add parent to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,10 +51,25 @@ class TestFormatOutput(unittest.TestCase):
         """Standard 3-substitute output."""
         data = {
             "substitutes": [
-                {"name": "Yogurt", "ratio": "1 cup replaces 1 cup", "chemistry": "Lactic acid", "tip": "Thin with milk"},
-                {"name": "Milk + Lemon", "ratio": "1 cup minus 1 tbsp", "chemistry": "Acid curdles milk", "tip": "Let sit 5 min"},
-                {"name": "Kefir", "ratio": "1 cup replaces 1 cup", "chemistry": "Fermented culture", "tip": "Shake first"},
-            ]
+                {
+                    "name": "Yogurt",
+                    "ratio": "1 cup replaces 1 cup",
+                    "chemistry": "Lactic acid",
+                    "tip": "Thin with milk",
+                },
+                {
+                    "name": "Milk + Lemon",
+                    "ratio": "1 cup minus 1 tbsp",
+                    "chemistry": "Acid curdles milk",
+                    "tip": "Let sit 5 min",
+                },
+                {
+                    "name": "Kefir",
+                    "ratio": "1 cup replaces 1 cup",
+                    "chemistry": "Fermented culture",
+                    "tip": "Shake first",
+                },
+            ],
         }
         out = ingenius.format_output(data, "buttermilk")
         self.assertIn("Yogurt", out)
@@ -77,7 +90,9 @@ class TestCallLlm(unittest.TestCase):
         """Mock a successful OpenRouter response."""
         mock_resp = MagicMock()
         mock_resp.json.return_value = {
-            "choices": [{"message": {"content": '{"substitutes": [{"name": "Yogurt"}]}'}}]
+            "choices": [
+                {"message": {"content": '{"substitutes": [{"name": "Yogurt"}]}'}}
+            ],
         }
         mock_post.return_value = mock_resp
 
@@ -95,17 +110,21 @@ class TestCallLlm(unittest.TestCase):
         """LLM returns JSON inside a markdown code block."""
         mock_resp = MagicMock()
         mock_resp.json.return_value = {
-            "choices": [{"message": {
-                "content": "```json\n{\"substitutes\": [{\"name\": \"Honey\"}]}\n```"
-            }}]
+            "choices": [
+                {  # nosec
+                    "message": {
+                        "content": '```json\n{"substitutes": [{"name": "Honey"}]}\n```',  # nosec
+                    }
+                }
+            ],
         }
         mock_post.return_value = mock_resp
 
         with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
             ingenius.OPENROUTER_API_KEY = "test-key"
-            result = ingenius.call_llm("system", "user")
+            result = ingenius.call_llm("system", "user")  # nosec
 
-        self.assertEqual(result["substitutes"][0]["name"], "Honey")
+        self.assertEqual(result["substitutes"][0]["name"], "Honey")  # nosec
 
 
 class TestCliIntegration(unittest.TestCase):
@@ -115,7 +134,9 @@ class TestCliIntegration(unittest.TestCase):
         """--help prints usage."""
         result = subprocess.run(
             [sys.executable, "-m", "ingenius", "--help"],
-            capture_output=True, text=True, cwd="/tmp/ingenius"
+            check=False, capture_output=True,
+            text=True,
+            cwd="/tmp/ingenius",
         )
         self.assertEqual(result.returncode, 0)
         self.assertIn("Ingenius", result.stdout)
@@ -126,8 +147,10 @@ class TestCliIntegration(unittest.TestCase):
         env.pop("OPENROUTER_API_KEY", None)
         result = subprocess.run(
             [sys.executable, "-m", "ingenius", "buttermilk"],
-            capture_output=True, text=True, cwd="/tmp/ingenius",
-            env=env
+            check=False, capture_output=True,
+            text=True,
+            cwd="/tmp/ingenius",
+            env=env,
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("OPENROUTER_API_KEY", result.stderr)

@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""
-LabelLens — Ingredient Label Decoder
+"""LabelLens — Ingredient Label Decoder
 
 A RAG-powered tool that helps consumers decode food ingredient labels,
 identify hidden allergens, and understand what's in their food.
 
 Usage:
     python main.py --query "Is caseinate safe for a milk allergy?"
-    python main.py --ingredients "water, sugar, caseinate, soy lecithin, natural flavors"
+    python main.py --ingredients "water, sugar, caseinate, soy lecithin, natural flavors"  # noqa: E501
     python main.py --product "peanut butter"       # search Open Food Facts
     python main.py --interactive                    # interactive REPL mode
     python main.py --init-corpus                    # (re)build the RAG corpus
@@ -15,11 +14,14 @@ Usage:
 
 import argparse
 import logging
-import sys
 
-from config import Config
-from data_sources import search_off_products, extract_ingredients
-from rag_engine import initialize_corpus, retrieve, generate_answer, analyze_ingredient_list
+from data_sources import extract_ingredients, search_off_products
+from rag_engine import (
+    analyze_ingredient_list,
+    generate_answer,
+    initialize_corpus,
+    retrieve,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -59,7 +61,9 @@ def interactive_mode():
             print(f"\n🔍 Searching for: {query}\n")
             context = retrieve(query)
             if not context:
-                print("No relevant information found. Try rebuilding the corpus with 'rebuild'.\n")
+                print(
+                    "No relevant information found. Try rebuilding the corpus with 'rebuild'.\n"
+                )
                 continue
             answer = generate_answer(query, context)
 
@@ -69,12 +73,24 @@ def interactive_mode():
 
 def main():
     parser = argparse.ArgumentParser(description="LabelLens — Ingredient Label Decoder")
-    parser.add_argument("--init-corpus", action="store_true", help="(Re)build the RAG corpus")
-    parser.add_argument("--query", type=str, help="Ask a question about an ingredient or allergen")
-    parser.add_argument("--ingredients", type=str, help="Analyze a comma-separated ingredient list")
-    parser.add_argument("--product", type=str, help="Look up a product on Open Food Facts")
-    parser.add_argument("--interactive", action="store_true", help="Run in interactive REPL mode")
-    parser.add_argument("--verbose", action="store_true", help="Show detailed retrieval info")
+    parser.add_argument(
+        "--init-corpus", action="store_true", help="(Re)build the RAG corpus"
+    )
+    parser.add_argument(
+        "--query", type=str, help="Ask a question about an ingredient or allergen"
+    )
+    parser.add_argument(
+        "--ingredients", type=str, help="Analyze a comma-separated ingredient list"
+    )
+    parser.add_argument(
+        "--product", type=str, help="Look up a product on Open Food Facts"
+    )
+    parser.add_argument(
+        "--interactive", action="store_true", help="Run in interactive REPL mode"
+    )
+    parser.add_argument(
+        "--verbose", action="store_true", help="Show detailed retrieval info"
+    )
 
     args = parser.parse_args()
 
@@ -127,8 +143,10 @@ def main():
         if args.verbose:
             print(f"Retrieved {len(context)} documents:\n")
             for i, doc in enumerate(context):
-                print(f"  [{i+1}] (distance={doc['distance']:.4f}) "
-                      f"[{doc['metadata'].get('allergen', doc['metadata'].get('ingredient', '?'))}]")
+                print(
+                    f"  [{i + 1}] (distance={doc['distance']:.4f}) "
+                    f"[{doc['metadata'].get('allergen', doc['metadata'].get('ingredient', '?'))}]"
+                )
                 print(f"      {doc['content'][:100]}...\n")
         answer = generate_answer(args.query, context)
         print(answer)
@@ -136,7 +154,7 @@ def main():
 
     # Default: show help
     parser.print_help()
-    print("\n\nExample: python main.py --query \"Is caseinate safe for milk allergy?\"")
+    print('\n\nExample: python main.py --query "Is caseinate safe for milk allergy?"')
 
 
 if __name__ == "__main__":

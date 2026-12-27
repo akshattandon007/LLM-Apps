@@ -1,14 +1,11 @@
-"""
-Chunk course text and generate embeddings.
-"""
+"""Chunk course text and generate embeddings."""
+
 import logging
-from typing import List, Tuple
 
 import numpy as np
+from config import CHUNK_OVERLAP, CHUNK_SIZE, EMBED_MODEL
+from models import Chunk, Course
 from sentence_transformers import SentenceTransformer
-
-from config import EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP
-from models import Course, Chunk
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +22,7 @@ def get_model() -> SentenceTransformer:
     return _model
 
 
-def chunk_text(text: str, course_id: str, title: str, url: str) -> List[Chunk]:
+def chunk_text(text: str, course_id: str, title: str, url: str) -> list[Chunk]:
     """Split text into overlapping chunks."""
     words = text.split()
     chunks = []
@@ -50,13 +47,13 @@ def chunk_text(text: str, course_id: str, title: str, url: str) -> List[Chunk]:
                 title=title,
                 text=chunk_text_str,
                 url=url,
-            )
+            ),
         )
 
     return chunks
 
 
-def chunk_courses(courses: List[Course]) -> List[Chunk]:
+def chunk_courses(courses: list[Course]) -> list[Chunk]:
     """Chunk all courses into embeddable pieces."""
     all_chunks = []
     for course in courses:
@@ -67,7 +64,7 @@ def chunk_courses(courses: List[Course]) -> List[Chunk]:
     return all_chunks
 
 
-def embed_chunks(chunks: List[Chunk]) -> np.ndarray:
+def embed_chunks(chunks: list[Chunk]) -> np.ndarray:
     """Generate embeddings for a list of chunks."""
     model = get_model()
     texts = [c.text for c in chunks]

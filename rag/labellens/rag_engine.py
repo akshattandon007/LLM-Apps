@@ -5,14 +5,12 @@ Embedding, retrieval, and LLM generation pipeline.
 
 import logging
 import os
-from typing import Optional
 
 import chromadb
 from chromadb.config import Settings
-from sentence_transformers import SentenceTransformer
-
 from config import Config
 from data_sources import build_allergen_corpus
+from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +51,8 @@ def initialize_corpus(force: bool = False):
     if force:
         try:
             client.delete_collection(Config.CHROMA_COLLECTION)
-            logger.info("Deleted existing collection for rebuild")
-        except Exception:
+            logger.info("Deleted existing collection for rebuild")  # nosec
+        except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
             pass
 
     # Get or create collection
@@ -64,7 +62,7 @@ def initialize_corpus(force: bool = False):
         if count > 0 and not force:
             logger.info("Corpus already exists with %d documents", count)
             return count
-    except Exception:
+    except Exception:  # noqa: BLE001
         collection = client.create_collection(Config.CHROMA_COLLECTION)
 
     # Build documents
@@ -95,7 +93,7 @@ def initialize_corpus(force: bool = False):
     return count
 
 
-def retrieve(query: str, k: int = None) -> list[dict]:
+def retrieve(query: str, k: int | None = None) -> list[dict]:
     """Retrieve the top-k most relevant documents for a query."""
     if k is None:
         k = Config.RETRIEVAL_K
@@ -103,7 +101,7 @@ def retrieve(query: str, k: int = None) -> list[dict]:
     client = _get_chroma_client()
     try:
         collection = client.get_collection(Config.CHROMA_COLLECTION)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error("Collection not found: %s. Call initialize_corpus() first.", e)
         return []
 
@@ -125,7 +123,7 @@ def retrieve(query: str, k: int = None) -> list[dict]:
     return retrieved
 
 
-def generate_answer(query: str, context: list[dict], model: str = None) -> str:
+def generate_answer(query: str, context: list[dict], model: str | None = None) -> str:
     """
     Generate a plain-English answer using the LLM, grounded in retrieved context.
     Falls back to a context-summary answer if no LLM is configured.
@@ -175,7 +173,7 @@ Provide a clear, plain-English answer based on the context above. If the user as
         )
         return response.choices[0].message.content.strip()
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.warning("LLM generation failed (%s). Falling back to context summary.", e)
         return _fallback_answer(query, context)
 
@@ -183,8 +181,7 @@ Provide a clear, plain-English answer based on the context above. If the user as
 def _fallback_answer(query: str, context: list[dict]) -> str:
     """Generate a summary from context when LLM is unavailable."""
     lines = ["**LabelLens Analysis (LLM-free mode)**", ""]
-    lines.append(f"**Query:** {query}")
-    lines.append("")
+    lines.extend((f"**Query:** {query}", ""))
 
     allergens_found = {}
     for r in context:

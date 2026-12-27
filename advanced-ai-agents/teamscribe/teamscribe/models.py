@@ -3,30 +3,30 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field, asdict
-from datetime import date
-from typing import Optional
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass
 class ActionItem:
     """A single action item from a meeting."""
+
     owner: str
     description: str
-    deadline: Optional[str] = None
+    deadline: str | None = None
     status: str = "open"
 
     def to_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "ActionItem":
+    def from_dict(cls, d: dict) -> ActionItem:
         return cls(**d)
 
 
 @dataclass
 class Decision:
     """A decision reached during a meeting."""
+
     topic: str
     outcome: str
     rationale: str = ""
@@ -35,13 +35,14 @@ class Decision:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Decision":
+    def from_dict(cls, d: dict) -> Decision:
         return cls(**d)
 
 
 @dataclass
 class MeetingRecord:
     """Complete record of a meeting processed by TeamScribe."""
+
     title: str
     date: str
     participants: list[str] = field(default_factory=list)
@@ -73,7 +74,7 @@ class MeetingRecord:
         return json.dumps(self.to_dict(), indent=indent)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "MeetingRecord":
+    def from_dict(cls, d: dict) -> MeetingRecord:
         decisions = [Decision.from_dict(dd) for dd in d.get("decisions", [])]
         action_items = [ActionItem.from_dict(aa) for aa in d.get("action_items", [])]
         return cls(

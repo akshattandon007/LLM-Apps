@@ -13,7 +13,7 @@ SAMPLE_DIR = os.path.join(os.path.dirname(__file__), "data", "sample-project")
 
 def _write(path: str, content: str):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(content.lstrip("\n"))
 
 
@@ -120,7 +120,7 @@ class TodoList:
     def complete_item(self, index: int) -> TodoItem:
         """Mark an item as completed. Validates index bounds."""
         if index < 0 or index >= len(self._items):
-            raise IndexError(f"Item index {index} out of range (0-{len(self._items) - 1})")
+            raise IndexError(f"Item index {index} out of range (0-{len(self._items) - 1})")  # noqa: E501
         self._items[index].completed = True
         self._save()
         return self._items[index]

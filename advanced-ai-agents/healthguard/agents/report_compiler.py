@@ -1,12 +1,17 @@
-"""Report Compiler Agent — compiles all agent findings into a plain-language health report.
+"""Report Compiler Agent — compiles all agent findings into a plain-language health report.  # noqa: E501
 
 Agent 4 of the HealthGuard multi-agent system.
 """
 
 from datetime import datetime
+
 from models import (
-    HealthReport, InteractionResult, SymptomAssessment,
-    ConditionInfo, Severity, Urgency
+    ConditionInfo,
+    HealthReport,
+    InteractionResult,
+    Severity,
+    SymptomAssessment,
+    Urgency,
 )
 
 
@@ -25,14 +30,14 @@ def compile_report(
     for i in interactions:
         if i.severity in (Severity.HIGH, Severity.SEVERE):
             key_warnings.append(
-                f"⚠️ SEVERE interaction: {i.drug_a} + {i.drug_b} — {i.description[:120]}"
+                f"⚠️ SEVERE interaction: {i.drug_a} + {i.drug_b} — {i.description[:120]}",
             )
 
     for s in symptoms:
         if s.requires_immediate_care:
             key_warnings.append(
                 f"🚨 IMMEDIATE CARE NEEDED: {s.symptom} — "
-                f"{' '.join(s.recommendations[:2])}"
+                f"{' '.join(s.recommendations[:2])}",
             )
 
     # Collect recommendations
@@ -40,7 +45,7 @@ def compile_report(
     for i in interactions:
         if i.interaction_found and i.management:
             recommendations.append(
-                f"{i.drug_a} + {i.drug_b}: {i.management}"
+                f"{i.drug_a} + {i.drug_b}: {i.management}",
             )
 
     for s in symptoms:
@@ -51,7 +56,7 @@ def compile_report(
     for c in conditions:
         if c.when_to_see_doctor:
             recommendations.append(
-                f"({c.name}) {c.when_to_see_doctor}"
+                f"({c.name}) {c.when_to_see_doctor}",
             )
 
     # Generate summary
@@ -62,36 +67,40 @@ def compile_report(
         severe = [i for i in found if i.severity in (Severity.HIGH, Severity.SEVERE)]
         if severe:
             summary_parts.append(
-                f"⚠️ Found {len(severe)} significant drug interaction(s) requiring attention."
+                f"⚠️ Found {len(severe)} significant drug interaction(s) requiring attention.",
             )
         elif found:
             summary_parts.append(
-                f"ℹ️ Found {len(found)} drug interaction(s) — mostly minor. Still worth reviewing."
+                f"ℹ️ Found {len(found)} drug interaction(s) — mostly minor. Still worth reviewing.",
             )
         else:
             summary_parts.append(
-                f"✅ No known interactions found among the {len({i.drug_a for i in interactions})} medications checked."
+                f"✅ No known interactions found among the {len({i.drug_a for i in interactions})} medications checked.",
             )
 
     if symptoms:
-        urgent_count = len([s for s in symptoms if s.urgency in (Urgency.URGENT, Urgency.EMERGENCY)])
+        urgent_count = len(
+            [s for s in symptoms if s.urgency in (Urgency.URGENT, Urgency.EMERGENCY)]
+        )
         if urgent_count > 0:
             summary_parts.append(
-                f"🚨 {urgent_count} symptom(s) flagged as urgent/emergency — seek medical attention."
+                f"🚨 {urgent_count} symptom(s) flagged as urgent/emergency — seek medical attention.",
             )
         else:
             summary_parts.append(
-                f"📋 {len(symptoms)} symptom(s) assessed. None flagged as immediately dangerous."
+                f"📋 {len(symptoms)} symptom(s) assessed. None flagged as immediately dangerous.",
             )
 
     if conditions:
         summary_parts.append(
             f"📖 Researched {len(conditions)} condition(s). "
-            f"See below for treatment and prevention information."
+            f"See below for treatment and prevention information.",
         )
 
     if not summary_parts:
-        summary_parts.append("No health data provided. Run healthguard with medication and/or symptoms.")
+        summary_parts.append(
+            "No health data provided. Run healthguard with medication and/or symptoms."
+        )
 
     summary = "\n".join(summary_parts)
 
@@ -130,49 +139,49 @@ def _urgency_label(u: Urgency) -> str:
 def format_report(report: HealthReport) -> str:
     """Format the health report as a readable string."""
     lines = []
-    lines.append("=" * 70)
-    lines.append("                 HEALTHGUARD — Health Report")
-    lines.append("=" * 70)
-    lines.append(f"Generated: {report.generated_at}")
-    lines.append("")
+    lines.extend(
+        (
+            "=" * 70,
+            "                 HEALTHGUARD — Health Report",
+            "=" * 70,
+            f"Generated: {report.generated_at}",
+            "",
+        )
+    )
 
     # Warnings
     if report.key_warnings:
-        lines.append("⚠️  KEY WARNINGS")
-        lines.append("-" * 40)
+        lines.extend(("⚠️  KEY WARNINGS", "-" * 40))
         for w in report.key_warnings:
             lines.append(f"  {w}")
         lines.append("")
 
     # Summary
-    lines.append("📋  SUMMARY")
-    lines.append("-" * 40)
-    lines.append(f"  {report.summary}")
-    lines.append("")
+    lines.extend(("📋  SUMMARY", "-" * 40, f"  {report.summary}", ""))
 
     # Drug Interactions
     if report.drug_interactions:
-        lines.append("💊  DRUG INTERACTIONS")
-        lines.append("-" * 40)
+        lines.extend(("💊  DRUG INTERACTIONS", "-" * 40))
         for i in report.drug_interactions:
             label = _severity_label(i.severity)
-            lines.append(f"  {i.drug_a} + {i.drug_b}")
-            lines.append(f"  Severity: {label}")
-            lines.append(f"  {i.description[:200]}")
+            lines.extend(
+                (
+                    f"  {i.drug_a} + {i.drug_b}",
+                    f"  Severity: {label}",
+                    f"  {i.description[:200]}",
+                )
+            )
             if i.management:
                 lines.append(f"  Suggestion: {i.management}")
-            lines.append(f"  Source: {i.source}")
-            lines.append("")
+            lines.extend((f"  Source: {i.source}", ""))
         lines.append("")
 
     # Symptom Assessments
     if report.symptom_assessments:
-        lines.append("🩺  SYMPTOM ASSESSMENTS")
-        lines.append("-" * 40)
+        lines.extend(("🩺  SYMPTOM ASSESSMENTS", "-" * 40))
         for s in report.symptom_assessments:
             label = _urgency_label(s.urgency)
-            lines.append(f"  {s.symptom}")
-            lines.append(f"  Urgency: {label}")
+            lines.extend((f"  {s.symptom}", f"  Urgency: {label}"))
             if s.possible_conditions:
                 lines.append(f"  Possible: {', '.join(s.possible_conditions[:4])}")
             if s.recommendations:
@@ -182,11 +191,9 @@ def format_report(report: HealthReport) -> str:
 
     # Condition Info
     if report.condition_info:
-        lines.append("📖  CONDITION RESEARCH")
-        lines.append("-" * 40)
+        lines.extend(("📖  CONDITION RESEARCH", "-" * 40))
         for c in report.condition_info:
-            lines.append(f"  {c.name}")
-            lines.append(f"  {c.description[:200]}")
+            lines.extend((f"  {c.name}", f"  {c.description[:200]}"))
             if c.treatments:
                 lines.append(f"  Treatments: {', '.join(c.treatments[:4])}")
             if c.when_to_see_doctor:
@@ -196,18 +203,21 @@ def format_report(report: HealthReport) -> str:
 
     # Recommendations
     if report.recommendations:
-        lines.append("📌  RECOMMENDATIONS")
-        lines.append("-" * 40)
+        lines.extend(("📌  RECOMMENDATIONS", "-" * 40))
         for r in report.recommendations[:8]:
             lines.append(f"  • {r}")
         if len(report.recommendations) > 8:
             lines.append(f"  ... and {len(report.recommendations) - 8} more")
         lines.append("")
 
-    lines.append("=" * 70)
-    lines.append("DISCLAIMER: This report is for informational purposes only.")
-    lines.append("It does NOT replace professional medical advice. If in doubt,")
-    lines.append("consult a qualified healthcare provider or call emergency services.")
-    lines.append("=" * 70)
+    lines.extend(
+        (
+            "=" * 70,
+            "DISCLAIMER: This report is for informational purposes only.",
+            "It does NOT replace professional medical advice. If in doubt,",
+            "consult a qualified healthcare provider or call emergency services.",
+            "=" * 70,
+        )
+    )
 
     return "\n".join(lines)

@@ -1,21 +1,17 @@
-"""
-Tests for recipetwist core logic.
-"""
+"""Tests for recipetwist core logic."""
 
 from __future__ import annotations
 
 import json
 import os
 import sys
-import tempfile
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 # Add parent to path so we can import twister
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 from twister import (
-    CUISINE_LIST,
     Ingredient,
     LLMClient,
     MealDBAPI,
@@ -24,10 +20,10 @@ from twister import (
     Twister,
 )
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def sample_recipe():
@@ -51,10 +47,14 @@ def sample_recipe():
 @pytest.fixture
 def sample_meal_dict():
     """A minimal TheMealDB meal dict for testing parsing."""
-    meal = {"idMeal": "52771", "strMeal": "Tacos", "strArea": "Mexican",
-            "strCategory": "Main",
-            "strInstructions": "Cook the meat. Warm tortillas. Serve.",
-            "strMealThumb": "https://example.jpg"}
+    meal = {
+        "idMeal": "52771",
+        "strMeal": "Tacos",
+        "strArea": "Mexican",
+        "strCategory": "Main",
+        "strInstructions": "Cook the meat. Warm tortillas. Serve.",
+        "strMealThumb": "https://example.jpg",
+    }
     for i in range(1, 21):
         meal[f"strIngredient{i}"] = ""
         meal[f"strMeasure{i}"] = ""
@@ -70,6 +70,7 @@ def sample_meal_dict():
 # ---------------------------------------------------------------------------
 # Tests: Data models
 # ---------------------------------------------------------------------------
+
 
 class TestIngredient:
     def test_str(self):
@@ -112,6 +113,7 @@ class TestRemixedRecipe:
 # Tests: MealDBAPI
 # ---------------------------------------------------------------------------
 
+
 class TestMealDBAPI:
     def test_parse_meal(self, sample_meal_dict):
         recipe = MealDBAPI._parse_meal(sample_meal_dict)
@@ -143,6 +145,7 @@ class TestMealDBAPI:
 # ---------------------------------------------------------------------------
 # Tests: LLMClient
 # ---------------------------------------------------------------------------
+
 
 class TestLLMClient:
     def test_extract_json_plain(self):
@@ -182,6 +185,7 @@ class TestLLMClient:
 # ---------------------------------------------------------------------------
 # Tests: Twister orchestrator
 # ---------------------------------------------------------------------------
+
 
 class TestTwister:
     def test_get_cuisines(self):
@@ -223,9 +227,11 @@ class TestTwister:
 # Tests: Flask app (optional, requires app context)
 # ---------------------------------------------------------------------------
 
+
 class TestFlaskRoutes:
     def test_health(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/health")
         assert resp.status_code == 200
@@ -234,6 +240,7 @@ class TestFlaskRoutes:
 
     def test_index(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/")
         assert resp.status_code == 200
@@ -241,6 +248,7 @@ class TestFlaskRoutes:
 
     def test_api_cuisines(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/api/cuisines")
         assert resp.status_code == 200
@@ -250,18 +258,21 @@ class TestFlaskRoutes:
 
     def test_api_search_no_query(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/api/search")
         assert resp.status_code == 400
 
     def test_api_search_short_query(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/api/search?q=a")
         assert resp.status_code == 400
 
     def test_api_search_valid(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.get("/api/search?q=chicken")
         assert resp.status_code == 200
@@ -271,24 +282,30 @@ class TestFlaskRoutes:
 
     def test_api_remix_no_data(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.post("/api/remix", json={})
         assert resp.status_code == 400
 
     def test_api_remix_missing_dish(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.post("/api/remix", json={"cuisine": "Italian"})
         assert resp.status_code == 400
 
     def test_api_remix_not_found(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
-        resp = client.post("/api/remix", json={"dish": "zzz_nonexistent_123", "cuisine": "Italian"})
+        resp = client.post(
+            "/api/remix", json={"dish": "zzz_nonexistent_123", "cuisine": "Italian"}
+        )
         assert resp.status_code == 404
 
     def test_api_remix_random_no_cuisine(self):
         from app import app as flask_app
+
         client = flask_app.test_client()
         resp = client.post("/api/remix-random", json={})
         assert resp.status_code == 400

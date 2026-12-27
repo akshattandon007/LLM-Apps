@@ -1,13 +1,13 @@
-"""
-HN Fetcher — fetch stories and comments from Hacker News via Algolia API.
+"""HN Fetcher — fetch stories and comments from Hacker News via Algolia API.
 
 Uses the official HN Algolia Search API (no API key required).
 Rate limit: ~10,000 requests/hour — generous for our use case.
 """
 
-import requests
 import time
 from typing import Any
+
+import requests
 
 ALGOLIA_URL = "https://hn.algolia.com/api/v1"
 
@@ -34,7 +34,9 @@ def search_stories(topic: str, limit: int = 30) -> list[dict[str, Any]]:
     return hits
 
 
-def fetch_comments_for_story(story_object_id: str, max_comments: int = 20) -> list[dict[str, Any]]:
+def fetch_comments_for_story(
+    story_object_id: str, max_comments: int = 20
+) -> list[dict[str, Any]]:
     """Fetch top comments for a given story/story object ID.
 
     Uses Algolia search with tags=comment and numericFilters on story objectID.
@@ -80,15 +82,17 @@ def fetch_story_comments_batch(
         created = story.get("created_at", "")
 
         if title and points > 0:
-            documents.append({
-                "text": f"{title}\n\n{url}" if url else title,
-                "source": "story",
-                "story_title": title,
-                "hn_url": f"https://news.ycombinator.com/item?id={story_id}",
-                "points": points,
-                "author": author,
-                "created_at": created,
-            })
+            documents.append(
+                {
+                    "text": f"{title}\n\n{url}" if url else title,
+                    "source": "story",
+                    "story_title": title,
+                    "hn_url": f"https://news.ycombinator.com/item?id={story_id}",
+                    "points": points,
+                    "author": author,
+                    "created_at": created,
+                }
+            )
 
         # Fetch top comments
         comments = fetch_comments_for_story(story_id, max_comments=comments_per_story)
@@ -102,22 +106,26 @@ def fetch_story_comments_batch(
             comment_text = comment_text.replace("<b>", "**").replace("</b>", "**")
             comment_text = comment_text.replace("<code>", "`").replace("</code>", "`")
             comment_text = comment_text.replace("<pre>", "").replace("</pre>", "")
-            comment_text = comment_text.replace("<a href=\"", "").replace("\" rel=\"nofollow\">", " ")
+            comment_text = comment_text.replace('<a href="', "").replace(
+                '" rel="nofollow">', " "
+            )
             comment_text = comment_text.replace("</a>", "")
 
             comment_points = comment.get("points", 0) or 0
             if comment_points < 1:
                 continue  # Skip low-value comments
 
-            documents.append({
-                "text": comment_text.strip(),
-                "source": "comment",
-                "story_title": title,
-                "hn_url": f"https://news.ycombinator.com/item?id={comment.get('objectID', '')}",
-                "points": comment_points,
-                "author": comment.get("author", "unknown"),
-                "created_at": comment.get("created_at", created),
-            })
+            documents.append(
+                {
+                    "text": comment_text.strip(),
+                    "source": "comment",
+                    "story_title": title,
+                    "hn_url": f"https://news.ycombinator.com/item?id={comment.get('objectID', '')}",
+                    "points": comment_points,
+                    "author": comment.get("author", "unknown"),
+                    "created_at": comment.get("created_at", created),
+                }
+            )
 
         # Be nice to the API
         time.sleep(0.3)

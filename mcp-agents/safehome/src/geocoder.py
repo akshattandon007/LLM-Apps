@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import httpx
 
-CENSUS_GEOCODER_URL = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+CENSUS_GEOCODER_URL = (
+    "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+)
 
 # Cache simple lookups in-process (session scope)
 _geocode_cache: dict[str, tuple[float, float, str]] = {}
@@ -37,7 +39,7 @@ def geocode(address: str) -> tuple[float, float, str]:
     if not matches:
         raise ValueError(
             f"Could not geocode address '{address}'. "
-            "Try a more specific address (street number + street name + city + state)."
+            "Try a more specific address (street number + street name + city + state).",
         )
 
     best = matches[0]

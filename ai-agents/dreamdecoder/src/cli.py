@@ -4,17 +4,16 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import NoReturn
 
-from . import journal, engine
+from . import engine, journal
 from .display import (
     print_entry,
     print_entry_list,
     print_stats,
-    print_welcome,
     print_success,
+    print_welcome,
 )
-from .models import DreamEntry, DreamInterpretation
+from .models import DreamEntry
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,7 +46,9 @@ def build_parser() -> argparse.ArgumentParser:
     # delete
     delete_p = sub.add_parser("delete", help="Delete an entry by ID")
     delete_p.add_argument("entry_id", help="Entry ID to delete")
-    delete_p.add_argument("--force", "-f", action="store_true", help="Skip confirmation")
+    delete_p.add_argument(
+        "--force", "-f", action="store_true", help="Skip confirmation"
+    )
 
     # clear
     clear_p = sub.add_parser("clear", help="Delete ALL entries")
@@ -110,7 +111,7 @@ def cmd_delete(entry_id: str, force: bool) -> None:
         sys.exit(1)
     if not force:
         print(f"\n  ⚠️   About to delete entry {entry_id}:")
-        print(f"      \"{entry.dream_text[:80]}...\"")
+        print(f'      "{entry.dream_text[:80]}..."')
         resp = input("  Confirm? [y/N]: ").strip().lower()
         if resp not in ("y", "yes"):
             print("  Cancelled.\n")
@@ -147,10 +148,10 @@ def main(argv: list[str] | None = None) -> None:
 
     dispatch = {
         "log": lambda: cmd_log(args.text, args.tag),
-        "list": lambda: cmd_list(),
+        "list": cmd_list,
         "view": lambda: cmd_view(args.entry_id),
         "search": lambda: cmd_search(args.query),
-        "stats": lambda: cmd_stats(),
+        "stats": cmd_stats,
         "delete": lambda: cmd_delete(args.entry_id, args.force),
         "clear": lambda: cmd_clear(args.force),
     }

@@ -11,13 +11,13 @@ Run with: uvicorn main:app --reload
 import os
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-
-from src.models import IngestResponse, QueryRequest, AnswerResponse, ErrorResponse
-from src.vector_store import get_store, LeaseVectorStore
+from src.models import AnswerResponse, ErrorResponse, IngestResponse, QueryRequest
 from src.rag_chain import answer_question
+from src.vector_store import LeaseVectorStore, get_store
 
 app = FastAPI(
     title="Lease Reader API",
@@ -40,8 +40,10 @@ async def health():
     return {"status": "ok", "version": "0.1.0"}
 
 
-@app.post("/ingest", response_model=IngestResponse, responses={400: {"model": ErrorResponse}})
-async def ingest_pdf(file: UploadFile = File(...)):
+@app.post(
+    "/ingest", response_model=IngestResponse, responses={400: {"model": ErrorResponse}}
+)
+async def ingest_pdf(file: Annotated[UploadFile, File()]):
     """Upload a lease PDF, extract text, chunk by legal domain, and index it."""
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
@@ -62,6 +64,7 @@ async def ingest_pdf(file: UploadFile = File(...)):
         # Replace the global singleton
         # (hack: swap the module-level store)
         import src.vector_store as vs
+
         vs._store = store
 
         return IngestResponse(
@@ -70,13 +73,15 @@ async def ingest_pdf(file: UploadFile = File(...)):
             domains_found=domains,
             message=f"Successfully indexed {num_chunks} chunks across {len(domains)} legal domains.",
         )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         os.unlink(tmp_path)
 
 
-@app.post("/query", response_model=AnswerResponse, responses={400: {"model": ErrorResponse}})
+@app.post(
+    "/query", response_model=AnswerResponse, responses={400: {"model": ErrorResponse}}
+)
 async def query_lease(req: QueryRequest):
     """Ask a natural-language question about the indexed lease."""
     store = get_store()
@@ -89,10 +94,11 @@ async def query_lease(req: QueryRequest):
     try:
         result = answer_question(req.question, top_k=req.top_k)
         return result
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001  # nosec
         raise HTTPException(status_code=500, detail=str(e))
 
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

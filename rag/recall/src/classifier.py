@@ -11,7 +11,6 @@ Classifies a user question into one of:
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 # ── Lightweight keyword + pattern classifier ───────────────────────────────
 # No LLM call needed for classification — this is fast, deterministic, and
@@ -143,7 +142,7 @@ def _score_patterns(query: str, patterns: list[str]) -> int:
 _SPEAKER_NAMES = {"sarah", "mike", "alex", "priya", "james", "emma", "john", "lisa"}
 
 
-def detect_speaker_mention(query: str) -> Optional[str]:
+def detect_speaker_mention(query: str) -> str | None:
     """Return a speaker name if mentioned in the query, else None."""
     query_lower = query.lower()
     for name in _SPEAKER_NAMES:

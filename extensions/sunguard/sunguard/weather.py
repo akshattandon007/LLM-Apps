@@ -7,7 +7,6 @@ httpx client injected via set_client() for testability.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 import httpx
 
@@ -25,6 +24,7 @@ NWS_ALERTS = "https://api.weather.gov/alerts/active"
 # Client injection for testability
 # ---------------------------------------------------------------------------
 
+
 def set_client(client: httpx.Client) -> None:
     """Swap the module-level httpx client (used by tests)."""
     global _client
@@ -40,13 +40,14 @@ def get_client() -> httpx.Client:
 # Data structures
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class GeocodeResult:
     name: str
     latitude: float
     longitude: float
     country: str
-    admin1: Optional[str] = None  # state / province
+    admin1: str | None = None  # state / province
 
 
 @dataclass
@@ -75,6 +76,7 @@ class NWSAlert:
 # Geocoding
 # ---------------------------------------------------------------------------
 
+
 def geocode(zip_or_city: str) -> GeocodeResult:
     """Resolve a city name or ZIP code to coordinates.
 
@@ -98,7 +100,7 @@ def geocode(zip_or_city: str) -> GeocodeResult:
             country=r.get("country", ""),
             admin1=r.get("admin1"),
         )
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_geocode(zip_or_city)
 
 
@@ -116,6 +118,7 @@ def _simulate_geocode(zip_or_city: str) -> GeocodeResult:
 # ---------------------------------------------------------------------------
 # UV / weather forecast
 # ---------------------------------------------------------------------------
+
 
 def get_uv_forecast(lat: float, lon: float) -> UVForecast:
     """Fetch UV index and temperature forecast.
@@ -151,22 +154,35 @@ def get_uv_forecast(lat: float, lon: float) -> UVForecast:
 
         daily = data.get("daily", {})
         max_uv = daily.get("uv_index_max", [0])[0] if daily.get("uv_index_max") else 0
-        max_temp = daily.get("temperature_2m_max", [20])[0] if daily.get("temperature_2m_max") else 20
+        max_temp = (
+            daily.get("temperature_2m_max", [20])[0]
+            if daily.get("temperature_2m_max")
+            else 20
+        )
 
-        return UVForecast(max_uv=float(max_uv), hourly_uv=hours, max_temp=float(max_temp), source="live")
-    except Exception:
+        return UVForecast(
+            max_uv=float(max_uv),
+            hourly_uv=hours,
+            max_temp=float(max_temp),
+            source="live",
+        )
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_uv_forecast()
 
 
 def _simulate_uv_forecast() -> UVForecast:
     """Simulated UV forecast for Portland, OR in summer (~6-7 UV)."""
-    hours = [{"hour": h, "uv_index": round(0.5 + (6.5 * max(0, 1 - abs(h - 13) / 6)), 1)} for h in range(24)]
+    hours = [
+        {"hour": h, "uv_index": round(0.5 + (6.5 * max(0, 1 - abs(h - 13) / 6)), 1)}
+        for h in range(24)
+    ]
     return UVForecast(max_uv=6.5, hourly_uv=hours, max_temp=30.0, source="simulated")
 
 
 # ---------------------------------------------------------------------------
 # Air Quality
 # ---------------------------------------------------------------------------
+
 
 def get_air_quality(lat: float, lon: float) -> AirQualityData:
     """Fetch European AQI. Falls back to simulated data."""
@@ -192,8 +208,10 @@ def get_air_quality(lat: float, lon: float) -> AirQualityData:
             {"hour": int(t.split("T")[1][:2].lstrip("0") or "0"), "aqi": int(v)}
             for t, v in zip(times, values)
         ]
-        return AirQualityData(aqi=int(daily_aqi), hourly_values=hourly_list, source="live")
-    except Exception:
+        return AirQualityData(
+            aqi=int(daily_aqi), hourly_values=hourly_list, source="live"
+        )
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return _simulate_air_quality()
 
 
@@ -205,6 +223,7 @@ def _simulate_air_quality() -> AirQualityData:
 # ---------------------------------------------------------------------------
 # Heat index calculation
 # ---------------------------------------------------------------------------
+
 
 def calculate_heat_index(temp_c: float, humidity: float = 50.0) -> float:
     """Calculate heat index (apparent temperature) in °C.
@@ -246,11 +265,11 @@ def heat_index_risk(hi: float) -> str:
     """Categorize heat index risk level."""
     if hi >= 41:
         return "extreme"
-    elif hi >= 33:
+    if hi >= 33:
         return "very_high"
-    elif hi >= 27:
+    if hi >= 27:
         return "high"
-    elif hi >= 24:
+    if hi >= 24:
         return "moderate"
     return "low"
 
@@ -258,6 +277,7 @@ def heat_index_risk(hi: float) -> str:
 # ---------------------------------------------------------------------------
 # NWS Heat Alerts (US only)
 # ---------------------------------------------------------------------------
+
 
 def get_heat_advisories(lat: float, lon: float) -> list[NWSAlert]:
     """Fetch active weather alerts for a (lat, lon) point.
@@ -273,14 +293,18 @@ def get_heat_advisories(lat: float, lon: float) -> list[NWSAlert]:
         for f in features:
             props = f.get("properties", {})
             headline = (props.get("headline") or props.get("event", "")).upper()
-            if any(kw in headline for kw in ("HEAT", "EXCESSIVE HEAT", "HEAT ADVISORY")):
-                alerts.append(NWSAlert(
-                    headline=props.get("headline", ""),
-                    severity=props.get("severity", "Unknown"),
-                    description=props.get("description", ""),
-                ))
+            if any(
+                kw in headline for kw in ("HEAT", "EXCESSIVE HEAT", "HEAT ADVISORY")
+            ):
+                alerts.append(
+                    NWSAlert(
+                        headline=props.get("headline", ""),
+                        severity=props.get("severity", "Unknown"),
+                        description=props.get("description", ""),
+                    )
+                )
         return alerts
-    except Exception:
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return []
 
 
@@ -290,8 +314,16 @@ def get_heat_advisories(lat: float, lon: float) -> list[NWSAlert]:
 
 FITZPATRICK_BURN_MAP = {
     "I": {"min_minutes": 10, "max_minutes": 20, "desc": "Always burns, never tans"},
-    "II": {"min_minutes": 20, "max_minutes": 30, "desc": "Burns easily, tans minimally"},
-    "III": {"min_minutes": 30, "max_minutes": 40, "desc": "Burns moderately, tans gradually"},
+    "II": {
+        "min_minutes": 20,
+        "max_minutes": 30,
+        "desc": "Burns easily, tans minimally",
+    },
+    "III": {
+        "min_minutes": 30,
+        "max_minutes": 40,
+        "desc": "Burns moderately, tans gradually",
+    },
     "IV": {"min_minutes": 40, "max_minutes": 60, "desc": "Burns minimally, tans well"},
     "V": {"min_minutes": 60, "max_minutes": 90, "desc": "Burns rarely, tans profusely"},
     "VI": {"min_minutes": 90, "max_minutes": 120, "desc": "Never burns"},
@@ -321,14 +353,15 @@ def calculate_burn_time(skin_type: str, uv_index: float) -> tuple[int, str]:
 # Risk-level helpers
 # ---------------------------------------------------------------------------
 
+
 def uv_risk_level(uv: float) -> str:
     if uv >= 11:
         return "extreme"
-    elif uv >= 8:
+    if uv >= 8:
         return "very_high"
-    elif uv >= 6:
+    if uv >= 6:
         return "high"
-    elif uv >= 3:
+    if uv >= 3:
         return "moderate"
     return "low"
 
@@ -336,7 +369,7 @@ def uv_risk_level(uv: float) -> str:
 def aqi_risk_level(aqi: int) -> str:
     if aqi >= 101:
         return "high"
-    elif aqi >= 51:
+    if aqi >= 51:
         return "moderate"
     return "low"
 
@@ -344,5 +377,7 @@ def aqi_risk_level(aqi: int) -> str:
 def overall_risk(uv: str, heat: str, aqi: str) -> str:
     """Combine risks — pick the highest."""
     order = ["low", "moderate", "high", "very_high", "extreme"]
-    max_idx = max(order.index(uv), order.index(heat if heat else "low"), order.index(aqi if aqi else "low"))
+    max_idx = max(
+        order.index(uv), order.index(heat or "low"), order.index(aqi or "low")
+    )
     return order[max_idx]

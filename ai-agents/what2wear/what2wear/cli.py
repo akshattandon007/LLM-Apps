@@ -8,11 +8,9 @@ Usage:
 
 import argparse
 import sys
-from typing import NoReturn
 
 from . import __version__
 from .outfit import get_outfit_for_location
-from .weather import geocode
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,29 +40,30 @@ def build_parser() -> argparse.ArgumentParser:
 def format_outfit_suggestion(suggestion: dict, no_colour: bool = False) -> str:
     """Format the outfit suggestion as a readable string."""
     lines: list[str] = []
-    lines.append(f"  {_label('Weather', no_colour)}  {suggestion['weather_summary']}")
-    lines.append("")
-    lines.append(f"  {_header('👔 OUTFIT RECOMMENDATION', no_colour)}")
-    lines.append(f"  {_label('Top', no_colour)}       {suggestion['top']}")
-    lines.append(f"  {_label('Bottom', no_colour)}    {suggestion['bottom']}")
-    lines.append(f"  {_label('Footwear', no_colour)}  {suggestion['footwear']}")
+    lines.extend(
+        (
+            f"  {_label('Weather', no_colour)}  {suggestion['weather_summary']}",
+            "",
+            f"  {_header('👔 OUTFIT RECOMMENDATION', no_colour)}",
+            f"  {_label('Top', no_colour)}       {suggestion['top']}",
+            f"  {_label('Bottom', no_colour)}    {suggestion['bottom']}",
+            f"  {_label('Footwear', no_colour)}  {suggestion['footwear']}",
+        )
+    )
     if suggestion.get("outerwear"):
         lines.append(f"  {_label('Outerwear', no_colour)} {suggestion['outerwear']}")
 
     if suggestion.get("accessories"):
-        lines.append("")
-        lines.append(f"  {_subheader('Accessories', no_colour)}")
+        lines.extend(("", f"  {_subheader('Accessories', no_colour)}"))
         for acc in suggestion["accessories"]:
             lines.append(f"    • {acc}")
 
     if suggestion.get("notes"):
-        lines.append("")
-        lines.append(f"  {_subheader('Notes', no_colour)}")
+        lines.extend(("", f"  {_subheader('Notes', no_colour)}"))
         for note in suggestion["notes"]:
             lines.append(f"    • {note}")
 
-    lines.append("")
-    lines.append(f"  ─── {_dim('what2wear v' + __version__, no_colour)} ───")
+    lines.extend(("", f"  ─── {_dim('what2wear v' + __version__, no_colour)} ───"))
     return "\n".join(lines)
 
 

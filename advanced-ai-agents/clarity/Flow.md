@@ -132,22 +132,22 @@ tests/test_clarity.py
 ```python
 # From ClauseExtractor
 {
-    "text": str,          # Original clause text
-    "type": str,          # Clause type from taxonomy
-    "all_types": [str],   # All matching types
+    "text": str,  # Original clause text
+    "type": str,  # Clause type from taxonomy
+    "all_types": [str],  # All matching types
 }
 
 # From PlainTranslator
 {
-    "plain_text": str,    # Plain language version
+    "plain_text": str,  # Plain language version
     "confidence": float,  # 0.0–1.0
 }
 
 # From RiskAdvisor
 {
-    "score": float,       # 0.0–1.0 risk score
-    "flags": [str],       # Risk flags raised
-    "explanation": str,   # Plain English explanation
+    "score": float,  # 0.0–1.0 risk score
+    "flags": [str],  # Risk flags raised
+    "explanation": str,  # Plain English explanation
 }
 
 # Merged by Orchestrator

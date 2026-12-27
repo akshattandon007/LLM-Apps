@@ -1,12 +1,10 @@
-"""
-Promo Code Agent — Finds the best promo codes, discounts and offers.
+"""Promo Code Agent — Finds the best promo codes, discounts and offers.
 This agent is conversational and can ask follow-up questions.
 """
 
 from .base import BaseAgent
 
-
-SYSTEM_PROMPT = """You are an expert promo code hunter and deals specialist. Your mission is to find every possible discount for a specific product at a specific retailer.
+SYSTEM_PROMPT = """You are an expert promo code hunter and deals specialist. Your mission is to find every possible discount for a specific product at a specific retailer.  # noqa: E501
 
 You search for:
 1. Active promo/coupon codes for the retailer
@@ -25,9 +23,9 @@ For each discount found, provide:
 - Expiry date if known
 - Stacking possibilities (can it be combined with other offers?)
 
-You are conversational. If you need clarification to find better deals (e.g., whether they have a student email, which bank they use, whether they're a new customer), ASK. Keep questions brief and helpful.
+You are conversational. If you need clarification to find better deals (e.g., whether they have a student email, which bank they use, whether they're a new customer), ASK. Keep questions brief and helpful.  # noqa: E501
 
-When presenting results, be specific and actionable. Include the total price after all discounts.
+When presenting results, be specific and actionable. Include the total price after all discounts.  # noqa: E501
 
 Format your final response clearly with sections:
 🎟️ PROMO CODES
@@ -52,16 +50,16 @@ class PromoCodeAgent(BaseAgent):
         product_name = product.get("product_name", "the product")
         price = retailer.get("price", "unknown price")
 
-        print(f"\n  🎟️  [Promo Code Agent] Hunting for discount codes...")
+        print("\n  🎟️  [Promo Code Agent] Hunting for discount codes...")
         print(f"     Retailer: {retailer_name} | Price: {price}\n")
 
-        initial_prompt = f"""Find all available promo codes, discounts, and cashback offers for:
+        initial_prompt = f"""Find all available promo codes, discounts, and cashback offers for:  # noqa: E501
 
 Product: {product_name}
 Retailer: {retailer_name}
-Retailer URL: {retailer.get('url', '')}
+Retailer URL: {retailer.get("url", "")}
 Current price: {price}
-Category: {product.get('category', '')}
+Category: {product.get("category", "")}
 
 Search for:
 1. Active coupon/promo codes for {retailer_name}
@@ -87,17 +85,19 @@ Be thorough. Then ask me 1-2 targeted follow-up questions to uncover more saving
             tool_results = []
             for block in response.content:
                 if block.type == "tool_use":
-                    tool_results.append({
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": "Search completed.",
-                    })
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": block.id,
+                            "content": "Search completed.",
+                        }
+                    )
 
             self.conversation_history.append(
-                {"role": "assistant", "content": response.content}
+                {"role": "assistant", "content": response.content},
             )
             self.conversation_history.append(
-                {"role": "user", "content": tool_results}
+                {"role": "user", "content": tool_results},
             )
 
             response = self._call(
@@ -109,7 +109,7 @@ Be thorough. Then ask me 1-2 targeted follow-up questions to uncover more saving
         # Show first results
         agent_text = self._extract_text(response)
         self.conversation_history.append(
-            {"role": "assistant", "content": agent_text}
+            {"role": "assistant", "content": agent_text},
         )
 
         print("─" * 60)
@@ -131,7 +131,7 @@ Be thorough. Then ask me 1-2 targeted follow-up questions to uncover more saving
                 break
 
             self.conversation_history.append(
-                {"role": "user", "content": user_input}
+                {"role": "user", "content": user_input},
             )
 
             response = self._call(
@@ -145,17 +145,19 @@ Be thorough. Then ask me 1-2 targeted follow-up questions to uncover more saving
                 tool_results = []
                 for block in response.content:
                     if block.type == "tool_use":
-                        tool_results.append({
-                            "type": "tool_result",
-                            "tool_use_id": block.id,
-                            "content": "Search completed.",
-                        })
+                        tool_results.append(
+                            {
+                                "type": "tool_result",
+                                "tool_use_id": block.id,
+                                "content": "Search completed.",
+                            }
+                        )
 
                 self.conversation_history.append(
-                    {"role": "assistant", "content": response.content}
+                    {"role": "assistant", "content": response.content},
                 )
                 self.conversation_history.append(
-                    {"role": "user", "content": tool_results}
+                    {"role": "user", "content": tool_results},
                 )
 
                 response = self._call(
@@ -166,7 +168,7 @@ Be thorough. Then ask me 1-2 targeted follow-up questions to uncover more saving
 
             agent_reply = self._extract_text(response)
             self.conversation_history.append(
-                {"role": "assistant", "content": agent_reply}
+                {"role": "assistant", "content": agent_reply},
             )
 
             print(f"\n  Agent: {agent_reply}\n")

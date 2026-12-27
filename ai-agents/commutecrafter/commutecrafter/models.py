@@ -7,7 +7,7 @@ serialised to JSON, diffed in tests, and rendered without surprises.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 SEGMENT_WARMUP = "warm-up"
 SEGMENT_CORE = "core"
@@ -25,7 +25,7 @@ class ContentItem:
     words: int
     summary: str = ""
     category: str = "general"
-    published: Optional[str] = None
+    published: str | None = None
 
     def __post_init__(self) -> None:
         self.words = max(0, int(self.words))
@@ -110,13 +110,13 @@ class Plan:
     mode: str
     segments: list[Segment]
     tolerance_seconds: int = 90
-    weather: Optional[dict[str, Any]] = None
-    transport: Optional[str] = None
+    weather: dict[str, Any] | None = None
+    transport: str | None = None
     warnings: list[str] = field(default_factory=list)
 
     @property
     def target_seconds(self) -> int:
-        return int(round(self.minutes * 60))
+        return round(self.minutes * 60)
 
     @property
     def total_seconds(self) -> int:

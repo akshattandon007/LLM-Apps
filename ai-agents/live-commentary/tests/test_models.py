@@ -6,9 +6,15 @@ from livecommentary.models import EventType, MatchEvent, MatchState, Team
 class TestModels(unittest.TestCase):
     def test_scoreline_and_headline(self):
         s = MatchState(
-            match_id="x", sport="soccer", league="EPL",
-            home=Team("H", "Home", "HOM"), away=Team("A", "Away", "AWY"),
-            home_score=2, away_score=1, status="in", clock="67'",
+            match_id="x",
+            sport="soccer",
+            league="EPL",
+            home=Team("H", "Home", "HOM"),
+            away=Team("A", "Away", "AWY"),
+            home_score=2,
+            away_score=1,
+            status="in",
+            clock="67'",
         )
         self.assertEqual(s.scoreline(), "HOM 2 - 1 AWY")
         self.assertIn("67'", s.headline())

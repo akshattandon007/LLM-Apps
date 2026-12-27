@@ -1,5 +1,4 @@
-"""
-src/rag_chain.py
+"""src/rag_chain.py
 ────────────────
 Wires together the FAISS retriever and Claude LLM into a
 RAG chain for personal finance questions.
@@ -20,11 +19,11 @@ Architecture:
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List
+from typing import Any
 
+from langchain_anthropic import ChatAnthropic
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_classic.chains.retrieval import create_retrieval_chain
-from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from rich.console import Console
@@ -35,7 +34,7 @@ console = Console()
 
 DEFAULT_MODEL = "claude-sonnet-4-5"
 DEFAULT_MAX_TOKENS = 2048
-DEFAULT_TEMPERATURE = 0.1   # very low temp for financial accuracy
+DEFAULT_TEMPERATURE = 0.1  # very low temp for financial accuracy
 
 
 # ─── System prompt ────────────────────────────────────────────────────────────
@@ -75,7 +74,7 @@ def build_rag_chain(
     model: str | None = None,
     max_tokens: int | None = None,
     temperature: float = DEFAULT_TEMPERATURE,
-) -> "SpendLensAgent":
+) -> SpendLensAgent:
     """Build a stateful RAG agent wrapping Claude + FAISS retriever.
 
     Parameters
@@ -88,6 +87,7 @@ def build_rag_chain(
     Returns
     -------
     SpendLensAgent instance ready for `.ask()` calls.
+
     """
     model_name = model or os.getenv("CLAUDE_MODEL", DEFAULT_MODEL)
     tokens = max_tokens or int(os.getenv("MAX_TOKENS", str(DEFAULT_MAX_TOKENS)))
@@ -97,12 +97,12 @@ def build_rag_chain(
     if not api_key:
         raise ValueError(
             "ANTHROPIC_API_KEY environment variable is required. "
-            "Set it in your .env file."
+            "Set it in your .env file.",
         )
 
     console.print(
         f"[bold cyan]⚙  Initialising Claude LLM:[/bold cyan] {model_name} "
-        f"(max_tokens={tokens}, temperature={temperature})"
+        f"(max_tokens={tokens}, temperature={temperature})",
     )
 
     llm = ChatAnthropic(
@@ -118,7 +118,7 @@ def build_rag_chain(
             ("system", SYSTEM_PROMPT),
             MessagesPlaceholder("chat_history"),
             ("human", "{input}"),
-        ]
+        ],
     )
 
     # Chain: stuff retrieved docs → LLM
@@ -141,19 +141,19 @@ class SpendLensAgent:
     def __init__(self, chain: Any, llm_name: str) -> None:
         self._chain = chain
         self.llm_name = llm_name
-        self._history: List[BaseMessage] = []
+        self._history: list[BaseMessage] = []
 
-    def ask(self, question: str) -> Dict[str, Any]:
+    def ask(self, question: str) -> dict[str, Any]:
         """Submit a question and return a dict with:
-            - answer  : str — the LLM's response
-            - sources : list[dict] — metadata for each retrieved document
-            - context : list[Document] — raw retrieved chunks
+        - answer  : str — the LLM's response
+        - sources : list[dict] — metadata for each retrieved document
+        - context : list[Document] — raw retrieved chunks
         """
         result = self._chain.invoke(
             {
                 "input": question,
                 "chat_history": list(self._history),
-            }
+            },
         )
 
         answer: str = result.get("answer", "")

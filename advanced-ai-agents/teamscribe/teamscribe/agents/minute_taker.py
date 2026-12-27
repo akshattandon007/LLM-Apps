@@ -6,7 +6,7 @@ import json
 import re
 
 from teamscribe.agent_base import BaseAgent
-from teamscribe.models import MeetingRecord, Decision, ActionItem
+from teamscribe.models import ActionItem, Decision, MeetingRecord
 
 
 class MinuteTaker(BaseAgent):
@@ -51,11 +51,19 @@ class MinuteTaker(BaseAgent):
                 data = {"decisions": [], "action_items": [], "key_points": []}
 
         record.decisions = [
-            Decision(topic=d.get("topic", ""), outcome=d.get("outcome", ""), rationale=d.get("rationale", ""))
+            Decision(
+                topic=d.get("topic", ""),
+                outcome=d.get("outcome", ""),
+                rationale=d.get("rationale", ""),
+            )
             for d in data.get("decisions", [])
         ]
         record.action_items = [
-            ActionItem(owner=a.get("owner", ""), description=a.get("description", ""), deadline=a.get("deadline"))
+            ActionItem(
+                owner=a.get("owner", ""),
+                description=a.get("description", ""),
+                deadline=a.get("deadline"),
+            )
             for a in data.get("action_items", [])
         ]
         record.key_points = data.get("key_points", [])

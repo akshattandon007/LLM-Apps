@@ -53,12 +53,19 @@ class Scribe(BaseAgent):
             f"Cleaned Notes:\n{record.cleaned_notes}\n\n"
         )
         if record.decisions:
-            ctx += "Decisions:\n" + "\n".join(
-                f"- {d.topic}: {d.outcome}" for d in record.decisions
-            ) + "\n\n"
+            ctx += (
+                "Decisions:\n"
+                + "\n".join(f"- {d.topic}: {d.outcome}" for d in record.decisions)
+                + "\n\n"
+            )
         if record.action_items:
-            ctx += "Action Items:\n" + "\n".join(
-                f"- {a.owner}: {a.description}" + (f" (by {a.deadline})" if a.deadline else "")
-                for a in record.action_items
-            ) + "\n"
+            ctx += (
+                "Action Items:\n"
+                + "\n".join(
+                    f"- {a.owner}: {a.description}"
+                    + (f" (by {a.deadline})" if a.deadline else "")
+                    for a in record.action_items
+                )
+                + "\n"
+            )
         return ctx

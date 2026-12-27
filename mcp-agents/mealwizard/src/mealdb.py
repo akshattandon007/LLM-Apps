@@ -16,7 +16,7 @@ Endpoints used:
 from __future__ import annotations
 
 import os
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
@@ -50,7 +50,7 @@ class MealDBClient:
         data = self._get("/search.php", params={"s": query})
         return self._parse_recipe_list(data)
 
-    def lookup_by_id(self, meal_id: str) -> Optional[Recipe]:
+    def lookup_by_id(self, meal_id: str) -> Recipe | None:
         """Get a single recipe by its TheMealDB ID."""
         data = self._get("/lookupmeal.php", params={"i": meal_id})
         recipes = self._parse_recipe_list(data)
@@ -76,7 +76,7 @@ class MealDBClient:
         data = self._get("/list.php", params={"i": "list"})
         return (data.get("meals") or []) if data else []
 
-    def random(self) -> Optional[Recipe]:
+    def random(self) -> Recipe | None:
         """Fetch a random recipe."""
         data = self._get("/random.php")
         recipes = self._parse_recipe_list(data)
@@ -98,9 +98,10 @@ class MealDBClient:
     # Internals
     # ------------------------------------------------------------------
 
-    def _get(self, path: str, params: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Make a GET request and return parsed JSON."""
         import time
+
         time.sleep(REQUEST_DELAY)
         url = f"{self.base_url}{path}"
         try:
@@ -109,7 +110,7 @@ class MealDBClient:
             return resp.json()
         except httpx.HTTPStatusError as exc:
             raise MealDBError(
-                f"TheMealDB returned {exc.response.status_code} for {url}"
+                f"TheMealDB returned {exc.response.status_code} for {url}",
             ) from exc
         except httpx.RequestError as exc:
             raise MealDBError(f"Request to {url} failed: {exc}") from exc

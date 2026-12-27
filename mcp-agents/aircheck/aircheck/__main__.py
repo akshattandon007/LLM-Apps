@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-aircheck/__main__.py — Entry point: python3 -m aircheck
-"""
+"""aircheck/__main__.py — Entry point: python3 -m aircheck"""
 
 from aircheck import main
 

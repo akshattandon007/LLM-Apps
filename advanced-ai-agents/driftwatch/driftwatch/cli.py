@@ -5,8 +5,6 @@ import argparse
 import logging
 import os
 import sys
-import time
-from pathlib import Path
 
 from driftwatch import __version__
 from driftwatch.aligner import AlignmentChecker
@@ -89,7 +87,9 @@ def cmd_simulate(args):
             recent_outputs[agent_name] = outputs[0].text
 
     alignment_results = aligner.check_goal_alignment(
-        list(recent_outputs.keys()), config.task, recent_outputs
+        list(recent_outputs.keys()),
+        config.task,
+        recent_outputs,
     )
 
     report = reporter.generate_report(all_drift_records, alignment_results)
@@ -99,7 +99,8 @@ def cmd_simulate(args):
     # Save report to file
     report_path = os.path.join(config.output_dir, "drift_report.json")
     import json
-    with open(report_path, "w") as f:
+
+    with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, default=str)
     print(f"\n📄 Full report saved: {report_path}")
 
@@ -156,29 +157,64 @@ def build_parser() -> argparse.ArgumentParser:
         description="Real-time semantic drift monitor for multi-agent conversations",
         epilog="Example: driftwatch simulate --agents 3 --task 'design a recommendation system'",
     )
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Enable debug logging")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
+    parser.add_argument(
+        "-v", "--verbose", action="store_true", help="Enable debug logging"
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     # simulate
-    sim = sub.add_parser("simulate", help="Run a multi-agent simulation with drift detection")
-    sim.add_argument("--agents", type=int, default=3, help="Number of agents (default: 3)")
-    sim.add_argument("--rounds", type=int, default=5, help="Number of conversation rounds (default: 5)")
-    sim.add_argument("--task", type=str, default="analyze the current market trends for AI adoption",
-                     help="The shared task for agents to work on")
-    sim.add_argument("--drift-threshold", type=float, default=0.30,
-                     help="Max allowed similarity delta before alert (default: 0.30)")
-    sim.add_argument("--groupthink-threshold", type=float, default=0.95,
-                     help="Min similarity before flagging groupthink (default: 0.95)")
-    sim.add_argument("--embedding-model", type=str, default="all-MiniLM-L6-v2",
-                     help="Sentence-transformers model name (default: all-MiniLM-L6-v2)")
-    sim.add_argument("--output-dir", type=str, default="driftwatch_output",
-                     help="Output directory for DB and reports")
+    sim = sub.add_parser(
+        "simulate", help="Run a multi-agent simulation with drift detection"
+    )
+    sim.add_argument(
+        "--agents", type=int, default=3, help="Number of agents (default: 3)"
+    )
+    sim.add_argument(
+        "--rounds",
+        type=int,
+        default=5,
+        help="Number of conversation rounds (default: 5)",
+    )
+    sim.add_argument(
+        "--task",
+        type=str,
+        default="analyze the current market trends for AI adoption",
+        help="The shared task for agents to work on",
+    )
+    sim.add_argument(
+        "--drift-threshold",
+        type=float,
+        default=0.30,
+        help="Max allowed similarity delta before alert (default: 0.30)",
+    )
+    sim.add_argument(
+        "--groupthink-threshold",
+        type=float,
+        default=0.95,
+        help="Min similarity before flagging groupthink (default: 0.95)",
+    )
+    sim.add_argument(
+        "--embedding-model",
+        type=str,
+        default="all-MiniLM-L6-v2",
+        help="Sentence-transformers model name (default: all-MiniLM-L6-v2)",
+    )
+    sim.add_argument(
+        "--output-dir",
+        type=str,
+        default="driftwatch_output",
+        help="Output directory for DB and reports",
+    )
     sim.set_defaults(func=cmd_simulate)
 
     # history
-    hist = sub.add_parser("history", help="View historical drift data from a previous run")
+    hist = sub.add_parser(
+        "history", help="View historical drift data from a previous run"
+    )
     hist.add_argument("--db", type=str, default=None, help="Path to driftwatch.db")
     hist.add_argument("--limit", type=int, default=100, help="Max records to show")
     hist.set_defaults(func=cmd_history)
@@ -201,7 +237,7 @@ def main(argv=None):
         print("\nInterrupted.")
         return 130
     except Exception as e:
-        logger.exception("Fatal error: %s", e)
+        logger.exception("Fatal error: %s", e)  # ruff: ignore[redundant-exception-in-logging-message]  # noqa: TRY401
         print(f"❌ Error: {e}", file=sys.stderr)
         return 1
 

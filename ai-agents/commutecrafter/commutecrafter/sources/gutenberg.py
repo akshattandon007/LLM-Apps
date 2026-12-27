@@ -25,7 +25,7 @@ _END = re.compile(r"\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*"
 def load_catalog(path: Path | None = None) -> list[dict]:
     """Load the curated public-domain catalogue."""
     target = path or CATALOG_PATH
-    with open(target, "r", encoding="utf-8") as fh:
+    with open(target, encoding="utf-8") as fh:
         data = json.load(fh)
     if not isinstance(data, list):
         raise SourceError("gutenberg: catalogue must be a list")
@@ -107,7 +107,7 @@ class GutenbergSource(BaseSource):
                 break
             try:
                 raw = self._stream_prefix(int(entry["id"]))
-            except Exception:  # noqa: BLE001 - one bad book must not kill the plan
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception, try-except-continue] - one bad book must not kill the plan  # noqa: S112, BLE001  # nosec
                 continue
             words, excerpt = parse_gutenberg_text(raw, self.words_limit)
             if words < 200:

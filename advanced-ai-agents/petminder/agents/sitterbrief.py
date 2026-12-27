@@ -1,16 +1,19 @@
 """SitterBrief Agent — generates a comprehensive one-page pet-sitting guide."""
 
-from typing import Optional
-
 
 class SitterBriefAgent:
     """Composes a comprehensive pet-sitting guide from inputs and agent outputs."""
 
-    def generate_brief(self, pet_name: str, species: str, breed: str,
-                       diet_info: Optional[dict] = None,
-                       medication_info: Optional[dict] = None,
-                       emergency_info: Optional[dict] = None,
-                       additional_notes: Optional[str] = None) -> str:
+    def generate_brief(
+        self,
+        pet_name: str,
+        species: str,
+        breed: str,
+        diet_info: dict | None = None,
+        medication_info: dict | None = None,
+        emergency_info: dict | None = None,
+        additional_notes: str | None = None,
+    ) -> str:
         """Generate a complete sitter brief as a formatted string."""
         lines = [
             "=" * 55,
@@ -24,9 +27,7 @@ class SitterBriefAgent:
         ]
 
         # Diet section
-        lines.append("-" * 55)
-        lines.append("  🍽️  FEEDING & DIET")
-        lines.append("-" * 55)
+        lines.extend(("-" * 55, "  🍽️  FEEDING & DIET", "-" * 55))
         if diet_info:
             if isinstance(diet_info, dict) and diet_info.get("diet_notes"):
                 lines.append(f"  {diet_info['diet_notes']}")
@@ -35,44 +36,52 @@ class SitterBriefAgent:
             diet_check = diet_info.get("diet_check_result")
             if diet_check and isinstance(diet_check, dict):
                 if diet_check.get("status") == "safe":
-                    lines.append(f"  ✅ All checked foods are safe.")
+                    lines.append("  ✅ All checked foods are safe.")
                 elif diet_check.get("status") in ("highly_toxic", "moderate_risk"):
-                    lines.append(f"  ⚠️ {diet_check.get('message', 'Diet concern flagged')}")
+                    lines.append(
+                        f"  ⚠️ {diet_check.get('message', 'Diet concern flagged')}"
+                    )
         else:
             lines.append("  [No specific diet instructions provided]")
 
         # Medication section
-        lines.append("")
-        lines.append("-" * 55)
-        lines.append("  💊 MEDICATION SCHEDULE")
-        lines.append("-" * 55)
+        lines.extend(("", "-" * 55, "  💊 MEDICATION SCHEDULE", "-" * 55))
         if medication_info:
             if isinstance(medication_info, dict) and medication_info.get("schedule"):
-                lines.append(f"  Medication: {medication_info.get('medication', 'N/A')}")
-                lines.append(f"  Frequency:  {medication_info.get('frequency', 'N/A')}")
+                lines.extend(
+                    (
+                        f"  Medication: {medication_info.get('medication', 'N/A')}",
+                        f"  Frequency:  {medication_info.get('frequency', 'N/A')}",
+                    )
+                )
                 if medication_info.get("dose_count", 0) <= 10:
-                    lines.append(f"  Doses:")
+                    lines.append("  Doses:")
                     for dose in medication_info["schedule"][:10]:
                         lines.append(f"    • {dose}")
                     if medication_info["dose_count"] > 10:
-                        lines.append(f"    ... and {medication_info['dose_count'] - 10} more doses")
+                        lines.append(
+                            f"    ... and {medication_info['dose_count'] - 10} more doses"
+                        )
                 else:
-                    lines.append(f"  Total scheduled doses: {medication_info['dose_count']}")
+                    lines.append(
+                        f"  Total scheduled doses: {medication_info['dose_count']}"
+                    )
             else:
                 lines.append("  [No active medications — routine care only]")
         else:
             lines.append("  [No active medications — routine care only]")
 
         # Emergency section
-        lines.append("")
-        lines.append("-" * 55)
-        lines.append("  🚨 EMERGENCY INFORMATION")
-        lines.append("-" * 55)
+        lines.extend(("", "-" * 55, "  🚨 EMERGENCY INFORMATION", "-" * 55))
         if emergency_info and isinstance(emergency_info, dict):
             if emergency_info.get("status") == "error":
-                lines.append(f"  {emergency_info.get('message', 'No emergency info available')}")
-                lines.append(f"  Emergency Poison Control: 888-426-4435 (ASPCA)")
-                lines.append(f"  Pet Poison Helpline: 855-764-7661")
+                lines.extend(
+                    (
+                        f"  {emergency_info.get('message', 'No emergency info available')}",
+                        "  Emergency Poison Control: 888-426-4435 (ASPCA)",
+                        "  Pet Poison Helpline: 855-764-7661",
+                    )
+                )
             else:
                 if emergency_info.get("emergency_vets"):
                     ev = emergency_info["emergency_vets"][0]
@@ -81,25 +90,41 @@ class SitterBriefAgent:
                         lines.append(f"     📮 {ev['address']}")
                     if ev.get("phone"):
                         lines.append(f"     📞 {ev['phone']}")
-                lines.append(f"  🏥 Nearest Vet: {emergency_info.get('location', 'N/A')}")
-                lines.append(f"  📞 ASPCA Poison Control: 888-426-4435")
-                lines.append(f"  📞 Pet Poison Helpline: 855-764-7661")
+                lines.extend(
+                    (
+                        f"  🏥 Nearest Vet: {emergency_info.get('location', 'N/A')}",
+                        "  📞 ASPCA Poison Control: 888-426-4435",
+                        "  📞 Pet Poison Helpline: 855-764-7661",
+                    )
+                )
         else:
-            lines.append(f"  📞 ASPCA Poison Control: 888-426-4435")
-            lines.append(f"  📞 Pet Poison Helpline: 855-764-7661")
+            lines.extend(
+                (
+                    "  📞 ASPCA Poison Control: 888-426-4435",
+                    "  📞 Pet Poison Helpline: 855-764-7661",
+                )
+            )
 
         # Additional notes
         if additional_notes:
-            lines.append("")
-            lines.append("-" * 55)
-            lines.append("  📝 ADDITIONAL NOTES")
-            lines.append("-" * 55)
-            lines.append(f"  {additional_notes}")
+            lines.extend(
+                (
+                    "",
+                    "-" * 55,
+                    "  📝 ADDITIONAL NOTES",
+                    "-" * 55,
+                    f"  {additional_notes}",
+                )
+            )
 
-        lines.append("")
-        lines.append("=" * 55)
-        lines.append("  Generated by PetMinder 🐾 — Keep a copy with the sitter!")
-        lines.append("=" * 55)
+        lines.extend(
+            (
+                "",
+                "=" * 55,
+                "  Generated by PetMinder 🐾 — Keep a copy with the sitter!",
+                "=" * 55,
+            )
+        )
 
         return "\n".join(lines)
 
@@ -123,6 +148,9 @@ class SitterBriefAgent:
             "☐ Alarm system / door code if applicable",
             "☐ Trash bin secured (pet-proof)",
             "☐ Houseplants moved out of reach",
-            "☐ Toxic foods (chocolate, grapes, xylitol) secured"
+            "☐ Toxic foods (chocolate, grapes, xylitol) secured",
         ]
-        return "\n".join(["  SITTER HANDOFF CHECKLIST", "-" * 30, ""] + [f"  {item}" for item in checklist])
+        return "\n".join(
+            ["  SITTER HANDOFF CHECKLIST", "-" * 30, ""]
+            + [f"  {item}" for item in checklist]
+        )

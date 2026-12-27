@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional
 
 import rich
 
@@ -22,25 +21,28 @@ def _get_mood_keywords(mood_analysis: dict) -> list[str]:
     all_terms: list[str] = []
     for k in keywords:
         # Clean up — remove quotation marks
-        all_terms.append(k.strip('"\''))
+        all_terms.append(k.strip("\"'"))
     for g in genres:
         all_terms.append(g.strip("'\""))
-    return all_terms if all_terms else ["popular"]
+    return all_terms or ["popular"]
 
 
-def run(mood: Optional[str] = None, interactive: bool = False) -> None:
+def run(mood: str | None = None, interactive: bool = False) -> None:
     """Run the Mood Mixtape pipeline.
 
     Args:
         mood: A mood description string. If None and interactive is False,
               prompts via stdin.
         interactive: If True, runs in interactive mode with prompts.
+
     """
     mood_input = mood
 
     if interactive or not mood_input:
         try:
-            mood_input = input("🎵 How are you feeling right now? Describe your mood: ").strip()
+            mood_input = input(
+                "🎵 How are you feeling right now? Describe your mood: "
+            ).strip()
         except (EOFError, KeyboardInterrupt):
             rich.print("[red]Aborted.[/red]")
             sys.exit(1)
@@ -49,7 +51,9 @@ def run(mood: Optional[str] = None, interactive: bool = False) -> None:
         rich.print("[red]Please provide a mood description![/red]")
         sys.exit(1)
 
-    rich.print(f"\n[bold cyan]Analyzing mood:[/bold cyan] \"[italic]{mood_input}[/italic]\"\n")
+    rich.print(
+        f'\n[bold cyan]Analyzing mood:[/bold cyan] "[italic]{mood_input}[/italic]"\n'
+    )
 
     # Step 1: LLM analyzes the mood
     mood_analysis = analyze_mood(mood_input)
@@ -65,7 +69,9 @@ def run(mood: Optional[str] = None, interactive: bool = False) -> None:
     tracks: list[Track] = search_by_mood_keywords(keywords, limit=40)
 
     if not tracks:
-        rich.print("[yellow]No results from MusicBrainz search. Trying broader search...[/yellow]")
+        rich.print(
+            "[yellow]No results from MusicBrainz search. Trying broader search...[/yellow]"
+        )
         tracks = search_by_mood_keywords(["popular", "recording"], limit=30)
 
     if not tracks:
@@ -102,7 +108,7 @@ def main() -> None:
 
     if not args.mood and not args.interactive:
         parser.print_help()
-        print("\nExample: mood-mixtape \"feeling nostalgic about summer road trips\"")
+        print('\nExample: mood-mixtape "feeling nostalgic about summer road trips"')
         print("         mood-mixtape -i")
         sys.exit(0)
 

@@ -2,21 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Generator
+from collections.abc import Generator
 from unittest.mock import MagicMock
 
 import httpx
 import pytest
-
-from src.characters import get_character
 from src.conversation import Conversation
-from src.models import Character, CharacterVoice
+from src.models import Character
 from src.responder import set_client
-
 
 # ---------------------------------------------------------------------------
 # A simpler mock character — no LLM dependency, just test data.
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def mock_einstein() -> Character:
@@ -53,6 +51,7 @@ def conversation(mock_einstein: Character) -> Conversation:
 # Mock httpx client — routes on URL pattern so fake responses work.
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def mock_httpx_client() -> Generator[MagicMock, None, None]:
     """Fixture that injects a fake httpx client into responder."""
@@ -62,7 +61,13 @@ def mock_httpx_client() -> Generator[MagicMock, None, None]:
         mock_response.status_code = 200
         mock_response.raise_for_status.return_value = None
         mock_response.json.return_value = {
-            "choices": [{"message": {"content": "*strokes beard thoughtfully* An intriguing question from across the centuries."}}]
+            "choices": [
+                {
+                    "message": {
+                        "content": "*strokes beard thoughtfully* An intriguing question from across the centuries."
+                    }
+                }
+            ],
         }
         return mock_response
 

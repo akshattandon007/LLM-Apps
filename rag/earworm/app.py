@@ -1,22 +1,22 @@
 """Earworm — Streamlit web app for podcast transcript search."""
 
-import sys
 import os
+import sys
 
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(__file__))
 
 import streamlit as st
-from models import get_db, init_db, list_shows, list_episodes, get_episode
-from embedder import load_model, load_index, load_id_map
-from searcher import search_chunks, synthesize_answer, format_excerpt
-
+from embedder import load_id_map, load_index, load_model
+from models import get_db, get_episode, init_db, list_episodes, list_shows
+from searcher import search_chunks, synthesize_answer
 
 st.set_page_config(
     page_title="Earworm — Podcast Search",
     page_icon="🎙️",
     layout="wide",
 )
+
 
 # --- Stateful init ---
 @st.cache_resource
@@ -41,18 +41,21 @@ show_names = ["All shows"] + [s["name"] for s in shows]
 selected_show = st.sidebar.selectbox("Filter by show", show_names)
 
 date_range = st.sidebar.selectbox(
-    "Date range", ["Any time", "Past week", "Past month", "Past year"]
+    "Date range",
+    ["Any time", "Past week", "Past month", "Past year"],
 )
 
 top_k = st.sidebar.slider("Results", 3, 20, 8)
 
 use_llm = st.sidebar.checkbox(
-    "Synthesize with LLM", value=False,
-    help="Use AI to synthesize a coherent answer from results (requires OPENROUTER_API_KEY)"
+    "Synthesize with LLM",
+    value=False,
+    help="Use AI to synthesize a coherent answer from results (requires OPENROUTER_API_KEY)",
 )
 
 # Stats
 from models import stats as db_stats
+
 s = db_stats(conn)
 st.sidebar.metric("Shows", s["shows"])
 st.sidebar.metric("Episodes", s["episodes"])
@@ -79,8 +82,11 @@ if query:
         date_from = None
         if date_range != "Any time":
             from datetime import datetime, timedelta
+
             days = {"Past week": 7, "Past month": 30, "Past year": 365}
-            date_from = (datetime.now() - timedelta(days=days[date_range])).strftime("%Y-%m-%d")
+            date_from = (datetime.now() - timedelta(days=days[date_range])).strftime(
+                "%Y-%m-%d"
+            )
 
         # Search
         results = search_chunks(query, model, index, id_map, top_k=top_k * 2)
@@ -97,7 +103,9 @@ if query:
         results = results[:top_k]
 
     if not results:
-        st.warning("No results found. Try a different query or ingest some transcripts first.")
+        st.warning(
+            "No results found. Try a different query or ingest some transcripts first."
+        )
     else:
         # LLM Synthesis
         if use_llm:
@@ -115,20 +123,22 @@ if query:
             with st.container():
                 col1, col2 = st.columns([3, 1])
                 with col1:
-                    st.markdown(f"**{chunk['show_name']}** — *{chunk['episode_title']}*")
+                    st.markdown(
+                        f"**{chunk['show_name']}** — *{chunk['episode_title']}*"
+                    )
                 with col2:
                     st.caption(f"Match: {score:.2f}")
 
                 st.caption(
                     f"📅 {chunk['pub_date'] or 'unknown date'}  |  "
-                    f"📍 position ~char {chunk['start_char'] or 0}"
+                    f"📍 position ~char {chunk['start_char'] or 0}",
                 )
 
                 # Show context snippet
                 st.markdown(
                     f'<div style="background:#1e1e1e;padding:12px;border-radius:8px;'
                     f'border-left:3px solid #ff4b4b;margin:8px 0;">'
-                    f'{chunk["text"]}</div>',
+                    f"{chunk['text']}</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -161,12 +171,12 @@ elif not query:
             "python ingest.py rss <feed_url> <show_name>\n"
             "python ingest.py file <path> <show_name> <episode_title>\n"
             "python ingest.py audio <path> <show_name> <episode_title>\n"
-            "```"
+            "```",
         )
     else:
         st.success(
             f"Ready to search across {s['episodes']} episodes from {show_count} shows. "
-            "Type a query above."
+            "Type a query above.",
         )
 
 # --- Browse library ---

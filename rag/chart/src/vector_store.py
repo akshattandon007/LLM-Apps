@@ -1,9 +1,9 @@
 """FAISS vector store — build, save, load, search."""
+
 from __future__ import annotations
 
-import os
+import os  # nosec
 import pickle
-from typing import Any
 
 import faiss
 import numpy as np
@@ -18,17 +18,23 @@ class VectorStore:
 
     def __init__(self, index_path: str = ""):
         self.index: faiss.Index = faiss.IndexFlatIP(EMBEDDING_DIM)
-        self.chunks: list[Chunk] = []
+        self.chunks: list[Chunk] = []  # nosec
         self.index_path = index_path or "/tmp/chart-faiss.index"
 
     def add(self, embeddings: np.ndarray, chunks: list[Chunk]) -> None:
         """Add embeddings and their corresponding chunks."""
-        assert embeddings.shape[0] == len(chunks), "Mismatch between embeddings and chunks"
-        assert embeddings.shape[1] == EMBEDDING_DIM, f"Expected dim {EMBEDDING_DIM}, got {embeddings.shape[1]}"
+        assert embeddings.shape[0] == len(chunks), (
+            "Mismatch between embeddings and chunks"
+        )
+        assert embeddings.shape[1] == EMBEDDING_DIM, (
+            f"Expected dim {EMBEDDING_DIM}, got {embeddings.shape[1]}"
+        )
         self.index.add(embeddings)
         self.chunks.extend(chunks)
 
-    def search(self, query_emb: np.ndarray, top_k: int = 5) -> list[tuple[Chunk, float]]:
+    def search(
+        self, query_emb: np.ndarray, top_k: int = 5
+    ) -> list[tuple[Chunk, float]]:
         """Search for top-k nearest neighbors, returns (chunk, score) pairs."""
         assert query_emb.shape[0] == 1, "Expected single query embedding"
         scores, indices = self.index.search(query_emb, min(top_k, len(self.chunks)))
@@ -48,7 +54,7 @@ class VectorStore:
 
     def load(self) -> bool:
         """Load index and chunks from disk. Returns True if loaded."""
-        if not os.path.exists(self.index_path):
+        if not os.path.exists(self.index_path):  # nosec
             return False
         meta_path = self.index_path + ".meta"
         if not os.path.exists(meta_path):

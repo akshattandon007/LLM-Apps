@@ -63,7 +63,7 @@ def find_similar_shows(
         lines.append(
             f"{i:2}. {show.name}{net}\n"
             f"    {genres_str:45} ⭐ {rating}\n"
-            f"    {summary}\n"
+            f"    {summary}\n",
         )
 
     if len(lines) == 1:

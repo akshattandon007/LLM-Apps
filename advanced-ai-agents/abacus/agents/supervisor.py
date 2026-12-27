@@ -1,18 +1,14 @@
 """Supervisor — orchestrates the multi-agent loop.
 
 Coordinates: IncomeAgent → ExpenseAgent → ScenarioEngine → GoalTracker → Report
-Supports iterative refinement rounds (propose → compute → check → refine)."""
+Supports iterative refinement rounds (propose → compute → check → refine).
+"""
 
-import sys
-import json
-from models import (FinancialProfile, IncomeStream, Expense, Goal, GoalType,
-                    ScenarioResult, FinancialEncoder, IncomeType, ExpenseCategory)
-from agents.income_agent import IncomeAgent
 from agents.expense_agent import ExpenseAgent
-from agents.scenario_engine import ScenarioEngine
 from agents.goal_tracker import GoalTracker
-
-from llm import llm_call
+from agents.income_agent import IncomeAgent
+from agents.scenario_engine import ScenarioEngine
+from models import FinancialProfile, Goal, ScenarioResult
 
 
 class Supervisor:
@@ -26,13 +22,21 @@ class Supervisor:
         self.profile: FinancialProfile | None = None
         self.goal: Goal | None = None
 
-    def run(self, profile: FinancialProfile, goal: Goal | None = None,
-            what_if: str | None = None) -> dict:
+    def run(
+        self,
+        profile: FinancialProfile,
+        goal: Goal | None = None,
+        what_if: str | None = None,
+    ) -> dict:
         """Execute the full multi-agent financial planning pipeline."""
         self.profile = profile
-        self.goal = goal or Goal(name="Build savings", target_amount=profile.savings * 3)
+        self.goal = goal or Goal(
+            name="Build savings", target_amount=profile.savings * 3
+        )
 
-        print("\n══════════════ abacus — Multi-Agent Financial Planner ══════════════\n")
+        print(
+            "\n══════════════ abacus — Multi-Agent Financial Planner ══════════════\n"
+        )
 
         # ── Round 1: Income Analysis ──
         print("◆ Round 1: Income Agent analyzing streams...")
@@ -49,7 +53,9 @@ class Supervisor:
         # ── Round 4: Goal Tracker check ──
         print("◆ Round 4: Goal Tracker assessing feasibility...")
         tracking = self.goal_tracker.process(
-            self.profile, self.goal, baseline.projected_surplus_5y
+            self.profile,
+            self.goal,
+            baseline.projected_surplus_5y,
         )
 
         # ── Round 5: What-if scenarios ──
@@ -65,8 +71,9 @@ class Supervisor:
         report = self._synthesize(all_results, tracking, self.goal)
         return report
 
-    def _suggest_scenarios(self, what_if: str | None,
-                           tracking: dict) -> list[tuple[str, dict]]:
+    def _suggest_scenarios(
+        self, what_if: str | None, tracking: dict
+    ) -> list[tuple[str, dict]]:
         """Generate scenarios to run. If user specified a what-if, parse it."""
         scenarios = []
 
@@ -78,20 +85,26 @@ class Supervisor:
             # Default scenarios
             surplus = self.profile.monthly_surplus
             if surplus > 0:
-                scenarios.append((
-                    "Save 20% more monthly",
-                    {"save_more": round(surplus * 0.2, 2)}
-                ))
+                scenarios.append(
+                    (
+                        "Save 20% more monthly",
+                        {"save_more": round(surplus * 0.2, 2)},
+                    )
+                )
             if self.profile.debt > 0:
-                scenarios.append((
-                    "Pay down 50% of debt",
-                    {"debt_paydown": round(self.profile.debt * 0.5, 2)}
-                ))
+                scenarios.append(
+                    (
+                        "Pay down 50% of debt",
+                        {"debt_paydown": round(self.profile.debt * 0.5, 2)},
+                    )
+                )
             if any(not e.essential for e in self.profile.expenses):
-                scenarios.append((
-                    "Cut discretionary spending 30%",
-                    {"cut_expenses": "30%"}
-                ))
+                scenarios.append(
+                    (
+                        "Cut discretionary spending 30%",
+                        {"cut_expenses": "30%"},
+                    )
+                )
 
         return scenarios[:3]  # max 3 scenario runs
 
@@ -101,34 +114,53 @@ class Supervisor:
         adjustments = {}
 
         # Income boost patterns
-        if any(w in q for w in ['raise', 'promotion', 'bonus', 'salary increase',
-                                'income boost', 'more income', 'new job']):
+        if any(
+            w in q
+            for w in [
+                "raise",
+                "promotion",
+                "bonus",
+                "salary increase",
+                "income boost",
+                "more income",
+                "new job",
+            ]
+        ):
             import re
-            amounts = re.findall(r'\$?([\d,]+)', q.replace(',', ''))
+
+            amounts = re.findall(r"\$?([\d,]+)", q.replace(",", ""))
             if amounts:
                 adjustments["income_boost"] = float(amounts[0])
             else:
                 adjustments["income_boost"] = 10000
 
         # Save more patterns
-        if any(w in q for w in ['save more', 'save extra', 'increase saving',
-                                'higher saving']):
+        if any(
+            w in q
+            for w in ["save more", "save extra", "increase saving", "higher saving"]
+        ):
             adjustments["save_more"] = 500
 
         # Cut expenses patterns
-        if any(w in q for w in ['cut', 'reduce', 'save on', 'lower expense',
-                                'less spend']):
+        if any(
+            w in q for w in ["cut", "reduce", "save on", "lower expense", "less spend"]
+        ):
             if "30%" in q or "twenty" in q:
                 adjustments["cut_expenses"] = "30%"
             else:
                 adjustments["cut_expenses"] = "20%"
 
         # Debt paydown
-        if any(w in q for w in ['pay debt', 'debt payoff', 'pay off debt']):
+        if any(w in q for w in ["pay debt", "debt payoff", "pay off debt"]):
             import re
-            amounts = re.findall(r'\$?([\d,]+)', q.replace(',', ''))
+
+            amounts = re.findall(r"\$?([\d,]+)", q.replace(",", ""))
             if amounts and len(amounts) > 0:
-                adjustments["debt_paydown"] = float(amounts[0]) if float(amounts[0]) > 100 else float(amounts[0]) * 1000
+                adjustments["debt_paydown"] = (
+                    float(amounts[0])
+                    if float(amounts[0]) > 100
+                    else float(amounts[0]) * 1000
+                )
             else:
                 adjustments["debt_paydown"] = 5000
 
@@ -138,8 +170,9 @@ class Supervisor:
 
         return adjustments
 
-    def _synthesize(self, results: list[ScenarioResult], tracking: dict,
-                    goal: Goal) -> dict:
+    def _synthesize(
+        self, results: list[ScenarioResult], tracking: dict, goal: Goal
+    ) -> dict:
         """Synthesize all results into a final report."""
         if not results:
             return {"error": "No scenarios were run"}
@@ -154,7 +187,9 @@ class Supervisor:
             "profile_summary": {
                 "income_streams": len(self.profile.income_streams),
                 "total_net_monthly": round(self.profile.total_income_net_monthly(), 2),
-                "total_expenses_monthly": round(self.profile.total_expenses_monthly(), 2),
+                "total_expenses_monthly": round(
+                    self.profile.total_expenses_monthly(), 2
+                ),
                 "monthly_surplus": round(self.profile.compute_surplus(), 2),
                 "savings": round(self.profile.savings, 2),
                 "debt": round(self.profile.debt, 2),
@@ -190,8 +225,12 @@ class Supervisor:
                 "best_savings_5y": best.total_savings_5y,
                 "best_goal_met": best.goal_met,
                 "suggested_monthly_contribution": round(
-                    max(0, tracking.get("monthly_needed", 0) - tracking.get("gap_per_month", 0)),
-                    2
+                    max(
+                        0,
+                        tracking.get("monthly_needed", 0)
+                        - tracking.get("gap_per_month", 0),
+                    ),
+                    2,
                 ),
             },
             "planner_message": self._planner_message(baseline, best),

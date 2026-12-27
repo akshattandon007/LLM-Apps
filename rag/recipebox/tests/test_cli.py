@@ -2,11 +2,6 @@
 
 from __future__ import annotations
 
-import os
-import sys
-import tempfile
-from pathlib import Path
-
 from recipebox.cli import build_parser
 
 
@@ -17,7 +12,7 @@ def test_parser_accepts_commands():
         args = parser.parse_args([cmd])
         assert args.command == cmd
     # import requires a directory argument
-    args = parser.parse_args(["import", "/tmp"])
+    args = parser.parse_args(["import", "/tmp"])  # nosec
     assert args.command == "import"
     # search requires a query
     args = parser.parse_args(["search", "test"])
@@ -38,14 +33,14 @@ def test_search_with_options():
 
 def test_add_with_file():
     parser = build_parser()
-    args = parser.parse_args(["add", "--file", "/tmp/test_recipe.md"])
-    assert args.file == "/tmp/test_recipe.md"
+    args = parser.parse_args(["add", "--file", "/tmp/test_recipe.md"])  # nosec
+    assert args.file == "/tmp/test_recipe.md"  # nosec
 
 
 def test_import_accepts_directory():
     parser = build_parser()
-    args = parser.parse_args(["import", "/tmp/recipes"])
-    assert args.directory == "/tmp/recipes"
+    args = parser.parse_args(["import", "/tmp/recipes"])  # nosec
+    assert args.directory == "/tmp/recipes"  # nosec
 
 
 def test_version():
@@ -59,5 +54,5 @@ def test_demo_runs():
     from recipebox.cli import main
     try:
         main(["demo"])
-    except (SystemExit, Exception):
+    except (SystemExit, Exception):  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
         pass  # catch any expected errors in CI without ML deps

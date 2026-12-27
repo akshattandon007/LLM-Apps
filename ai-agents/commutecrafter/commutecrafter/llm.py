@@ -17,7 +17,9 @@ from .models import Plan, ScheduledItem
 from .timing import format_duration
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = os.environ.get("COMMUTECRAFTER_LLM_MODEL", "meta-llama/llama-3.3-70b-instruct")
+DEFAULT_MODEL = os.environ.get(
+    "COMMUTECRAFTER_LLM_MODEL", "meta-llama/llama-3.3-70b-instruct"
+)
 
 _PACE = [
     (240, "a quick hit"),
@@ -33,7 +35,9 @@ def template_reason(sched: ScheduledItem) -> str:
     pace = next(label for limit, label in _PACE if sched.seconds < limit)
     bits = [f"{pace} at {minutes:.0f} min"]
     if sched.partial:
-        bits.append(f"trimmed to {int(sched.fraction * 100)}% ({sched.item.words} words available)")
+        bits.append(
+            f"trimmed to {int(sched.fraction * 100)}% ({sched.item.words} words available)"
+        )
     else:
         bits.append(f"{sched.item.words} words from {sched.item.source}")
     if sched.item.category in {"deep", "reflective"}:
@@ -73,7 +77,7 @@ def explain(sched: ScheduledItem, plan: Plan, timeout: int = 15) -> str:
                     "messages": [{"role": "user", "content": prompt}],
                     "max_tokens": 70,
                     "temperature": 0.6,
-                }
+                },
             ),
             timeout=timeout,
         )
@@ -85,7 +89,7 @@ def explain(sched: ScheduledItem, plan: Plan, timeout: int = 15) -> str:
         ).strip()
         text = " ".join(text.split())
         return text or template_reason(sched)
-    except Exception:  # noqa: BLE001 - enrichment is optional by design
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - enrichment is optional by design  # noqa: BLE001
         return template_reason(sched)
 
 

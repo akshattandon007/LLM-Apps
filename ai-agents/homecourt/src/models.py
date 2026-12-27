@@ -1,12 +1,14 @@
 """Pydantic models for HomeCourt."""
 
 from datetime import date
-from enum import Enum
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 
-class JudgePersona(str, Enum):
+class JudgePersona(StrEnum):
     """Available judge personas."""
+
     GROUCHY_GRANDMA = "grouchy_grandma"
     REALITY_TV_JUDGE = "reality_tv_judge"
     STRICT_LOGIC_AI = "strict_logic_ai"
@@ -15,8 +17,9 @@ class JudgePersona(str, Enum):
     SHAKESPEAREAN = "shakespearean"
 
 
-class VerdictStyle(str, Enum):
+class VerdictStyle(StrEnum):
     """Style of the verdict output."""
+
     GRUMPY = "grumpy"
     DRAMATIC = "dramatic"
     CLINICAL = "clinical"
@@ -27,12 +30,14 @@ class VerdictStyle(str, Enum):
 
 class CasePlea(BaseModel):
     """One side's argument in the case."""
+
     side: str = Field(description="Label for this side, e.g. 'Side A' or 'Party 1'")
     argument: str = Field(description="The full text of this side's plea")
 
 
 class Case(BaseModel):
     """A case to be judged by HomeCourt."""
+
     title: str = Field(description="Short case name, e.g. 'Sushi vs Pizza'")
     pleas: list[CasePlea] = Field(
         default_factory=list,
@@ -44,6 +49,7 @@ class Case(BaseModel):
 
 class PersonaDef(BaseModel):
     """Definition of a judge persona."""
+
     key: JudgePersona
     name: str
     emoji: str
@@ -52,12 +58,13 @@ class PersonaDef(BaseModel):
     greeting: str
     sign_off: str
     personality_prompt: str = Field(
-        description="System prompt fragment injected to shape LLM behaviour"
+        description="System prompt fragment injected to shape LLM behaviour",
     )
 
 
 class Verdict(BaseModel):
     """The full verdict output from a court session."""
+
     case_name: str
     presiding_judge: str
     judge_emoji: str
@@ -85,8 +92,4 @@ class Verdict(BaseModel):
     @property
     def formatted_ruling(self) -> str:
         """Return the ruling banner."""
-        return (
-            "═" * 46 + "\n"
-            f"  RULING: {self.ruling}\n" +
-            "═" * 46
-        )
+        return "═" * 46 + f"\n  RULING: {self.ruling}\n" + "═" * 46

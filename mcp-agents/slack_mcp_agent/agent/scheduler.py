@@ -4,12 +4,14 @@ Handles:
 - Per-approval `notify` and `dispatch` one-shot jobs
 - Recurring cadences (daily digest, Friday ROTA, stale-DM scan)
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import Callable, Awaitable, Any
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -18,7 +20,6 @@ from apscheduler.triggers.interval import IntervalTrigger
 
 from .approval_queue import ApprovalQueue
 from .memory import Store
-
 
 log = logging.getLogger(__name__)
 
@@ -51,12 +52,12 @@ class Scheduler:
     def schedule_approval_jobs(self, approval_id: int, scheduled_send_iso: str) -> None:
         send_at = datetime.fromisoformat(scheduled_send_iso)
         if send_at.tzinfo is None:
-            send_at = send_at.replace(tzinfo=timezone.utc)
+            send_at = send_at.replace(tzinfo=UTC)
         notify_at = send_at - self.approvals.lead
 
         # If notify_at is already past (edge case on restart), fire immediately.
-        if notify_at < datetime.now(timezone.utc):
-            notify_at = datetime.now(timezone.utc) + timedelta(seconds=2)
+        if notify_at < datetime.now(UTC):
+            notify_at = datetime.now(UTC) + timedelta(seconds=2)
 
         self._sched.add_job(
             self.approvals.notify_tick,
@@ -72,8 +73,12 @@ class Scheduler:
             id=f"approval-dispatch-{approval_id}",
             replace_existing=True,
         )
-        log.info("Scheduled approval #%d: notify=%s, send=%s",
-                 approval_id, notify_at.isoformat(), send_at.isoformat())
+        log.info(
+            "Scheduled approval #%d: notify=%s, send=%s",
+            approval_id,
+            notify_at.isoformat(),
+            send_at.isoformat(),
+        )
 
     def _reload_pending_approvals(self) -> None:
         for row in self.store.list_pending_approvals():
@@ -84,20 +89,27 @@ class Scheduler:
         self,
         *,
         name: str,
-        kind: str,             # 'cron' or 'interval'
+        kind: str,  # 'cron' or 'interval'
         spec: dict[str, Any],
         action: str,
         payload: dict[str, Any] | None = None,
     ) -> None:
         """Persist and schedule a recurring job."""
-        self.store.upsert_cadence(name=name, kind=kind, spec=spec,
-                                   action=action, payload=payload)
-        self._schedule_one_cadence(name=name, kind=kind, spec=spec,
-                                    action=action, payload=payload or {})
+        self.store.upsert_cadence(
+            name=name, kind=kind, spec=spec, action=action, payload=payload
+        )
+        self._schedule_one_cadence(
+            name=name, kind=kind, spec=spec, action=action, payload=payload or {}
+        )
 
     def _schedule_one_cadence(
-        self, *, name: str, kind: str, spec: dict[str, Any],
-        action: str, payload: dict[str, Any],
+        self,
+        *,
+        name: str,
+        kind: str,
+        spec: dict[str, Any],
+        action: str,
+        payload: dict[str, Any],
     ) -> None:
         handler = self.actions.get(action)
         if not handler:

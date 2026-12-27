@@ -1,7 +1,12 @@
 """Neighborhood Scout Agent — researches the new neighborhood via free APIs."""
 
 from models import MoveDetails, NeighborhoodInfo
-from utils import nominatim_geocode, osm_nearby_amenities, openmeteo_forecast, wikipedia_summary
+from utils import (
+    nominatim_geocode,
+    openmeteo_forecast,
+    osm_nearby_amenities,
+    wikipedia_summary,
+)
 
 
 def run(details: MoveDetails) -> NeighborhoodInfo:
@@ -44,13 +49,13 @@ def run(details: MoveDetails) -> NeighborhoodInfo:
         # Fallback: generic info
         info.notes.append(
             f"Could not geocode '{location_query}' — try providing a full address "
-            f"(street + city + state + zip) for detailed neighborhood data."
+            f"(street + city + state + zip) for detailed neighborhood data.",
         )
 
     if not info.nearby_amenities:
         info.notes.append(
             "Tip: Visit Google Maps or WalkScore.com to explore the new neighborhood "
-            "for restaurants, coffee shops, gyms, and other amenities."
+            "for restaurants, coffee shops, gyms, and other amenities.",
         )
 
     return info

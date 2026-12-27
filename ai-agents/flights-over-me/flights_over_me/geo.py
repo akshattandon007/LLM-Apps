@@ -63,7 +63,8 @@ def bearing_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def look_angle(
-    ground_km: float, altitude_m: float | None
+    ground_km: float,
+    altitude_m: float | None,
 ) -> tuple[float | None, float | None]:
     """Convert ground distance + altitude into a look angle and slant range.
 
@@ -91,8 +92,22 @@ def compass_point(bearing_deg: float | None) -> str:
     if bearing_deg is None:
         return "—"
     points = [
-        "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-        "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
+        "N",
+        "NNE",
+        "NE",
+        "ENE",
+        "E",
+        "ESE",
+        "SE",
+        "SSE",
+        "S",
+        "SSW",
+        "SW",
+        "WSW",
+        "W",
+        "WNW",
+        "NW",
+        "NNW",
     ]
     idx = int((bearing_deg % 360) / 22.5 + 0.5) % 16
     return points[idx]

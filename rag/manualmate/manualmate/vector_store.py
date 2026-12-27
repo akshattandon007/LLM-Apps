@@ -5,9 +5,7 @@ Follows the same pattern as GardenGuide for consistency.
 """
 
 import json
-import os
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -23,13 +21,13 @@ DOCS_FILE = "docs.json"
 class VectorStore:
     """Persistent vector store using numpy arrays + JSON metadata."""
 
-    def __init__(self, store_dir: Optional[str] = None):
+    def __init__(self, store_dir: str | None = None):
         self.store_dir = Path(store_dir) if store_dir else STORE_DIR
         self.store_dir.mkdir(parents=True, exist_ok=True)
 
-        self.chunks: List[Chunk] = []
-        self.embeddings: Optional[np.ndarray] = None  # shape: (n_chunks, dim)
-        self.documents: Dict[str, str] = {}  # doc_id → full text
+        self.chunks: list[Chunk] = []
+        self.embeddings: np.ndarray | None = None  # shape: (n_chunks, dim)
+        self.documents: dict[str, str] = {}  # doc_id → full text
 
         self._load()
 
@@ -83,7 +81,7 @@ class VectorStore:
         if ep.exists():
             try:
                 self.embeddings = np.load(str(ep))
-            except Exception:
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 self.embeddings = None
 
         # Documents
@@ -96,12 +94,14 @@ class VectorStore:
 
     # ─── Mutation ─────────────────────────────────────────────────────────
 
-    def add_chunks(self, chunks: List[Chunk], embeddings: np.ndarray) -> None:
+    def add_chunks(self, chunks: list[Chunk], embeddings: np.ndarray) -> None:
         """Add chunks and their embeddings to the store."""
         n = len(chunks)
         if n == 0:
             return
-        assert embeddings.shape[0] == n, f"Expected {n} embeddings, got {embeddings.shape[0]}"
+        assert embeddings.shape[0] == n, (
+            f"Expected {n} embeddings, got {embeddings.shape[0]}"
+        )
 
         self.chunks.extend(chunks)
 
@@ -126,9 +126,7 @@ class VectorStore:
         initial_count = len(self.chunks)
 
         # Find indices to remove
-        indices_to_keep = [
-            i for i, c in enumerate(self.chunks) if c.doc_id != doc_id
-        ]
+        indices_to_keep = [i for i, c in enumerate(self.chunks) if c.doc_id != doc_id]
         self.chunks = [c for c in self.chunks if c.doc_id != doc_id]
         self.documents.pop(doc_id, None)
 
@@ -140,9 +138,9 @@ class VectorStore:
 
         return False
 
-    def list_docs(self) -> Dict[str, int]:
+    def list_docs(self) -> dict[str, int]:
         """Return {doc_id: chunk_count} for all stored documents."""
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         for c in self.chunks:
             counts[c.doc_id] = counts.get(c.doc_id, 0) + 1
         return counts
@@ -161,7 +159,7 @@ class VectorStore:
 
     # ─── Search ───────────────────────────────────────────────────────────
 
-    def search(self, query_embedding: np.ndarray, top_k: int = 5) -> List[SearchResult]:
+    def search(self, query_embedding: np.ndarray, top_k: int = 5) -> list[SearchResult]:
         """Search for top-k most similar chunks by cosine similarity.
 
         Args:
@@ -170,6 +168,7 @@ class VectorStore:
 
         Returns:
             List of SearchResult sorted by score descending.
+
         """
         if self.embeddings is None or len(self.embeddings) == 0:
             return []
@@ -190,9 +189,11 @@ class VectorStore:
         results = []
         for idx in top_indices:
             score = float(scores[idx])
-            results.append(SearchResult(
-                chunk=self.chunks[idx],
-                score=score,
-            ))
+            results.append(
+                SearchResult(
+                    chunk=self.chunks[idx],
+                    score=score,
+                )
+            )
 
         return results

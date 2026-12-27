@@ -5,7 +5,6 @@ recommendations. No LLM calls — deterministic, fast, and auditable.
 """
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .models import OutfitSuggestion, WeatherData
 
@@ -13,6 +12,7 @@ from .models import OutfitSuggestion, WeatherData
 @dataclass
 class TemperatureBand:
     """A temperature range with base clothing recommendations."""
+
     min_c: float
     max_c: float
     label: str
@@ -27,17 +27,27 @@ class TemperatureBand:
 # Temperature bands — the core outfit logic
 TEMPERATURE_BANDS: list[TemperatureBand] = [
     TemperatureBand(
-        min_c=-999, max_c=-5,
+        min_c=-999,
+        max_c=-5,
         label="Bitter cold",
         top="Thermal base layer + heavy sweater or fleece",
         bottom="Insulated pants or heavy jeans with thermal long underwear",
         footwear="Insulated winter boots (rated to -20°C or lower)",
         outerwear="Extreme cold parka with windproof shell",
-        accessories_default=["wool beanie or trapper hat", "insulated gloves or mittens", "thick wool scarf", "thermal sock liners"],
-        notes_default=["Exposed skin can freeze in minutes — cover everything", "Hand warmers recommended if outdoors >30 min"],
+        accessories_default=[
+            "wool beanie or trapper hat",
+            "insulated gloves or mittens",
+            "thick wool scarf",
+            "thermal sock liners",
+        ],
+        notes_default=[
+            "Exposed skin can freeze in minutes — cover everything",
+            "Hand warmers recommended if outdoors >30 min",
+        ],
     ),
     TemperatureBand(
-        min_c=-5, max_c=4,
+        min_c=-5,
+        max_c=4,
         label="Freezing",
         top="Long-sleeve shirt + medium-weight sweater or fleece",
         bottom="Jeans or warm trousers",
@@ -47,7 +57,8 @@ TEMPERATURE_BANDS: list[TemperatureBand] = [
         notes_default=["Wind chill can make it feel much colder — check apparent temp"],
     ),
     TemperatureBand(
-        min_c=4, max_c=10,
+        min_c=4,
+        max_c=10,
         label="Cold",
         top="Long-sleeve shirt or light sweater",
         bottom="Jeans or trousers",
@@ -57,7 +68,8 @@ TEMPERATURE_BANDS: list[TemperatureBand] = [
         notes_default=[],
     ),
     TemperatureBand(
-        min_c=10, max_c=16,
+        min_c=10,
+        max_c=16,
         label="Cool",
         top="Long-sleeve shirt or t-shirt + cardigan",
         bottom="Jeans, chinos, or thick trousers",
@@ -67,7 +79,8 @@ TEMPERATURE_BANDS: list[TemperatureBand] = [
         notes_default=["Layering is key — you'll warm up as the day goes"],
     ),
     TemperatureBand(
-        min_c=16, max_c=22,
+        min_c=16,
+        max_c=22,
         label="Mild",
         top="T-shirt or light blouse",
         bottom="Jeans, chinos, or casual pants",
@@ -77,7 +90,8 @@ TEMPERATURE_BANDS: list[TemperatureBand] = [
         notes_default=["Perfect weather — dress for comfort"],
     ),
     TemperatureBand(
-        min_c=22, max_c=28,
+        min_c=22,
+        max_c=28,
         label="Warm",
         top="T-shirt, tank top, or short-sleeve shirt",
         bottom="Shorts, skirt, or light trousers",
@@ -87,24 +101,33 @@ TEMPERATURE_BANDS: list[TemperatureBand] = [
         notes_default=["Light, breathable fabrics (cotton, linen)"],
     ),
     TemperatureBand(
-        min_c=28, max_c=35,
+        min_c=28,
+        max_c=35,
         label="Hot",
         top="Tank top, sleeveless, or loose linen shirt",
         bottom="Shorts, loose skirt, or linen pants",
         footwear="Sandals or open-toe shoes",
         outerwear="",
         accessories_default=["sunglasses", "sun hat or cap"],
-        notes_default=["Avoid dark colours — they absorb heat", "Loose fit helps air circulation"],
+        notes_default=[
+            "Avoid dark colours — they absorb heat",
+            "Loose fit helps air circulation",
+        ],
     ),
     TemperatureBand(
-        min_c=35, max_c=999,
+        min_c=35,
+        max_c=999,
         label="Extreme heat",
         top="Minimal loose-fitting light-coloured top (linen/cotton)",
         bottom="Light shorts or loose skirt",
         footwear="Open sandals (no socks)",
         outerwear="",
         accessories_default=["wide-brim sun hat", "sunglasses"],
-        notes_default=["Stay indoors during peak heat if possible", "Light colours reflect sunlight", "Consider a portable fan or cooling towel"],
+        notes_default=[
+            "Stay indoors during peak heat if possible",
+            "Light colours reflect sunlight",
+            "Consider a portable fan or cooling towel",
+        ],
     ),
 ]
 
@@ -129,11 +152,10 @@ def _adjust_for_rain(
     # Outerwear override
     if band.max_c > 20:
         suggestion.outerwear = "Light waterproof jacket or rain shell"
+    elif band.min_c < 10:
+        suggestion.outerwear = "Waterproof winter coat or insulated rain jacket"
     else:
-        if band.min_c < 10:
-            suggestion.outerwear = "Waterproof winter coat or insulated rain jacket"
-        else:
-            suggestion.outerwear = "Waterproof rain jacket"
+        suggestion.outerwear = "Waterproof rain jacket"
 
     # Footwear upgrade
     if weather.temperature_c > 10:
@@ -170,12 +192,16 @@ def _adjust_for_wind(
         return
 
     if 25 <= weather.wind_speed_kmh < 40:
-        suggestion.notes.append(f"💨 Windy ({weather.wind_speed_kmh:.0f} km/h) — secure loose items, avoid floppy hats")
+        suggestion.notes.append(
+            f"💨 Windy ({weather.wind_speed_kmh:.0f} km/h) — secure loose items, avoid floppy hats"
+        )
         # Add wind layer if outerwear is missing
         if not suggestion.outerwear and weather.temperature_c < 20:
             suggestion.outerwear = "Windbreaker or wind-resistant jacket"
     else:
-        suggestion.notes.append(f"🌪 Very windy ({weather.wind_speed_kmh:.0f} km/h) — windproof outer layer essential")
+        suggestion.notes.append(
+            f"🌪 Very windy ({weather.wind_speed_kmh:.0f} km/h) — windproof outer layer essential"
+        )
         suggestion.outerwear = "Windproof jacket or shell"
         if "beanie or hat that stays on" not in suggestion.accessories:
             suggestion.accessories.append("secure-fitting hat or beanie")
@@ -190,17 +216,23 @@ def _adjust_for_uv(
         return
 
     if 3 <= weather.uv_index < 6:
-        suggestion.notes.append(f"☀️ Moderate UV ({weather.uv_index}) — sunscreen recommended")
+        suggestion.notes.append(
+            f"☀️ Moderate UV ({weather.uv_index}) — sunscreen recommended"
+        )
         if "sunglasses" not in suggestion.accessories:
             suggestion.accessories.append("sunglasses")
     elif 6 <= weather.uv_index < 8:
-        suggestion.notes.append(f"☀️ High UV ({weather.uv_index}) — SPF 30+ sunscreen, sunglasses, seek shade at midday")
+        suggestion.notes.append(
+            f"☀️ High UV ({weather.uv_index}) — SPF 30+ sunscreen, sunglasses, seek shade at midday"
+        )
         if "sunglasses" not in suggestion.accessories:
             suggestion.accessories.append("sunglasses")
         if "sun hat or cap" not in suggestion.accessories:
             suggestion.accessories.append("sun hat or cap")
     else:
-        suggestion.notes.append(f"☀️ Very high UV ({weather.uv_index}) — SPF 50+, long sleeves, wide-brim hat, avoid midday sun")
+        suggestion.notes.append(
+            f"☀️ Very high UV ({weather.uv_index}) — SPF 50+, long sleeves, wide-brim hat, avoid midday sun"
+        )
         if "sunglasses" not in suggestion.accessories:
             suggestion.accessories.append("sunglasses")
         if "wide-brim sun hat" not in suggestion.accessories:
@@ -216,7 +248,9 @@ def _adjust_for_humidity(
         return
 
     if weather.temperature_c > 22:
-        suggestion.notes.append(f"💦 High humidity ({weather.humidity_pct:.0f}%) — choose moisture-wicking fabrics, avoid cotton if active")
+        suggestion.notes.append(
+            f"💦 High humidity ({weather.humidity_pct:.0f}%) — choose moisture-wicking fabrics, avoid cotton if active"
+        )
 
 
 def generate_outfit(weather: WeatherData) -> OutfitSuggestion:

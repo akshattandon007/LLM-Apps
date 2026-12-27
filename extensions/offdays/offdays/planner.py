@@ -12,12 +12,12 @@ Algorithm:
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Any
 
 
 @dataclass
 class Plan:
     """A leave plan recommendation."""
+
     days_off: int
     leave_used: int
     stretch_start: date
@@ -33,11 +33,14 @@ class Plan:
 @dataclass
 class Holiday:
     """A public holiday."""
+
     date: date
     name: str
 
 
-def build_off_set(holidays_raw: list[dict], year: int) -> tuple[set[date], list[Holiday]]:
+def build_off_set(
+    holidays_raw: list[dict], year: int
+) -> tuple[set[date], list[Holiday]]:
     """Build set of all off-dates and parse holidays for a given year.
 
     Off-dates = weekends (Sat/Sun) + public holiday dates.
@@ -124,6 +127,7 @@ def compute_plans(
 
     Returns:
         List of Plan, ranked by days_off (desc) then leave_used (asc).
+
     """
     off, holidays = build_off_set(holidays_raw, year)
     holiday_map = {h.date: h.name for h in holidays}
@@ -137,24 +141,26 @@ def compute_plans(
         b_len = len(block)
 
         L_dates = gap_before(off, block_start)  # nearest first
-        R_dates = gap_after(off, block_end)     # nearest first
+        R_dates = gap_after(off, block_end)  # nearest first
         L = len(L_dates)
         R = len(R_dates)
 
         # Base case: no leave days — just the free block
-        block_holidays = list(dict.fromkeys(
-            holiday_map[d] for d in block if d in holiday_map
-        ))
+        block_holidays = list(
+            dict.fromkeys(holiday_map[d] for d in block if d in holiday_map)
+        )
         if block_holidays:
-            plans.append(Plan(
-                days_off=b_len,
-                leave_used=0,
-                stretch_start=block_start,
-                stretch_end=block_end,
-                leave_dates=[],
-                holidays_covered=block_holidays,
-                extra_free=b_len,
-            ))
+            plans.append(
+                Plan(
+                    days_off=b_len,
+                    leave_used=0,
+                    stretch_start=block_start,
+                    stretch_end=block_end,
+                    leave_dates=[],
+                    holidays_covered=block_holidays,
+                    extra_free=b_len,
+                )
+            )
 
         # Only generate paid-leave plans for blocks that contain a holiday
         if not block_holidays:
@@ -207,23 +213,28 @@ def compute_plans(
                 stretch_end = stretch_dates[-1]
 
                 # Holidays covered in stretch
-                covered = list(dict.fromkeys(
-                    holiday_map.get(d) for d in stretch_dates
-                    if d in holiday_map
-                ))
+                covered = list(
+                    dict.fromkeys(
+                        holiday_map.get(d) for d in stretch_dates if d in holiday_map
+                    )
+                )
 
-                plans.append(Plan(
-                    days_off=stretch_len,
-                    leave_used=k,
-                    stretch_start=stretch_start,
-                    stretch_end=stretch_end,
-                    leave_dates=sorted(booked),
-                    holidays_covered=covered,
-                    extra_free=stretch_len - k,
-                ))
+                plans.append(
+                    Plan(
+                        days_off=stretch_len,
+                        leave_used=k,
+                        stretch_start=stretch_start,
+                        stretch_end=stretch_end,
+                        leave_dates=sorted(booked),
+                        holidays_covered=covered,
+                        extra_free=stretch_len - k,
+                    )
+                )
 
     # Deduplicate: same stretch + same leave_used → keep first
-    seen: dict[tuple[int, int, int], Plan] = {}  # (start_ord, end_ord, leave_used) -> Plan
+    seen: dict[
+        tuple[int, int, int], Plan
+    ] = {}  # (start_ord, end_ord, leave_used) -> Plan
     for p in plans:
         key = (p.stretch_start.toordinal(), p.stretch_end.toordinal(), p.leave_used)
         if key not in seen:

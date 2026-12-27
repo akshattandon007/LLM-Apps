@@ -1,20 +1,16 @@
-"""
-Tests for the mood agent tool executor.
+"""Tests for the mood agent tool executor.
 Tests the tool execution logic without making real Claude API calls.
 """
 
 import json
-from unittest.mock import MagicMock
-
-import pytest
 
 from src.agent.tools import ToolExecutor
 from src.analysis.audio_features import analyse_session
 from src.analysis.trajectory import compute_trajectory
 from src.spotify.models import Artist, AudioFeatures, RecentlyPlayedSession, Track
 
-
 # ─── Helpers ────────────────────────────────────────────────────────────────
+
 
 def make_full_track(i: int, valence: float, energy: float) -> Track:
     af = AudioFeatures(
@@ -51,7 +47,9 @@ def make_full_track(i: int, valence: float, energy: float) -> Track:
 
 
 def make_test_executor(n_tracks: int = 8) -> ToolExecutor:
-    tracks = [make_full_track(i, valence=0.2 + i * 0.08, energy=0.3 + i * 0.05) for i in range(n_tracks)]
+    tracks = [
+        make_full_track(i, valence=0.2 + i * 0.08, energy=0.3 + i * 0.05) for i in range(n_tracks)
+    ]
     session = RecentlyPlayedSession(tracks=tracks)
     summary = analyse_session(session)
     trajectory = compute_trajectory(tracks)
@@ -60,8 +58,8 @@ def make_test_executor(n_tracks: int = 8) -> ToolExecutor:
 
 # ─── Tests ───────────────────────────────────────────────────────────────────
 
-class TestToolExecutor:
 
+class TestToolExecutor:
     def test_get_track_list(self):
         executor = make_test_executor()
         result_str = executor.execute("get_track_list", {"limit": 5})

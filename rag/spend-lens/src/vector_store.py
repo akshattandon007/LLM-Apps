@@ -1,5 +1,4 @@
-"""
-src/vector_store.py
+"""src/vector_store.py
 ───────────────────
 Builds and wraps a FAISS vector store using HuggingFace sentence-transformers.
 
@@ -12,7 +11,6 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import List
 
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
@@ -45,14 +43,14 @@ def build_vector_store(
     Returns
     -------
     A FAISS retriever-ready vector store.
+
     """
-    model_name = (
-        embedding_model
-        or os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+    model_name = embedding_model or os.getenv(
+        "EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL
     )
 
     console.print(
-        f"[bold cyan]⚙  Loading embedding model:[/bold cyan] {model_name}"
+        f"[bold cyan]⚙  Loading embedding model:[/bold cyan] {model_name}",
     )
 
     embeddings = HuggingFaceEmbeddings(
@@ -63,7 +61,7 @@ def build_vector_store(
 
     console.print(
         f"[bold cyan]⚙  Building FAISS index from "
-        f"{len(documents)} documents…[/bold cyan]"
+        f"{len(documents)} documents…[/bold cyan]",
     )
 
     vector_store = FAISS.from_documents(documents, embeddings)
@@ -73,12 +71,12 @@ def build_vector_store(
         target_dir.mkdir(parents=True, exist_ok=True)
         vector_store.save_local(str(target_dir))
         console.print(
-            f"[bold green]✔  FAISS index persisted to {target_dir}[/bold green]"
+            f"[bold green]✔  FAISS index persisted to {target_dir}[/bold green]",
         )
 
     console.print(
         f"[bold green]✔  Vector store ready. "
-        f"Index contains {vector_store.index.ntotal} vectors.[/bold green]\n"
+        f"Index contains {vector_store.index.ntotal} vectors.[/bold green]\n",
     )
     return vector_store
 
@@ -97,13 +95,12 @@ def load_vector_store(
         console.print("[dim]No persisted index found.[/dim]")
         return None
 
-    model_name = (
-        embedding_model
-        or os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+    model_name = embedding_model or os.getenv(
+        "EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL
     )
 
     console.print(
-        f"[bold cyan]⚙  Loading persisted FAISS index from {target_dir}[/bold cyan]"
+        f"[bold cyan]⚙  Loading persisted FAISS index from {target_dir}[/bold cyan]",
     )
 
     embeddings = HuggingFaceEmbeddings(
@@ -113,10 +110,12 @@ def load_vector_store(
     )
 
     vector_store = FAISS.load_local(
-        str(target_dir), embeddings, allow_dangerous_deserialization=True
+        str(target_dir),
+        embeddings,
+        allow_dangerous_deserialization=True,
     )
     console.print(
-        f"[bold green]✔  Loaded index with {vector_store.index.ntotal} vectors.[/bold green]\n"
+        f"[bold green]✔  Loaded index with {vector_store.index.ntotal} vectors.[/bold green]\n",
     )
     return vector_store
 
@@ -133,6 +132,7 @@ def get_retriever(
     vector_store : Built/loaded FAISS store.
     k            : Number of top chunks to retrieve per query.
     search_type  : 'mmr' (Maximum Marginal Relevance) or 'similarity'.
+
     """
     if search_type == "mmr":
         return vector_store.as_retriever(

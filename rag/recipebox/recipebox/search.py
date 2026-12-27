@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
-from .models import RecipeCollection, SearchResult
 from .indexer import RecipeIndex
+from .models import RecipeCollection, SearchResult
 
 
 class RecipeSearch:
@@ -24,14 +22,13 @@ class RecipeSearch:
         """Search recipes. Mode: 'semantic', 'keyword', or 'hybrid'."""
         if mode == "semantic":
             return self.index.search(query, self.recipes, top_k)
-        elif mode == "keyword":
+        if mode == "keyword":
             return self.index.keyword_search(query, self.recipes)
-        else:
-            return self.index.hybrid_search(query, self.recipes, top_k)
+        return self.index.hybrid_search(query, self.recipes, top_k)
 
     def suggest_meal(self, constraints: str) -> str:
         """Use keyword search + random selection for meal suggestion.
-        
+
         When no LLM is available, this falls back to a reasonable pick
         based on ingredient match + meal type.
         """
@@ -40,7 +37,8 @@ class RecipeSearch:
             return "No recipes match those constraints."
 
         import random
-        pick = random.choice(results[:5])
+
+        pick = random.choice(results[:5])  # nosec
         r = pick.recipe
         return (
             f"**{r.title}** ({r.cuisine or 'various'} — {r.meal_type or 'any meal'})\n"
@@ -50,7 +48,7 @@ class RecipeSearch:
 
     def list_cuisines(self) -> list[str]:
         """Return all unique cuisines in the collection."""
-        return sorted(set(r.cuisine for r in self.recipes.recipes if r.cuisine))
+        return sorted({r.cuisine for r in self.recipes.recipes if r.cuisine})
 
     def list_tags(self) -> list[str]:
         """Return all unique tags in the collection."""
@@ -66,8 +64,10 @@ class RecipeSearch:
             return {"total": 0}
         return {
             "total": len(recipes),
-            "cuisines": len(set(r.cuisine for r in recipes if r.cuisine)),
-            "meal_types": len(set(r.meal_type for r in recipes if r.meal_type)),
-            "avg_prep_time": round(sum(r.prep_time_minutes for r in recipes) / len(recipes), 1),
+            "cuisines": len({r.cuisine for r in recipes if r.cuisine}),
+            "meal_types": len({r.meal_type for r in recipes if r.meal_type}),
+            "avg_prep_time": round(
+                sum(r.prep_time_minutes for r in recipes) / len(recipes), 1
+            ),
             "total_ingredients": sum(len(r.ingredient_lines) for r in recipes),
         }

@@ -1,13 +1,14 @@
 """Tests for passvault vault operations."""
 
-import sys
 import os
-import tempfile
 import shutil
+import sys
+import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from pathlib import Path
+
 from passvault import vault as vault_mod
 
 
@@ -45,7 +46,7 @@ def test_add_and_get_entry():
         "mypassword",
         name="example.com",
         username="alice",
-        password="s3cret!",
+        password="s3cret!",  # nosec
         url="https://example.com",
         notes="test entry",
     )
@@ -62,7 +63,7 @@ def test_add_and_get_entry():
 def test_get_by_id():
     """Retrieve entry by id."""
     vault_mod.init_vault("pw")
-    entry = vault_mod.add_entry("pw", name="github", username="user", password="pass")
+    entry = vault_mod.add_entry("pw", name="github", username="user", password="pass")  # nosec
     retrieved = vault_mod.get_entry("pw", entry["id"])
     assert retrieved is not None
     assert retrieved["name"] == "github"
@@ -84,7 +85,9 @@ def test_search_entries():
     """Search by name, URL, or username."""
     vault_mod.init_vault("pw")
     vault_mod.add_entry("pw", "gmail", "alice@gmail", "p1", url="https://gmail.com")
-    vault_mod.add_entry("pw", "work-vpn", "alice@corp", "p2", url="https://vpn.corp.com")
+    vault_mod.add_entry(
+        "pw", "work-vpn", "alice@corp", "p2", url="https://vpn.corp.com"
+    )
 
     # Search by name
     r = vault_mod.search_entries("pw", "gmail")

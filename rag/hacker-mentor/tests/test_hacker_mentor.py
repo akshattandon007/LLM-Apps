@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Tests for Hacker Mentor RAG system."""
 
-import sys
 import os
-import json
-import tempfile
 import shutil
+import sys
+import tempfile
 
 # Add project root to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -46,15 +45,33 @@ def test_vector_store_add_and_search():
     embedder = Embedder()
 
     docs = [
-        {"text": "Python is a great language for data science", "source": "comment",
-         "story_title": "Python in 2024", "hn_url": "https://example.com/1",
-         "points": 10, "author": "user1", "created_at": "2024-01-01"},
-        {"text": "Rust offers memory safety without garbage collection", "source": "comment",
-         "story_title": "Rust adoption", "hn_url": "https://example.com/2",
-         "points": 15, "author": "user2", "created_at": "2024-01-02"},
-        {"text": "Microservices add complexity but enable scaling", "source": "comment",
-         "story_title": "Microservices at Netflix", "hn_url": "https://example.com/3",
-         "points": 8, "author": "user3", "created_at": "2024-01-03"},
+        {
+            "text": "Python is a great language for data science",
+            "source": "comment",
+            "story_title": "Python in 2024",
+            "hn_url": "https://example.com/1",
+            "points": 10,
+            "author": "user1",
+            "created_at": "2024-01-01",
+        },
+        {
+            "text": "Rust offers memory safety without garbage collection",
+            "source": "comment",
+            "story_title": "Rust adoption",
+            "hn_url": "https://example.com/2",
+            "points": 15,
+            "author": "user2",
+            "created_at": "2024-01-02",
+        },
+        {
+            "text": "Microservices add complexity but enable scaling",
+            "source": "comment",
+            "story_title": "Microservices at Netflix",
+            "hn_url": "https://example.com/3",
+            "points": 8,
+            "author": "user3",
+            "created_at": "2024-01-03",
+        },
     ]
 
     texts = [d["text"] for d in docs]
@@ -69,7 +86,7 @@ def test_vector_store_add_and_search():
 
     assert len(results) == 2, f"Expected 2 results, got {len(results)}"
     # First result should be about Python
-    score, doc = results[0]
+    _score, doc = results[0]
     assert "Python" in doc["text"], f"Expected Python doc, got: {doc['text'][:50]}"
 
 
@@ -77,6 +94,7 @@ def test_vector_store_save_load():
     """Test saving and loading the vector store."""
     # Create temp directory for test data
     import vector_store as vs
+
     original_data_dir = vs.DATA_DIR
 
     try:
@@ -88,12 +106,24 @@ def test_vector_store_save_load():
         store = VectorStore(dim=384)
 
         docs = [
-            {"text": "Docker containers simplify deployment", "source": "comment",
-             "story_title": "Docker best practices", "hn_url": "https://example.com/1",
-             "points": 12, "author": "dev1", "created_at": "2024-01-01"},
-            {"text": "Kubernetes orchestrates container clusters", "source": "comment",
-             "story_title": "K8s guide", "hn_url": "https://example.com/2",
-             "points": 20, "author": "dev2", "created_at": "2024-01-02"},
+            {
+                "text": "Docker containers simplify deployment",
+                "source": "comment",
+                "story_title": "Docker best practices",
+                "hn_url": "https://example.com/1",
+                "points": 12,
+                "author": "dev1",
+                "created_at": "2024-01-01",
+            },
+            {
+                "text": "Kubernetes orchestrates container clusters",
+                "source": "comment",
+                "story_title": "K8s guide",
+                "hn_url": "https://example.com/2",
+                "points": 20,
+                "author": "dev2",
+                "created_at": "2024-01-02",
+            },
         ]
 
         texts = [d["text"] for d in docs]
@@ -140,9 +170,15 @@ def test_metadata_integrity():
     store = VectorStore(dim=384)
     embedder = Embedder()
 
-    doc = {"text": "Test document for metadata integrity", "source": "story",
-           "story_title": "Test Story", "hn_url": "https://example.com/test",
-           "points": 5, "author": "test_user", "created_at": "2024-06-15"}
+    doc = {
+        "text": "Test document for metadata integrity",
+        "source": "story",
+        "story_title": "Test Story",
+        "hn_url": "https://example.com/test",
+        "points": 5,
+        "author": "test_user",
+        "created_at": "2024-06-15",
+    }
 
     vec = embedder.embed(doc["text"])
     store.add(vec.reshape(1, -1), [doc])
@@ -151,7 +187,7 @@ def test_metadata_integrity():
     results = store.search(query_vec, k=1)
 
     assert len(results) == 1
-    score, retrieved = results[0]
+    _score, retrieved = results[0]
     assert retrieved["text"] == doc["text"]
     assert retrieved["author"] == "test_user"
     assert retrieved["points"] == 5

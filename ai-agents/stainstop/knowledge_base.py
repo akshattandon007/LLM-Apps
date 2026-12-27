@@ -1,5 +1,4 @@
-"""
-Stain treatment knowledge base.
+"""Stain treatment knowledge base.
 Keyed by (stain_type, fabric_group) -> treatment protocol.
 """
 
@@ -11,7 +10,12 @@ FABRIC_GROUPS = {
     },
     "polyester_synthetic": {
         "name": "Polyester / Synthetics",
-        "traits": ["heat_sensitive", "no_bleach", "warm_water_safe", "machine_washable"],
+        "traits": [
+            "heat_sensitive",
+            "no_bleach",
+            "warm_water_safe",
+            "machine_washable",
+        ],
     },
     "silk": {
         "name": "Silk",
@@ -23,7 +27,12 @@ FABRIC_GROUPS = {
     },
     "denim": {
         "name": "Denim",
-        "traits": ["durable", "color_safe_bleach", "warm_water_safe", "machine_washable"],
+        "traits": [
+            "durable",
+            "color_safe_bleach",
+            "warm_water_safe",
+            "machine_washable",
+        ],
     },
     "upholstery_carpet": {
         "name": "Upholstery / Carpet",
@@ -121,7 +130,6 @@ TREATMENTS = {
         "warnings": "No soaking leather. No vinegar on leather (damages finish). No salt (abrasive). For aniline leather, call a professional.",
         "alternative": "Commercial leather stain remover (like Lexol) or saddle soap for tougher spots.",
     },
-
     # ── Coffee / Tea ──────────────────────────────────────────
     ("coffee_tea", "cotton_linen"): {
         "urgency": "Within 30 minutes — older stains set",
@@ -186,7 +194,6 @@ TREATMENTS = {
         "warnings": "No soaking. No vinegar on leather.",
         "alternative": "Saddle soap for set-in coffee stains on leather.",
     },
-
     # ── Grease / Oil ──────────────────────────────────────────
     ("grease_oil", "cotton_linen"): {
         "urgency": "Treat before washing — heat sets grease permanently",
@@ -251,7 +258,6 @@ TREATMENTS = {
         "warnings": "Don't use dish soap on leather — it strips the finish. Never soak.",
         "alternative": "Commercial leather cleaner (like Lexol) for oil stains.",
     },
-
     # ── Blood ─────────────────────────────────────────────────
     ("blood", "cotton_linen"): {
         "urgency": "Cold water ONLY — hot water sets blood permanently",
@@ -316,7 +322,6 @@ TREATMENTS = {
         "warnings": "No hot water. No soaking. Hydrogen peroxide may lighten some leather finishes.",
         "alternative": "Saddle soap for stubborn blood on leather.",
     },
-
     # ── Ink ────────────────────────────────────────────────────
     ("ink", "cotton_linen"): {
         "urgency": "Treat before drying — ink sets fast",
@@ -381,7 +386,6 @@ TREATMENTS = {
         "warnings": "Alcohol dries leather — condition immediately after. For aniline leather, call a professional.",
         "alternative": "Magic eraser (melamine foam) can lift ink from finished leather — test first.",
     },
-
     # ── Grass ──────────────────────────────────────────────────
     ("grass", "cotton_linen"): {
         "urgency": "Pre-treat before washing — grass stains set with heat",
@@ -446,7 +450,6 @@ TREATMENTS = {
         "warnings": "No soaking. No harsh chemicals.",
         "alternative": "Saddle soap for grass on leather.",
     },
-
     # ── Chocolate ──────────────────────────────────────────────
     ("chocolate", "cotton_linen"): {
         "urgency": "Pre-treat before washing",
@@ -511,7 +514,6 @@ TREATMENTS = {
         "warnings": "No soaking. No heat.",
         "alternative": "Saddle soap for chocolate on leather.",
     },
-
     # ── Tomato Sauce ───────────────────────────────────────────
     ("tomato_sauce", "cotton_linen"): {
         "urgency": "Treat before drying — the red pigment (lycopene) sets",
@@ -576,7 +578,6 @@ TREATMENTS = {
         "warnings": "No soaking. No vinegar on leather.",
         "alternative": "Saddle soap for tomato on leather.",
     },
-
     # ── Sweat / Deodorant ──────────────────────────────────────
     ("sweat", "cotton_linen"): {
         "urgency": "Pre-treat before washing — old sweat stains yellow and set",
@@ -641,7 +642,6 @@ TREATMENTS = {
         "warnings": "Don't oversaturate. Vinegar can damage some finishes — test first.",
         "alternative": "Commercial leather cleaner for persistent sweat marks.",
     },
-
     # ── Urine / Pet Stains ─────────────────────────────────────
     ("urine", "cotton_linen"): {
         "urgency": "ASAP — odor develops as bacteria break down urea",
@@ -729,8 +729,7 @@ def get_treatment(stain_type: str, fabric_group: str) -> dict | None:
 def get_all_stain_types() -> list[str]:
     """Return all supported stain types."""
     seen = set()
-    for stain_type, _ in TREATMENTS:
-        seen.add(stain_type)
+    seen.update(stain_type for stain_type, _ in TREATMENTS)
     return sorted(seen)
 
 

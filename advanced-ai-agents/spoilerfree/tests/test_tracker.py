@@ -1,8 +1,9 @@
 """Tests for TrackerAgent."""
+
+import json
 import os
 import sys
 import tempfile
-import json
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -11,7 +12,9 @@ from agents.tracker import TrackerAgent
 
 def test_add_show():
     """Test adding a new show."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -24,7 +27,7 @@ def test_add_show():
         assert result["last_watched"] is None
 
         # Verify persisted
-        with open(tmp_path) as f:
+        with open(tmp_path, encoding="utf-8") as f:
             data = json.load(f)
         assert "stranger things" in data["shows"]
         assert data["shows"]["stranger things"]["name"] == "Stranger Things"
@@ -34,7 +37,9 @@ def test_add_show():
 
 def test_add_show_duplicate():
     """Test adding the same show twice returns existing entry."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -50,7 +55,9 @@ def test_add_show_duplicate():
 
 def test_mark_watched():
     """Test marking episodes as watched."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -72,7 +79,9 @@ def test_mark_watched():
 
 def test_mark_watched_nonexistent():
     """Test marking on nonexistent show returns False."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -86,7 +95,9 @@ def test_mark_watched_nonexistent():
 
 def test_get_watched_info():
     """Test getting watch info."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -109,7 +120,9 @@ def test_get_watched_info():
 
 def test_remove_show():
     """Test removing a show."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -130,7 +143,9 @@ def test_remove_show():
 
 def test_get_unwatched_seasons():
     """Test getting unwatched seasons."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -150,7 +165,9 @@ def test_get_unwatched_seasons():
 
 def test_show_summary_empty():
     """Test empty summary."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 
@@ -164,7 +181,9 @@ def test_show_summary_empty():
 
 def test_load_invalid_json():
     """Test loading invalid JSON falls back gracefully."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write("not valid json")
         tmp_path = f.name
 
@@ -177,7 +196,9 @@ def test_load_invalid_json():
 
 def test_case_insensitive():
     """Test show lookups are case-insensitive."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        encoding="utf-8", mode="w", suffix=".json", delete=False
+    ) as f:
         f.write('{"shows": {}}')
         tmp_path = f.name
 

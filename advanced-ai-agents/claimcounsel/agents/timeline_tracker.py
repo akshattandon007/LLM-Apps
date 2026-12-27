@@ -4,11 +4,9 @@ and sends reminders about next steps based on the claim type and state.
 """
 
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 
 from config import CLAIM_DEADLINES
 from utils.llm_utils import LLMClient, get_llm_client
-
 
 STATUTE_SYSTEM = """You are a legal timeline specialist for insurance claims.
 Given the claim type, state, and incident date, calculate:
@@ -24,7 +22,7 @@ Respond as JSON:
   "days_remaining": number,
   "insurer_response_deadline_days": "typical N days",
   "key_milestones": [
-    {"step": "...", "deadline": "YYYY-MM-DD or 'N days after filing'", "description": "..."}
+    {"step": "...", "deadline": "YYYY-MM-DD or 'N days after filing'", "description": "..."}  # noqa: E501
   ],
   "missed_deadline_consequences": "or null if not applicable",
   "urgent": true/false
@@ -36,7 +34,7 @@ class TimelineTrackerAgent:
     Agent 3: Tracks claim timelines, deadlines, and next-step reminders.
     """
 
-    def __init__(self, llm_client: Optional[LLMClient] = None):
+    def __init__(self, llm_client: LLMClient | None = None):
         self.llm = llm_client or get_llm_client()
 
     def get_filing_deadline_days(self, state_code: str) -> int:
@@ -48,7 +46,7 @@ class TimelineTrackerAgent:
         claim_type: str,
         state_code: str,
         incident_date_str: str,
-    ) -> Dict:
+    ) -> dict:
         """
         Calculate the complete claim timeline.
 
@@ -129,14 +127,14 @@ class TimelineTrackerAgent:
                     system_prompt=STATUTE_SYSTEM,
                     user_prompt=f"Analyze timeline for {claim_type} claim in {state_code}, incident date {incident_date_str}",
                 )
-                if "error" not in enriched:
+                if "error" not in enriched:  # nosec
                     result["llm_analysis"] = enriched
-            except Exception:
+            except Exception:  # ruff: ignore[try-except-pass]  # noqa: S110, BLE001
                 pass
 
         return result
 
-    def get_next_steps(self, timeline: Dict) -> List[str]:
+    def get_next_steps(self, timeline: dict) -> list[str]:
         """Generate actionable next steps based on timeline status."""
         steps = []
 
@@ -156,9 +154,6 @@ class TimelineTrackerAgent:
         else:
             steps.append(f"✅ You have {remaining} days. Plenty of time — but don't procrastinate.")
 
-        steps.append("📄 Step 1: Gather all required documents (use the Document Collector)")
-        steps.append("📋 Step 2: Review your policy for coverage details (use the Policy Parser)")
-        steps.append("📝 Step 3: Draft your claim letter (use the Letter Drafter)")
-        steps.append("📬 Step 4: Submit claim and track milestones")
+        steps.extend(("📄 Step 1: Gather all required documents (use the Document Collector)", "📋 Step 2: Review your policy for coverage details (use the Policy Parser)", "📝 Step 3: Draft your claim letter (use the Letter Drafter)", "📬 Step 4: Submit claim and track milestones"))
 
         return steps

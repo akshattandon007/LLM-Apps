@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -14,15 +13,22 @@ class FridgeItem(BaseModel):
     id: str = Field(description="Unique identifier")
     name: str = Field(description="Item name, e.g. 'Greek yogurt'")
     category: str = Field(
-        description="Category: dairy, produce, meat, condiment, beverage, frozen, pantry, other"
+        description="Category: dairy, produce, meat, condiment, beverage, frozen, pantry, other",
     )
     quantity: int = Field(default=1, ge=1, description="Number of units")
-    unit: str = Field(default="pieces", description="Unit type: pieces, ml, g, oz, lbs, etc.")
+    unit: str = Field(
+        default="pieces", description="Unit type: pieces, ml, g, oz, lbs, etc."
+    )
     expiry_date: date = Field(description="Estimated expiry date")
     confidence: float = Field(
-        default=0.85, ge=0.0, le=1.0, description="AI detection confidence"
+        default=0.85,
+        ge=0.0,
+        le=1.0,
+        description="AI detection confidence",
     )
-    added_date: date = Field(default_factory=date.today, description="When the item was added")
+    added_date: date = Field(
+        default_factory=date.today, description="When the item was added"
+    )
 
 
 class Challenge(BaseModel):
@@ -47,20 +53,29 @@ class Badge(BaseModel):
     name: str = Field(description="Display name, e.g. 'First Save'")
     description: str = Field(description="How to earn this badge")
     icon: str = Field(default="🏅", description="Emoji icon")
-    earned_date: Optional[date] = Field(default=None, description="When the user earned this")
+    earned_date: date | None = Field(
+        default=None, description="When the user earned this"
+    )
 
 
 class UserProfile(BaseModel):
     """Persistent user state."""
 
-    current_streak: int = Field(default=0, ge=0, description="Consecutive days with at least one action")
+    current_streak: int = Field(
+        default=0, ge=0, description="Consecutive days with at least one action"
+    )
     longest_streak: int = Field(default=0, ge=0, description="All-time longest streak")
     total_points: int = Field(default=0, ge=0, description="Accumulated points")
-    total_items_saved: int = Field(default=0, ge=0, description="Items used before expiry")
-    challenges_completed: int = Field(default=0, ge=0, description="Challenges fully completed")
+    total_items_saved: int = Field(
+        default=0, ge=0, description="Items used before expiry"
+    )
+    challenges_completed: int = Field(
+        default=0, ge=0, description="Challenges fully completed"
+    )
     badges: list[Badge] = Field(default_factory=list)
-    last_active_date: Optional[date] = Field(
-        default=None, description="Last date the user logged activity"
+    last_active_date: date | None = Field(
+        default=None,
+        description="Last date the user logged activity",
     )
 
 

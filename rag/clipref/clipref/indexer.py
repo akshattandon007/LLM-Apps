@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import os
-import time
 from pathlib import Path
 
 import chromadb
@@ -11,7 +9,6 @@ from chromadb.config import Settings as ChromaSettings
 
 from clipref import utils
 from clipref.models import (
-    ChunkMetadata,
     IndexStats,
 )
 
@@ -21,10 +18,11 @@ def scan_files(paths: list[str], glob_pattern: str | None = None) -> list[Path]:
 
     Args:
         paths: One or more file/directory paths.
-        glob_pattern: Glob pattern to filter files (default: ``*.*`` — all text extensions).
+        glob_pattern: Glob pattern to filter files (default: ``*.*`` — all text extensions).  # noqa: E501
 
     Returns:
         Sorted list of unique file paths.
+
     """
     if glob_pattern is None:
         # Default: match common text file extensions
@@ -43,8 +41,7 @@ def scan_files(paths: list[str], glob_pattern: str | None = None) -> list[Path]:
                 seen.add(p)
         elif p.is_dir():
             # Walk recursively
-            for found in _walk_text_files(p, pattern):
-                seen.add(found)
+            seen.update(_walk_text_files(p, pattern))
 
     result = sorted(seen, key=lambda x: x.resolve())
     return result
@@ -55,7 +52,7 @@ def _walk_text_files(directory: Path, pattern: str) -> list[Path]:
     files: list[Path] = []
     try:
         for entry in directory.rglob("*"):
-            if entry.is_file() and _matches_glob(entry, pattern):
+            if entry.is_file() and _matches_glob(entry, pattern):  # noqa: SIM102
                 if not entry.name.startswith("."):
                     files.append(entry)
     except PermissionError:
@@ -66,6 +63,7 @@ def _walk_text_files(directory: Path, pattern: str) -> list[Path]:
 def _matches_glob(path: Path, pattern: str) -> bool:
     """Check if a file path matches a glob pattern."""
     from fnmatch import fnmatch
+
     return fnmatch(path.name, pattern)
 
 
@@ -78,6 +76,7 @@ def chunk_files(
 
     Returns:
         List of chunk dicts ready for embedding + storage.
+
     """
     chunks: list[dict] = []
     skipped = 0
@@ -92,7 +91,7 @@ def chunk_files(
             continue
         file_hash = utils.hash_file(path)
         for chunk in utils.chunk_text(text, path, file_hash, chunk_size, overlap):
-            chunks.append(chunk)
+            chunks.append(chunk)  # noqa: PERF402
 
     if skipped:
         print(f"  (skipped {skipped} binary/unreadable files)")
@@ -142,6 +141,7 @@ def embed_and_store(
 
     Returns:
         Number of chunks stored.
+
     """
     if not chunks:
         return 0
@@ -195,9 +195,11 @@ def get_stats(db_path: Path) -> IndexStats | None:
 
     chunk_count = collection.count()
     # Count unique source files from metadata (sample up to 10K chunks)
-    all_meta = collection.get(limit=chunk_count if chunk_count < 10000 else 10000)
+    all_meta = collection.get(limit=min(10000, chunk_count))
     if not all_meta or not all_meta.get("metadatas"):
-        return IndexStats(chunk_count=chunk_count, source_files=0, database_size_bytes=0)
+        return IndexStats(
+            chunk_count=chunk_count, source_files=0, database_size_bytes=0
+        )
 
     unique_files = set()
     for m in all_meta["metadatas"]:

@@ -6,11 +6,13 @@ and (b) a Python function we run when Claude emits a `tool_use` block.
 Keep the docstrings and descriptions crisp — Claude reads them to decide
 which tool to call, so they should read like a short API doc.
 """
+
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from notion_client.errors import APIResponseError
 
@@ -90,7 +92,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
                     "type": "string",
                     "description": (
                         "Optional body paragraph(s) under the heading. "
-                        "Use plain text; long bodies will be split across multiple paragraph blocks."
+                        "Use plain text; long bodies will be split across multiple paragraph blocks."  # noqa: E501
                     ),
                 },
             },

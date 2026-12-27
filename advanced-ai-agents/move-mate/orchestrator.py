@@ -1,18 +1,17 @@
 """Orchestrator — coordinates all 5 agents to produce the relocation playbook."""
 
-from models import MoveDetails, Playbook
 from agents import (
-    utility_scheduler,
     address_changer,
     cost_estimator,
     neighborhood_scout,
     timeline_architect,
+    utility_scheduler,
 )
+from models import MoveDetails, Playbook
 
 
 def run(details: MoveDetails) -> Playbook:
-    """
-    Run all 5 agents and compile results into a Playbook.
+    """Run all 5 agents and compile results into a Playbook.
 
     This is the central coordination function. Each agent runs independently
     and contributes its section to the final playbook.

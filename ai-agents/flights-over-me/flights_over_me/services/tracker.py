@@ -39,7 +39,8 @@ class Tracker:
         route_task = self._enrich.route_for_callsign(flight.callsign)
         aircraft_task = self._enrich.aircraft_for_icao24(flight.icao24)
         route, (aircraft_type, registration) = await asyncio.gather(
-            route_task, aircraft_task
+            route_task,
+            aircraft_task,
         )
         flight.route = route
         flight.aircraft_type = aircraft_type
@@ -53,7 +54,9 @@ class Tracker:
     ) -> FlightsResponse:
         radius_km = min(radius_km, self._s.max_radius_km)
         flights = await self._opensky.flights_near(
-            location.lat, location.lon, radius_km
+            location.lat,
+            location.lon,
+            radius_km,
         )
 
         # Enrich the nearest flights concurrently; leave the rest as raw telemetry.

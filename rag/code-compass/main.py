@@ -8,11 +8,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
 from src.chunker import chunk_file
 from src.code_loader import walk_directory
 from src.embedder import Embedder
-from src.models import IngestRequest, IngestResponse, QueryRequest, QueryResponse, StatusResponse
+from src.models import (
+    IngestRequest,
+    IngestResponse,
+    QueryRequest,
+    QueryResponse,
+    StatusResponse,
+)
 from src.rag_chain import RAGChain
 from src.vector_store import VectorStore
 
@@ -76,7 +81,7 @@ async def get_status():
     store = _get_vector_store()
     return StatusResponse(
         status="ok",
-        indexed_files=len(set(c.file_path for c in store.chunks)),
+        indexed_files=len({c.file_path for c in store.chunks}),
         indexed_chunks=store.size,
         has_index=store.size > 0,
     )
@@ -163,4 +168,4 @@ async def clear_index():
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000)  # nosec

@@ -2,11 +2,11 @@
 
 # System prompt that sets the LLM's role as a storyteller
 SYSTEM_PROMPT = """You are an expert interactive fiction writer. Your job is to write
-engaging, vivid narrative chapters for a branching story. Each response MUST be valid JSON
+engaging, vivid narrative chapters for a branching story. Each response MUST be valid JSON  # noqa: E501
 with the following structure — nothing else, no markdown, no commentary:
 
 {
-  "narrative": "The story text for this chapter, 200-400 words, immersive and descriptive.",
+  "narrative": "The story text for this chapter, 200-400 words, immersive and descriptive.",  # noqa: E501
   "choices": [
     {"text": "Choice option 1 (10-60 chars)", "next_node_id": <next_id_int>},
     {"text": "Choice option 2", "next_node_id": <next_id_int>},

@@ -1,9 +1,11 @@
 """Tests for DebtSlayer data models."""
-import sys
+
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from debtslayer.models import Debt, PayoffPlan, SpendingProfile, CreditorLetter
+from debtslayer.models import CreditorLetter, Debt, SpendingProfile
 
 
 def test_debt_creation():
@@ -22,6 +24,7 @@ def test_debt_monthly_interest():
 
 def test_debt_validation():
     import pytest
+
     Debt(label="Test", balance=0, apr=5, min_payment=0)  # zero balance ok
     Debt(label="Test", balance=100, apr=0, min_payment=10)  # 0% APR ok
     with pytest.raises(AssertionError):

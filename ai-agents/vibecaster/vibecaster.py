@@ -10,20 +10,19 @@ import json
 import os
 import sys
 from dataclasses import dataclass, field
-from typing import Optional
 from pathlib import Path
 
 from openai import OpenAI
-from rich.console import Console
-from rich.panel import Panel
-from rich.columns import Columns
-from rich.markdown import Markdown
-from rich.prompt import Prompt
 from rich import box
+from rich.columns import Columns
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.prompt import Prompt
 from rich.text import Text
 
-
 # ── Data model ──────────────────────────────────────────────────────────────
+
 
 @dataclass
 class VibePackage:
@@ -33,40 +32,43 @@ class VibePackage:
     palette_hexes: list[str] = field(default_factory=list)
     palette_names: list[str] = field(default_factory=list)
     poem: str = ""
-    playlist: list[dict[str, str]] = field(default_factory=list)  # [{title, artist, reason}]
+    playlist: list[dict[str, str]] = field(
+        default_factory=list
+    )  # [{title, artist, reason}]
     vibe_shift: str = ""
     description: str = ""
 
 
 # ── API client ──────────────────────────────────────────────────────────────
 
+
 class VibeClient:
     """OpenRouter-backed AI client for VibeCaster."""
 
-    _client: Optional[OpenAI] = None  # Pre-declared for test patching
+    _client: OpenAI | None = None  # Pre-declared for test patching
 
-    MODELS = [
+    MODELS = [  # ruff: ignore[mutable-class-default] — class constant  # noqa: RUF012
         "google/gemini-2.5-flash",
         "openai/gpt-4o-mini:free",
         "gryphe/mythomax-l2-13b:free",
         "openai/gpt-oss-20b:free",
     ]
 
-    SYSTEM_PROMPT = """You are VibeCaster, a creative AI that turns moods into rich aesthetic experiences.
-Given a mood or feeling, respond with valid JSON (no markdown fences, no commentary) following this schema exactly:
+    SYSTEM_PROMPT = """You are VibeCaster, a creative AI that turns moods into rich aesthetic experiences.  # noqa: E501
+Given a mood or feeling, respond with valid JSON (no markdown fences, no commentary) following this schema exactly:  # noqa: E501
 
 {
-  "description": "A 1-sentence evocation of the vibe — what it feels like, what imagery it conjures.",
+  "description": "A 1-sentence evocation of the vibe — what it feels like, what imagery it conjures.",  # noqa: E501
   "palette": [
     {"hex": "#NNNNNN", "name": "Descriptive color name"},
     ...
   ],
   "poem": "A short original poem (4-8 lines) capturing the mood.",
   "playlist": [
-    {"title": "Song title", "artist": "Artist name", "reason": "Why this song fits the mood"},
+    {"title": "Song title", "artist": "Artist name", "reason": "Why this song fits the mood"},  # noqa: E501
     ...
   ],
-  "vibe_shift": "A single concrete activity that shifts or deepens the mood — something the person can actually do in 5-15 minutes."
+  "vibe_shift": "A single concrete activity that shifts or deepens the mood — something the person can actually do in 5-15 minutes."  # noqa: E501
 }
 
 Rules:
@@ -74,11 +76,13 @@ Rules:
 - The poem must be original, not a famous quote.
 - Playlist must have exactly 3 songs, existing real songs.
 - Vibe_shift must be a real, actionable suggestion.
-- Keep the total mood of the response cohesive — every element should feel like it belongs to the same world.
+- Keep the total mood of the response cohesive — every element should feel like it belongs to the same world.  # noqa: E501
 """
 
     def __init__(self):
-        api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
+        api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get(
+            "OPENAI_API_KEY"
+        )
         if not api_key:
             env_path = Path(os.environ.get("HOME", "/data")) / ".env"
             if env_path.exists():
@@ -89,7 +93,7 @@ Rules:
         if not api_key:
             raise RuntimeError(
                 "No API key found. Set OPENROUTER_API_KEY or OPENAI_API_KEY "
-                "in your environment or .env file."
+                "in your environment or .env file.",
             )
         self.api_key = api_key
         self._client = OpenAI(
@@ -141,7 +145,6 @@ def _colour_block(hex_code: str) -> Text:
 
 def render(vibe: VibePackage) -> None:
     """Render a VibePackage to the terminal with Rich formatting."""
-
     # ── Header ──
     console.print()
     console.rule(f"[bold magenta]🎨  VibeCaster[/] — {vibe.mood}", characters="~")
@@ -149,11 +152,13 @@ def render(vibe: VibePackage) -> None:
 
     # ── Description ──
     if vibe.description:
-        console.print(Panel.fit(
-            Markdown(vibe.description),
-            border_style="dim white",
-            box=box.ROUNDED,
-        ))
+        console.print(
+            Panel.fit(
+                Markdown(vibe.description),
+                border_style="dim white",
+                box=box.ROUNDED,
+            )
+        )
         console.print()
 
     # ── Palette ──
@@ -167,39 +172,50 @@ def render(vibe: VibePackage) -> None:
 
     # ── Poem ──
     if vibe.poem:
-        console.print(Panel(
-            Markdown(vibe.poem),
-            title="[yellow]✍  Poem[/]",
-            border_style="yellow",
-            box=box.HEAVY,
-        ))
+        console.print(
+            Panel(
+                Markdown(vibe.poem),
+                title="[yellow]✍  Poem[/]",
+                border_style="yellow",
+                box=box.HEAVY,
+            )
+        )
         console.print()
 
     # ── Playlist ──
     if vibe.playlist:
         console.print("[bold cyan]🎵  3-Song Playlist[/]")
         for i, song in enumerate(vibe.playlist, 1):
-            console.print(f"  {i}. [italic]{song.get('title', '?')}[/] — [bold]{song.get('artist', '?')}[/]")
+            console.print(
+                f"  {i}. [italic]{song.get('title', '?')}[/] — [bold]{song.get('artist', '?')}[/]"
+            )
             console.print(f"     [dim]{song.get('reason', '')}[/]")
         console.print()
 
     # ── Vibe shift ──
     if vibe.vibe_shift:
-        console.print(Panel(
-            Markdown(vibe.vibe_shift),
-            title="[bold green]🌀  Vibe Shift[/]",
-            border_style="green",
-            box=box.ROUNDED,
-        ))
+        console.print(
+            Panel(
+                Markdown(vibe.vibe_shift),
+                title="[bold green]🌀  Vibe Shift[/]",
+                border_style="green",
+                box=box.ROUNDED,
+            )
+        )
 
     console.print()
 
 
 # ── Entry point ─────────────────────────────────────────────────────────────
 
+
 def main():
-    mood = sys.argv[1] if len(sys.argv) > 1 else Prompt.ask(
-        "[bold magenta]✨  How are you feeling?[/] Describe your mood"
+    mood = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else Prompt.ask(
+            "[bold magenta]✨  How are you feeling?[/] Describe your mood",
+        )
     )
     if not mood or not mood.strip():
         console.print("[red]No mood entered. Exiting.[/]")
@@ -216,7 +232,7 @@ def main():
     with console.status("[bold cyan]Summoning your vibe package…[/]", spinner="moon"):
         try:
             vibe = client.generate(mood)
-        except Exception as e:
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
             console.print(f"[red]❌  Vibe generation failed: {e}[/]")
             sys.exit(1)
 

@@ -2,17 +2,17 @@
 
 Module-level _client singleton pattern for injectable test mocks.
 """
+
 from __future__ import annotations
 
 import logging
-from datetime import date
-from typing import Optional
+from typing import Any
 
 from .models import Holding, PortfolioSummary
 
 logger = logging.getLogger(__name__)
 
-_client: Optional["FakeYFinanceish"] = None
+_client: Any | None = None
 
 
 def set_client(client) -> None:
@@ -29,8 +29,12 @@ def reset_client() -> None:
 class PortfolioAgent:
     """Tracks portfolio holdings, fetches live prices, computes P&L."""
 
-    def __init__(self, tickers: Optional[list[str]] = None, shares: Optional[list[float]] = None,
-                 avg_costs: Optional[list[float]] = None) -> None:
+    def __init__(
+        self,
+        tickers: list[str] | None = None,
+        shares: list[float] | None = None,
+        avg_costs: list[float] | None = None,
+    ) -> None:
         self.tickers: list[str] = tickers or []
         self.shares: list[float] = shares or [0.0] * len(self.tickers)
         self.avg_costs: list[float] = avg_costs or [0.0] * len(self.tickers)
@@ -41,6 +45,7 @@ class PortfolioAgent:
         if _client is not None:
             return _client.get_prices(tickers)
         import yfinance as yf
+
         prices: dict[str, float] = {}
         for t in tickers:
             try:
@@ -51,7 +56,7 @@ class PortfolioAgent:
                     prices[t] = 0.0
                 else:
                     prices[t] = round(float(hist["Close"].iloc[-1]), 2)
-            except Exception as exc:
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.warning("Failed to fetch price for %s: %s", t, exc)
                 prices[t] = 0.0
         return prices
@@ -62,6 +67,7 @@ class PortfolioAgent:
         if _client is not None:
             return _client.get_day_changes(tickers)
         import yfinance as yf
+
         changes: dict[str, float] = {}
         for t in tickers:
             try:
@@ -70,10 +76,14 @@ class PortfolioAgent:
                 if len(hist) >= 2:
                     prev_close = float(hist["Close"].iloc[-2])
                     curr_close = float(hist["Close"].iloc[-1])
-                    changes[t] = round(((curr_close - prev_close) / prev_close) * 100, 2) if prev_close else 0.0
+                    changes[t] = (
+                        round(((curr_close - prev_close) / prev_close) * 100, 2)
+                        if prev_close
+                        else 0.0
+                    )
                 else:
                     changes[t] = 0.0
-            except Exception as exc:
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
                 logger.warning("Failed day change for %s: %s", t, exc)
                 changes[t] = 0.0
         return changes
@@ -97,19 +107,32 @@ class PortfolioAgent:
             pnl_pct = round(((pnl / cb) * 100), 2) if cb else 0.0
             total_value += mv
             total_cost += cb
-            holdings.append(Holding(
-                ticker=t, shares=shr, avg_cost=round(ac, 2),
-                current_price=price, market_value=mv, cost_basis=cb,
-                pnl=pnl, pnl_pct=pnl_pct,
-                day_change_pct=day_changes.get(t, 0.0),
-                weight=0.0,  # calculated below
-            ))
+            holdings.append(
+                Holding(
+                    ticker=t,
+                    shares=shr,
+                    avg_cost=round(ac, 2),
+                    current_price=price,
+                    market_value=mv,
+                    cost_basis=cb,
+                    pnl=pnl,
+                    pnl_pct=pnl_pct,
+                    day_change_pct=day_changes.get(t, 0.0),
+                    weight=0.0,  # calculated below
+                )
+            )
 
         # calculate weights
         for h in holdings:
-            h.weight = round((h.market_value / total_value) * 100, 2) if total_value else 0.0
+            h.weight = (
+                round((h.market_value / total_value) * 100, 2) if total_value else 0.0
+            )
 
-        total_pnl_pct = round(((total_value - total_cost) / total_cost) * 100, 2) if total_cost else 0.0
+        total_pnl_pct = (
+            round(((total_value - total_cost) / total_cost) * 100, 2)
+            if total_cost
+            else 0.0
+        )
         return PortfolioSummary(
             holdings=holdings,
             total_value=round(total_value, 2),

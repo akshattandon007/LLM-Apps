@@ -1,4 +1,5 @@
 """Extract text from PDFs / txt / md and split it into searchable chunks."""
+
 from __future__ import annotations
 
 import re
@@ -9,8 +10,8 @@ try:  # pymupdf >= 1.24 exposes both module names; prefer the new one.
 except ImportError:  # pragma: no cover - older pymupdf installs
     import fitz  # type: ignore
 
-CHUNK_MAX = 700      # max chars per indexed chunk
-CHUNK_OVERLAP = 60   # sliding overlap between hard-split long chunks
+CHUNK_MAX = 700  # max chars per indexed chunk
+CHUNK_OVERLAP = 60  # sliding overlap between hard-split long chunks
 
 SUPPORTED_SUFFIXES = {".pdf", ".txt", ".md"}
 
@@ -99,7 +100,8 @@ def ingest_folder(folder: Path) -> list[dict]:
     """
     docs: list[dict] = []
     files = sorted(
-        p for p in folder.rglob("*")
+        p
+        for p in folder.rglob("*")
         if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES
     )
     for path in files:
@@ -109,11 +111,13 @@ def ingest_folder(folder: Path) -> list[dict]:
         chunks: list[dict] = []
         for page in pages:
             chunks.extend(chunk_page(page["text"], page["number"]))
-        docs.append({
-            "id": len(docs),
-            "path": str(path),
-            "title": path.stem,
-            "pages": len(pages),
-            "chunks": chunks,
-        })
+        docs.append(
+            {
+                "id": len(docs),
+                "path": str(path),
+                "title": path.stem,
+                "pages": len(pages),
+                "chunks": chunks,
+            }
+        )
     return docs

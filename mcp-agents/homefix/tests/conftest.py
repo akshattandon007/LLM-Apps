@@ -71,6 +71,7 @@ def sample_handyman():
 def all_pros():
     """Full list of mock pros."""
     from src.service_db import MOCK_PROS
+
     return list(MOCK_PROS)
 
 

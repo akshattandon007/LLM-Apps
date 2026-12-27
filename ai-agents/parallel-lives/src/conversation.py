@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from src.models import Character, ConversationState, Message
 
 
@@ -38,7 +36,7 @@ class Conversation:
             f"You are {char.name} ({char.period}).",
             f"Personality: {char.personality}",
             f"Biography: {char.biography}",
-            f"Your catchphrase is: \"{char.catchphrase}\"",
+            f'Your catchphrase is: "{char.catchphrase}"',
             "",
             "RULES:",
             "- Respond ENTIRELY in-character. Never break character.",
@@ -53,14 +51,13 @@ class Conversation:
         ]
 
         if self.state.key_facts:
-            parts.append("")
-            parts.append("KEY FACTS YOU REMEMBER ABOUT THIS PERSON:")
+            parts.extend(("", "KEY FACTS YOU REMEMBER ABOUT THIS PERSON:"))
             for fact in self.state.key_facts:
                 parts.append(f"- {fact}")
 
         return "\n".join(parts)
 
-    def extract_memory(self, response: str) -> List[str]:
+    def extract_memory(self, response: str) -> list[str]:
         """Pull key personal details from a response for memory tracking."""
         # Simple heuristic: extract named entities or facts
         # In v2 this would use NER; for v1 we track user-provided facts

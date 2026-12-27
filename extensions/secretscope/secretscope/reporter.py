@@ -1,19 +1,18 @@
 """Report formatting for secretscope findings."""
 
 import json
-import sys
 from collections import Counter
-from typing import Optional
 
+from secretscope.patterns import CATEGORIES
 from secretscope.scanner import Finding
-from secretscope.patterns import classify, CATEGORIES
 
 
 def report_plain(findings: list[Finding], json_out: bool = False) -> str:
     """Produce a human-readable or JSON report from *findings*."""
     if json_out:
         return json.dumps(
-            [f.to_dict() for f in findings], indent=2
+            [f.to_dict() for f in findings],
+            indent=2,
         )
 
     if not findings:
@@ -62,14 +61,15 @@ def report_plain(findings: list[Finding], json_out: bool = False) -> str:
 
     for filepath, file_findings in sorted(by_file.items()):
         icon, _ = CATEGORIES.get(
-            max(f.severity for f in file_findings), ("⚪", "")
+            max(f.severity for f in file_findings),
+            ("⚪", ""),
         )
         lines.append(f"  {icon} {filepath}")
         for f in file_findings:
             sev_icon, _ = CATEGORIES.get(f.severity, ("⚪", ""))
             location = f"L{f.line_number}" if f.line_number else ""
             lines.append(
-                f"    {sev_icon} {f.pattern_name}  {location}"
+                f"    {sev_icon} {f.pattern_name}  {location}",
             )
             # Show match preview
             preview = f.match_text[:72]
@@ -79,15 +79,15 @@ def report_plain(findings: list[Finding], json_out: bool = False) -> str:
             lines.append("")
 
     lines.append(
-        "  ──────────────────────────────────────────────"
+        "  ──────────────────────────────────────────────",
     )
     if sev_counter.get("CRITICAL", 0) > 0:
         lines.append(
-            "  🚨 CRITICAL secrets found — rotate them immediately!"
+            "  🚨 CRITICAL secrets found — rotate them immediately!",
         )
     if sev_counter.get("HIGH", 0) > 0:
         lines.append(
-            "  ⚠️  High-severity secrets found — rotate and remove."
+            "  ⚠️  High-severity secrets found — rotate and remove.",
         )
     lines.append("")
     return "\n".join(lines)

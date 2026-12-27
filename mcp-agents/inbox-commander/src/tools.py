@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import secrets
 from email.utils import parseaddr
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from . import drafter, gmail_client, summarizer
 from .models import Approval, SendResult
@@ -25,9 +25,9 @@ GATE_ERROR = (
 )
 
 # token -> {"thread_id": str, "body": str}
-_APPROVALS: Dict[str, Dict[str, str]] = {}
+_APPROVALS: dict[str, dict[str, str]] = {}
 
-_client: Optional[gmail_client.GmailClient] = None
+_client: gmail_client.GmailClient | None = None
 
 
 def get_client() -> gmail_client.GmailClient:
@@ -41,7 +41,7 @@ def get_client() -> gmail_client.GmailClient:
 # ------------------------------------------------------------------ tools
 
 
-def search_threads(query: str, max_results: int = 10) -> List[Dict[str, Any]]:
+def search_threads(query: str, max_results: int = 10) -> list[dict[str, Any]]:
     """Search Gmail threads by query and return lightweight summaries.
 
     query: Gmail search syntax (e.g. 'from:vendor from:example.com is:unread').
@@ -49,20 +49,22 @@ def search_threads(query: str, max_results: int = 10) -> List[Dict[str, Any]]:
     return get_client().search_threads(query, max_results)
 
 
-def read_thread(thread_id: str) -> Dict[str, Any]:
+def read_thread(thread_id: str) -> dict[str, Any]:
     """Return the full thread with all messages (sender, recipient, subject,
-    date, snippet, and extracted body)."""
+    date, snippet, and extracted body).
+    """
     return get_client().read_thread(thread_id)
 
 
 def summarize_thread(thread_id: str) -> str:
     """Return an AI summary of the thread: what it is about, decisions, action
-    items. Falls back to an extractive summary when no LLM key is configured."""
+    items. Falls back to an extractive summary when no LLM key is configured.
+    """
     thread = get_client().read_thread(thread_id)
     return summarizer.summarize_thread(thread)
 
 
-def draft_reply(thread_id: str, tone: str = "professional") -> Dict[str, Any]:
+def draft_reply(thread_id: str, tone: str = "professional") -> dict[str, Any]:
     """Draft a reply to the thread in the user's voice.
 
     tone: professional (default), friendly, concise, or assertive.
@@ -74,7 +76,7 @@ def draft_reply(thread_id: str, tone: str = "professional") -> Dict[str, Any]:
     return {"thread_id": thread_id, "tone": tone, "body": body}
 
 
-def approve_send(thread_id: str, body: str) -> Dict[str, Any]:
+def approve_send(thread_id: str, body: str) -> dict[str, Any]:
     """Explicitly approve sending `body` on `thread_id`.
 
     Returns a one-time approval_token. Call this only after the user has seen
@@ -83,22 +85,19 @@ def approve_send(thread_id: str, body: str) -> Dict[str, Any]:
     token = secrets.token_urlsafe(16)
     _APPROVALS[token] = {"thread_id": thread_id, "body": body}
     return Approval(
-        thread_id=thread_id, approval_token=token
+        thread_id=thread_id,
+        approval_token=token,
     ).model_dump()
 
 
-def send_draft(thread_id: str, body: str, approval_token: str) -> Dict[str, Any]:
+def send_draft(thread_id: str, body: str, approval_token: str) -> dict[str, Any]:
     """SEND the drafted email. GATED: requires an approval_token from
     approve_send that matches thread_id AND body. The token is single-use.
 
     Raises ValueError when there is no matching approval — nothing is sent.
     """
     record = _APPROVALS.pop(approval_token, None)
-    if (
-        record is None
-        or record["thread_id"] != thread_id
-        or record["body"] != body
-    ):
+    if record is None or record["thread_id"] != thread_id or record["body"] != body:
         raise ValueError(GATE_ERROR)
 
     thread = get_client().read_thread(thread_id)
@@ -110,7 +109,10 @@ def send_draft(thread_id: str, body: str, approval_token: str) -> Dict[str, Any]
     to = parseaddr(sender)[1] or sender
 
     result = get_client().send_message(
-        thread_id=thread_id, body=body, subject=subject, to=to
+        thread_id=thread_id,
+        body=body,
+        subject=subject,
+        to=to,
     )
     return SendResult(
         status="sent",
@@ -119,12 +121,12 @@ def send_draft(thread_id: str, body: str, approval_token: str) -> Dict[str, Any]
     ).model_dump()
 
 
-def label_thread(thread_id: str, label: str) -> Dict[str, Any]:
+def label_thread(thread_id: str, label: str) -> dict[str, Any]:
     """Apply a Gmail label to the thread (creates the label if it is missing)."""
     return get_client().label_thread(thread_id, label)
 
 
-def archive_thread(thread_id: str) -> Dict[str, Any]:
+def archive_thread(thread_id: str) -> dict[str, Any]:
     """Archive the thread (remove it from INBOX) to move toward inbox zero."""
     return get_client().archive_thread(thread_id)
 

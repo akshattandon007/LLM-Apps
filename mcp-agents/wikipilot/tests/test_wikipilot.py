@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -10,19 +9,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest
-
 from wikipilot_client import (
     ArticleNotFound,
     WikipediaError,
-    search_articles,
-    get_summary,
     get_article,
-    get_random_article,
-    on_this_day,
-    get_related_articles,
     get_article_categories,
+    get_random_article,
+    get_related_articles,
+    get_summary,
+    on_this_day,
+    search_articles,
 )
-
 
 # ── Search ─────────────────────────────────────────────────────────────────
 

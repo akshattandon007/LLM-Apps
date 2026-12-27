@@ -9,29 +9,28 @@ if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
 import pytest
-
-from src.models import ServiceType, Pro, Quote, Appointment
-from src.service_db import (
-    SERVICE_DEFINITIONS,
-    MOCK_PROS,
-    get_pros_by_service,
-    get_pro_by_name,
-)
-from src.searcher import find_pros, get_pro_details
+from src.estimator import extract_zip_state, get_estimate, infer_complexity_factor
 from src.licenser import check_license
-from src.estimator import get_estimate, extract_zip_state, infer_complexity_factor
+from src.models import Appointment, Pro, Quote, ServiceType
 from src.reviewer import summarize_reviews
 from src.scheduler import book_appointment, get_available_slots
-
+from src.searcher import find_pros, get_pro_details
+from src.service_db import (
+    MOCK_PROS,
+    SERVICE_DEFINITIONS,
+    get_pro_by_name,
+    get_pros_by_service,
+)
 
 # ── Service DB Tests ─────────────────────────────────────────────────
+
 
 class TestServiceDefinitions:
     def test_all_six_types_defined(self):
         assert len(SERVICE_DEFINITIONS) >= 6
 
     def test_each_type_has_common_issues(self):
-        for st, defn in SERVICE_DEFINITIONS.items():
+        for defn in SERVICE_DEFINITIONS.values():
             assert len(defn.common_issues) >= 3
             assert defn.display_name
             assert defn.typical_price_range
@@ -72,6 +71,7 @@ class TestMockDatabase:
 
 # ── Searcher Tests ───────────────────────────────────────────────────
 
+
 class TestSearcher:
     def test_find_pros_plumber_10001(self):
         results = find_pros("plumber", "10001")
@@ -99,6 +99,7 @@ class TestSearcher:
 
 # ── Licenser Tests ───────────────────────────────────────────────────
 
+
 class TestLicenser:
     def test_check_license_known_company(self):
         result = check_license("Rapid Rooter Plumbing", "NY")
@@ -118,6 +119,7 @@ class TestLicenser:
 
 
 # ── Estimator Tests ──────────────────────────────────────────────────
+
 
 class TestEstimator:
     def test_get_estimate_returns_range(self):
@@ -146,6 +148,7 @@ class TestEstimator:
 
 # ── Reviewer Tests ──────────────────────────────────────────────────
 
+
 class TestReviewer:
     def test_summarize_reviews_found(self):
         result = summarize_reviews("ClimatePro HVAC")
@@ -168,6 +171,7 @@ class TestReviewer:
 
 
 # ── Scheduler Tests ─────────────────────────────────────────────────
+
 
 class TestScheduler:
     def test_book_appointment_success(self):
@@ -192,47 +196,68 @@ class TestScheduler:
 
 # ── Pydantic Model Tests ────────────────────────────────────────────
 
+
 class TestModels:
     def test_pro_model_valid(self):
         pro = Pro(
-            name="Test Pro", company="Test LLC",
+            name="Test Pro",
+            company="Test LLC",
             service_types=[ServiceType.plumber],
-            phone="555-0000", zip_code="10001",
-            rating=4.5, review_count=100,
+            phone="555-0000",
+            zip_code="10001",
+            rating=4.5,
+            review_count=100,
             years_in_business=5,
         )
         assert pro.rating == 4.5
 
     def test_pro_model_rating_range(self):
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017
             Pro(
-                name="Bad", company="X",
+                name="Bad",
+                company="X",
                 service_types=[ServiceType.plumber],
-                phone="555-0000", zip_code="10001",
-                rating=6.0, review_count=0, years_in_business=0,
+                phone="555-0000",
+                zip_code="10001",
+                rating=6.0,
+                review_count=0,
+                years_in_business=0,
             )
 
     def test_quote_model(self):
-        q = Quote(pro_name="Test", company="X", service_type=ServiceType.plumber,
-                  estimated_price="$200-$400", estimated_duration="2 hours")
+        q = Quote(
+            pro_name="Test",
+            company="X",
+            service_type=ServiceType.plumber,
+            estimated_price="$200-$400",
+            estimated_duration="2 hours",
+        )
         assert q.pro_name == "Test"
 
     def test_appointment_model(self):
-        a = Appointment(pro_name="Test", company="X", service_type=ServiceType.plumber,
-                        appointment_date="2026-06-01", appointment_time="9:00 am")
+        a = Appointment(
+            pro_name="Test",
+            company="X",
+            service_type=ServiceType.plumber,
+            appointment_date="2026-06-01",
+            appointment_time="9:00 am",
+        )
         assert a.status == "confirmed"
 
 
 # ── Server Sanity Tests ─────────────────────────────────────────────
 
+
 class TestServer:
     def test_server_importable(self):
         """Verify the MCP server module can be imported without errors."""
         import importlib
+
         spec = importlib.util.find_spec("server")
         assert spec is not None, "server module should be importable"
 
     def test_fastmcp_available(self):
         from mcp.server import FastMCP
+
         srv = FastMCP(name="test-homefix", instructions="test")
         assert srv.name == "test-homefix"

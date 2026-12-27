@@ -5,8 +5,6 @@ Uses the free Open-Meteo API (no API key required).
 - Weather:  https://api.open-meteo.com/v1/forecast
 """
 
-from typing import Optional
-
 import httpx
 
 from .models import GeocodingResult, WeatherData
@@ -47,10 +45,10 @@ WMO_CODES: dict[int, tuple[str, str]] = {
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 
-_client: Optional[httpx.Client] = None
+_client: httpx.Client | None = None
 
 
-def set_client(client: Optional[httpx.Client]) -> None:
+def set_client(client: httpx.Client | None) -> None:
     """Inject a mock HTTP client for testing."""
     global _client
     _client = client
@@ -60,7 +58,7 @@ def _get_client() -> httpx.Client:
     return _client or httpx.Client(timeout=15.0)
 
 
-def geocode(city_name: str) -> Optional[GeocodingResult]:
+def geocode(city_name: str) -> GeocodingResult | None:
     """Look up a city name and return its coordinates.
 
     Returns None if the city cannot be found.
@@ -125,7 +123,9 @@ def fetch_weather(lat: float, lon: float) -> WeatherData:
     rain_mm = current.get("rain", 0) or 0
     showers_mm = current.get("showers", 0) or 0
     snowfall_mm = current.get("snowfall", 0) or 0
-    total_precip = current.get("precipitation", 0) or (rain_mm + showers_mm + snowfall_mm)
+    total_precip = current.get("precipitation", 0) or (
+        rain_mm + showers_mm + snowfall_mm
+    )
 
     return WeatherData(
         temperature_c=current["temperature_2m"],

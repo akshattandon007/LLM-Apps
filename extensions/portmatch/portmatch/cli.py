@@ -2,14 +2,13 @@
 
 import argparse
 import sys
-from typing import Optional
 
-from .database import lookup_country, search_countries, list_countries, DEVICE_PRESETS
+from .database import DEVICE_PRESETS, list_countries, lookup_country, search_countries
 from .matcher import (
     CountryInfo,
-    resolve_device,
-    match_device,
     get_plug_description,
+    match_device,
+    resolve_device,
 )
 
 
@@ -18,11 +17,11 @@ def create_parser() -> argparse.ArgumentParser:
         prog="portmatch",
         description="Find the right travel plug adapter and voltage converter for any destination.",
         epilog="Examples:\n"
-               "  portmatch thailand\n"
-               "  portmatch thailand --devices phone-charger laptop-charger hair-dryer\n"
-               "  portmatch uk --devices \"Hair Dryer\" --plug A --vmin 110 --vmax 120\n"
-               "  portmatch --list-countries\n"
-               "  portmatch --search america",
+        "  portmatch thailand\n"
+        "  portmatch thailand --devices phone-charger laptop-charger hair-dryer\n"
+        '  portmatch uk --devices "Hair Dryer" --plug A --vmin 110 --vmax 120\n'
+        "  portmatch --list-countries\n"
+        "  portmatch --search america",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
@@ -32,10 +31,11 @@ def create_parser() -> argparse.ArgumentParser:
         help="Destination country name (e.g. 'Thailand', 'United Kingdom', 'Japan')",
     )
     parser.add_argument(
-        "-d", "--devices",
+        "-d",
+        "--devices",
         nargs="+",
         help="Device(s) to check. Use preset names or custom names. "
-             f"Presets: {', '.join(sorted(DEVICE_PRESETS.keys()))}",
+        f"Presets: {', '.join(sorted(DEVICE_PRESETS.keys()))}",
     )
     parser.add_argument(
         "--plug",
@@ -65,7 +65,8 @@ def create_parser() -> argparse.ArgumentParser:
         help="Search for a country by partial name",
     )
     parser.add_argument(
-        "-v", "--version",
+        "-v",
+        "--version",
         action="store_true",
         help="Show version and exit",
     )
@@ -101,13 +102,14 @@ def format_result(device_name: str, country_name: str, result) -> str:
     return "\n".join(lines)
 
 
-def run(args: Optional[list[str]] = None) -> int:
+def run(args: list[str] | None = None) -> int:
     """Run the CLI. Returns exit code."""
     parser = create_parser()
     parsed = parser.parse_args(args)
 
     if parsed.version:
         from . import __version__
+
         print(f"PortMatch v{__version__}")
         return 0
 
@@ -116,7 +118,9 @@ def run(args: Optional[list[str]] = None) -> int:
         print(f"🌍 PortMatch supports {len(countries)} countries/territories:\n")
         for c in countries:
             plugs = ", ".join(c["plug_types"])
-            print(f"  {c['name']:35s}  {c['voltage']}V  {c['frequency']}Hz  Plugs: {plugs}")
+            print(
+                f"  {c['name']:35s}  {c['voltage']}V  {c['frequency']}Hz  Plugs: {plugs}"
+            )
         return 0
 
     if parsed.search:
@@ -127,7 +131,9 @@ def run(args: Optional[list[str]] = None) -> int:
         print(f"Countries matching '{parsed.search}':\n")
         for c in results:
             plugs = ", ".join(c["plug_types"])
-            print(f"  {c['name']:35s}  {c['voltage']}V  {c['frequency']}Hz  Plugs: {plugs}")
+            print(
+                f"  {c['name']:35s}  {c['voltage']}V  {c['frequency']}Hz  Plugs: {plugs}"
+            )
         return 0
 
     if not parsed.country:
@@ -138,7 +144,7 @@ def run(args: Optional[list[str]] = None) -> int:
     country_data = lookup_country(parsed.country)
     if country_data is None:
         print(f"❌ Country '{parsed.country}' not found.")
-        print(f"   Try --search for partial matches, or --list-countries to see all.")
+        print("   Try --search for partial matches, or --list-countries to see all.")
         return 1
 
     country = CountryInfo(
@@ -148,9 +154,9 @@ def run(args: Optional[list[str]] = None) -> int:
         frequency=country_data["frequency"],
     )
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(show_country_info(country))
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     # Determine devices to check
     if parsed.devices:
@@ -161,7 +167,9 @@ def run(args: Optional[list[str]] = None) -> int:
 
         results = []
         for ref in device_refs:
-            device = resolve_device(ref, plug_type=plug, voltage_min=vmin, voltage_max=vmax)
+            device = resolve_device(
+                ref, plug_type=plug, voltage_min=vmin, voltage_max=vmax
+            )
             result = match_device(device, country)
             results.append((device, result))
 
@@ -174,23 +182,29 @@ def run(args: Optional[list[str]] = None) -> int:
                 all_compatible = False
 
         # Summary
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         if all_compatible:
-            print(f"✅ All devices are compatible with {country.name}'s electrical system.")
-            print(f"   You just need a simple plug adapter.")
+            print(
+                f"✅ All devices are compatible with {country.name}'s electrical system."
+            )
+            print("   You just need a simple plug adapter.")
         else:
-            print(f"⚠️  Some devices need attention — see warnings above.")
-            print(f"   DO NOT plug incompatible devices directly — risk of fire or damage.")
-        print(f"{'='*60}")
+            print("⚠️  Some devices need attention — see warnings above.")
+            print(
+                "   DO NOT plug incompatible devices directly — risk of fire or damage."
+            )
+        print(f"{'=' * 60}")
     else:
         # No devices specified — just show country info and suggest common devices
-        print(f"ℹ️  No devices specified. Run with --devices to check specific devices.")
-        print(f"\nCommon devices to check:")
+        print("ℹ️  No devices specified. Run with --devices to check specific devices.")
+        print("\nCommon devices to check:")
         presets = sorted(DEVICE_PRESETS.keys())
         for i in range(0, len(presets), 4):
-            chunk = presets[i:i+4]
+            chunk = presets[i : i + 4]
             print(f"  {'  '.join(f'{p:25s}' for p in chunk)}")
-        print(f"\nExample: portmatch \"{country.name}\" --devices phone-charger laptop-charger hair-dryer")
+        print(
+            f'\nExample: portmatch "{country.name}" --devices phone-charger laptop-charger hair-dryer'
+        )
 
     return 0
 

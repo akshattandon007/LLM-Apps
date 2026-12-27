@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Tests for brewfinder MCP server."""
 
-import json
-import os
 import sys
-import subprocess
 from pathlib import Path
 
 # Add parent to path for imports
@@ -13,10 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from server import (
     Brewery,
     _brewery_dicts_to_text,
-    _haversine,
     _filter_by_distance,
+    _haversine,
 )
-
 
 # ---------------------------------------------------------------------------
 # Brewery dataclass
@@ -184,12 +180,14 @@ def test_tool_list_has_expected_tools():
     from server import list_tools
 
     tools = []
+
     async def _gather():
         nonlocal tools
         tools = await list_tools()
         return tools
 
     import asyncio
+
     asyncio.run(_gather())
     tool_names = [t.name for t in tools]
     assert "find_breweries_by_city" in tool_names
@@ -209,10 +207,13 @@ def test_integration_fetch_portland():
     from server import _fetch
 
     async def _test():
-        data = await _fetch("/breweries", {"by_city": "Portland", "by_state": "Oregon", "per_page": 3})
+        data = await _fetch(
+            "/breweries", {"by_city": "Portland", "by_state": "Oregon", "per_page": 3}
+        )
         return data
 
     import asyncio
+
     data = asyncio.run(_test())
     assert isinstance(data, list)
     assert len(data) > 0
@@ -227,6 +228,7 @@ def test_integration_brewery_by_id():
         return data
 
     import asyncio
+
     data = asyncio.run(_test())
     assert isinstance(data, dict)
     assert data["name"] == "10 Barrel Brewing Co"
@@ -240,6 +242,7 @@ def test_integration_search():
         return data
 
     import asyncio
+
     data = asyncio.run(_test())
     assert isinstance(data, list)
     assert len(data) > 0

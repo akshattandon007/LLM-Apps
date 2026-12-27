@@ -1,16 +1,19 @@
 """Tests for the local JSON tracker."""
 
-import unittest
-import tempfile
 import os
-import json
+import tempfile
+import unittest
 
 from bingeplanner.tracker import (
-    DEFAULT_DATA_DIR, DATA_FILE, list_groups, find_group,
-    create_group, add_friend, remove_friend, update_progress,
+    DEFAULT_DATA_DIR,
+    add_friend,
+    create_group,
     delete_group,
+    find_group,
+    list_groups,
+    remove_friend,
+    update_progress,
 )
-from bingeplanner.models import Friend, WatchGroup
 
 
 class TestTracker(unittest.TestCase):
@@ -19,14 +22,17 @@ class TestTracker(unittest.TestCase):
         self.temp_dir = tempfile.mkdtemp()
         self.orig_data_dir = DEFAULT_DATA_DIR
         import bingeplanner.tracker as tracker_mod
+
         tracker_mod.DEFAULT_DATA_DIR = self.temp_dir
         tracker_mod.DATA_FILE = os.path.join(self.temp_dir, "groups.json")
 
     def tearDown(self):
         import bingeplanner.tracker as tracker_mod
+
         tracker_mod.DEFAULT_DATA_DIR = self.orig_data_dir
         tracker_mod.DATA_FILE = os.path.join(self.orig_data_dir, "groups.json")
         import shutil
+
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_create_and_list_group(self):

@@ -19,8 +19,8 @@ _PROJECT_ROOT = Path(__file__).parent.resolve()
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from src.transformer import transform_photo
 from src.gallery import build_gallery, build_photo_time_machine_output
+from src.transformer import transform_photo
 
 
 def _parse_args() -> argparse.Namespace:

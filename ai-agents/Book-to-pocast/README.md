@@ -54,6 +54,7 @@ pdf-to-podcast/
 # Cell 2 — Set your Anthropic API key (use Colab Secrets for safety)
 from google.colab import userdata
 import os
+
 os.environ["ANTHROPIC_API_KEY"] = userdata.get("ANTHROPIC_API_KEY")
 ```
 
@@ -72,6 +73,7 @@ main()
 ```python
 # Cell 4 — Download the audio
 from google.colab import files
+
 files.download("podcast_output.mp3")
 ```
 

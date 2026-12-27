@@ -1,5 +1,4 @@
-"""
-src/rag_chain.py
+"""src/rag_chain.py
 ────────────────
 Wires together the FAISS retriever and Claude LLM into a
 Retrieval-Augmented Generation (RAG) chain with conversation memory.
@@ -20,11 +19,11 @@ Architecture:
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List
+from typing import Any
 
+from langchain_anthropic import ChatAnthropic
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_classic.chains.retrieval import create_retrieval_chain
-from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.vectorstores import VectorStoreRetriever
@@ -36,7 +35,7 @@ console = Console()
 
 DEFAULT_MODEL = "claude-sonnet-4-5"
 DEFAULT_MAX_TOKENS = 2048
-DEFAULT_TEMPERATURE = 0.2   # low temp = more factual, less hallucination
+DEFAULT_TEMPERATURE = 0.2  # low temp = more factual, less hallucination
 
 
 # ─── System prompt ────────────────────────────────────────────────────────────
@@ -68,14 +67,14 @@ CONTEXT (retrieved documentation)
 
 # ─── Chain builder ────────────────────────────────────────────────────────────
 
+
 def build_rag_chain(
     retriever: VectorStoreRetriever,
     model: str | None = None,
     max_tokens: int | None = None,
     temperature: float = DEFAULT_TEMPERATURE,
-) -> "RAGAgent":
-    """
-    Build a stateful RAG agent wrapping Claude + FAISS retriever.
+) -> RAGAgent:
+    """Build a stateful RAG agent wrapping Claude + FAISS retriever.
 
     Parameters
     ----------
@@ -87,13 +86,14 @@ def build_rag_chain(
     Returns
     -------
     RAGAgent instance ready for `.ask()` calls.
+
     """
     model_name = model or os.getenv("CLAUDE_MODEL", DEFAULT_MODEL)
     tokens = max_tokens or int(os.getenv("MAX_TOKENS", str(DEFAULT_MAX_TOKENS)))
 
     console.print(
         f"[bold cyan]⚙  Initialising Claude LLM:[/bold cyan] {model_name} "
-        f"(max_tokens={tokens}, temperature={temperature})"
+        f"(max_tokens={tokens}, temperature={temperature})",
     )
 
     llm = ChatAnthropic(
@@ -109,7 +109,7 @@ def build_rag_chain(
             ("system", SYSTEM_PROMPT),
             MessagesPlaceholder("chat_history"),
             ("human", "{input}"),
-        ]
+        ],
     )
 
     # Chain: stuff retrieved docs → LLM
@@ -123,38 +123,38 @@ def build_rag_chain(
 
 # ─── Stateful Agent wrapper ───────────────────────────────────────────────────
 
+
 class RAGAgent:
-    """
-    Thin wrapper around the LangChain retrieval chain that manages
+    """Thin wrapper around the LangChain retrieval chain that manages
     conversation history across multiple turns.
     """
 
     def __init__(self, chain: Any, llm_name: str) -> None:
         self._chain = chain
         self.llm_name = llm_name
-        self._history: List[BaseMessage] = []
+        self._history: list[BaseMessage] = []
 
-    def ask(self, question: str) -> Dict[str, Any]:
-        """
-        Submit a question and return a dict with:
-            - answer  : str — the LLM's response
-            - sources : list[str] — unique source URLs used
-            - context : list[Document] — raw retrieved chunks
+    def ask(self, question: str) -> dict[str, Any]:
+        """Submit a question and return a dict with:
+        - answer  : str — the LLM's response
+        - sources : list[str] — unique source URLs used
+        - context : list[Document] — raw retrieved chunks
         """
         result = self._chain.invoke(
             {
                 "input": question,
-                "chat_history": list(self._history),  # snapshot — avoid reference mutation
-            }
+                "chat_history": list(
+                    self._history
+                ),  # snapshot — avoid reference mutation
+            },
         )
 
         answer: str = result.get("answer", "")
         context_docs = result.get("context", [])
         sources = list(
             dict.fromkeys(
-                doc.metadata.get("source", "unknown")
-                for doc in context_docs
-            )
+                doc.metadata.get("source", "unknown") for doc in context_docs
+            ),
         )
 
         # Update conversation history

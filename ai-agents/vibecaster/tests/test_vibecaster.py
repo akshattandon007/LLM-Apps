@@ -10,8 +10,7 @@ import pytest
 # Add parent to path so we can import vibecaster
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from vibecaster import VibePackage, VibeClient
-
+from vibecaster import VibeClient, VibePackage
 
 # ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -26,9 +25,21 @@ SAMPLE_RESPONSE = {
     ],
     "poem": "Rain taps the window glass,\nA rhythm old and deep.\nThoughts wander like the smoke\nFrom a candle left to sleep.\nThe world outside is still,\nBut inside, something stirs.",
     "playlist": [
-        {"title": "Holocene", "artist": "Bon Iver", "reason": "Haunting yet warm — matches the reflective quiet."},
-        {"title": "River Flows in You", "artist": "Yiruma", "reason": "Gentle piano that mirrors the mood's soft edge."},
-        {"title": "To Build a Home", "artist": "The Cinematic Orchestra", "reason": "Sweeping, emotive — perfect for introspection."},
+        {
+            "title": "Holocene",
+            "artist": "Bon Iver",
+            "reason": "Haunting yet warm — matches the reflective quiet.",
+        },
+        {
+            "title": "River Flows in You",
+            "artist": "Yiruma",
+            "reason": "Gentle piano that mirrors the mood's soft edge.",
+        },
+        {
+            "title": "To Build a Home",
+            "artist": "The Cinematic Orchestra",
+            "reason": "Sweeping, emotive — perfect for introspection.",
+        },
     ],
     "vibe_shift": "Light a candle, make a cup of chamomile tea, and write down three things you're grateful for today.",
 }
@@ -60,6 +71,7 @@ def client_with_key():
 
 # ── Tests for VibePackage ───────────────────────────────────────────────────
 
+
 def test_vibe_package_dataclass():
     """VibePackage should hold all expected fields with defaults."""
     vp = VibePackage(mood="peaceful")
@@ -79,7 +91,13 @@ def test_vibe_package_full():
         palette_hexes=["#FF5733", "#33FF57"],
         palette_names=["Vibrant Orange", "Fresh Green"],
         poem="Rise and shine!",
-        playlist=[{"title": "Uptown Funk", "artist": "Bruno Mars", "reason": "Gets you moving"}],
+        playlist=[
+            {
+                "title": "Uptown Funk",
+                "artist": "Bruno Mars",
+                "reason": "Gets you moving",
+            }
+        ],
         vibe_shift="Go for a brisk walk.",
         description="An energetic, vibrant mood.",
     )
@@ -89,6 +107,7 @@ def test_vibe_package_full():
 
 
 # ── Tests for VibeClient.generate ───────────────────────────────────────────
+
 
 def test_client_generate(client_with_key, mock_completion):
     """Client.generate should parse AI response into VibePackage."""
@@ -141,9 +160,10 @@ def test_client_generate_no_fences(client_with_key):
 
 # ── Tests for API key resolution ────────────────────────────────────────────
 
+
 def test_client_api_key_missing():
     """Client should raise RuntimeError when no API key is available."""
-    with patch.dict(os.environ, {}, clear=True):
+    with patch.dict(os.environ, {}, clear=True):  # noqa: SIM117
         with patch("vibecaster.Path") as mock_path:
             mock_path.return_value.exists.return_value = False
             with pytest.raises(RuntimeError, match="No API key found"):
@@ -170,6 +190,7 @@ def test_env_file_fallback(tmp_path):
 
 # ── Tests for render ────────────────────────────────────────────────────────
 
+
 def test_render_outputs_expected_sections(capsys):
     """Smoke test: render should print palette, poem, playlist, vibe_shift."""
     from vibecaster import render
@@ -185,7 +206,7 @@ def test_render_outputs_expected_sections(capsys):
     )
     try:
         render(vp)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         pytest.fail(f"render() raised exception: {e}")
 
     captured = capsys.readouterr()
@@ -203,7 +224,7 @@ def test_render_empty_palette(capsys):
     vp = VibePackage(mood="quiet", description="A quiet mood.")
     try:
         render(vp)
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         pytest.fail(f"render() raised exception on minimal input: {e}")
     captured = capsys.readouterr()
     assert "quiet" in captured.out

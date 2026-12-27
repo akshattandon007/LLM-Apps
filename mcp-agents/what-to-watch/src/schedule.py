@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .models import ScheduleEntry, Show
 from .tvmaze import TVMazeClient
@@ -15,8 +15,7 @@ def _format_show_list(shows: list[Show], heading: str = "") -> str:
 
     lines: list[str] = []
     if heading:
-        lines.append(heading)
-        lines.append("─" * 60)
+        lines.extend((heading, "─" * 60))
 
     for i, show in enumerate(shows[:20], 1):
         rating = f"{show.rating:.1f}" if show.rating > 0 else "N/A"
@@ -27,7 +26,7 @@ def _format_show_list(shows: list[Show], heading: str = "") -> str:
         lines.append(
             f"{i:2}. {show.name}{time_str}{net}\n"
             f"    {genres_str:40} ⭐ {rating}\n"
-            f"    {summary}\n"
+            f"    {summary}\n",
         )
 
     return "\n".join(lines)
@@ -39,8 +38,8 @@ def whats_on_right_now(
     genre: str | None = None,
 ) -> str:
     """What's airing in the current time slot."""
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    current_hour = datetime.now(timezone.utc).hour
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    current_hour = datetime.now(UTC).hour
 
     entries = client.schedule(country=country, date=today)
     shows: list[Show] = []
@@ -64,9 +63,8 @@ def whats_on_right_now(
                         continue
                 shows.append(se.show)
 
-    heading = (
-        f"📺 What's On Right Now ({country.upper()} — {today})\n"
-        + (f"   Genre: {genre}" if genre else "")
+    heading = f"📺 What's On Right Now ({country.upper()} — {today})\n" + (
+        f"   Genre: {genre}" if genre else ""
     )
     return _format_show_list(shows, heading)
 
@@ -77,7 +75,7 @@ def whats_on_tonight(
     country: str = "US",
 ) -> str:
     """Primetime TV schedule for tonight."""
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     entries = client.schedule(country=country, date=today)
 
     # Primetime = 19:00 - 23:59
@@ -99,9 +97,8 @@ def whats_on_tonight(
                         continue
                 shows.append(se.show)
 
-    heading = (
-        f"🌙 What's On Tonight ({country.upper()} — Primetime)\n"
-        + (f"   Genre: {genre}" if genre else "")
+    heading = f"🌙 What's On Tonight ({country.upper()} — Primetime)\n" + (
+        f"   Genre: {genre}" if genre else ""
     )
     return _format_show_list(shows, heading)
 
@@ -113,7 +110,7 @@ def daily_schedule(
 ) -> str:
     """Full day's TV lineup for a given date."""
     if not date:
-        date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        date = datetime.now(UTC).strftime("%Y-%m-%d")
 
     entries = client.schedule(country=country, date=date)
     shows: list[Show] = []

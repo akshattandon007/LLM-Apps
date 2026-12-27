@@ -1,7 +1,7 @@
 """Smoke test for Earworm — verifies all modules import and core pipeline works."""
 
-import sys
 import os
+import sys
 import tempfile
 
 # Add project to path
@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 
 def test_models():
-    from models import get_db, init_db, insert_show, insert_episode, stats, list_shows
+    from models import get_db, init_db, insert_episode, insert_show, stats
 
     conn = get_db()
     init_db(conn)
@@ -24,7 +24,7 @@ def test_models():
     assert show_id > 0
 
     # Insert an episode
-    ep_id = insert_episode(
+    insert_episode(
         conn,
         show_id=show_id,
         title="Test Episode",
@@ -46,7 +46,7 @@ def test_models():
 
 
 def test_chunker():
-    from chunker import chunk_transcript, _split_sentences
+    from chunker import chunk_transcript
     from sentence_transformers import SentenceTransformer
 
     text = (
@@ -75,8 +75,8 @@ def test_chunker():
 
 
 def test_embedder():
-    from embedder import load_model, embed_texts, create_index, load_id_map, save_id_map
     import numpy as np
+    from embedder import create_index, embed_texts, load_model
 
     model = load_model()
 
@@ -103,9 +103,9 @@ def test_embedder():
 
 def test_ingest_file(tmpdir):
     """Test the file ingestion pipeline end-to-end."""
-    from models import get_db, init_db, insert_show, stats
     from chunker import chunk_transcript
-    from embedder import load_model, embed_texts, create_index, save_index, save_id_map
+    from embedder import create_index, embed_texts, load_model
+    from models import get_db, init_db, insert_show, stats
 
     # Create a test transcript file (long enough to trigger semantic splits at min_chars=400)
     transcript_path = os.path.join(tmpdir, "test_transcript.txt")
@@ -124,7 +124,7 @@ def test_ingest_file(tmpdir):
         "Mulching helps retain moisture and suppress weeds in vegetable beds."
     )
 
-    with open(transcript_path, "w") as f:
+    with open(transcript_path, "w", encoding="utf-8") as f:
         f.write(transcript)
 
     # Ingest
@@ -133,7 +133,7 @@ def test_ingest_file(tmpdir):
     model = load_model()
 
     show_id = insert_show(conn, "Test Show")
-    from models import insert_episode, clear_chunks_for_episode, insert_chunk
+    from models import clear_chunks_for_episode, insert_chunk, insert_episode
 
     ep_id = insert_episode(
         conn,
@@ -148,7 +148,9 @@ def test_ingest_file(tmpdir):
 
     # Chunk
     chunks = chunk_transcript(transcript, model=model)
-    assert len(chunks) >= 2, f"Expected at least 2 chunks (topic split), got {len(chunks)}"
+    assert len(chunks) >= 2, (
+        f"Expected at least 2 chunks (topic split), got {len(chunks)}"
+    )
 
     # Embed
     texts = [c["text"] for c in chunks]
@@ -158,14 +160,18 @@ def test_ingest_file(tmpdir):
     clear_chunks_for_episode(conn, ep_id)
     for i, chunk in enumerate(chunks):
         insert_chunk(
-            conn, ep_id, i, chunk["text"],
-            chunk["start_char"], chunk["end_char"],
+            conn,
+            ep_id,
+            i,
+            chunk["text"],
+            chunk["start_char"],
+            chunk["end_char"],
             len(chunk["text"].split()),
         )
 
     # Build index
     index = create_index(embeddings)
-    id_map = {i: i + 1 for i in range(len(chunks))}  # Simple mapping for test
+    {i: i + 1 for i in range(len(chunks))}  # Simple mapping for test
 
     # Verify
     s = stats(conn)
@@ -176,13 +182,13 @@ def test_ingest_file(tmpdir):
 
 
 def test_searcher_integration():
+    from embedder import load_id_map, load_index, load_model
     from models import get_db, init_db, stats
-    from embedder import load_model, load_index, load_id_map
     from searcher import search_chunks
 
     conn = get_db()
     init_db(conn)
-    s = stats(conn)
+    stats(conn)
 
     model = load_model()
     index = load_index()

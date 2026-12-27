@@ -1,6 +1,4 @@
-"""
-JSON-based persistence for expenses.
-"""
+"""JSON-based persistence for expenses."""
 
 from __future__ import annotations
 
@@ -9,7 +7,6 @@ import os
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import List
 
 from .core import Expense
 
@@ -47,20 +44,20 @@ def dict_to_expense(d: dict) -> Expense:
     )
 
 
-def load_expenses(path: str | os.PathLike) -> List[Expense]:
+def load_expenses(path: str | os.PathLike) -> list[Expense]:
     """Load expenses from a JSON file. Returns empty list if file doesn't exist."""
     p = Path(path)
     if not p.exists():
         return []
-    with open(p, "r") as f:
+    with open(p, encoding="utf-8") as f:
         data = json.load(f)
     return [dict_to_expense(item) for item in data]
 
 
-def save_expenses(path: str | os.PathLike, expenses: List[Expense]) -> None:
+def save_expenses(path: str | os.PathLike, expenses: list[Expense]) -> None:
     """Save expenses to a JSON file."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     data = [expense_to_dict(e) for e in expenses]
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, cls=DecimalEncoder)

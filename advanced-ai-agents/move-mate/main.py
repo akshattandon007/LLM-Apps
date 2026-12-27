@@ -1,4 +1,4 @@
-"""MoveMate — Multi-Agent Relocation Assistant.
+r"""MoveMate — Multi-Agent Relocation Assistant.
 
 A CLI tool that coordinates 5 specialized agents to produce a complete
 relocation playbook. No API keys required — uses free public APIs.
@@ -12,7 +12,8 @@ Usage:
 
 import argparse
 import sys
-from datetime import date, datetime
+from datetime import datetime
+
 from models import MoveDetails
 from orchestrator import run as run_orchestrator
 
@@ -23,22 +24,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
-    parser.add_argument("--interactive", "-i", action="store_true",
-                        help="Run in interactive guided mode")
-    parser.add_argument("--current-zip", type=str,
-                        help="Current address ZIP code")
-    parser.add_argument("--new-zip", type=str,
-                        help="New address ZIP code")
-    parser.add_argument("--move-date", type=str,
-                        help="Move date (YYYY-MM-DD)")
-    parser.add_argument("--household-size", type=str,
-                        choices=["studio", "1br", "2br", "3br", "house"],
-                        default="1br",
-                        help="Household size (default: 1br)")
-    parser.add_argument("--renting", action="store_true",
-                        help="Current property is rented (not owned)")
-    parser.add_argument("-o", "--output", type=str,
-                        help="Save playbook to file (default: print to stdout)")
+    parser.add_argument(
+        "--interactive",
+        "-i",
+        action="store_true",
+        help="Run in interactive guided mode",
+    )
+    parser.add_argument("--current-zip", type=str, help="Current address ZIP code")
+    parser.add_argument("--new-zip", type=str, help="New address ZIP code")
+    parser.add_argument("--move-date", type=str, help="Move date (YYYY-MM-DD)")
+    parser.add_argument(
+        "--household-size",
+        type=str,
+        choices=["studio", "1br", "2br", "3br", "house"],
+        default="1br",
+        help="Household size (default: 1br)",
+    )
+    parser.add_argument(
+        "--renting", action="store_true", help="Current property is rented (not owned)"
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=str,
+        help="Save playbook to file (default: print to stdout)",
+    )
     return parser.parse_args(argv)
 
 
@@ -66,7 +76,9 @@ def _interactive_mode() -> MoveDetails:
 
     renting = input("\nAre you renting? (y/n): ").strip().lower() == "y"
 
-    current_addr = input("\nCurrent full address (optional — for better results): ").strip()
+    current_addr = input(
+        "\nCurrent full address (optional — for better results): "
+    ).strip()
     new_addr = input("New full address (optional — for better results): ").strip()
 
     return MoveDetails(
@@ -86,8 +98,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.interactive:
         details = _interactive_mode()
     else:
-        if not args.current_zip or not args.new_zip or not args.move_date or not args.household_size:
-            print("Error: --current-zip, --new-zip, --move-date, and --household-size are required")
+        if (
+            not args.current_zip
+            or not args.new_zip
+            or not args.move_date
+            or not args.household_size
+        ):
+            print(
+                "Error: --current-zip, --new-zip, --move-date, and --household-size are required"
+            )
             print("Run with --interactive for guided mode, or --help for full usage.")
             return 1
 

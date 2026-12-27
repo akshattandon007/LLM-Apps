@@ -1,5 +1,4 @@
-"""
-TideTime — MCP Server for NOAA Coastal Tide Predictions.
+"""TideTime — MCP Server for NOAA Coastal Tide Predictions.
 
 Provides tools to:
 - Look up tide predictions for US coastal locations
@@ -9,12 +8,9 @@ Provides tools to:
 """
 
 from datetime import date, datetime, timedelta
-from typing import Any
 
 from mcp.server import FastMCP
-
 from stations import (
-    TIDE_STATIONS,
     get_station,
     list_regions,
     list_stations_by_region,
@@ -28,7 +24,9 @@ from tide_api import (
 )
 
 # Create the MCP server
-mcp = FastMCP("TideTime", description="Coastal tide predictions for US locations using NOAA data")
+mcp = FastMCP(
+    "TideTime", description="Coastal tide predictions for US locations using NOAA data"
+)
 
 
 # ── Helper ──────────────────────────────────────────────────────────────
@@ -55,14 +53,14 @@ async def get_tides(
     days: int = 1,
     units: str = "english",
 ) -> str:
-    """
-    Get tide predictions for a coastal location.
+    """Get tide predictions for a coastal location.
 
     Args:
         location: City or station name (e.g. "boston", "san francisco", "miami").
         date_str: Date in YYYY-MM-DD format (defaults to today).
         days: Number of days of predictions (1-7, default 1).
         units: "english" (feet) or "metric" (meters).
+
     """
     # Look up station
     station = get_station(location)
@@ -79,9 +77,7 @@ async def get_tides(
             station = results[0]
         else:
             choices = "\n".join(f"  • {r['name']} ({r['key']})" for r in results)
-            return (
-                f"Multiple matches for '{location}'. Please be more specific:\n{choices}"
-            )
+            return f"Multiple matches for '{location}'. Please be more specific:\n{choices}"
 
     # Parse date
     today = date.today()
@@ -106,7 +102,7 @@ async def get_tides(
             end_date=end_date + timedelta(days=1),  # NOAA needs end date exclusive
             units=units,
         )
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"⚠️  Error fetching tide data for {station['name']}: {e}"
 
     if not predictions:
@@ -117,13 +113,15 @@ async def get_tides(
     lines = [
         f"🌊 **Tide Predictions — {station['name']}**",
         f"📍 Station: {station['id']} ({station['region']})",
-        f"📅 {start_date.strftime('%b %d, %Y')}" + (f" – {end_date.strftime('%b %d, %Y')}" if days > 1 else ""),
+        f"📅 {start_date.strftime('%b %d, %Y')}"
+        + (f" – {end_date.strftime('%b %d, %Y')}" if days > 1 else ""),
         f"📐 Datum: MLLW ({unit_label})",
         "",
     ]
 
     # Group by date
     from collections import defaultdict
+
     by_date: dict[str, list] = defaultdict(list)
     for p in predictions:
         # Extract date from time string
@@ -136,7 +134,11 @@ async def get_tides(
         summary = summarize_tide_day(day_preds)
 
         try:
-            parsed = datetime.strptime(d, "%Y-%m-%d").strftime("%b %d") if "-" in d else datetime.strptime(d, "%Y%m%d").strftime("%b %d")
+            parsed = (
+                datetime.strptime(d, "%Y-%m-%d").strftime("%b %d")
+                if "-" in d
+                else datetime.strptime(d, "%Y%m%d").strftime("%b %d")
+            )
         except ValueError:
             parsed = d
 
@@ -151,18 +153,20 @@ async def get_tides(
         lines.append("")
 
     if len(predictions) > 0:
-        lines.append("ℹ️  Data from NOAA Tides & Currents (api.tidesandcurrents.noaa.gov)")
+        lines.append(
+            "ℹ️  Data from NOAA Tides & Currents (api.tidesandcurrents.noaa.gov)"
+        )
 
     return "\n".join(lines)
 
 
 @mcp.tool()
 async def search_locations(query: str) -> str:
-    """
-    Search for tide stations by city name, state, or region.
+    """Search for tide stations by city name, state, or region.
 
     Args:
         query: Partial name to search (e.g. "san", "florida", "gulf").
+
     """
     results = search_stations(query)
     if not results:
@@ -170,19 +174,21 @@ async def search_locations(query: str) -> str:
 
     lines = [f"🔍 **Stations matching '{query}'** ({len(results)} found):", ""]
     for r in results:
-        lines.append(f"  • **{r['name']}** — `{r['key']}` (ID: {r['id']}, {r['region']})")
+        lines.append(
+            f"  • **{r['name']}** — `{r['key']}` (ID: {r['id']}, {r['region']})"
+        )
 
     return "\n".join(lines)
 
 
 @mcp.tool()
 async def list_stations(region: str | None = None) -> str:
-    """
-    List all available tide stations, optionally filtered by region.
+    """List all available tide stations, optionally filtered by region.
 
     Args:
-        region: Filter by region (e.g. "West Coast", "Southeast", "Gulf Coast", "Northeast", etc.).
+        region: Filter by region (e.g. "West Coast", "Southeast", "Gulf Coast", "Northeast", etc.).  # noqa: E501
                 Omit to list all regions.
+
     """
     if region:
         stations = list_stations_by_region(region)
@@ -199,19 +205,19 @@ async def list_stations(region: str | None = None) -> str:
             stations = list_stations_by_region(r)
             lines.append(f"  • **{r}** — {len(stations)} stations")
         lines.append("")
-        lines.append("Use `list_stations(region=\"...\")` to see stations in a region.")
+        lines.append('Use `list_stations(region="...")` to see stations in a region.')
 
     return "\n".join(lines)
 
 
 @mcp.tool()
 async def current_water_level(location: str, units: str = "english") -> str:
-    """
-    Get the latest observed water level at a coastal location.
+    """Get the latest observed water level at a coastal location.
 
     Args:
         location: City or station name.
         units: "english" (feet) or "metric" (meters).
+
     """
     station = get_station(location)
     if station is None:

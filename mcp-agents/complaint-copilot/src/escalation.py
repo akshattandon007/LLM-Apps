@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.models import IssueType, OmbudsmanInfo
 from src.ombudsman import find_ombudsman
@@ -34,8 +34,9 @@ def escalate_to_regulator(
 
     Returns:
         Formatted referral letter as a string.
+
     """
-    today = datetime.now(timezone.utc).strftime("%B %d, %Y")
+    today = datetime.now(UTC).strftime("%B %d, %Y")
 
     # Auto-lookup ombudsman info if not provided
     if ombudsman_info is None:

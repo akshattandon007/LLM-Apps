@@ -16,7 +16,9 @@ Examples
     notion-agent read --page 1a2b3c...
     notion-agent append --page <id> --heading "Next Steps" --body "Ship v1."
     notion-agent chat
+
 """
+
 from __future__ import annotations
 
 import argparse

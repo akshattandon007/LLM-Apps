@@ -1,19 +1,18 @@
-"""
-Data models for courseRAG.
-"""
-from dataclasses import dataclass, field, asdict
-from typing import List, Optional
+"""Data models for courseRAG."""
+
+from dataclasses import dataclass, field
 
 
 @dataclass
 class Course:
     """Represents an MIT OCW course."""
+
     course_id: str
     title: str
     description: str
     department: str = ""
-    instructors: List[str] = field(default_factory=list)
-    topics: List[str] = field(default_factory=list)
+    instructors: list[str] = field(default_factory=list)
+    topics: list[str] = field(default_factory=list)
     level: str = ""  # undergraduate, graduate, both
     url: str = ""
 
@@ -33,6 +32,7 @@ class Course:
 @dataclass
 class Chunk:
     """A chunk of course text with its embedding metadata."""
+
     chunk_id: str  # course_id + index
     course_id: str
     title: str
@@ -43,6 +43,7 @@ class Chunk:
 @dataclass
 class SearchResult:
     """A single search hit."""
+
     course_id: str
     title: str
     chunk_text: str

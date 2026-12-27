@@ -64,8 +64,8 @@ def find_recipes(
                     mid = m.get("idMeal", "")
                     if mid:
                         meal_scores[mid] += 1
-            except Exception:
-                continue  # Skip problematic ingredients gracefully
+            except Exception:  # ruff: ignore[try-except-continue]  # noqa: S112, BLE001
+                continue  # Skip problematic ingredients gracefully  # nosec
 
         if not meal_scores:
             return []
@@ -118,12 +118,7 @@ def format_recipes(recipes: list[Recipe], ingredients: list[str]) -> str:
             1 for ing in ingredients
             if ing.lower() in [x[0].lower() for x in r.ingredients]
         )
-        lines.append(
-            f"  {i}. {r.name}"
-        )
-        lines.append(f"     Cuisine: {r.area or 'Unknown'} | Category: {r.category or 'Unknown'}")
-        lines.append(f"     Ingredients matched: {matched}/{len(ingredients)}")
-        lines.append(f"     ID: {r.id}")
+        lines.extend((f"  {i}. {r.name}", f"     Cuisine: {r.area or 'Unknown'} | Category: {r.category or 'Unknown'}", f"     Ingredients matched: {matched}/{len(ingredients)}", f"     ID: {r.id}"))
         if r.image:
             lines.append(f"     Image: {r.image}")
         lines.append("")
@@ -144,8 +139,7 @@ def format_recipe_detail(recipe: Recipe) -> str:
     for name, measure in recipe.ingredients:
         lines.append(f"  - {measure} {name}".strip())
 
-    lines.append("")
-    lines.append("Instructions:")
+    lines.extend(("", "Instructions:"))
     if recipe.instructions:
         steps = [s.strip() for s in recipe.instructions.split("\r\n") if s.strip()]
         for i, step in enumerate(steps, 1):

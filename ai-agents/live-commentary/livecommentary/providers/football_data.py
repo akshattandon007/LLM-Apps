@@ -11,7 +11,7 @@ example of a provider that emits coarse but real events.
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ..models import EventType, MatchEvent, MatchState, MatchSummary, Team
 from .base import MatchProvider
@@ -22,18 +22,18 @@ BASE = "https://api.football-data.org/v4"
 class FootballDataProvider(MatchProvider):
     name = "football-data"
 
-    def __init__(self, api_key: Optional[str] = None, timeout: float = 10.0):
+    def __init__(self, api_key: str | None = None, timeout: float = 10.0):
         self.api_key = api_key or os.environ.get("FOOTBALL_DATA_API_KEY", "")
         if not self.api_key:
             raise ValueError(
                 "FootballDataProvider needs FOOTBALL_DATA_API_KEY "
-                "(free key at https://www.football-data.org/)"
+                "(free key at https://www.football-data.org/)",
             )
         self.timeout = timeout
         self._session = None
-        self._last_scores: Dict[str, tuple] = {}
+        self._last_scores: dict[str, tuple] = {}
 
-    def _get(self, path: str, params: Optional[dict] = None) -> Dict[str, Any]:
+    def _get(self, path: str, params: dict | None = None) -> dict[str, Any]:
         if self._session is None:
             import requests
 
@@ -46,9 +46,9 @@ class FootballDataProvider(MatchProvider):
     def poll_interval(self) -> float:
         return 30.0  # respect the free tier's rate limits
 
-    def discover(self, query: str = "") -> List[MatchSummary]:
+    def discover(self, query: str = "") -> list[MatchSummary]:
         data = self._get("/matches")
-        out: List[MatchSummary] = []
+        out: list[MatchSummary] = []
         for m in data.get("matches", []):
             desc = f"{m['homeTeam']['name']} vs {m['awayTeam']['name']}"
             if query and query.lower() not in desc.lower():
@@ -61,7 +61,7 @@ class FootballDataProvider(MatchProvider):
                     description=desc,
                     status=_status(m.get("status")),
                     clock=str(m.get("minute", "") or ""),
-                )
+                ),
             )
         return out
 
@@ -71,10 +71,16 @@ class FootballDataProvider(MatchProvider):
 
     def get_state(self, match_id: str) -> MatchState:
         m = self._match(match_id)
-        home = Team(str(m["homeTeam"]["id"]), m["homeTeam"]["name"],
-                    m["homeTeam"].get("tla", ""))
-        away = Team(str(m["awayTeam"]["id"]), m["awayTeam"]["name"],
-                    m["awayTeam"].get("tla", ""))
+        home = Team(
+            str(m["homeTeam"]["id"]),
+            m["homeTeam"]["name"],
+            m["homeTeam"].get("tla", ""),
+        )
+        away = Team(
+            str(m["awayTeam"]["id"]),
+            m["awayTeam"]["name"],
+            m["awayTeam"].get("tla", ""),
+        )
         ft = m.get("score", {}).get("fullTime", {})
         return MatchState(
             match_id=str(match_id),
@@ -88,10 +94,10 @@ class FootballDataProvider(MatchProvider):
             clock=str(m.get("minute", "") or ""),
         )
 
-    def get_events(self, match_id: str) -> List[MatchEvent]:
+    def get_events(self, match_id: str) -> list[MatchEvent]:
         # Free tier has no play-by-play, so synthesise goals from score changes.
         state = self.get_state(match_id)
-        events: List[MatchEvent] = []
+        events: list[MatchEvent] = []
         last = self._last_scores.get(match_id)
         cur = (state.home_score, state.away_score)
         if last is not None and cur != last:
@@ -104,13 +110,13 @@ class FootballDataProvider(MatchProvider):
                     minute=int(state.clock) if state.clock.isdigit() else None,
                     home_score=cur[0],
                     away_score=cur[1],
-                )
+                ),
             )
         self._last_scores[match_id] = cur
         return events
 
 
-def _status(s: Optional[str]) -> str:
+def _status(s: str | None) -> str:
     return {
         "SCHEDULED": "scheduled",
         "TIMED": "scheduled",

@@ -4,6 +4,7 @@ The index is intentionally dependency-free: a school folder is tens of small
 documents, so a pure-Python lexical index is fast, deterministic, and trivially
 testable — no torch, no ChromaDB, no API keys.
 """
+
 from __future__ import annotations
 
 import json
@@ -19,14 +20,14 @@ class Store:
     """An in-memory index that can be saved to / loaded from one JSON file."""
 
     def __init__(self) -> None:
-        self.docs: list[dict] = []                    # {id, path, title, pages, chunk_count}
-        self.chunks: list[dict] = []                  # {id, doc_id, page, text}
+        self.docs: list[dict] = []  # {id, path, title, pages, chunk_count}
+        self.chunks: list[dict] = []  # {id, doc_id, page, text}
         self.vocab: list[str] = []
         self.idf: dict[str, float] = {}
-        self.df: dict[str, int] = {}                  # document frequency per term
-        self.vectors: list[dict[str, float]] = []     # per-chunk tf-idf vectors
-        self.counts: list[dict[str, int]] = []        # per-chunk raw term counts
-        self.doc_lens: list[int] = []                 # per-chunk term counts total
+        self.df: dict[str, int] = {}  # document frequency per term
+        self.vectors: list[dict[str, float]] = []  # per-chunk tf-idf vectors
+        self.counts: list[dict[str, int]] = []  # per-chunk raw term counts
+        self.doc_lens: list[int] = []  # per-chunk term counts total
         self.avgdl: float = 1.0
         self.built_at: str | None = None
 
@@ -52,8 +53,8 @@ class Store:
             json.dump(payload, fh, ensure_ascii=True)
 
     @classmethod
-    def load(cls, path: str | Path) -> "Store":
-        with open(path, "r", encoding="utf-8") as fh:
+    def load(cls, path: str | Path) -> Store:
+        with open(path, encoding="utf-8") as fh:
             payload = json.load(fh)
         store = cls()
         store.docs = payload["docs"]
@@ -80,12 +81,14 @@ def build(docs: list[dict]) -> Store:
     flat: list[dict] = []
     for doc in docs:
         for c in doc.get("chunks", []):
-            flat.append({
-                "id": len(flat),
-                "doc_id": doc["id"],
-                "page": c["page"],
-                "text": c["text"],
-            })
+            flat.append(
+                {
+                    "id": len(flat),
+                    "doc_id": doc["id"],
+                    "page": c["page"],
+                    "text": c["text"],
+                }
+            )
     store.chunks = flat
     store.docs = [
         {
@@ -116,9 +119,7 @@ def build(docs: list[dict]) -> Store:
         cnt = Counter(ts)
         store.counts.append(dict(cnt))
         store.doc_lens.append(len(ts))
-        store.vectors.append({
-            t: (1 + math.log(cnt[t])) * store.idf[t] for t in cnt
-        })
+        store.vectors.append({t: (1 + math.log(cnt[t])) * store.idf[t] for t in cnt})
     store.avgdl = (sum(store.doc_lens) / n) if n else 1.0
     store.built_at = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
     return store

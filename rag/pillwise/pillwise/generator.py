@@ -6,11 +6,10 @@ Supports multiple backends:
   3. Fallback: formatted retrieval output without an LLM
 """
 
-import os
 import json
-import urllib.request
+import os
 import urllib.error
-from typing import Optional
+import urllib.request
 
 # Default free model on HuggingFace Inference API
 HF_DEFAULT_MODEL = "microsoft/Phi-3-mini-4k-instruct"
@@ -22,8 +21,7 @@ def _format_context(results: list[dict]) -> str:
     sections = []
     for i, r in enumerate(results, 1):
         sections.append(
-            f"[{i}] {r['source']}\n"
-            f"   {r['text'][:800]}"
+            f"[{i}] {r['source']}\n   {r['text'][:800]}",
         )
     return "\n\n".join(sections)
 
@@ -49,7 +47,7 @@ def generate_with_huggingface(
     query: str,
     results: list[dict],
     model: str = HF_DEFAULT_MODEL,
-    hf_token: Optional[str] = None,
+    hf_token: str | None = None,
     max_new_tokens: int = 512,
 ) -> str:
     """Generate answer using HuggingFace Inference API (free tier)."""
@@ -79,17 +77,17 @@ def generate_with_huggingface(
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:  # nosec
             data = json.loads(resp.read().decode())
             if isinstance(data, list) and len(data) > 0:
                 return data[0].get("generated_text", "").strip()
-            elif isinstance(data, dict) and "error" in data:
+            if isinstance(data, dict) and "error" in data:
                 return f"[API Error: {data['error']}]"
             return str(data).strip()
     except urllib.error.HTTPError as e:
         body = e.read().decode()
         return f"[HTTP {e.code}: {body[:200]}]"
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]  # noqa: BLE001
         return f"[Generation Error: {e}]"
 
 
@@ -100,12 +98,16 @@ def generate_retrieval_only(query: str, results: list[dict]) -> str:
         f"Found {len(results)} relevant sections from FDA drug labels:\n",
     ]
     for i, r in enumerate(results, 1):
-        lines.append(f"\n--- [{i}] {r['source']} (relevance: {r['score']:.3f}) ---")
-        lines.append(r["text"][:1000])
+        lines.extend(
+            (
+                f"\n--- [{i}] {r['source']} (relevance: {r['score']:.3f}) ---",
+                r["text"][:1000],
+            )
+        )
     lines.append(
         "\n\n⚠️ *To get an AI-generated summary in plain language, "
         "set the HUGGINGFACE_TOKEN environment variable or configure "
-        "a different LLM backend.*"
+        "a different LLM backend.*",
     )
     return "\n".join(lines)
 
@@ -113,7 +115,7 @@ def generate_retrieval_only(query: str, results: list[dict]) -> str:
 def generate(
     query: str,
     results: list[dict],
-    hf_token: Optional[str] = None,
+    hf_token: str | None = None,
     use_local: bool = False,
 ) -> str:
     """Generate a plain-language answer from retrieved drug label chunks.
@@ -127,7 +129,6 @@ def generate(
 
     if token:
         return generate_with_huggingface(query, results, hf_token=token)
-    elif use_local:
+    if use_local:
         return "[Local model generation not available in this build. Install transformers and use `pillwise --local`]"
-    else:
-        return generate_retrieval_only(query, results)
+    return generate_retrieval_only(query, results)

@@ -112,7 +112,7 @@ class OpenSkyClient:
         if resp.status_code == 429:
             raise OpenSkyError(
                 "OpenSky rate limit hit. Add OAuth2 credentials in .env for "
-                "higher limits, or wait a moment."
+                "higher limits, or wait a moment.",
             )
         if resp.status_code >= 400:
             raise OpenSkyError(f"OpenSky returned HTTP {resp.status_code}")
@@ -122,7 +122,10 @@ class OpenSkyClient:
         return [self._parse_state(s) for s in states]
 
     async def flights_near(
-        self, lat: float, lon: float, radius_km: float
+        self,
+        lat: float,
+        lon: float,
+        radius_km: float,
     ) -> list[Flight]:
         """Flights within ``radius_km`` of the point, nearest first.
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-bikeshare/__main__.py — Entry point: python3 -m bikeshare
-"""
+"""bikeshare/__main__.py — Entry point: python3 -m bikeshare"""
 
 from bikeshare import main
 
