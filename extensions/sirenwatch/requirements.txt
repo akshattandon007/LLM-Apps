@@ -1,0 +1,3 @@
+# SirenWatch — zero external Python dependencies.
+# Uses only stdlib: urllib.request, json, dataclasses, argparse, time, sys
+# (Nominatim and NWS APIs are HTTP-based, no API keys needed)

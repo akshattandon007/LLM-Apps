@@ -188,6 +188,7 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 ||- [🍎 ShelfLife](./extensions/shelflife) — food storage & shelf-life lookup. Search any common food (eggs, milk, chicken, avocado...) and get how to store it, how long it lasts in the pantry/fridge/freezer, and expert storage tips. Curated from USDA FoodKeeper public data. Works fully offline, zero dependencies, 25 passing tests.
 ||- [🏪 BarcodeLookup](./extensions/barcodelookup) — grocery product info from any barcode. Look up food & consumer products by EAN/UPC barcode via Open Food Facts (free, zero-auth). Single product details or side-by-side comparison mode with nutrition, ingredients, Nutri-Score, NOVA group, and Eco-Score. JSON output for scripting. 15 tests, zero runtime dependencies.
 |- [🔌 PortMatch](./extensions/portmatch) — find the right travel plug adapter and voltage converter for any destination. Enter destination + devices, get plug types needed and voltage compatibility. 228 countries, works offline, pure Python stdlib. 22 tests all passing.
+|- [⚠️ SirenWatch](./extensions/sirenwatch) — live emergency alerts for your location. Enter a ZIP code or coordinates and get active NWS alerts: severe weather, amber alerts, evacuation orders, boil-water advisories, and more. Powered by api.weather.gov (free, zero-auth). CLI with JSON output, polling mode, and full integration tests.
 
 |---
 
