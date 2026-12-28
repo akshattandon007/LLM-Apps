@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 24, 2026
-> **🍞 ToastMaster** — AI speech coach for high-stakes moments. Paste your wedding toast, eulogy, or best-man speech, get a structured critique with tone/length/authenticity scores, flagged lines, and intelligent rewrites. Flask web UI, fallback mode works without an API key.
-> 📁 [`ai-agents/toastmaster/`](./ai-agents/toastmaster/) · 🔗 `5f796aa`
+> ## ⭐ App of the Day — December 28, 2026
+> **🎁 GiftWise** — Personal gift recommendation RAG from your notes. Index your notes about friends and family (sizes, interests, past gifts, wish lists) into a local vector store, then ask "what should I get for mom's birthday?" and get grounded answers with citations. Fully local, zero API keys needed for search, optional LLM via any OpenAI-compatible provider.
+> 📁 [`rag/giftwise/`](./rag/giftwise/) · 🔗 `<commit-sha>`
 
 ---
 
@@ -222,6 +222,7 @@ search, or hybrid — to answer questions grounded in a document corpus.
 |- [📺 PlotLink](./rag/plotlink) — describe any scene you half-remember and find the exact TV episode. Index shows from TVmaze (free, no auth, 250K+ shows), then search with natural-language scene descriptions. Uses sentence-transformers + ChromaDB, 100% local. `plotlink index "The Office" && plotlink find "a wedding where the cake gets dropped"`.
 |- [🌿 GreenBudds](./rag/greenbuds) — describe your houseplant's symptoms and get an instant diagnosis with causes, treatment, and prevention tips. RAG-powered over 15 curated plant care guides from USDA and extension offices. Fully offline, sentence-transformers + FAISS, zero API keys. `greenbuds "my monstera has yellow leaves"`
 |- [🎓 courseRAG](./rag/courseRAG) — semantic search over MIT OpenCourseWare. Ask "which courses cover Fourier transforms with practical examples?" and get ranked courses with descriptions, departments, and URLs. RAG-powered: fetches from the free MIT OCW API, chunks and embeds with sentence-transformers, searches via FAISS. CLI-first, zero API keys needed.
+|- [🎁 GiftWise](./rag/giftwise) — personal gift recommendation RAG from your notes. Index your notes about friends and family (sizes, interests, past gifts, wish lists) into a local ChromaDB vector store, then ask natural-language questions like "what should I get for mom's birthday?" — grounded answers with citations. Fully local, zero API keys needed for search, optional LLM via any OpenAI-compatible provider. `giftwise init && giftwise index && giftwise ask "gift ideas for dad under $50?"`
 
 |---
 
