@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — December 28, 2026
 > **🎁 GiftWise** — Personal gift recommendation RAG from your notes. Index your notes about friends and family (sizes, interests, past gifts, wish lists) into a local vector store, then ask "what should I get for mom's birthday?" and get grounded answers with citations. Fully local, zero API keys needed for search, optional LLM via any OpenAI-compatible provider.
-> 📁 [`rag/giftwise/`](./rag/giftwise/) · 🔗 `<commit-sha>`
+> 📁 [`rag/giftwise/`](./rag/giftwise/) · 🔗 `09fad3a`
 
 ---
 
