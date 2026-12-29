@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 28, 2026
-> **🎁 GiftWise** — Personal gift recommendation RAG from your notes. Index your notes about friends and family (sizes, interests, past gifts, wish lists) into a local vector store, then ask "what should I get for mom's birthday?" and get grounded answers with citations. Fully local, zero API keys needed for search, optional LLM via any OpenAI-compatible provider.
-> 📁 [`rag/giftwise/`](./rag/giftwise/) · 🔗 `09fad3a`
+> ## ⭐ App of the Day — December 29, 2026
+> **🌱 Plant Pal** — AI-powered houseplant diagnostic tool. Describe your plant's symptoms and get a detailed diagnosis + treatment plan with local weather context. Free APIs, zero pip dependencies, CLI-first.
+> 📁 [`ai-agents/plantpal/`](./ai-agents/plantpal/) · 🔗 `plantpal`
 
 ---
 
@@ -89,6 +89,7 @@ Single-purpose agents that use an LLM plus tools to complete a focused task.
 ||- [🧹 StainsTop](./ai-agents/stainstop) — AI-powered stain removal assistant. Take a photo of a fresh stain and get fabric-specific, step-by-step removal instructions before it sets. Uses GPT-4o/Claude vision to identify stain type and fabric, then looks up treatment from a curated knowledge base of 126+ stain+fabric combinations across 7 fabric groups and 10+ stain types. CLI + optional web UI.
 ||- [🍳 recipetwist](./ai-agents/recipetwist) — AI recipe remixer. Give it a classic dish and a target cuisine from 20 world cuisines, it remixes the recipe with new ingredients, instructions, and a fusion name. Powered by TheMealDB (free, zero-auth) and OpenAI-compatible LLMs. Flask web UI, fallback mode works without an API key.
 |- [🍞 ToastMaster](./ai-agents/toastmaster) — AI speech coach for high-stakes moments. Paste your wedding toast, eulogy, or best-man speech, get a structured critique with tone/length/authenticity scores, flagged lines, and intelligent rewrites. Flask web UI, fallback mode works without an API key.
+|- [🌱 Plant Pal](./ai-agents/plantpal) — AI-powered houseplant diagnostic tool. Describe your plant's symptoms and get a detailed diagnosis + treatment plan with real-time local weather context. Free APIs (Open-Meteo, OpenRouter), zero pip dependencies, CLI-first.
 
 |---
 ## 🤖 🤖 Advanced AI Agents

@@ -1,0 +1,2 @@
+# Plant Pal - AI Houseplant Diagnostic Tool
+# No external dependencies required - uses stdlib only (urllib, json, argparse)

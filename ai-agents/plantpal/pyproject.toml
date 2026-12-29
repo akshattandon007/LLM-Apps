@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "plantpal"
+version = "1.0.0"
+description = "AI-powered houseplant diagnostic tool"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[project.scripts]
+plantpal = "plantpal.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["plantpal*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
