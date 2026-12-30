@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 29, 2026
-> **🌱 Plant Pal** — AI-powered houseplant diagnostic tool. Describe your plant's symptoms and get a detailed diagnosis + treatment plan with local weather context. Free APIs, zero pip dependencies, CLI-first.
-> 📁 [`ai-agents/plantpal/`](./ai-agents/plantpal/) · 🔗 `plantpal`
+> ## ⭐ App of the Day — December 30, 2026
+> **🌍 Wanderplan** — Multi-agent day trip planner. Five specialized agents (Preference, Weather, POI, Itinerary, Packing) collaborate to build a complete day itinerary with weather-aware scheduling and a packing checklist. Free APIs (Open-Meteo, Nominatim, Overpass), zero API keys required.
+> 📁 [`advanced-ai-agents/wanderplan/`](./advanced-ai-agents/wanderplan/) · 🔗 `d0cc5c0`
 
 ---
 
@@ -122,6 +122,7 @@ Agent orchestration.
 ||- [📋 BillSage](./advanced-ai-agents/BillSage) — multi-agent bill optimizer. Bill Scanner → Market Comparer → Savings Calculator → Negotiator collaborate to parse your bills, find better rates, calculate annual savings, and draft retention scripts with competitor leverage. CLI-first, zero external dependencies, Python stdlib only.
 |- [🔒 SpoilerFree](./advanced-ai-agents/spoilerfree) — multi-agent spoiler detection & redaction system. TrackerAgent manages your watch progress, ScannerAgent checks text against TVMaze episode/cast data, and SpoilerGuardAgent redacts major spoilers or adds warnings. Protects you from unwatched episode reveals, character death spoilers, and plot summaries. Free, zero-auth APIs (TVMaze).
 |- [📺 BingePlanner](./advanced-ai-agents/bingeplanner) — multi-agent watch-party coordinator. Track which episode each friend is on, find the next spoiler-safe group watch episode, generate catch-up recaps for anyone behind, and check spoiler risk before scrolling social media. Powered by TVMaze (free, zero-auth). CLI-first, zero API keys.
+|- [🌍 Wanderplan](./advanced-ai-agents/wanderplan) — multi-agent day trip planner. Five agents (Preference, Weather, POI, Itinerary, Packing) collaborate to build a weather-aware itinerary with indoor/outdoor re-prioritization and a personalized packing checklist. Free APIs (Open-Meteo, Nominatim, Overpass), zero API keys. CLI + interactive mode.
 
 |---
 
