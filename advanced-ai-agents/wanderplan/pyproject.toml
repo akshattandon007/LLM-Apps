@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wanderplan"
+version = "1.0.0"
+description = "Multi-agent day trip planner"
+requires-python = ">=3.10"
+
+[project.scripts]
+wanderplan = "wanderplan.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["wanderplan*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
