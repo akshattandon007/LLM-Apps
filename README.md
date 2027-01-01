@@ -15,9 +15,9 @@
 
 </div>
 
-> ## ⭐ App of the Day — December 31, 2026
-> **🌍 QuakeAlert MCP** — Real-time earthquake information, monitoring, and safety guidance. Find recent quakes near any location, get detailed event data, statistical summaries, tsunami risk assessments, and life-saving safety tips. Powered by the USGS Earthquake API (free, zero-auth).
-> 📁 [`mcp-agents/quakealert/`](./mcp-agents/quakealert/) · 🔗 `a9ea5fc`
+> ## ⭐ App of the Day — January 1, 2027
+> **💰 PricePer** — Compare unit prices at a glance. Paste "$4.99 for 12 oz" and "3 for $12" and get the per-100g / per-item comparison instantly. No more mental math in the supermarket aisle. Pure Python, zero dependencies, works offline.
+> 📁 [`extensions/priceper/`](./extensions/priceper/) · 🔗 `
 
 ---
 
@@ -192,6 +192,7 @@ Extra projects stored under `extensions/`. Each is a self-contained module or se
 ||- [🏪 BarcodeLookup](./extensions/barcodelookup) — grocery product info from any barcode. Look up food & consumer products by EAN/UPC barcode via Open Food Facts (free, zero-auth). Single product details or side-by-side comparison mode with nutrition, ingredients, Nutri-Score, NOVA group, and Eco-Score. JSON output for scripting. 15 tests, zero runtime dependencies.
 |- [🔌 PortMatch](./extensions/portmatch) — find the right travel plug adapter and voltage converter for any destination. Enter destination + devices, get plug types needed and voltage compatibility. 228 countries, works offline, pure Python stdlib. 22 tests all passing.
 |- [⚠️ SirenWatch](./extensions/sirenwatch) — live emergency alerts for your location. Enter a ZIP code or coordinates and get active NWS alerts: severe weather, amber alerts, evacuation orders, boil-water advisories, and more. Powered by api.weather.gov (free, zero-auth). CLI with JSON output, polling mode, and full integration tests.
+|- [💰 PricePer](./extensions/priceper) — compare unit prices at a glance. Enter "$4.99 for 12 oz" and "3 for $12" — get back price per 100g / per 100ml / per item instantly. Supports mass, volume, and count units with automatic conversion. Pure Python stdlib, zero dependencies, works offline.
 
 |---
 
