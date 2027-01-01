@@ -17,7 +17,7 @@
 
 > ## ⭐ App of the Day — January 1, 2027
 > **💰 PricePer** — Compare unit prices at a glance. Paste "$4.99 for 12 oz" and "3 for $12" and get the per-100g / per-item comparison instantly. No more mental math in the supermarket aisle. Pure Python, zero dependencies, works offline.
-> 📁 [`extensions/priceper/`](./extensions/priceper/) · 🔗 `
+> 📁 [`extensions/priceper/`](./extensions/priceper/) · 🔗 `e77e74c`
 
 ---
 
